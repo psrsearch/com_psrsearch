@@ -1,0 +1,201 @@
+function clear_page() {
+
+    document.getElementById('telescope').innerHTML = '';
+    document.getElementById('centralfreq').innerHTML = '';
+    document.getElementById('ra').innerHTML = '';
+    document.getElementById('dec').innerHTML = '';
+    document.getElementById('odate').innerHTML = '';
+    document.getElementById('olength').innerHTML = '';
+    document.getElementById('mjd').innerHTML = '';
+    document.getElementById('period').innerHTML = '';
+    document.getElementById('dm').innerHTML = '';
+    document.getElementById('pdot').innerHTML = '';
+    document.getElementById('chi2').innerHTML = '';
+    document.getElementById('chart1').innerHTML = '';
+    document.getElementById('chart2').innerHTML = '';
+    document.getElementById('chart3').innerHTML = '';
+    document.getElementById('chart4').innerHTML = '';
+}
+
+function update_page(data) {
+	clear_page();
+	psr_meta('meta', data['meta'])
+	psr_profile_plot('#chart1', 256,256, data['profile'])
+	psr_tvp_plot('#chart2', 256, 256, data['TvP'])
+	psr_fvp_plot('#chart3', 256, 256, data['meta']['lowfreq'], data['meta']['highfreq'], data['FvP'])
+	psr_dmcurve_plot('#chart4', 256,256, data['DMc'], data['meta']['lowdm'], data['meta']['highdm'])
+
+	psr_maybeapulsar_svg('yg-maybea-button')
+	psr_isapulsar_svg('yg-pulsar-button')
+	psr_rfi_svg('yg-rfi-button')
+	psr_noise_svg('yg-noise-button')
+	psr_notapulsar_svg('yg-isknown-button')
+	psr_isapulsar_svg('yg-newpulsar-button')
+
+	setup_chart_grading('1');
+	setup_chart_grading('2');
+	setup_chart_grading('3');
+	setup_chart_grading('4');
+
+	document.getElementById('b-noise').onclick = function() { toggle_yourgrade(this); };
+	document.getElementById('b-rfi').onclick = function() { toggle_yourgrade(this); };
+	document.getElementById('b-maybea').onclick = function() { toggle_yourgrade(this); };
+	document.getElementById('b-isa').onclick = function() { toggle_yourgrade(this); };
+	document.getElementById('yg-p-b-newpulsar').onclick = function() { toggle_knownpulsar(this); };
+	document.getElementById('yg-p-b-isknown').onclick = function() { toggle_knownpulsar(this); };
+}
+
+function setup_chart_grading(chart_number) {
+
+	psr_notapulsar_svg('notapulsar' + chart_number,'notapulsar' + chart_number)
+	psr_isapulsar_svg('isapulsar' + chart_number)
+	psr_maybeapulsar_svg('maybeapulsar' + chart_number)
+
+	document.getElementById('b-notapulsar' + chart_number).onclick = function() { toggle_grade('chart' + chart_number,this); };
+	document.getElementById('b-maybeapulsar' + chart_number).onclick = function() { toggle_grade('chart' + chart_number,this); };
+	document.getElementById('b-isapulsar' + chart_number).onclick = function() { toggle_grade('chart' + chart_number,this); };
+}
+
+function toggle_knownpulsar(ele) {
+   selected_button_id = document.getElementById("ispulsar").dataset.selected_button_id;
+
+   if (ele.id != 'yg-p-b-isknown') {
+       document.getElementById("yg-ispulsar-known-container").setAttribute('style', 'display: none');
+   } else {
+       document.getElementById("yg-ispulsar-known-container").setAttribute('style', 'display: flex');
+   }
+
+   if (selected_button_id != null) {
+        document.getElementById(selected_button_id).setAttribute('class','grade-option');
+   }
+
+   document.getElementById("ispulsar").dataset.selected_button_id = ele.id;
+
+   ele.setAttribute('class','grade-option grade-selected');
+}
+
+function toggle_yourgrade(ele) {
+   selected_button_id = document.getElementById("your-grade").dataset.selected_button_id;
+
+   if (ele.id != 'b-isa') {
+       document.getElementById("ispulsar").setAttribute('style', 'display: none');
+   } else {
+       document.getElementById("ispulsar").setAttribute('style', 'display: flex');
+   }
+
+   if (selected_button_id != null) {
+        document.getElementById(selected_button_id).setAttribute('class','grade-option');
+   }
+
+   document.getElementById("your-grade").dataset.selected_button_id = ele.id;
+
+   ele.setAttribute('class','grade-option grade-selected');
+}
+
+function toggle_grade(chart_id,ele) {
+   selected_button_id = document.getElementById(chart_id).dataset.selected_button_id;
+
+   if (selected_button_id != null) {
+   	document.getElementById(selected_button_id).setAttribute('class','grade-option');
+   }
+
+   document.getElementById(chart_id).dataset.selected_button_id = ele.id;
+
+   ele.setAttribute('class','grade-option grade-selected');
+}
+
+function mjd_to_datetime(mjd) {
+    jd  = mjd + 2400000.5
+    jdm = jd + 0.5 
+    I   = Math.trunc(jdm);
+    F   = jdm - I;
+    A   = Math.trunc((I - 1867216.25)/36524.25)
+    B   = (I > 2299160) ? I + 1 + A - Math.trunc(A / 4.0) : I
+    C   = B + 1524
+    D   = Math.trunc((C - 122.1) / 365.25)
+    E   = Math.trunc(365.25 * D)
+    G   = Math.trunc((C - E) / 30.6001)
+    dayf = C - E + F - Math.trunc(30.6001 * G)
+
+    month = (G < 13.5) ? G - 1 : G - 13
+    year  = (month > 2.5) ? D - 4716 : D - 4715
+
+    day = Math.trunc(dayf)
+
+    hourf =  (dayf - day) * 24.0
+
+    hour = Math.trunc(hourf)
+
+    minutef = (hourf - hour) * 60.0
+
+    minute = Math.trunc(minutef)
+
+    secondsf = (minutef - minute) * 60.0
+
+    return [year, month, day, hour, minute, secondsf]
+}
+
+function padLeadingZeros(num, size) {
+    var s = num+"";
+    while (s.length < size) s = "0" + s;
+    return s;
+}
+
+function psr_meta(element, meta) {
+    [year, month, day, hour, minute, secondsf] = mjd_to_datetime(meta['MJD']);
+
+    document.getElementById('telescope').innerHTML = meta['telescope'];
+    document.getElementById('centralfreq').innerHTML = ((meta['lowfreq'] + meta['highfreq']) / 2.0).toPrecision(6) + " Mhz";
+
+    arr = meta['ra_hms'].split(':');
+    ra_h = $.trim(arr[0]) + "h";
+    ra_m = $.trim(arr[1]) + "m";
+    ra_s = $.trim(arr[2]) + "s";
+
+    arr = meta['dec_dms'].split(':');
+    dec_d = $.trim(arr[0]) + "d";
+    dec_m = $.trim(arr[1]) + "m";
+    dec_s = $.trim(arr[2]) + "s";
+
+    if (meta.hasOwnProperty('sigma')) {
+      sigma = meta['sigma'].toPrecsision(4);
+    } else {
+      sigma = 'N/A';
+    }
+    document.getElementById('ra').innerHTML = ra_h + ra_m + ra_s;
+    document.getElementById('dec').innerHTML = dec_d + dec_m + dec_s;
+    document.getElementById('odate').innerHTML = year + "-" + padLeadingZeros(month, 2) + "-" + padLeadingZeros(day, 2)
+    document.getElementById('olength').innerHTML = meta['observation_length'].toPrecision(4) + " s";
+
+    document.getElementById('mjd').innerHTML = meta['MJD'].toPrecision(7);
+    document.getElementById('period').innerHTML = meta['period'].toPrecision(4) + ' s';
+    document.getElementById('dm').innerHTML = meta['bestdm'].toPrecision(4) + ' pc/cm³';
+    document.getElementById('pdot').innerHTML = meta['pdot'].toPrecision(4) + ' s/s';
+    document.getElementById('chi2').innerHTML = meta['chisqr'].toPrecision(4);
+    document.getElementById('sigma').innerHTML = sigma;
+
+    document.getElementById('score').innerHTML = meta['peace_score'];
+    fetch_gdm(meta['ra_d'], meta['dec_d'], meta['bestdm'], 'ymw16');
+    fetch_pss(meta['ra_d'], meta['dec_d'], "5.0", meta['bestdm'], '10.0');
+}
+
+function psr_noise_svg(element) {
+	document.getElementById(element).innerHTML = '<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 40 40" xml:space="preserve"><style>.st0{fill:#4a505a}</style><circle id="Ellipse_1" class="st0" cx="8" cy="9" r="3"/><circle id="Ellipse_2" class="st0" cx="3" cy="19" r="3"/><circle id="Ellipse_3" class="st0" cx="16" cy="17" r="3"/><circle id="Ellipse_4" class="st0" cx="13" cy="27" r="3"/><circle id="Ellipse_5" class="st0" cx="24" cy="8" r="3"/><circle id="Ellipse_6" class="st0" cx="30" cy="15" r="3"/><circle id="Ellipse_7" class="st0" cx="24" cy="22" r="3"/><circle id="Ellipse_8" class="st0" cx="4" cy="31" r="3"/><circle id="Ellipse_9" class="st0" cx="24" cy="33" r="3"/><circle id="Ellipse_10" class="st0" cx="37" cy="26" r="3"/><circle id="Ellipse_11" class="st0" cx="13" cy="37" r="3"/><circle id="Ellipse_12" class="st0" cx="33" cy="3" r="3"/><circle id="Ellipse_13" class="st0" cx="16" cy="3" r="3"/><circle id="Ellipse_14" class="st0" cx="33" cy="37" r="3"/></svg>'
+}
+
+function psr_rfi_svg(element) {
+  document.getElementById(element).innerHTML = '<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 45 53" xml:space="preserve"><style>.st0{fill:none;stroke:#707071;stroke-width:2;stroke-linecap:round}</style><path id="Line_19" class="st0" d="M1 1v51"/><path id="Line_20" class="st0" d="M18 16v21"/><path id="Line_21" class="st0" d="M10 1v46"/><path id="Line_22" class="st0" d="M27 8v41"/><path id="Line_23" class="st0" d="M44 1v46"/><path id="Line_24" class="st0" d="M35 21v12"/></svg>'
+}
+
+function psr_notapulsar_svg(element) {
+  document.getElementById(element).innerHTML = '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 22 22" xml:space="preserve"><style>.st0{fill:none;stroke:#4a505a;stroke-width:2;stroke-linecap:round}</style><g id="Group_12" transform="translate(-615.086 -1010.086)"><path id="Line_15" class="st0" d="M616.1 1031.1l20-20"/><path id="Line_16" class="st0" d="M616.1 1011.1l20 20"/></g></svg>'
+}
+
+function psr_maybeapulsar_svg(element) {
+  document.getElementById(element).innerHTML ='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29.6 29.6"><path d="M29.6 28.8c-.1-.3-.2-.5-.4-.7L22 20.9c-.3-.3-.6-.5-.8-.7.4-.6.7-1 .9-1.5.1-.1.2-.2.3-.2.1-.4.2-.7.4-1.1l-.1.1c0-.1.1-.1.1-.2s0-.1.1-.2c0-.5.1-1 .1-1.5.2-2.4-.7-4.8-2.4-6.6-1.7-1.7-4.1-2.6-6.5-2.4-.9.3-1.8.5-2.7.7-.1.1-.3.2-.5.3l-1.5.9c0-.2-.1-.3-.2-.4L1.5.4 1.2.1C.9-.1.4 0 .1.3c0 .1-.1.2-.1.3 0 .4.1.7.4.9l4.8 4.8 3.2 3.2c-.4.5-.7.9-.9 1.4l-.3.3c-.2.5-.4 1-.5 1.5-.1.3-.1.6-.2.9v.7c0 .1 0 .1 0 0v.4c-.1 4.6 3.6 8.4 8.2 8.4h.8c.3-.1.5-.1.8-.1.2-.1.5-.2.8-.2.1-.1.3-.1.4-.2.1 0 .3 0 .4-.1.2-.1.3-.1.5-.2 0-.1 0-.1.1-.2.5-.3 1-.7 1.6-1 .1.1.2.1.2.2L28 29l.3.3c.2.2.6.2.8.1.3 0 .5-.3.5-.6zm-14.9-7.5c-3.6.1-6.6-2.8-6.6-6.4s2.8-6.6 6.4-6.6c3.6-.1 6.6 2.8 6.6 6.4v.1c0 3.6-2.9 6.5-6.4 6.5z" opacity="1.0" fill="#4a505a"/></svg>'
+}
+
+function psr_isapulsar_svg(element) {
+  document.getElementById(element).innerHTML = '<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 78.1 79" style="enable-background:new 0 0 78.1 79;" xml:space="preserve"> <g id="Group_97" transform="translate(49.706 50.682)"> <path id="Path_55" d="M18.6,20.7c-0.5,0-1-0.2-1.3-0.5l-17-17c-0.7-0.7-0.7-1.9,0-2.6s1.9-0.7,2.6,0l0,0l17,17 c0.7,0.7,0.7,1.9,0,2.6C19.6,20.5,19.1,20.7,18.6,20.7L18.6,20.7z"/> </g> <g id="Group_98" transform="translate(8.893 9.87)"> <path id="Path_56" d="M19,21c-0.5,0-1-0.2-1.3-0.5L0.3,3.2c-0.7-0.7-0.8-1.9,0-2.6s1.9-0.8,2.6,0c0,0,0,0,0,0l17.3,17.3 c0.7,0.7,0.7,1.9,0,2.6C19.9,20.8,19.5,21,19,21L19,21z"/> </g> <g id="Group_99" transform="translate(34.361 10.891)"> <path id="Path_57" d="M21.4,33c-1,0-1.9-0.8-1.8-1.9c0-0.8,0.5-1.5,1.2-1.7c6.9-2.4,10.5-10,8-16.9C26.4,5.6,18.8,2,12,4.5 C7.6,6,4.4,9.6,3.5,14.1c-0.2,1-1.2,1.6-2.2,1.4c-1-0.2-1.6-1.2-1.4-2.2c0,0,0,0,0,0c2-9.1,11-14.9,20.2-12.9 c9.1,2,14.9,11,12.9,20.2c-1.3,5.7-5.4,10.4-10.9,12.3C21.8,33,21.6,33,21.4,33z"/> </g> <g id="Group_100" transform="translate(31.45)"> <path id="Path_58" d="M23.2,46.9c-1,0-1.9-0.8-1.9-1.9c0-1,0.8-1.9,1.9-1.9c10.9,0,19.7-8.8,19.7-19.7c0-10.9-8.8-19.7-19.7-19.7 c-10.9,0-19.7,8.8-19.7,19.7c0,0.4,0,0.8,0,1.1c0.1,1-0.6,1.9-1.7,2s-1.9-0.6-2-1.7c0-0.1,0-0.1,0-0.2c0-0.4,0-0.9,0-1.3 C-0.2,10.5,10.3,0,23.2,0s23.5,10.5,23.5,23.5C46.7,36.4,36.2,46.9,23.2,46.9C23.2,46.9,23.2,46.9,23.2,46.9L23.2,46.9z"/> </g> <g id="Group_101" transform="translate(10.477 34.737)"> <path id="Path_59" d="M16.7,33.3c-9.4,0-16.9-7.6-16.9-16.9c0-7.6,5.1-14.3,12.5-16.3c1-0.3,2,0.3,2.3,1.3c0.3,1-0.3,2-1.3,2.3 C6.2,5.6,2,12.8,4,19.9s9.2,11.2,16.2,9.3c4-1.1,7.2-4,8.8-7.8c0.4-0.9,1.5-1.4,2.4-1c0.9,0.4,1.4,1.4,1,2.4 C29.9,29.2,23.6,33.4,16.7,33.3z"/> </g> <g id="Group_102" transform="translate(0 32.062)"> <path id="Path_60" d="M23.2,46.9C10.3,46.8-0.1,36.2,0,23.2C0.1,10.5,10.5,0.1,23.2,0c1,0,1.9,0.8,1.9,1.9c0,1-0.8,1.9-1.9,1.9 c-10.9,0-19.7,8.8-19.7,19.7s8.8,19.7,19.7,19.7S43,34.4,43,23.5c0,0,0,0,0,0c0-1,0.8-1.9,1.9-1.9c1,0,1.9,0.8,1.9,1.9 C46.7,36.4,36.2,46.9,23.2,46.9z"/> </g> <g id="Group_103" transform="translate(21.682 22.819)"> <path id="Path_61" d="M17.5,35.4c-9.8,0-17.7-7.9-17.7-17.7S7.7,0,17.5,0s17.7,7.9,17.7,17.7C35.2,27.5,27.3,35.4,17.5,35.4z M17.5,3.7c-7.7,0-14,6.3-14,14c0,7.7,6.3,14,14,14s14-6.3,14-14C31.5,10,25.2,3.7,17.5,3.7z"/> </g> </svg>';
+}
+

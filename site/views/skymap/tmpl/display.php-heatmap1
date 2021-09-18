@@ -1,0 +1,56 @@
+<?php
+
+$this->js("d3.min.js");
+
+?>
+
+<div id='my_dataviz'>
+</div>
+
+<script>
+
+//Read the data
+
+d3.json("https://dev.psc.aws.hubzero.org/api/psrsearch/survey/ao327/57865/J164000+223/1/TvP?hm=1").then(data=> {
+
+    // set the dimensions and margins of the graph
+    var margin = { top: 30, right: 30, bottom: 30, left: 30 };
+    var width = 450 - margin.left - margin.right;
+    var height = 450 - margin.top - margin.bottom;
+
+    // append the svg object to the body of the page
+    var svg = d3.select("#my_dataviz")
+    .append("svg")
+      .attr("width", width + margin.left + margin.right)
+      .attr("height", height + margin.top + margin.bottom)
+    .append("g")
+      .attr("transform",
+            "translate(" + margin.left + "," + margin.top + ")");
+
+
+    // Build X scales and axis:
+    var x = d3.scalePoint()
+      .range([ 0, width ])
+      .domain( d3.range(0,63,1) )
+
+    // Build X scales and axis:
+    var y = d3.scalePoint()
+      .range([ height, 0 ])
+      .domain( d3.range(0,63,1) )
+
+    var colorDomain = d3.extent(data, function(d){ return d.value; });
+    var colormap  = d3.scaleLinear().domain(colorDomain).range(["black","white"]);
+
+    svg.selectAll()
+      .data(data, function(d) {return d.value;})
+      .enter()
+      .append("rect")
+      .attr("x", function(d) { return x(d.x) })
+      .attr("y", function(d) { return y(d.y) })
+      .attr("width", "7px")
+      .attr("height","7px")
+      .style("fill", function(d) { return colormap(d.value)} )
+
+})
+
+</script>

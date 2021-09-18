@@ -1,0 +1,74 @@
+<?php
+
+use \Components\Psrsearch\Helpers;
+
+$this->css();
+?>
+
+<?php Helpers\Html::psrsearch_navbar('activity'); ?>
+
+<article>
+
+        <h1 class="light">Activity (<?= $this->member_type ?>)</h1>
+
+        <?php Helpers\Html::activity_navbar('plots', $this->member_type, $this->member_type_id) ?>
+
+        <section class="flex light column">
+                <div class="row space-between">
+                        <h2>Plots Grading</h2>
+                        <div>Last activity: <?= $this->last_activity_date ?></div>
+                </div>
+
+	        <div class="divider"></div>
+
+		<table>
+			<tr>
+				<th scope="col">Completed Plot Reviews</th>
+                                <th scope="col">Pending Plot Reviews</th>
+                        </tr>
+                        <tr>
+                                <td class="summary-data"><?= $this->num_plots_reviewed ?></td>
+                                <td class="summary-data"><?= $this->num_plots_pending ?></td>
+                        </tr>
+                </table>
+        </section>
+
+	<section class="flex light column last">
+		<div class="row space-between">
+			<h2>FFT Plots</h2>
+		</div>
+
+		<div class="divider"></div>
+
+		<table>
+			<tr>
+				<th scope="col">ID</th>
+				<th scope="col">Reviewed</th>
+				<th scope="col">MJD</th>
+				<th scope="col">RA</th>
+				<th scope="col">DEC</th>
+				<th scope="col">Period (ms)</th>
+				<th scope="col">DM (pc cm3)</th>
+				<th scope="col">X2</th>
+                        </tr>
+
+			<?php $i = 0; foreach($this->plotdata as $item): $i = $i + 1;?>
+
+			<tr>
+				<td><a href='/psrsearch/plots/view/<?= $item[0] ?>'><?= $i ?></a></td>
+				<td><?= $item[1] ?></td>
+				<td><?= $item[2] ?></td>
+				<td><?= $item[3] ?>h<?= $item[4] ?>m<?= $item[5] ?>s</td>
+				<td><?= $item[6] ?>d<?= $item[7] ?>m<?= $item[8] ?>s</td>
+				<td><?= $item[9] ?></td>
+				<td><?= $item[10] ?></td>
+				<td><?= $item[11] ?></td>
+			</tr>
+
+			<?php endforeach ?>
+	        </table>
+
+	</section>
+
+</section>
+

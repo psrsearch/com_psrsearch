@@ -1,0 +1,89 @@
+<?php
+/**
+ * @package    hubzero-cms
+ * @copyright  Copyright (c) 2005-2021 The Regents of the University of California.
+ * @license    http://opensource.org/licenses/MIT MIT
+ */
+
+namespace Components\Psrsearch\Helpers;
+
+class Html
+{
+	static function activity_navbar($active, $member_type, $member_type_id)
+	{
+		$summary = ($active == 'summary') ? " id ='nav-active'" : '';
+		$plots = ($active == 'plots') ? " id ='nav-active'" : '';
+		$bestplots = ($active == 'bestplots') ? " id ='nav-active'" : '';
+		$known = ($active == 'known') ? " id ='nav-active'" : '';
+		$rfi = ($active == 'rfi') ? " id ='nav-active'" : '';
+
+
+		if ($member_type == null)
+		{
+			$slug = '';
+		}
+		else
+		{
+			$slug = "$member_type/$member_type_id";
+		}
+
+		echo "	<nav id='activity'>
+			<div$summary><a href='/psrsearch/activity/summary/$slug'>Summary</a></div>
+			<div$plots><a href='/psrsearch/activity/plots/$slug'>Plots</a></div>
+			<div$bestplots><a href='/psrsearch/activity/bestplots/$slug'>Best Plots</a></div>
+			<div$known><a href='/psrsearch/activity/knownpulsars/$slug'>Known Pulsars</a></div>
+			<div$rfi><a href='/psrsearch/activity/rfi/$slug'>RFI</a></div>
+		</nav>";
+	}
+
+	static function psrsearch_navbar($active, $role = 'student')
+	{
+		$dashboard = ($active == 'dashboard') ? " id='nav-active'" : '';
+		$plots = ($active == 'plots') ? " id='nav-active'" : '';
+		$activity = ($active == 'activity') ? " id='nav-active'" : '';
+		$teams = ($active == 'teams') ? " id='nav-active'" : '';
+		$search = ($active == 'search') ? " id='nav-active'" : '';
+		$faq = ($active == 'faq') ? " id='nav-active'" : '';
+
+		if ($role == 'student')
+		{
+			$teams_menu = "<div$teams><a href='/psrsearch/teams/view'>Teams</a></div>";
+		}
+		else if ($role == 'teacher')
+		{
+			$teams_menu = "<div$teams><a href='/psrsearch/teams/manage'>My Teams</a></div>";
+		}
+
+		echo "	<nav id='psr'>
+		<div$dashboard><a href='/psrsearch/dashboard'>Dashboard</a></div>
+		<div$plots><a href='/psrsearch/plots'>Plots</a></div>
+		<div$activity><a href='/psrsearch/activity'>Activity</a></div>
+		$teams_menu
+		<div$search><a href='/psrsearch/search'>Search</a></div>
+		<div$faq><a href='/psrsearch/faq'>FAQ</a></div>
+	</nav>";
+	}
+
+	static function team_navbar($active, $team)
+	{
+		$overview = ($active == 'overview') ? " id='nav-active'" : '';
+		$summary = ($active == 'summary') ? " id='nav-active'" : '';
+
+		echo "		<nav id='teams'>
+			<div$overview><a href='/psrsearch/teams/$team/view'>Overview</a></div>
+			<div$summary><a href='/psrsearch/teams/summary'>Teams Summary</a></div>
+		</nav>";
+	}
+
+	static function teams_navbar($active, $team)
+	{
+		$menu1  = ($active == 'menu1') ? " id='nav-active'" : '';
+		$leaderboard = ($active == 'leaderboard') ? " id='nav-active'" : '';
+
+		echo "		<nav id='teams'>
+			<div$menu1><a href='/psrsearch/teams'>$menu1</a></div>
+			<div$leaderboard><a href='/psrsearch/teams/summary'>Teams Summary</a></div>
+		</nav>";
+	}
+
+}
