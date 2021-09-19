@@ -34,4 +34,37 @@ class EventLog
 
                 return $db->loadRowList();
         }
+
+	static function log($event_id, $member_id, $event, $loggedtime, $login, $logout)
+	{
+                $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "INSERT INTO psrsearch_event_log (event_id, member_id, event, loggedtime, login, logout) VALUES (?, ?, ?, ?, ?, ?);";
+
+                $db->prepare($sql)->bind( array($event_id, $member_id, $event, $loggedtime, $login, $logout) );
+
+                return $db->loadRowList();
+	}
+
+	static function last_event($member_id)
+	{
+                $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT event_id FROM psrsearch_event_log WHERE member_id=? ORDER BY event_id DESC LIMIT 1";
+
+                $db->prepare($sql)->bind( array($member_id) );
+
+                return $db->loadResult();
+	}
+
+	static function logout($event_id, $mysqldate)
+	{
+                $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "UPDATE psrsearch_event_log SET logout=? WHERE event_id = ?";
+
+                $db->prepare($sql)->bind( array($mysqldata, $event_id) );
+
+                return $db->loadResult();
+	}
 }

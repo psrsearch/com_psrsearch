@@ -17,7 +17,7 @@ class Members
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT firstname, lastname, user_name FROM psrsearch_members WHERE member_id=? LIMIT 1";
+                $sql = "SELECT firstname, lastname, user_name, member_type FROM psrsearch_members WHERE member_id=? LIMIT 1";
 
                 $db->prepare($sql)->bind( array($member_id));
 
@@ -45,4 +45,27 @@ class Members
 
                 return $db->loadResult();
 	}
+
+	static function login($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+                $sql = "UPDATE members SET login=1 WHERE member_id = ?;";
+
+                $db->prepare($sql)->bind( array($member_id));
+
+                return $db->loadResult();
+	}
+
+	static function logout($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+                $sql = "UPDATE members SET login=0 WHERE member_id = ?;";
+
+                $db->prepare($sql)->bind( array($member_id));
+
+                return $db->loadResult();
+	}
+
 }
