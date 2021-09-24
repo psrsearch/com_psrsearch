@@ -2,7 +2,9 @@ article {
     display: flex;
     flex-direction: column;
     background-color: #f3f4f8;
+    width: 100%;
 }
+
 
 section.flex {
     display: flex;
@@ -10,7 +12,6 @@ section.flex {
     margin-right: 5%;
     margin-top: 2%;
     padding-top: 10px;
-    padding-bottom: 10px;
 }
 
 section.column {
@@ -117,14 +118,26 @@ h1 {
     padding-right: 2%;
     padding-top: 2%;
     padding-bottom: 2%;
-    font-size: 2.5em;
+    font-size: 200%;
     font-weight: bold;
 }
 
 h2 {
-    margin: 10px;
-    font-size: 1.5em;
+    margin-top: 10px;
+    margin-bottom: 10px;
+    font-size: 100%;
     font-weight: bold;
+}
+
+h3 {
+    margin-top: 10px;
+    margin-bottom: 10px;
+    font-size: 100%;
+    font-weight: bold;
+}
+
+ol {
+    margin-left: 1em;
 }
 
 div.key  {
@@ -135,6 +148,11 @@ div.key  {
 
 div.value {
     width: 100px;
+}
+
+
+div.button a {
+    color: white;
 }
 
 button, .button {
@@ -205,12 +223,17 @@ textarea {
     border: solid 1px;
 }
 
-nav#psr {
+textarea:required, select:required, input:required {
+  border: 1px dashed red;
+}
+
+
+nav.psr {
     display: flex;
     background-color: #f1f1f1;
 }
 
-nav#psr div {
+nav.psr div {
     cursor: pointer;
     flex: auto;
     justify-content: center;
@@ -220,58 +243,87 @@ nav#psr div {
     width: 150px;
 }
 
-nav#psr div#nav-active {
+nav.psr div#nav-active {
     background-color: white;
 }
 
-nav#psr div:hover {
+nav.psr div:hover {
     font-weight: bold;
 }
 
-nav#activity {
-    display: flex;
-    background-color: white;
-}
-
-nav#activity div {
-    cursor: pointer;
-    justify-content: center;
-    padding: .5em 0;
-    margin-right: 1.5em;
-}
-
-nav#activity div#nav-active {
-    border-width: 2px;
-    border-bottom-style: solid;
-    border-color: #FFCB00;
-}
-
-nav#activity div:hover {
-    font-weight: bold;
-}
-
-nav#teams {
+nav.activity {
     display: flex;
     background-color: white;
     padding-left: 2%;
 }
 
-nav#teams div {
+nav.activity div {
+    cursor: pointer;
+    justify-content: center;
+    margin-bottom: 1%;
+    margin-right: 1.5em;
+}
+
+nav.activity div#nav-active {
+    border-width: 2px;
+    border-bottom-style: solid;
+    border-color: #FFCB00;
+}
+
+nav.activity div:hover {
+    font-weight: bold;
+}
+
+nav.teams {
+    display: flex;
+    background-color: white;
+    padding-left: 2%;
+}
+
+nav.teams div {
     cursor: pointer;
     justify-content: center;
     padding: .5em 0;
     margin-right: 1.5em;
 }
 
-nav#teams div#nav-active {
+nav.teams div#nav-active {
     border-width: 2px;
     border-bottom-style: solid;
     border-color: #FFCB00;
 }
 
-nav#teams div:hover {
+nav.teams div:hover {
     font-weight: bold;
 }
+
+nav.register {
+    display: flex;
+    background-color: white;
+}
+
+nav.register div {
+    cursor: pointer;
+    justify-content: center;
+    padding: .5em 0;
+    margin-right: 1.5em;
+}
+
+nav.register > div > label {
+    display: inline;
+}
+
+nav.register div.register-active {
+    border-width: 2px;
+    border-bottom-style: solid;
+    border-color: #FFCB00;
+    margin-bottom: 5%;
+}
+
+nav.register div:hover {
+    font-weight: bold;
+}
+
 
 nav a:link, a:visited {
   text-decoration: none;
@@ -305,13 +357,59 @@ nav a:link, a:visited {
     border-color: #f3f4f8;
 }
 
+.l-cell {
+    border-width: 2px;
+    border-left-style: solid;
+    border-color: #f3f4f8;
+}
+.m-cell {
+    border-width: 2px;
+    border-right-style: solid;
+    border-left-style: solid;
+    border-color: #f3f4f8;
+}
+.r-cell {
+    border-width: 2px;
+    border-right-style: solid;
+    border-color: #f3f4f8;
+}
+
 .summary-data {
     font-size: 2.5em;
     color: #FFCB00;
     font-weight: bold;
-    margin-bottom: 8%;
+    padding: 20px;
 }
 
+.summary-data a:link, .summary-data a:visited {
+    text-decoration: none;
+    color: #FFCB00;
+}
+
+.summary-hdr {
+    padding-top: 40px;
+    padding-bottom: 0px;
+    border-bottom: 0;
+}
+
+tr {
+    padding-bottom: 40px;
+}
+
+select:invalid {
+    color: gray;
+}
+
+option {
+    color: black;
+}
+
+.pulsarbg {
+        background-size: cover;
+        background-position: center center;
+        background-image: url('/app/components/com_psrsearch/site/assets/img/pulsar1.jpg');
+        width: 59%;
+}
 
 
 section#plots-links { margin: 0; padding: 0; }
@@ -323,8 +421,8 @@ div#yg-p-b-newpulsar { padding-top: 2%; padding-bottom: 2%; width: 20%; }
 div#yg-ispulsar-known-container { margin-left:3%; margin-right:3%; margin-top: 2%; padding-top: 10px; display:none; }
 div#atnf-link { margin-top: 1%; margin-bottom: 1%; }
 
-button#simplesearch { text-align: right; margin-left: 140px; }
-button#complexsearch { text-align: right; margin-left: 140px; }
+button#simplesearch { text-align: right; margin-left: 140px; margin-bottom: 15px;}
+button#complexsearch { text-align: right; margin-left: 140px; margin-bottom: 15px; }
 input#exclude-pulsars { margin-left: 110px;}
 input#exclude-rfi { margin-left: 110px;}
 .row.checkboxes { margin-top: 10px; }
@@ -332,3 +430,17 @@ div#search-checkboxes { margin-top: 10px; }
 .has-empty-error .empty-err-msg { display: inline-block; }
 .empty-err-msg { margin-left: 120px; margin-top: 0px; margin-bottom: 5px; color: red; display: none; }
 
+div#form { 
+    padding-top: 10px;
+    padding-bottom: 40px;
+    padding-left: 20px;
+    padding-right: 20px;
+    width:500px;
+    flex-grow: 0;
+    flex-shrink: 0;
+    min-height: 500px;
+}
+
+
+div#d-next, div#d-select { margin: 10px; }
+div#d-select { opacity: 40%; }

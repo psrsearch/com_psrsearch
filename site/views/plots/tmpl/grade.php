@@ -170,11 +170,8 @@ $this->css();
 
 <script>
 
-//data = <?php echo $this->data; ?>
+data = <?php echo $this->data; ?>
 
-//update_page(data);
+update_page(data);
 
-// $data = Models\Plot::getPlotData(1292911, true);
-
-fetch_plotdata(1292911);
 </script>

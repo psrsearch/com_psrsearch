@@ -13,8 +13,10 @@ include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 
 class Faq extends SiteController
 {
-        public function displayTask()
+        public function faqTask()
         {
-		$this->view->display();
+		$this->view
+                        ->setLayout('faq')
+			->display();
         }
 }

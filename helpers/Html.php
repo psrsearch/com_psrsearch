@@ -27,7 +27,7 @@ class Html
 			$slug = "$member_type/$member_type_id";
 		}
 
-		echo "	<nav id='activity'>
+		echo "	<nav class='activity'>
 			<div$summary><a href='/psrsearch/activity/summary/$slug'>Summary</a></div>
 			<div$plots><a href='/psrsearch/activity/plots/$slug'>Plots</a></div>
 			<div$bestplots><a href='/psrsearch/activity/bestplots/$slug'>Best Plots</a></div>
@@ -54,7 +54,7 @@ class Html
 			$teams_menu = "<div$teams><a href='/psrsearch/teams/manage'>My Teams</a></div>";
 		}
 
-		echo "	<nav id='psr'>
+		echo "	<nav class='psr'>
 		<div$dashboard><a href='/psrsearch/dashboard'>Dashboard</a></div>
 		<div$plots><a href='/psrsearch/plots'>Plots</a></div>
 		<div$activity><a href='/psrsearch/activity'>Activity</a></div>
@@ -64,26 +64,34 @@ class Html
 	</nav>";
 	}
 
-	static function team_navbar($active, $team)
+	static function team_navbar($menu, $active, $team_id)
 	{
-		$overview = ($active == 'overview') ? " id='nav-active'" : '';
-		$summary = ($active == 'summary') ? " id='nav-active'" : '';
+		if ($menu == 'none')
+		{
+			return;
+		}
 
-		echo "		<nav id='teams'>
-			<div$overview><a href='/psrsearch/teams/$team/view'>Overview</a></div>
-			<div$summary><a href='/psrsearch/teams/summary'>Teams Summary</a></div>
-		</nav>";
-	}
+		if ($menu == 'student')
+		{
+			$overview = ($active == 'overview') ? " id='nav-active'" : '';
+			$summary = ($active == 'summary') ? " id='nav-active'" : '';
 
-	static function teams_navbar($active, $team)
-	{
-		$menu1  = ($active == 'menu1') ? " id='nav-active'" : '';
-		$leaderboard = ($active == 'leaderboard') ? " id='nav-active'" : '';
+			echo "		<nav class='teams'>
+				<div$overview><a href='/psrsearch/teams'>Overview</a></div>
+				<div$summary><a href='/psrsearch/teams/summary'>Teams Summary</a></div>
+			</nav>";
+		}
 
-		echo "		<nav id='teams'>
-			<div$menu1><a href='/psrsearch/teams'>$menu1</a></div>
-			<div$leaderboard><a href='/psrsearch/teams/summary'>Teams Summary</a></div>
-		</nav>";
+		if ($menu === 'teacher')
+		{
+			$view  = ($active == 'overview') ? " id='nav-active'" : '';
+			$manage = ($active == 'manage') ? " id='nav-active'" : '';
+
+			echo "		<nav class='teams'>
+				<div$view><a href='/psrsearch/teams/$team_id'>Overview</a></div>
+				<div$manage><a href='/psrsearch/teams/$team_id/manage'>Manage</a></div>
+			</nav>";
+		}
 	}
 
 }

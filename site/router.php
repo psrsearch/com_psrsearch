@@ -235,32 +235,40 @@ class Router extends Base
 			/*
 			   /teams
 			   /teams/summary
-			   /teams/:teamid/task
+			   /teams/:team_id (task = view)
+			   /teams/:team_id/manage
 			*/
 
 			$vars['controller'] = $segments[0];
 
 			if ($nsegments == 1)
 			{
-				$vars['task'] = 'display';
+				$vars['task'] = 'view';
 			}
 			else if (isset($segments[1])) 
 			{
 				if ($segments[1] == 'summary')
 				{
-					$vars['task'] = $segments[1];
+					$vars['task'] = 'summary';
 				}
 				else
 				{
-					$vars['id'] = $segments[1];
+					$vars['team_id'] = $segments[1];
 			
 					if (isset($segments[2])) 
 					{
-						$vars['task'] = $segments[2];
+						if (in_array($segments[2], array('manage')))
+						{
+							$vars['task'] = $segments[2];
+						}
+						else
+						{
+							App::abort(404, "Not Found");
+						}
 					}
 					else
 					{
-						$vars['task'] = 'overview';
+						$vars['task'] = 'view';
 					}
 				}
 			}
@@ -305,6 +313,24 @@ class Router extends Base
 			if ($nsegments >= 2)
 			{
 				$vars['task'] = 'results';
+			}
+		}
+		else if (isset($segments[0]) && $segments[0] == 'faq')
+		{
+			$vars['controller'] = 'faq';
+
+			if ($nsegments >= 1)
+			{
+				$vars['task'] = 'faq';
+			}
+		}
+		else if (isset($segments[0]) && $segments[0] == 'register')
+		{
+			$vars['controller'] = 'register';
+
+			if ($nsegments >= 1)
+			{
+				$vars['task'] = 'registration';
 			}
 		}
 		else

@@ -3,161 +3,62 @@
 use \Components\Psrsearch\Helpers;
 
 $this->css();
-
 ?>
 
-<style>
+<?php Helpers\Html::psrsearch_navbar('activity'); ?>
 
-.psr-page {
-    background-color: #f3f4f8;
-    display: flex;
-    flex-direction: column;
-}
+<article>
 
-.psr-header {
-    display: flex;
-    flex-direction: column;
-    background-color: white;
-    padding-top: 20px;
-    padding-left: 50px;
-    padding-right: 50px;
-    padding-bottom: 20px;
-}
+        <h1 class="light">Activity (<?= $this->first_name ?> <?= $this->last_name ?>)</h1>
 
-.psr-info {
-   width: 50%;
-}
+        <?php Helpers\Html::activity_navbar('bestplots', $this->member_type, $this->member_type_id) ?>
 
-.psr-info b {
-   font-size: 200%;
-}
+        <section class="flex light column last">
+                <div class="row space-between">
+                        <h2>Best Plots</h2>
+                </div>
 
-.psr-section {
-    display: flex;
-    flex-direction: column;
-    background-color: white;
-    margin-top:25px;
-    margin-left:100px;
-    margin-right:100px;
-}
+		<div class="divider"></div>
 
-.psr-divider {
-    border-width: 2px;
-    border-top-style: solid;
-    border-color: #f3f4f8;
-}
-
-.title-container {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-}
-
-.d-title {
-    padding-top: 1%;
-    padding-bottom: 1%;
-    padding-left: 1%;
-    padding-right: 1%;
-    font-size: 0.7rem;
-    font-weight: bold;
-    font-family: 'Montserrat', sans-serif;
-}
-
-.d-title#date {
-    font-weight: normal;
-}
-
-.l-main {
-    display: flex;
-    flex-direction: column;
-    padding-left: 1%;
-    padding-right: 1%;
-}
-
-.l-row, .l-header {
-    display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    padding-top: 5px;
-    padding-bottom: 5px;
-    font-size: 0.65em;
-    color: black;
-}
-
-.l-data {
-    width: 25%;
-}
-
-
-.l-header {
-    font-size: 0.65em;
-    font-weight: bold;
-    padding-top: 1%;
-    padding-bottom: 1%;
-}
-
-.psr-section#latest {
-    margin-bottom: 10%;
-}
-
-</style>
-
-<section class="psr-page">
-
-	<?php Helpers\Html::psrsearch_navbar('activity') ?>
-
-	<?php Helpers\Html::activity_navbar('bestplots', $this->member_type, $this->member_type_id) ?>
-
-	<div class="psr-section" id="latest">
-
-        	<div class="title-container">
-                	<div class="d-title">Best Plots</div>
-	        </div>
-
-		<div class="psr-divider"></div>
-
-		<div class="l-main">
-			<div class="l-header">
-				<div class="l-data"><b>ID</b></div>
-        	        	<div class="l-data"><b>Reviewed</b></div>
-  	        	      	<div class="l-data"><b>RA</b></div>
-        	        	<div class="l-data"><b>DEC</b></div>
-                		<div class="l-data"><b>MJD</b></div>
-	                	<div class="l-data"><b>Period (ms)</b></div>
-        	        	<div class="l-data"><b>DM (pc cm3)</b></div>
-        	        	<div class="l-data"><b>X2</b></div>
-        	        	<div class="l-data"><b>Profile</b></div>
-        	        	<div class="l-data"><b>Subints</b></div>
-        	        	<div class="l-data"><b>Subbands</b></div>
-        	        	<div class="l-data"><b>DMcurve</b></div>
-        	        	<div class="l-data"><b>RFI</b></div>
-        	        	<div class="l-data"><b>Known</b></div>
-        	        	<div class="l-data"><b>Comment</b></div>
-			</div>
-
+		<table>
+			<tr>
+				<th class="l-cell" scope="col" >ID</th>
+				<th class="m-cell" scope="col" >Graded</th>
+				<th class="m-cell" scope="col" >RA</th>
+				<th class="m-cell" scope="col" >DEC</th>
+				<th class="m-cell" scope="col" >MJD</th>
+				<th class="m-cell" scope="col" >Period (ms)</th>
+				<th class="m-cell" scope="col" >DM (pc cm3)</th>
+				<th class="m-cell" scope="col" >X2</th>
+				<th class="m-cell" scope="col" >Profile</th>
+				<th class="m-cell" scope="col" >Subints</th>
+				<th class="m-cell" scope="col" >Subbands</th>
+				<th class="m-cell" scope="col" >DMcurve</th>
+				<th class="m-cell" scope="col" >RFI</th>
+				<th class="m-cell" scope="col" >Known</th>
+				<th class="r-cell" scope="col" >Comment</th>
+			</tr>
 			<?php $i = 0; foreach($this->plotdata as $item): $i = $i + 1; ?>
 
-			<div class="psr-divider"></div>
-			<div class="l-row">
-				<div class="l-data"><?= $i ?></div>
-				<div class="l-data"><?= $item[1] ?></div>
-                                <div class="l-data"><?= $item[2] ?>h<?= $item[3] ?>m<?= $item[4] ?>s</div>
-                                <div class="l-data"><?= $item[5] ?>h<?= $item[6] ?>m<?= $item[7] ?>s</div>
-				<div class="l-data"><?= $item[8] ?></div>
-				<div class="l-data"><?= $item[9] ?></div>
-				<div class="l-data"><?= $item[10] ?></div>
-				<div class="l-data"><?= $item[11] ?></div>
-				<div class="l-data"><?= $item[12] ?></div>
-				<div class="l-data"><?= $item[13] ?></div>
-				<div class="l-data"><?= $item[14] ?></div>
-				<div class="l-data"><?= $item[15] ?></div>
-				<div class="l-data"><?= $item[16] ?></div>
-				<div class="l-data"><?= $item[17] ?></div>
-				<div class="l-data"><?= $item[18] ?></div>
-			</div>
+			<tr>
+				<td><?= $i ?></td>
+				<td><?= $item[1] ?></td>
+                                <td><?= $item[2] ?>h<?= $item[3] ?>m<?= $item[4] ?>s</td>
+                                <td><?= $item[5] ?>h<?= $item[6] ?>m<?= $item[7] ?>s</td>
+				<td><?= $item[8] ?></td>
+				<td><?= $item[9] ?></td>
+				<td><?= $item[10] ?></td>
+				<td><?= $item[11] ?></td>
+				<td><?= $item[12] ?></td>
+				<td><?= $item[13] ?></td>
+				<td><?= $item[14] ?></td>
+				<td><?= $item[15] ?></td>
+				<td><?= $item[16] ?></td>
+				<td><?= $item[17] ?></td>
+				<td class="l-cell"><?= $item[18] ?></td>
+			</tr>
 			<?php endforeach ?>
-        	</div>
-	</div>
-
-</section>
+		</table>
+	</section>
+</article>
 

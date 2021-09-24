@@ -32,13 +32,22 @@ class Teams extends SiteController
 		$this->team_name = Models\Teams::team_name($this->team_id);
         }
 
-        public function overviewTask()
+        public function viewTask()
         {
-                $num_plots_reviewed = Models\ViewedPlots::team_viewed_plots_total($this->team_id);
-                $num_known = Models\ViewedPlots::team_viewed_plots_known($this->team_id);
-                $num_rfi = Models\ViewedPlots::team_viewed_plots_rfi($this->team_id);
+		$team_id = Request::getCmd('team_id', $this->team_id);
+  
+		$team_name = Models\Teams::team_name($team_id);
 
-		$team_members = Models\Teams::members($this->team_id);
+		if (empty($team_name))
+		{
+			App::abort(404);
+		}
+
+                $num_plots_reviewed = Models\ViewedPlots::team_viewed_plots_total($team_id);
+                $num_known = Models\ViewedPlots::team_viewed_plots_known($team_id);
+                $num_rfi = Models\ViewedPlots::team_viewed_plots_rfi($team_id);
+
+		$team_members = Models\Teams::members($team_id);
 
 		foreach($team_members as $item)
 		{
@@ -55,45 +64,28 @@ class Teams extends SiteController
 		if ($this->student_id)
 		{
 
+			if ($this->team_id == $team_id)
+			{
+				$this->view->set('menu', 'student');
+			}
+			else
+			{
+				$this->view->set('menu', False);
+			}
+
 			$this->view
-				->set('team_name', $this->team_name)
-				->set('team_id', $this->team_id)
+				->set('last_activity_date', 'unknown')
+				->set('team_name', $team_name)
+				->set('team_id', $team_id)
 				->set('team_summary', $data)
 				->set('num_plots_reviewed', $num_plots_reviewed)
 				->set('num_known', $num_known)
-				->set('num_rfi', $num_rfi)
-				->set('menu', 'teams')
-				->setLayout('overview')
-                        	->display();
-		}
-		/*
-		if (AM STUDENT)
-		{
-			$this->view
-				->set('title', $team_name)
-				->set('menu', 'teams')
-		}
-		if (AM TEACHER)
-		{
-			$this->view
-				->set('title', 'Teams');
-				->set('menu', 'teams');
+				->set('num_rfi', $num_rfi);
 		}
 
-		if (display team)
-		{
-			$this->view
-				->set('title', 'Teams');
-				->set('menu', 'team'); 
-		}
-
-		*/
-		else
-		{
-			$this->view
-                        	->setLayout('display')
-                        	->display();
-		}
+		$this->view
+                       	->setLayout('view')
+                       	->display();
         }
 
         public function summaryTask()
@@ -127,7 +119,12 @@ class Teams extends SiteController
 			$teamdata[] = $item;
 		}
 
-               $this->view
+		if ($this->student_id)
+		{
+			$this->view->set('menu', 'student');
+		}
+		
+		$this->view
 			->set('week_name', $week_name)
 			->set('month_name', $month_name)
 			->set('teamdata', $teamdata)
@@ -135,16 +132,26 @@ class Teams extends SiteController
                         ->display();
         }
 
-	public function displayTask()
-	{
-               $this->view
-                        ->setLayout('overview')
-                        ->display();
-	}
-
 	public function manageTask()
 	{
-               $this->view
+		$team_id = Request::getInt('team_id');
+
+		if (!$team_id)
+		{
+			App::abort(404, "Not Found");
+		}
+
+		$team_name = Models\Teams::team_name($team_id);
+
+		if (!$team_name)
+		{
+			App::abort(404, "Not Found");
+		}
+
+		$this->view
+			->set('team_name', $team_name)
+			->set('team_id', $team_id)
+			->set('menu', 'teacher')
                         ->setLayout('manage')
                         ->display();
 	}

@@ -9,7 +9,7 @@ $this->css();
 
 <article>
 
-        <h1 class="light">Activity (<?= $this->member_type ?>)</h1>
+        <h1 class="light">Activity (<?= $this->first_name?> <?= $this->last_name ?>)</h1>
 
         <?php Helpers\Html::activity_navbar('plots', $this->member_type, $this->member_type_id) ?>
 
@@ -23,12 +23,12 @@ $this->css();
 
 		<table>
 			<tr>
-				<th scope="col">Completed Plot Reviews</th>
-                                <th scope="col">Pending Plot Reviews</th>
+				<th class="l-cell summary-hdr" scope="col" align="center">Completed Plot Reviews</th>
+                                <th class="r-cell summary-hdr" scope="col" align="center">Pending Plot Reviews</th>
                         </tr>
                         <tr>
-                                <td class="summary-data"><?= $this->num_plots_reviewed ?></td>
-                                <td class="summary-data"><?= $this->num_plots_pending ?></td>
+                                <td class="l-cell summary-data" align="center"><?= $this->num_plots_reviewed ?></td>
+                                <td class="r-cell summary-data" align="center"><?= $this->num_plots_pending ?></td>
                         </tr>
                 </table>
         </section>
@@ -43,7 +43,7 @@ $this->css();
 		<table>
 			<tr>
 				<th scope="col">ID</th>
-				<th scope="col">Reviewed</th>
+				<th scope="col">Graded</th>
 				<th scope="col">MJD</th>
 				<th scope="col">RA</th>
 				<th scope="col">DEC</th>

@@ -11,7 +11,7 @@ $this->css();
 
         <h1 class="light">Team Summary (Leaderboard)</h1>
 
-        <?php Helpers\Html::team_navbar('summary','') ?>
+        <?php Helpers\Html::team_navbar($this->menu, 'summary', False) ?>
 
 	<section class="flex light column">
 		<div class="row space-between">
@@ -40,8 +40,10 @@ $this->css();
 	</section>
 
 	<section class="flex light column last">
-		<div>This data is currently too slow to generate on the fly. (15+ seconds)</div>
-		<div>Will implement rollup tables and asynchronous updates.</div>
+		<div class="row">
+			<p>This data is currently too slow to generate on the fly. (15+ seconds)<br>
+			Will implement rollup tables and asynchronous updates.</p>
+		</div>
 	</section>
 
 </article>

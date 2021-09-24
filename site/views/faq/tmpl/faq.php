@@ -20,7 +20,7 @@ $this->css();
 
         	<div class="row space-around">
                 	<div class="column">
-				<strong>Teachers</strong>
+				<h3>Teachers</h3>
 				<ol>
 					<li><a href="#tea1">How do I register on the database?</a></li>
 					<li><a href="#tea2">How do I add a team?</a></li>
@@ -30,7 +30,7 @@ $this->css();
 				</ol>
         	        </div>
                 	<div class="column">
-		        	<strong>Students</strong>
+		        	<h3>Students</h3>
 				<ol>
 					<li><a href="#stu1">How do I register on the database?</a></li>
 					<li><a href="#stu2">How do I take the tests? Can I change my answers?</a></li>

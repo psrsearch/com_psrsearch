@@ -31,11 +31,6 @@ class Activity extends SiteController
 		$this->student_id = Models\Students::student_id($this->member_id);
 	}
 
-        public function displayTask()
-        {
-		$this->view->display();
-        }
-
         public function summaryTask()
         {
 		$astronomer_id = Request::getInt('astronomer_id', 0);

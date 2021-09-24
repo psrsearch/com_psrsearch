@@ -11,7 +11,7 @@ use Hubzero\Component\SiteController;
 
 class Register extends SiteController
 {
-        public function displayTask()
+        public function registrationTask()
         {
 		$user = User::getInstance();
 

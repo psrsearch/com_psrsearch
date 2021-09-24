@@ -12,7 +12,9 @@ $this->js('search_view');
         <h1 class="light">Search</h1>
 
 	<section class="flex light column">
-		<h2>Search Plots</h2>
+                <div class="row space-between">
+			<h2>Search Plots</h2>
+		</div>
 
         	<div class="divider"></div>
 
@@ -31,7 +33,9 @@ $this->js('search_view');
 	</section>
 
 	<section class="flex light column last">
-		<h2>Composite Search</h2>
+                <div class="row space-between">
+			<h2>Composite Search</h2>
+		</div>
 
 		<div class="divider"></div>
 

@@ -101,5 +101,5 @@ $this->css();
 
 	</section>
 
-</section>
+</article>
 
