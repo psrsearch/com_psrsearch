@@ -18,6 +18,8 @@ if ($user->isGuest())
 	App::redirect($redirect, Lang::txt('COM_PSRSEARCH_LOGIN_TO_USE'), 'warning');
 }
 
+Request::setVar('tmpl','psrsearch');
+
 $controller = \Request::getCmd('controller', 'psrsearch');
 
 include_once __DIR__ . DS . 'controllers' . DS . $controller . '.php';
