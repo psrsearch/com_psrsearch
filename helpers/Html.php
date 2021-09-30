@@ -54,7 +54,7 @@ class Html
 		{
 			$teams_menu = "<div$teams><a href='/psrsearch/teams/manage'>My Teams</a></div>";
 		}
-
+		return;
 		echo "	<nav class='psr'>
 		<div$dashboard><a href='/psrsearch/dashboard'>Dashboard</a></div>
 		<div$profile><a href='/psrsearch/profile'>Profile</a></div>
