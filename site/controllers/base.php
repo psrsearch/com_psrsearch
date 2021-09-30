@@ -48,7 +48,7 @@ class Base extends SiteController
 		        App::redirect(Route::url('index.php?option=com_psrsearch&task=register&required=1'));
 		}
 
-		if ($this->redirect_notactivated && !$this->activated)
+		if ($this->redirect_notactivated && !$this->member_activated)
 		{
 		        App::redirect(Route::url('index.php?option=com_psrsearch&task=dashboard'));
 		}
@@ -56,6 +56,7 @@ class Base extends SiteController
 		if ($this->member_type == 'student')
 		{
                 	$this->student_id = Models\Students::student_id($this->member_id);
+			$this->team_id = Models\Teams::student_team_id($this->student_id);
 		}
 		else if ($this->member_type == 'teacher')
 		{

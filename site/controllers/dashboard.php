@@ -26,7 +26,7 @@ class Dashboard extends Base
 	{
 		$this->redirect_notactivated = false;
 
-		if (1)
+		if (0)
 		{
 			Request::setVar('task', 'notactivated');
 		}

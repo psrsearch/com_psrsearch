@@ -67,6 +67,8 @@ class Members
 		{
 			$result = 'none';
 		}
+
+		return $result;
 	}
 
 	static function member($member_id)

@@ -26,14 +26,13 @@ class Activity extends Base
         {
 		$member_id = Request::getCmd('member_id', $this->member_id);
 	        $member_type = Models\Members::member_type($member_id);
-
 		$member = Models\Members::member($member_id);
 
 		if ($member_type == 'student')
 		{
 			$student_id = Models\Students::student_id($member_id);
 			$num_plots_reviewed = Models\ViewedPlots::student_viewed_plots_total($student_id);
-			$num_known = Models\ViewedPlots::student_viewed_plots_known($student_id);
+			$num_known = Models\ViewedPlots::student_viewed_plots_known_count($student_id);
 			$num_rfi = Models\ViewedPlots::student_viewed_plots_rfi($student_id);
 		}
 		else if ($member_type == 'teacher')
@@ -210,7 +209,7 @@ class Activity extends Base
 			$student_id = Models\Students::student_id($member_id);
 			$num_plots_reviewed = Models\ViewedPlots::student_viewed_plots_total($student_id);
 			$num_plots_pending = Models\ViewedPlots::student_viewed_plots_pending($student_id);
-			$plotdata = Models\ViewedPlots::student_viewed_plots_known($student_id);
+			$plotdata = Models\ViewedPlots::student_knownpulsars_viewed_plots($student_id);
 		}
 		else if ($member_type == 'teacher')
 		{
@@ -224,14 +223,14 @@ class Activity extends Base
 			$mentor_id = Models\Teachers::mentor_id($member_id);
 			$num_plots_reviewed = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
 			$num_plots_pending = Models\ViewedPlots::mentor_viewed_plots_pending($mentor_id);
-			$plotdata = Models\ViewedPlots::mentor_viewed_plots_known($mentor_id);
+			$plotdata = Models\ViewedPlots::mentor_knownpulsars_viewed_plots($mentor_id);
 		}
 		else if ($member_type == 'astronomer')
 		{
 			$astronomer_id = Models\Teachers::astronomer_id($member_id);
 			$num_plots_reviewed = Models\ViewedPlots::astronomer_viewed_plots_total($astronomer_id);
 			$num_plots_pending = Models\ViewedPlots::astronomer_viewed_plots_pending($astronomer_id);
-			$plotdata = Models\ViewedPlots::astronomer_viewed_plots_known($student_id);
+			$plotdata = Models\ViewedPlots::astronomer_knownpulsars_viewed_plots($student_id);
 		}
 
 		$member = Models\Members::member($member_id);
@@ -264,7 +263,7 @@ class Activity extends Base
 			$student_id = Models\Students::student_id($member_id);
 			$num_plots_reviewed = Models\ViewedPlots::student_viewed_plots_total($student_id);
 			$num_plots_pending = Models\ViewedPlots::student_viewed_plots_pending($student_id);
-			$plotdata = Models\ViewedPlots::student_viewed_plots_known($student_id);
+			$plotdata = Models\ViewedPlots::student_rfi_viewed_plots($student_id);
 		}
 		else if ($member_type == 'teacher')
 		{

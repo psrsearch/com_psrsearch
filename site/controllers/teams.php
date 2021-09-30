@@ -24,11 +24,11 @@ class Teams extends Base
 	{
 		if ($this->member_type == 'teacher')
 		{
-			$this->myteamsTask();
+			return $this->myteamsTask();
 		}
 		else
 		{
-			$this->viewTask();
+			return $this->viewTask();
 		}
 	}
 
@@ -48,7 +48,6 @@ class Teams extends Base
         public function viewTask()
         {
 		$team_id = Request::getCmd('team_id', $this->team_id);
- 
 		$team_name = Models\Teams::team_name($team_id);
 
 		if (empty($team_name))
@@ -151,7 +150,7 @@ class Teams extends Base
 			->set('week_name', $week_name)
 			->set('month_name', $month_name)
 			->set('teamdata', $teamdata)
-                        ->setLayout('summary')
+                        ->setLayout('leaderboard')
                         ->display();
         }
 

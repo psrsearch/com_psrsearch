@@ -119,7 +119,7 @@ class Router extends Base
 
 			if ($nsegments == 1)
 			{
-				$vars['task'] = 'myteams';
+				$vars['task'] = 'teams';
 			}
 			else if ($nsegments == 2) 
 			{
