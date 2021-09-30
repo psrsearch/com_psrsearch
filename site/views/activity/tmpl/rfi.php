@@ -9,9 +9,11 @@ $this->css();
 
 <article>
 
-        <h1 class="light">Activity (<?= $this->first_name ?> <?= $this->last_name ?>)</h1>
+        <div class="flex row light nomargin">
+                <h1>Activity (<?= $this->first_name?> <?= $this->last_name ?>)<?php Helpers\Html::member_type_badge($this->member_type);?></h1>
+        </div>
 
-        <?php Helpers\Html::activity_navbar('rfi', $this->member_type, $this->member_type_id) ?>
+        <?php Helpers\Html::activity_navbar('rfi', $this->member_id) ?>
 
         <section class="flex light column last">
                 <div class="row space-between">

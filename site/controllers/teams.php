@@ -13,29 +13,42 @@ use \Components\Psrsearch\Helpers;
 
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teams.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'ViewedPlots.php';
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Users.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Students.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
+include_once 'base.php';
 
-
-class Teams extends SiteController
+class Teams extends Base
 {
-        public function __construct()
-        {
-                parent::__construct();
+	public function teamsTask()
+	{
+		if ($this->member_type == 'teacher')
+		{
+			$this->myteamsTask();
+		}
+		else
+		{
+			$this->viewTask();
+		}
+	}
 
-                $this->member_id = Models\Users::member_id(User::get('id'));
-                $this->user_type = Models\Members::member_type($this->member_id);
-                $this->student_id = Models\Students::student_id($this->member_id);
-		$this->team_id = Models\Teams::student_team_id($this->student_id);
-		$this->team_name = Models\Teams::team_name($this->team_id);
-        }
+	public function myteamsTask()
+	{
+		if ($this->member_type == 'teacher')
+                {
+                        $team_list = Models\Teams::teams_teacher_of($this->teacher_id);
+		}
+
+		$this->view
+			->set('teams', $team_list)
+			->setLayout('myteams')
+			->display();
+	}
 
         public function viewTask()
         {
 		$team_id = Request::getCmd('team_id', $this->team_id);
-  
+ 
 		$team_name = Models\Teams::team_name($team_id);
 
 		if (empty($team_name))
@@ -44,11 +57,12 @@ class Teams extends SiteController
 		}
 
                 $num_plots_reviewed = Models\ViewedPlots::team_viewed_plots_total($team_id);
-                $num_known = Models\ViewedPlots::team_viewed_plots_known($team_id);
+                $num_known = Models\ViewedPlots::team_viewed_plots_known_count($team_id);
                 $num_rfi = Models\ViewedPlots::team_viewed_plots_rfi($team_id);
 
 		$team_members = Models\Teams::members($team_id);
 
+		$data = array();
 		foreach($team_members as $item)
 		{
 			$summary = Models\ViewedPlots::student_viewed_plots_summary($item['student_id']);
@@ -61,9 +75,8 @@ class Teams extends SiteController
 				);
 		}
 
-		if ($this->student_id)
+		if ($this->member_type == 'student')
 		{
-
 			if ($this->team_id == $team_id)
 			{
 				$this->view->set('menu', 'student');
@@ -72,18 +85,28 @@ class Teams extends SiteController
 			{
 				$this->view->set('menu', False);
 			}
-
-			$this->view
-				->set('last_activity_date', 'unknown')
-				->set('team_name', $team_name)
-				->set('team_id', $team_id)
-				->set('team_summary', $data)
-				->set('num_plots_reviewed', $num_plots_reviewed)
-				->set('num_known', $num_known)
-				->set('num_rfi', $num_rfi);
+		}
+		else if ($this->member_type == 'teacher')
+		{
+			if ($this->team_id == $team_id)
+			{
+				$this->view->set('menu', 'teacher');
+			}
+			else
+			{
+				$this->view->set('menu', False);
+			}
 		}
 
 		$this->view
+			->set('member_type', $this->member_type)
+			->set('last_activity_date', 'unknown')
+			->set('team_name', $team_name)
+			->set('team_id', $team_id)
+			->set('team_summary', $data)
+			->set('num_plots_reviewed', $num_plots_reviewed)
+			->set('num_known', $num_known)
+			->set('num_rfi', $num_rfi)
                        	->setLayout('view')
                        	->display();
         }
@@ -134,7 +157,7 @@ class Teams extends SiteController
 
 	public function manageTask()
 	{
-		$team_id = Request::getInt('team_id');
+		$team_id = Request::getInt('team_id', $this->team_id);
 
 		if (!$team_id)
 		{
@@ -142,6 +165,7 @@ class Teams extends SiteController
 		}
 
 		$team_name = Models\Teams::team_name($team_id);
+		$team_members = Models\Teams::members($team_id);
 
 		if (!$team_name)
 		{
@@ -151,6 +175,7 @@ class Teams extends SiteController
 		$this->view
 			->set('team_name', $team_name)
 			->set('team_id', $team_id)
+			->set('team_members', $team_members)
 			->set('menu', 'teacher')
                         ->setLayout('manage')
                         ->display();

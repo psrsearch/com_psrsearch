@@ -17,111 +17,42 @@ include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teachers.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'ViewedPlots.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'EventLog.php';
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Users.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
+include_once 'base.php';
 
-class Activity extends SiteController
+class Activity extends Base 
 {
-	public function __construct()
-	{
-		parent::__construct();
-
-		$this->member_id = Models\Users::member_id(User::get('id'));
-		$this->user_type = Models\Members::member_type($this->member_id);
-		$this->student_id = Models\Students::student_id($this->member_id);
-	}
-
         public function summaryTask()
         {
-		$astronomer_id = Request::getInt('astronomer_id', 0);
-		$student_id = Request::getInt('student_id', 0);
-		$teacher_id = Request::getInt('teacher_id', 0);
-		$mentor_id = Request::getInt('mentor_id', 0);
-		$member_id = Request::getInt('member_id', 0);
-
-		if ($astronomer_id)
-		{
-			if ($teacher_id || $student_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Astronomers::member_id($astronomer_id);
-			$team_id = null;
-			$member_type = 'astronomer';
-			$member_type_id = $astronomer_id;
-		}
-		else if ($student_id)
-		{
-			if ($teacher_id || $astronomer_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Students::member_id($student_id);
-			$team_id = Models\Teams::student_team_id($student_id);
-			$member_type = 'student';
-			$member_type_id = $student_id;
-		}
-		else if ($teacher_id)
-		{
-			if ($student_id || $astronomer_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Teachers::member_id($teacher_id);
-			$team_id = null;
-			$member_type = 'teacher';
-			$member_type_id = $teacher_id;
-		}
-		else if ($mentor_id)
-		{
-			if ($student_id || $astronomer_id || $teacher_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Mentors::member_id($mentor_id);
-			$team_id = null;
-			$member_type = 'mentor';
-			$member_type_id = $mentor_id;
-		}
-		else if ($member_id)
-		{
-			if ($student_id || $astronomer_id || $teacher_id || $mentor_id)
-				App::abort(404, "Bad parameters");
-
-			$team_id = null;
-			$member_type = 'member';
-			$member_type_id = $member_id;
-		}
-		else
-		{
-			if ($this->student_id == 0)
-			{
-				App::abort(404);
-			}
-
-			$student_id = $this->student_id;
-			$team_id = 0;
-			$member_id = $this->member_id;
-		}
+		$member_id = Request::getCmd('member_id', $this->member_id);
+	        $member_type = Models\Members::member_type($member_id);
 
 		$member = Models\Members::member($member_id);
 
-		if ($student_id)
+		if ($member_type == 'student')
 		{
+			$student_id = Models\Students::student_id($member_id);
 			$num_plots_reviewed = Models\ViewedPlots::student_viewed_plots_total($student_id);
 			$num_known = Models\ViewedPlots::student_viewed_plots_known($student_id);
 			$num_rfi = Models\ViewedPlots::student_viewed_plots_rfi($student_id);
 		}
-		else if ($teacher_id)
+		else if ($member_type == 'teacher')
 		{
+			$teacher_id = Models\Teachers::teacher_id($member_id);
 			$num_plots_reviewed = Models\ViewedPlots::teacher_viewed_plots_total($teacher_id);
-			$num_known = Models\ViewedPlots::teacher_viewed_plots_known($teacher_id);
+			$num_known = Models\ViewedPlots::teacher_viewed_plots_known_count($teacher_id);
 			$num_rfi = Models\ViewedPlots::teacher_viewed_plots_rfi($teacher_id);
 		}
-		else if ($mentor_id)
+		else if ($member_type == 'mentor')
 		{
-			$num_plots_reviewed = Models\ViewedPlots::mentor_viewed_plots_total($teacher_id);
-			$num_known = Models\ViewedPlots::mentor_viewed_plots_known($teacher_id);
-			$num_rfi = Models\ViewedPlots::mentor_viewed_plots_rfi($teacher_id);
+			$mentor_id = Models\Mentors::mentor_id($member_id);
+			$num_plots_reviewed = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
+			$num_known = Models\ViewedPlots::mentor_viewed_plots_known($mentor_id);
+			$num_rfi = Models\ViewedPlots::mentor_viewed_plots_rfi($mentor_id);
 		}
-		else if ($astronomer_id)
+		else if ($member_type == 'astronomer')
 		{
+			$astronoment_id = Models\Astronomers::astronomer_id($member_id);
 			$num_plots_reviewed = Models\ViewedPlots::astronomer_viewed_plots_total($astronomer_id);
 			$num_known = Models\ViewedPlots::mentor_viewed_plots_known($astronomer_id);
 			$num_rfi = Models\ViewedPlots::mentor_viewed_plots_rfi($astronomer_id);
@@ -131,24 +62,20 @@ class Activity extends SiteController
 
 		$first_name = $member['firstname'];
 		$last_name = $member['lastname'];
-		$last_activity_date = $activitydata[0][0];
 
-		if (isset($member_type))
+		if ($activitydata == array())
 		{
-			$this->view
-				->set('member_type', $member_type)
-				->set('member_type_id', $member_type_id);
+			$last_activity_date = 'None';
 		}
 		else
 		{
-			$this->view
-				->set('member_type', null)
-				->set('member_type_id', null);
+			$last_activity_date = $activitydata[0][0];
 		}
 
 		$this->view
+			->set('member_id', $member_id)
+			->set('member_type', $member_type)
 			->set('last_activity_date', $last_activity_date)
-			->set('team_id', $team_id)
 			->set('first_name', $first_name)
 			->set('last_name', $last_name)
 			->set('num_plots_reviewed', $num_plots_reviewed)
@@ -161,93 +88,35 @@ class Activity extends SiteController
 
         public function plotsTask()
         {
-		$astronomer_id = Request::getInt('astronomer_id', 0);
-		$student_id = Request::getInt('student_id', 0);
-		$teacher_id = Request::getInt('teacher_id', 0);
-		$mentor_id = Request::getInt('mentor_id', 0);
-		$member_id = Request::getInt('member_id', 0);
+		$member_id = Request::getCmd('member_id', $this->member_id);
+	        $member_type = Models\Members::member_type($member_id);
 
-		if ($astronomer_id)
+		$member = Models\Members::member($member_id);
+
+		if ($member_type == 'student')
 		{
-			if ($teacher_id || $student_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Astronomers::member_id($astronomer_id);
-			$team_id = null;
-			$member_type = 'astronomer';
-			$member_type_id = $astronomer_id;
-		}
-		else if ($student_id)
-		{
-			if ($teacher_id || $astronomer_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Students::member_id($student_id);
-			$team_id = Models\Teams::student_team_id($student_id);
-			$member_type = 'student';
-			$member_type_id = $student_id;
-		}
-		else if ($teacher_id)
-		{
-			if ($student_id || $astronomer_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Teachers::member_id($teacher_id);
-			$team_id = null;
-			$member_type = 'teacher';
-			$member_type_id = $teacher_id;
-		}
-		else if ($mentor_id)
-		{
-			if ($student_id || $astronomer_id || $teacher_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Mentors::member_id($mentor_id);
-			$team_id = null;
-			$member_type = 'mentor';
-			$member_type_id = $mentor_id;
-		}
-		else if ($member_id)
-		{
-			if ($student_id || $astronomer_id || $teacher_id || $mentor_id)
-				App::abort(404, "Bad parameters");
-
-			$team_id = null;
-			$member_type = 'member';
-			$member_type_id = $member_id;
-		}
-		else
-		{
-			if ($this->student_id == 0)
-			{
-				App::abort(404);
-			}
-
-			$student_id = $this->student_id;
-			$team_id = 0;
-			$member_id = $this->member_id;
-		}
-
-		if ($student_id)
-		{
+			$student_id = Models\Students::student_id($member_id);
 			$num_plots_reviewed = Models\ViewedPlots::student_viewed_plots_total($student_id);
 			$num_plots_pending = Models\ViewedPlots::student_viewed_plots_pending($student_id);
 			$plotdata = Models\ViewedPlots::student_viewed_plots($student_id);
 		}
-		else if ($teacher_id)
+		else if ($member_type == 'teacher')
 		{
+			$teacher_id = Models\Teachers::teacher_id($member_id);
 			$num_plots_reviewed = Models\ViewedPlots::teacher_viewed_plots_total($teacher_id);
 			$num_plots_pending = Models\ViewedPlots::teacher_viewed_plots_pending($teacher_id);
-			$plotdata = Models\ViewedPlots::teacher_viewed_plots($student_id);
+			$plotdata = Models\ViewedPlots::teacher_viewed_plots($teacher_id);
 		}
-		else if ($mentor_id)
+		else if ($member_type == 'mentor')
 		{
-			$num_plots_reviewed = Models\ViewedPlots::mentor_viewed_plots_total($teacher_id);
-			$num_plots_pending = Models\ViewedPlots::mentor_viewed_plots_pending($teacher_id);
-			$plotdata = Models\ViewedPlots::mentor_viewed_plots($student_id);
+			$mentor_id = Models\Teachers::mentor_id($member_id);
+			$num_plots_reviewed = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
+			$num_plots_pending = Models\ViewedPlots::mentor_viewed_plots_pending($mentor_id);
+			$plotdata = Models\ViewedPlots::mentor_viewed_plots($mentor_id);
 		}
-		else if ($astronomer_id)
+		else if ($member_type == 'astronomer')
 		{
+			$astronomer_id = Models\Teachers::astronomer_id($member_id);
 			$num_plots_reviewed = Models\ViewedPlots::astronomer_viewed_plots_total($astronomer_id);
 			$num_plots_pending = Models\ViewedPlots::astronomer_viewed_plots_pending($astronomer_id);
 			$plotdata = Models\ViewedPlots::astronomer_viewed_plots($student_id);
@@ -260,22 +129,10 @@ class Activity extends SiteController
 
 		$last_activity_date = $plotdata[0][1];
 
-		if (isset($member_type))
-		{
-			$this->view
-				->set('member_type', $member_type)
-				->set('member_type_id', $member_type_id);
-		}
-		else
-		{
-			$this->view
-				->set('member_type', null)
-				->set('member_type_id', null);
-		}
-
 		$this->view
 			->set('last_activity_date', $last_activity_date)
-			->set('team_id', $team_id)
+			->set('member_type', $member_type)
+			->set('member_id', $member_id)
 			->set('first_name', $first_name)
 			->set('last_name', $last_name)
 			->set('num_plots_reviewed', $num_plots_reviewed)
@@ -287,114 +144,55 @@ class Activity extends SiteController
 
         public function bestplotsTask()
         {
-		$astronomer_id = Request::getInt('astronomer_id', 0);
-		$student_id = Request::getInt('student_id', 0);
-		$teacher_id = Request::getInt('teacher_id', 0);
-		$mentor_id = Request::getInt('mentor_id', 0);
-		$member_id = Request::getInt('member_id', 0);
+		$member_id = Request::getCmd('member_id', $this->member_id);
+	        $member_type = Models\Members::member_type($member_id);
 
-		if ($astronomer_id)
+		$member = Models\Members::member($member_id);
+
+		if ($member_type == 'student')
 		{
-			if ($teacher_id || $student_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Astronomers::member_id($astronomer_id);
-			$team_id = null;
-			$member_type = 'astronomer';
-			$member_type_id = $astronomer_id;
-		}
-		else if ($student_id)
-		{
-			if ($teacher_id || $astronomer_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Students::member_id($student_id);
-			$team_id = Models\Teams::student_team_id($student_id);
-			$member_type = 'student';
-			$member_type_id = $student_id;
-		}
-		else if ($teacher_id)
-		{
-			if ($student_id || $astronomer_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Teachers::member_id($teacher_id);
-			$team_id = null;
-			$member_type = 'teacher';
-			$member_type_id = $teacher_id;
-		}
-		else if ($mentor_id)
-		{
-			if ($student_id || $astronomer_id || $teacher_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Mentors::member_id($mentor_id);
-			$team_id = null;
-			$member_type = 'mentor';
-			$member_type_id = $mentor_id;
-		}
-		else if ($member_id)
-		{
-			if ($student_id || $astronomer_id || $teacher_id || $mentor_id)
-				App::abort(404, "Bad parameters");
-
-			$team_id = null;
-			$member_type = 'member';
-			$member_type_id = $member_id;
-		}
-		else
-		{
-			if ($this->student_id == 0)
-			{
-				App::abort(404);
-			}
-
-			$student_id = $this->student_id;
-			$team_id = 0;
-			$member_id = $this->member_id;
-		}
-
-		if ($student_id)
-		{
+			$student_id = Models\Students::student_id($member_id);
+			$num_plots_reviewed = Models\ViewedPlots::student_viewed_plots_total($student_id);
+			$num_plots_pending = Models\ViewedPlots::student_viewed_plots_pending($student_id);
 			$plotdata = Models\ViewedPlots::student_best_viewed_plots($student_id);
 		}
-		else if ($teacher_id)
+		else if ($member_type == 'teacher')
 		{
-			$plotdata = Models\ViewedPlots::teacher_viewed_plots($student_id);
+			$teacher_id = Models\Teachers::teacher_id($member_id);
+			$num_plots_reviewed = Models\ViewedPlots::teacher_viewed_plots_total($teacher_id);
+			$num_plots_pending = Models\ViewedPlots::teacher_viewed_plots_pending($teacher_id);
+			$plotdata = Models\ViewedPlots::teacher_best_viewed_plots($teacher_id);
 		}
-		else if ($mentor_id)
+		else if ($member_type == 'mentor')
 		{
-			$plotdata = Models\ViewedPlots::mentor_viewed_plots($student_id);
+			$mentor_id = Models\Teachers::mentor_id($member_id);
+			$num_plots_reviewed = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
+			$num_plots_pending = Models\ViewedPlots::mentor_viewed_plots_pending($mentor_id);
+			$plotdata = Models\ViewedPlots::mentor_best_viewed_plots($mentor_id);
 		}
-		else if ($astronomer_id)
+		else if ($member_type == 'astronomer')
 		{
-			$plotdata = Models\ViewedPlots::astronomer_viewed_plots($student_id);
+			$astronomer_id = Models\Teachers::astronomer_id($member_id);
+			$num_plots_reviewed = Models\ViewedPlots::astronomer_viewed_plots_total($astronomer_id);
+			$num_plots_pending = Models\ViewedPlots::astronomer_viewed_plots_pending($astronomer_id);
+			$plotdata = Models\ViewedPlots::astronomer_best_viewed_plots($student_id);
 		}
 
 		$member = Models\Members::member($member_id);
 
 		$first_name = $member['firstname'];
 		$last_name = $member['lastname'];
-		$last_activity_date = $plotdata[0][1];
 
-		if (isset($member_type))
-		{
-			$this->view
-				->set('member_type', $member_type)
-				->set('member_type_id', $member_type_id);
-		}
-		else
-		{
-			$this->view
-				->set('member_type', null)
-				->set('member_type_id', null);
-		}
+		$last_activity_date = $plotdata[0][1];
 
 		$this->view
 			->set('last_activity_date', $last_activity_date)
-			->set('team_id', $team_id)
+			->set('member_type', $member_type)
+			->set('member_id', $member_id)
 			->set('first_name', $first_name)
 			->set('last_name', $last_name)
+			->set('num_plots_reviewed', $num_plots_reviewed)
+			->set('num_plots_pending', $num_plots_pending)
 			->set('plotdata', $plotdata)
 			->setLayout('bestplots')
 			->display();
@@ -402,94 +200,38 @@ class Activity extends SiteController
 
         public function knownpulsarsTask()
         {
-		// /psrsearch/activity/bestplots/astronomer/:astronomer_id
-		// /psrsearch/activity/bestplots/student/:student_id
-		// /psrsearch/activity/bestplots/teacher/:teacher_id
-		// /psrsearch/activity/bestplots/mentor/:mentor_id
-		// /psrsearch/activity/bestplots/member/:member_id
+		$member_id = Request::getCmd('member_id', $this->member_id);
+	        $member_type = Models\Members::member_type($member_id);
 
-		$astronomer_id = Request::getInt('astronomer_id', 0);
-		$student_id = Request::getInt('student_id', 0);
-		$teacher_id = Request::getInt('teacher_id', 0);
-		$mentor_id = Request::getInt('mentor_id', 0);
-		$member_id = Request::getInt('member_id', 0);
+		$member = Models\Members::member($member_id);
 
-		if ($astronomer_id)
+		if ($member_type == 'student')
 		{
-			if ($teacher_id || $student_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Astronomers::member_id($astronomer_id);
-			$team_id = null;
-			$member_type = 'astronomer';
-			$member_type_id = $astronomer_id;
+			$student_id = Models\Students::student_id($member_id);
+			$num_plots_reviewed = Models\ViewedPlots::student_viewed_plots_total($student_id);
+			$num_plots_pending = Models\ViewedPlots::student_viewed_plots_pending($student_id);
+			$plotdata = Models\ViewedPlots::student_viewed_plots_known($student_id);
 		}
-		else if ($student_id)
+		else if ($member_type == 'teacher')
 		{
-			if ($teacher_id || $astronomer_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Students::member_id($student_id);
-			$team_id = Models\Teams::student_team_id($student_id);
-			$member_type = 'student';
-			$member_type_id = $student_id;
-		}
-		else if ($teacher_id)
-		{
-			if ($student_id || $astronomer_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Teachers::member_id($teacher_id);
-			$team_id = null;
-			$member_type = 'teacher';
-			$member_type_id = $teacher_id;
-		}
-		else if ($mentor_id)
-		{
-			if ($student_id || $astronomer_id || $teacher_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Mentors::member_id($mentor_id);
-			$team_id = null;
-			$member_type = 'mentor';
-			$member_type_id = $mentor_id;
-		}
-		else if ($member_id)
-		{
-			if ($student_id || $astronomer_id || $teacher_id || $mentor_id)
-				App::abort(404, "Bad parameters");
-
-			$team_id = null;
-			$member_type = 'member';
-			$member_type_id = $member_id;
-		}
-		else
-		{
-			if ($this->student_id == 0)
-			{
-				App::abort(404);
-			}
-
-			$student_id = $this->student_id;
-			$team_id = 0;
-			$member_id = $this->member_id;
-		}
-
-		if ($student_id)
-		{
-			$plotdata = Models\ViewedPlots::student_knownpulsars_viewed_plots($student_id);
-		}
-		else if ($teacher_id)
-		{
+			$teacher_id = Models\Teachers::teacher_id($member_id);
+			$num_plots_reviewed = Models\ViewedPlots::teacher_viewed_plots_total($teacher_id);
+			$num_plots_pending = Models\ViewedPlots::teacher_viewed_plots_pending($teacher_id);
 			$plotdata = Models\ViewedPlots::teacher_knownpulsars_viewed_plots($teacher_id);
 		}
-		else if ($mentor_id)
+		else if ($member_type == 'mentor')
 		{
-			$plotdata = Models\ViewedPlots::mentor_knownpulsars_viewed_plots($teacher_id);
+			$mentor_id = Models\Teachers::mentor_id($member_id);
+			$num_plots_reviewed = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
+			$num_plots_pending = Models\ViewedPlots::mentor_viewed_plots_pending($mentor_id);
+			$plotdata = Models\ViewedPlots::mentor_viewed_plots_known($mentor_id);
 		}
-		else if ($astronomer_id)
+		else if ($member_type == 'astronomer')
 		{
-			$plotdata = Models\ViewedPlots::astronomer_knownpulsars_viewed_plots($teacher_id);
+			$astronomer_id = Models\Teachers::astronomer_id($member_id);
+			$num_plots_reviewed = Models\ViewedPlots::astronomer_viewed_plots_total($astronomer_id);
+			$num_plots_pending = Models\ViewedPlots::astronomer_viewed_plots_pending($astronomer_id);
+			$plotdata = Models\ViewedPlots::astronomer_viewed_plots_known($student_id);
 		}
 
 		$member = Models\Members::member($member_id);
@@ -497,26 +239,14 @@ class Activity extends SiteController
 		$first_name = $member['firstname'];
 		$last_name = $member['lastname'];
 
-		$last_activity_date = isset($plotdata[0]) ?  $plotdata[0][1] : null;
-
-		if (isset($member_type))
-		{
-			$this->view
-				->set('member_type', $member_type)
-				->set('member_type_id', $member_type_id);
-		}
-		else
-		{
-			$this->view
-				->set('member_type', null)
-				->set('member_type_id', null);
-		}
-
 		$this->view
-			->set('last_activity_date', $last_activity_date)
-			->set('team_id', $team_id)
+			->set('last_activity_date', 'None')
+			->set('member_type', $member_type)
+			->set('member_id', $member_id)
 			->set('first_name', $first_name)
 			->set('last_name', $last_name)
+			->set('num_plots_reviewed', $num_plots_reviewed)
+			->set('num_plots_pending', $num_plots_pending)
 			->set('plotdata', $plotdata)
 			->setLayout('knownpulsars')
 			->display();
@@ -524,88 +254,38 @@ class Activity extends SiteController
 
         public function rfiTask()
         {
-		$astronomer_id = Request::getInt('astronomer_id', 0);
-		$student_id = Request::getInt('student_id', 0);
-		$teacher_id = Request::getInt('teacher_id', 0);
-		$mentor_id = Request::getInt('mentor_id', 0);
-		$member_id = Request::getInt('member_id', 0);
+		$member_id = Request::getCmd('member_id', $this->member_id);
+	        $member_type = Models\Members::member_type($member_id);
 
-		if ($astronomer_id)
+		$member = Models\Members::member($member_id);
+
+		if ($member_type == 'student')
 		{
-			if ($teacher_id || $student_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Astronomers::member_id($astronomer_id);
-			$team_id = null;
-			$member_type = 'astronomer';
-			$member_type_id = $astronomer_id;
+			$student_id = Models\Students::student_id($member_id);
+			$num_plots_reviewed = Models\ViewedPlots::student_viewed_plots_total($student_id);
+			$num_plots_pending = Models\ViewedPlots::student_viewed_plots_pending($student_id);
+			$plotdata = Models\ViewedPlots::student_viewed_plots_known($student_id);
 		}
-		else if ($student_id)
+		else if ($member_type == 'teacher')
 		{
-			if ($teacher_id || $astronomer_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Students::member_id($student_id);
-			$team_id = Models\Teams::student_team_id($student_id);
-			$member_type = 'student';
-			$member_type_id = $student_id;
-		}
-		else if ($teacher_id)
-		{
-			if ($student_id || $astronomer_id || $mentor_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Teachers::member_id($teacher_id);
-			$team_id = null;
-			$member_type = 'teacher';
-			$member_type_id = $teacher_id;
-		}
-		else if ($mentor_id)
-		{
-			if ($student_id || $astronomer_id || $teacher_id || $member_id)
-				App::abort(404, "Bad parameters");
-
-			$member_id = Models\Mentors::member_id($mentor_id);
-			$team_id = null;
-			$member_type = 'mentor';
-			$member_type_id = $mentor_id;
-		}
-		else if ($member_id)
-		{
-			if ($student_id || $astronomer_id || $teacher_id || $mentor_id)
-				App::abort(404, "Bad parameters");
-
-			$team_id = null;
-			$member_type = 'member';
-			$member_type_id = $member_id;
-		}
-		else
-		{
-			if ($this->student_id == 0)
-			{
-				App::abort(404);
-			}
-
-			$student_id = $this->student_id;
-			$team_id = 0;
-			$member_id = $this->member_id;
-		}
-
-		if ($student_id)
-		{
-			$plotdata = Models\ViewedPlots::student_rfi_viewed_plots($student_id);
-		}
-		else if ($teacher_id)
-		{
+			$teacher_id = Models\Teachers::teacher_id($member_id);
+			$num_plots_reviewed = Models\ViewedPlots::teacher_viewed_plots_total($teacher_id);
+			$num_plots_pending = Models\ViewedPlots::teacher_viewed_plots_pending($teacher_id);
 			$plotdata = Models\ViewedPlots::teacher_rfi_viewed_plots($teacher_id);
 		}
-		else if ($mentor_id)
+		else if ($member_type == 'mentor')
 		{
-			$plotdata = Models\ViewedPlots::mentor_rfi_viewed_plots($teacher_id);
+			$mentor_id = Models\Teachers::mentor_id($member_id);
+			$num_plots_reviewed = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
+			$num_plots_pending = Models\ViewedPlots::mentor_viewed_plots_pending($mentor_id);
+			$plotdata = Models\ViewedPlots::mentor_rfi_viewed_plots($mentor_id);
 		}
-		else if ($astronomer_id)
+		else if ($member_type == 'astronomer')
 		{
-			$plotdata = Models\ViewedPlots::astronomer_rfi_viewed_plots($teacher_id);
+			$astronomer_id = Models\Teachers::astronomer_id($member_id);
+			$num_plots_reviewed = Models\ViewedPlots::astronomer_viewed_plots_total($astronomer_id);
+			$num_plots_pending = Models\ViewedPlots::astronomer_viewed_plots_pending($astronomer_id);
+			$plotdata = Models\ViewedPlots::astronomer_rfi_viewed_plots($student_id);
 		}
 
 		$member = Models\Members::member($member_id);
@@ -613,29 +293,18 @@ class Activity extends SiteController
 		$first_name = $member['firstname'];
 		$last_name = $member['lastname'];
 
-		$last_activity_date = isset($plotdata[0]) ?  $plotdata[0][1] : null;
-
-		if (isset($member_type))
-		{
-			$this->view
-				->set('member_type', $member_type)
-				->set('member_type_id', $member_type_id);
-		}
-		else
-		{
-			$this->view
-				->set('member_type', null)
-				->set('member_type_id', null);
-		}
-
 		$this->view
-			->set('last_activity_date', $last_activity_date)
-			->set('team_id', $team_id)
+			->set('last_activity_date', 'None')
+			->set('member_type', $member_type)
+			->set('member_id', $member_id)
 			->set('first_name', $first_name)
 			->set('last_name', $last_name)
+			->set('num_plots_reviewed', $num_plots_reviewed)
+			->set('num_plots_pending', $num_plots_pending)
 			->set('plotdata', $plotdata)
 			->setLayout('rfi')
 			->display();
-		$this->view->display();
         }
+
 }
+

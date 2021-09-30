@@ -11,7 +11,7 @@ $this->css();
 
         <h1 class="light">Team (<?= $this->team_name ?>)</h1>
 
-	<?php Helpers\Html::team_navbar($this->menu, 'overview','') ?>
+	<?php Helpers\Html::team_navbar('overview',$this->member_type,$this->team_id) ?>
 
 	<section class="flex light column">
 		<div class="row space-between">

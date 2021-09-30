@@ -9,7 +9,7 @@ namespace Components\Psrsearch\Helpers;
 
 class Html
 {
-	static function activity_navbar($active, $member_type, $member_type_id)
+	static function activity_navbar($active, $member_id)
 	{
 		$summary = ($active == 'summary') ? " id ='nav-active'" : '';
 		$plots = ($active == 'plots') ? " id ='nav-active'" : '';
@@ -18,17 +18,17 @@ class Html
 		$rfi = ($active == 'rfi') ? " id ='nav-active'" : '';
 
 
-		if ($member_type == null)
+		if ($member_id == null)
 		{
 			$slug = '';
 		}
 		else
 		{
-			$slug = "$member_type/$member_type_id";
+			$slug = "$member_id";
 		}
 
 		echo "	<nav class='activity'>
-			<div$summary><a href='/psrsearch/activity/summary/$slug'>Summary</a></div>
+			<div$summary><a href='/psrsearch/activity/$slug'>Summary</a></div>
 			<div$plots><a href='/psrsearch/activity/plots/$slug'>Plots</a></div>
 			<div$bestplots><a href='/psrsearch/activity/bestplots/$slug'>Best Plots</a></div>
 			<div$known><a href='/psrsearch/activity/knownpulsars/$slug'>Known Pulsars</a></div>
@@ -44,6 +44,7 @@ class Html
 		$teams = ($active == 'teams') ? " id='nav-active'" : '';
 		$search = ($active == 'search') ? " id='nav-active'" : '';
 		$faq = ($active == 'faq') ? " id='nav-active'" : '';
+		$profile = ($active == 'profile') ? " id='nav-active'" : '';
 
 		if ($role == 'student')
 		{
@@ -56,22 +57,19 @@ class Html
 
 		echo "	<nav class='psr'>
 		<div$dashboard><a href='/psrsearch/dashboard'>Dashboard</a></div>
+		<div$profile><a href='/psrsearch/profile'>Profile</a></div>
 		<div$plots><a href='/psrsearch/plots'>Plots</a></div>
 		<div$activity><a href='/psrsearch/activity'>Activity</a></div>
-		$teams_menu
+		<div$teams><a href='/psrsearch/teams'>Teams</a></div>
 		<div$search><a href='/psrsearch/search'>Search</a></div>
 		<div$faq><a href='/psrsearch/faq'>FAQ</a></div>
+		
 	</nav>";
 	}
 
-	static function team_navbar($menu, $active, $team_id)
+	static function team_navbar($active, $role, $team_id)
 	{
-		if ($menu == 'none')
-		{
-			return;
-		}
-
-		if ($menu == 'student')
+		if ($role == 'student')
 		{
 			$overview = ($active == 'overview') ? " id='nav-active'" : '';
 			$summary = ($active == 'summary') ? " id='nav-active'" : '';
@@ -82,7 +80,7 @@ class Html
 			</nav>";
 		}
 
-		if ($menu === 'teacher')
+		if ($role === 'teacher')
 		{
 			$view  = ($active == 'overview') ? " id='nav-active'" : '';
 			$manage = ($active == 'manage') ? " id='nav-active'" : '';
@@ -94,4 +92,39 @@ class Html
 		}
 	}
 
+
+	static function member_type_badge($member_type)
+	{
+		if ($member_type == 'student')
+		{
+			$class = 'chip student';
+			$text = 'Student';
+		}
+		else if ($member_type == 'teacher')
+		{
+			$class = 'chip teacher';
+			$text = 'Teacher';
+		}
+		else if ($member_type == 'mentor')
+		{
+			$class = 'chip mentor';
+			$text = 'Mentor';
+		}
+		else if ($member_type == 'Astronomer')
+		{
+			$class = 'chip astronomer';
+			$text = 'Astronomer';
+		}
+		else if ($member_type == 'Admin')
+		{
+			$class = 'chip admin';
+			$text = 'Admin';
+		}
+		else
+		{
+			$class = 'chip unknown';
+			$text = 'Unknown';
+		}
+		echo "<span class='$class'>$text</span>";
+	}
 }

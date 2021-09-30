@@ -45,4 +45,61 @@ class Students
 
                 return $db->loadResult();
 	}
+
+	static function create($member_id, $school_id, $rank)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		if ($rank == "middleschool" || $rank == "middle school")
+		{
+			$rank = 5;
+		}
+		else if ($rank == "freshman")
+		{
+			$rank = 1;
+		}
+		else if ($rank == "sophomore")
+		{
+			$rank = 2;
+		}
+		else if ($rank == "junior")
+		{
+			$rank = 3;
+		}
+		else if ($rank == "senior")
+		{
+			$rank = 4;
+		}
+
+		if (!in_array($rank, array(1,2,3,4,5)))
+		{
+			return false;
+		}
+
+		if ($member_id < 1)
+		{
+			return false;
+		}
+
+		if ($school_id < 1)
+		{
+			return false;
+		}
+
+                $sql = "INSERT INTO psrsearch_students (student_id, rank, school_id, member_id, stu_status, sub_test1, sub_test2) VALUE (NULL, ?, ?, ?, 0, 0, 0)";
+
+                $db->prepare($sql)->bind( array($rank, $school_id, $member_id) );
+
+		$db->execute();
+
+ 		$id = $db->insertid();
+
+		if ($id < 1)
+		{
+			return false;
+		}
+		
+                return $id;
+	}
+
 }

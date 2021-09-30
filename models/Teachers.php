@@ -23,4 +23,46 @@ class Teachers
 
                 return $db->loadResult();
 	}
+
+	static function teacher_id($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+                $sql = "SELECT teacher_id FROM psrsearch_teachers WHERE member_id = ?";
+
+                $db->prepare($sql)->bind( array($member_id));
+
+                return $db->loadResult();
+	}
+
+	static function teacher($teacher_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+                $sql = "SELECT teacher_id, school_id, psrsearch_teachers.member_id, teacher_status, sub_test1, sub_test2, email FROM psrsearch_teachers, psrsearch_members WHERE psrsearch_teachers.member_id = psrsearch_members.member_id AND teacher_id = ?";
+
+                $db->prepare($sql)->bind( array($teacher_id) );
+
+                return $db->loadAssoc();
+	}
+
+        static function create($member_id, $school_id)
+        {
+                $db = Models\Database::getPsrsearchDBO();
+
+                $sql = "INSERT INTO psrsearch_teachers (teacher_id, school_id, member_id, teacher_status, sub_test1, sub_test2)  VALUE (NULL, ?, ?, 0, 0, 0)";
+
+                $db->prepare($sql)->bind( array($school_id, $member_id) );
+
+                $db->execute();
+
+                $id = $db->insertid();
+
+                if ($id < 1)
+                {
+                        return false;
+                }
+
+                return $id;
+        }
 }

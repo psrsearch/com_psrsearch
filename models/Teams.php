@@ -56,4 +56,79 @@ class Teams
 
                 return $db->loadAssocList();
 	}
+
+	static function teams_teacher_of($teacher_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+                $sql = "SELECT team_id, team_name FROM psrsearch_teams WHERE teacher_id = ? ORDER BY team_id";
+	
+                $db->prepare($sql)->bind( array($teacher_id));
+
+                $result = $db->loadAssocList();
+
+		for ($i = 0; $i < count($result); $i++)
+		{
+			$result[$i]['default'] = '0';
+		}
+
+		$result[0]['default'] = '1';
+
+		return $result;
+
+	}
+
+	static function teacher_default_team($teacher_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+                $sql = "SELECT team_id, team_name FROM psrsearch_teams WHERE teacher_id = ? ORDER BY team_id LIMIT 1";
+	
+                $db->prepare($sql)->bind( array($teacher_id));
+
+                $result = $db->loadAssocList();
+
+		return $result[0];
+	}
+
+	static function teacher_id($team_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT teacher_id FROM psrsearch_teams WHERE team_id = ?";
+
+                $db->prepare($sql)->bind( array($team_id) );
+
+                $result = $db->loadResult();
+
+		return $result;
+	}
+
+	static function school_teams($school_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT team_id, team_name FROM psrsearch_teams, psrsearch_schools, psrsearch_teachers WHERE psrsearch_schools.school_id=psrsearch_teachers.school_id AND psrsearch_schools.school_id = ? AND psrsearch_teachers.teacher_id=psrsearch_teams.teacher_id";
+
+                $db->prepare($sql)->bind( array($school_id));
+
+                $result = $db->loadAssocList();
+
+		return $result;
+	}
+
+	static function add_student($team_id, $student_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "INSERT INTO psrsearch_studentteams (studentteam_id, student_id, team_id, leader) VALUES (NULL, ?, ?, 0)";
+
+                $db->prepare($sql)->bind( array($student_id, $team_id));
+
+		$db->execute();
+
+		$id = $db->insertid();
+
+		return $id;
+	}
 }

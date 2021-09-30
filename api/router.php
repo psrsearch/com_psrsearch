@@ -71,8 +71,20 @@ class Router extends Base
 		$vars['task'] = 'methodNotAllowed';
 		$vars['controller'] = isset($segments[0]) ? $segments[0] : null;
 
-
-		if ($vars['controller'] == 'pss')
+		if ($vars['controller'] == 'teams')
+		{
+			$vars['task'] = isset($segments[1]) ? $segments[1] : null;
+			$vars['school_id'] = isset($segments[2]) ? $segments[2] : 0;
+		}
+		else if ($vars['controller'] == 'schools')
+		{
+			$vars['task'] = isset($segments[1]) ? $segments[1] : null;
+		}
+		else if ($vars['controller'] == 'hubs')
+		{
+			$vars['task'] = isset($segments[1]) ? $segments[1] : null;
+		}
+		else if ($vars['controller'] == 'pss')
 		{
 			$vars['task'] = isset($segments[1]) ? $segments[1] : null;
 		}

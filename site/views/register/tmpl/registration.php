@@ -9,28 +9,36 @@ $this->js('register.js');
 
         <h1 class="light">Pulsar Search Registration</h1>
 
+	<?php if ($this->required): ?>
+        <section class="flex row light" id="register">
+		<div class="flex row">
+		<p><strong>In order to use the Pulsar Search Application you must register to use the application 
+		to indicate what role you want to take and/or what school/team you are with.</strong></p>
+		</div>
+	</section>
+	<?php endif; ?>
         <section class="flex row light last" id="register">
-
+		
 		<div class="flex column" id="form">
         	        <strong><u><?php echo($this->firstName . " " . $this->lastName);?></u></strong>
                 	<strong><u><?php echo($this->email);?></u></strong>
 			<p>What role would you like to register for?</p>
 
 		        <nav class="register">
-				<div class="register-member" onClick="registerAs(event,'student')">
-					<input type="radio" name="type" id="student" checked>
+				<div class="register-member" onClick="registerAs()">
+					<input type="radio" name="type" value="student" id="student">
 					<label for="student">Student</label>
 				</div>
-				<div class="register-member" onClick="registerAs(event,'teacher')">
-					<input type="radio" name="type" id="teacher" checked>
+				<div class="register-member" onClick="registerAs()">
+					<input type="radio" name="type" value="teacher" id="teacher">
 					<label for="teacher">Teacher</label>
 				</div>
-				<div class="register-member" onClick="registerAs(event,'astronomer')">
-					<input type="radio" name="type" id="astronomer" checked>
+				<div class="register-member" onClick="registerAs()">
+					<input type="radio" name="type" value="astronomer" id="astronomer">
 					<label for="astronomer">Astronomer</label>
 				</div>
-				<div class="register-member" onClick="registerAs(event,'mentor')">
-					<input type="radio" name="type" id="mentor" checked>
+				<div class="register-member" onClick="registerAs()">
+					<input type="radio" name="type" value="mentor" id="mentor">
 					<label for="mentor">Mentor</label>
 				</div>
 			</nav>
@@ -41,94 +49,111 @@ $this->js('register.js');
 					<p>If you have been unable to secure a teacher sponsor and will be working independently please choose "Green Bank Observatry" as your school with "GBScience" as your team.</p>
 				</div>
 
-				<div class="flex column">
-					<div class="flex row">
-						<label for="school-select">School Name</label>
+				<form method="POST" id="student-form">
+					<div class="flex row nomargin">
+						<label for="school-select-student">School Name</label>
 
-						<select required name="school" id="school-select-student" oninput="student_input()">
-							<option value="" disabled selected>--Please choose an option--</option>
-							<option value="school1">School 1</option>
-							<option value="school2">School 2</option>
-							<option value="school3">School 3</option>
-							<option value="school4">School 4</option>
-							<option value="school5">School 5</option>
-							<option value="school6">School 6</option>
+						<select required name="sch_id" id="school-select-student" oninput="student_input(event)">
+							<option value="" selected>--Please choose an option--</option>
+						<?php foreach ($this->schools as $item): ?>
+							<option value="<?= $item['school_id'] ?>"><?= $item['schoolname'] ?></option>
+						<?php endforeach; ?>
 						</select>
 					</div>
 
-					<div class="flex row">
+					<div class="flex row nomargin">
 						<label for="school-rank">Rank</label>
 
-						<select required name="school-rank" id="school-rank" oninput="student_input()">
+						<select required disabled name="rank" id="school-rank" oninput="student_input(event)">
 							<option value="" disabled selected>--Please choose an option--</option>
-							<option value="middleschool">middle school</option>
-							<option value="freshman">freshman</option>
-							<option value="sophomore">sophomore</option>
-							<option value="junior">junior</option>
-							<option value="senior">senior</option>
+							<option value="5">middle school</option>
+							<option value="1">freshman</option>
+							<option value="2">sophomore</option>
+							<option value="3">junior</option>
+							<option value="4">senior</option>
 						</select>
 					</div>
 
-					<div class="flex row">
+					<div class="flex row nomargin">
 						<label for="school-team">Team</label>
 
-						<select required name="school-team" id="school-team" oninput="student_input()">
+						<select required disabled name="team_id" id="school-team" oninput="student_input(event)">
 							<option value="" disabled selected>--Please choose an option--</option>
-							<option value="team1">Team 1</option>
-							<option value="team2">Team 2</option>
-							<option value="team3">Team 3</option>
-							<option value="team4">Team 4</option>
-							<option value="team5">Team 5</option>
 						</select>
 					</div>
 
-				</div>
 
-				<div class="column">
-					<label for="datepicker">Your Birthday (mm/dd/yyyy)</label>
-		        	        <input required type="text" size="40" id="datepicker" oninput="student_input()">
-				</div>
+					<div class="column nomargin">
+						<label id="birthday" for="datepicker">Your Birthday (mm/dd/yyyy)</label>
+			        	        <input required type="text" name="birthdate" size="40" id="datepicker" oninput="student_input(event)">
+					</div>
 
-				<div class="button" id="submit-student" hidden>Register as a Student</div>
+					<button id="submit-student" name="member_type" value="student" hidden>Register as a Student</button>
+				</form>
 		        </div>
 
 		        <div id="register-teacher" hidden>
-				<label for="school-select">School Name</label>
+				<form method="POST" id="teacher-form">
+					<label for="school-select">School Name</label>
 
-				<select required name="school" id="school-select" onClick="selectschool(event)">
-					<option value="" disabled selected>--Please choose an option--</option>
-					<option value="other">-OTHER-</option>
-					<option value="school1">School 1</option>
-					<option value="school2">School 2</option>
-					<option value="school3">School 3</option>
-					<option value="school4">School 4</option>
-					<option value="school5">School 5</option>
-					<option value="school6">School 6</option>
-				</select>
+					<select required name="school" id="school-select" onClick="selectschool(event)">
+						<option value="" disabled selected>--Please choose an option--</option>
+						<option value="other">-OTHER-</option>
+						<?php foreach ($this->schools as $item): ?>
+						<option value="<?= $item['school_id'] ?>"><?= $item['schoolname'] ?></option>
+						<?php endforeach; ?>
+					</select>
 
+			                <p>Can't find your school in the list? Add a <a href="#schoolinfo" onClick="return newschool(event)">new</a> school</p>
 
-		                <p>Can't find your school in the list? Add a <a href="#schoolinfo" onClick="return newschool(event)">new</a> school</p>
+					<div id="schoolinfo" hidden>
+						<label for="school-name">Your school name</label>
+				                <textarea id="school-name" rows="1" cols="40" oninput="newschool_input()" ></textarea>
+        				        <label for="school-address">Your School Address</label>
+                				<textarea id="school-address" rows="4" cols="40" oninput="newschool_input()"></textarea>
+					</div>
 
-				<div id="schoolinfo" hidden>
-					<label for="school-name">Your school name</label>
-			                <textarea required id="school-name" rows="1" cols="40" oninput="newschool_input()" ></textarea>
-        			        <label for="school-address">Your School Address</label>
-                			<textarea required id="school-address" rows="4" cols="40" oninput="newschool_input()"></textarea>
-				</div>
-
-				<div class="button" id="submit-teacher" hidden>Register as a Teacher</div>
+					<button id="submit-teacher" name="member_type" value="teacher" hidden>Register as a Teacher</button>
+				</form>
 		        </div>
 
         		<div id="register-astronomer" hidden>
-				<div class="button" id="submit-astronomer">Register as an Astronomer</div>
+				<form method="POST" id="astronomer-form">
+					<button id="submit-astronomer" name="member_type" value="astronomer">Register as an Astronomer</button>
+				</form>
 	       		</div>
 
 		        <div id="register-mentor" hidden>
-				<div class="button" id="submit-mentor">Registeras as a Mentor</div>
+				<form method="POST" id="mentor-form">
+					<div class="flex column nomargin">
+						<label for="hub-select-mentor">Hub Name</label>
+
+						<select required name="hub" id="hub-select-mentor" oninput="hubselected()">
+							<option value="" selected>--Please choose one--</option>
+							<?php foreach ($this->hubs as $item): ?>
+							<option value="<?= $item['hub_id'] ?>"><?= $item['hubname'] ?></option>
+							<?php endforeach; ?>
+						</select>
+						<button id="submit-mentor" name="member_type" value="mentor" hidden>Register as a Mentor</button>
+					</div>
+				</form>
 	   	     </div>
 		</div>
 
-		<div class="pulsarbg"></div>
+		<div class="pulsarbg" id="help-none"></div>
+		<div id="help-student" hidden>
+			<div class="flex column">
+			<p>Thank you for your interest in the Pulsar Search Collaboratory! Please complete this short application to participate in a 6 session online workshop to get you ready to analyze pulsar data. The course will consist of a weekly live webchat, followed by a "homework assignment" you can complete each week. Expect to spend two hours/week including the webchat. At the end of the workshop you will have two test sets of data to analyze. Once you master those tests, you will be a full member of the PSC, and gain access to raw data to analyze.</p>
+			<p>If you have any questions about the application process, please contact Sue Ann at sheather@nrao.edu, NRAO, PO Box 2, Green Bank, WV 24944, phone 304-456-2209</p>
+			<p>Thanks!</p>
+			<p>Harsha Blumer - West Virginia University</p>
+			<p>Sue Ann Heatherly - NRAO-Green Bank</p>
+			<p>Maura McLaughlin - West Virginia University</p>
+			</div>
+		</div>
+		<div class="pulsarbg" id="help-teacher" hidden></div>
+		<div class="pulsarbg" id="help-mentor" hidden></div>
+		<div class="pulsarbg" id="help-astronomer" hidden></div>
 	</section>
 
 </article>

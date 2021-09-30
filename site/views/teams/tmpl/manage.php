@@ -44,13 +44,13 @@ $this->css();
                                 <th>Actions</th>
                         </tr>
 
-                <?php foreach(array() as $item): ?>
+                <?php foreach($this->team_members as $item): ?>
 
                         <tr>
-                                <td><?= $item[0] ?></td>
-                                <td><?= $item[1] ?></td>
-                                <td><?= $item[2] ?></td>
-                                <td><?= $item[3] ?></td>
+                                <td><?= $item['firstname'] ?> <?= $item['lastname'] ?> </td>
+                                <td><?= $item['email'] ?></td>
+                                <td><?= $item['stu_status'] ?></td>
+                                <td> Deactivate</td>
                         </tr>
     
                 <?php endforeach ?>

@@ -8,19 +8,265 @@
 namespace Components\Psrsearch\Site\Controllers;
 
 use Hubzero\Component\SiteController;
+use \Components\Psrsearch\Models;
+
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teams.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Hubs.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Schools.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teachers.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Students.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Astronomers.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Mentors.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Usermap.php';
 
 class Register extends SiteController
 {
+	static $email_debug = "nkissebe@gmail.com";
+
+	static function rmail($to, $subject, $message, $additional_headers = [], $additional_params = "")
+	{
+		if (self::$email_debug != "")
+		{
+			$to = self::$email_debug;
+		}
+
+		// return mail($to, $subject, $message, $additional_headers, $additional_params);
+
+                $msg = new \Hubzero\Mail\Message();
+                $msg->setSubject($subject);
+                $msg->addFrom( App::get('config')->get('psrsearch_mailfrom'), 'Psrsearch Application');
+                $msg->addPart($message, 'text/plain');
+		$msg->setTo($to);
+		$msg->send();
+
+
+	}
+
+	function error_exit($msg, $layout)
+	{
+		$this->view
+			->set('message', $msg)
+			->setLayout($layout)
+			->display();
+	}	
+
         public function registrationTask()
         {
-		$user = User::getInstance();
 
-		$this->view->firstName = $user->get('givenName');
-		$this->view->lastName = $user->get('surname');
-		$this->view->email = $user->get('email');
-		$this->view->orcid = $user->get('orcid');
-		$this->view->username = $user->get('username');
+		if (Request::getMethod() == 'GET')
+		{
+			$required = Request::getCmd('required', 0);
 
-		$this->view->display();
+			$user = User::getInstance();
+
+
+			$hubs = Models\Hubs::all();
+			$schools = Models\Schools::all();
+
+			$this->view->set('hubs', $hubs);
+			$this->view->set('schools', $schools);
+			$this->view->required = $required;
+			$this->view->firstName = $user->get('givenName');
+			$this->view->lastName = $user->get('surname');
+			$this->view->email = $user->get('email');
+			$this->view->orcid = $user->get('orcid');
+			$this->view->username = $user->get('username');
+			$this->view->display();
+		}
+		else if (Request::getMethod() == 'POST')
+		{
+			$member_type = Request::getCmd('member_type', '');
+
+
+			$fname = User::get('givenName');
+			$lname = User::get('surname');
+			$email = User::get('email');
+			$username = User::get('username');
+
+			if ($member_type == 'student')
+			{
+				$school_id = Request::getInt('sch_id', 0);
+				$rank = Request::getCmd('rank', '');
+				$team_id = Request::getInt('team_id', 0);
+				$birthday = Request::getString('birthday', '');
+
+				$teacher_id = Models\Teams::teacher_id($team_id);
+
+				if (!$teacher_id)
+				{
+					return $this->error_exit("Unable to determine who the teacher for the requested team is");
+				}
+
+				$teacher = Models\Teachers::teacher($teacher_id);
+				$teacher_email = $teacher['email'];
+
+				if (!$teacher_email)
+				{
+					return $this->error_exit("Unable to determine how to email the teacher for the requested team");
+				}
+
+				$member_id = Models\Members::create($username, $email, $lname, $fname, $member_type);
+
+				if ($member_id === false)
+				{
+					return $this->error_exit("Unable to create new Psrsearch member (already exists?)", "student_fail");
+				}
+
+				$student_id = Models\Students::create($member_id, $school_id, $rank);
+
+				if (!$student_id)
+				{
+					return $this->error_exit("Unable to create new Psrsearch student", "student_fail");
+				}
+
+				$studentteam_id = Models\Teams::add_student($team_id, $student_id);
+
+				if (!$studentteam_id)
+				{
+					return $this->error_exit("Unable to add student to team", "student_fail");
+				}
+
+				/* Email Notification to Maura */
+
+				$to="maura.mclaughlin@mail.wvu.edu";
+				$subject="New Student Registration - PSC database site";
+				$message = "$fname $lname ($email) has registered at pulsars.nanograv.org";
+				$message = wordwrap($message, 70, "\r\n");
+                                self::rmail($to, $subject, $message, "From: " .  App::get('config')->get('psrsearch_mailfrom') );
+
+                                $message2 = "Dear Teacher,\r\n\r\nI have registered on the PSC database site.  Could you please approve my account?\r\n\r\nThanks,\r\n$fname $lname ($email)";
+                                $message2 = wordwrap($message2, 70, "\r\n");
+				self::rmail($teacher_email, "Request to activate my account - PSC database site", $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
+
+                                $message3 = "$fname $lname, Thank you for registering on the PSC database site. Your teacher can activate your account and give you access to begin pulsar training.";
+				$message3 = wordwrap($message3, 70, "\r\n");
+				self::rmail($email, "Welcome to the PSC", $message3, "From: " . App::get('config')->get('psrsearch_mailfrom') );
+
+                                $to = "listserv@listserv.wvu.edu";
+				$subject = "";
+				$message = "SUBSCRIBE PSCSTUDENTS $fname $lname";
+                                self::rmail($to, $subject, $message, "From: " . $email);
+
+
+				Models\Usermap::create( $member_id, User::get('id') );
+
+		                $this->view
+					->set('name', "$fname $lname")
+					->setLayout('student_success')
+					->display();
+			}
+			else if ($member_type == 'teacher')
+			{
+				$school_id = Request::getInt('school_id', 0);
+				$newschool_name = Request::getVar('newschool_name', '');
+				$newschool_address = Request::getVar('newschool_address', '');
+
+				if (!$school_id)
+				{
+					$school_id = Models\Schools::create($newschool_name, $newschool_address);
+
+					if ($school_id === false)
+					{
+						return $this->error_exit("Unable the requested new school", "teacher_fail");
+					}
+				}
+
+				$member_id = Models\Members::create($username, $email, $lname, $fname, $member_type);
+
+				if ($member_id === false)
+				{
+					return $this->error_exit("Unable to create new Psrsearch member (already exists?)", "teacher_fail");
+				}
+
+				$teacher_id = Models\Teachers::create($school_id, $member_id);
+
+				if ($teacher_id === false)
+				{
+					return $this->error_exit("Unable to create a teacher record", "teacher_fail");
+				}
+
+                                $to = $email;
+				$subject="Welcome - PSC database site";
+				$message = "Welcome to the PSC! Please follow these steps to get started in making pulsar discoveries.\n\n1)  As a requirement to be a full-fledged PSC member, all new teachers and students should attend a six week online workshop (1 hr per week) and then work through the pulsar certifications. Once that is done, the students can start looking at the plots (by logging in to the database) to search for pulsars. The PSC webpage has recorded videos online under the 'Workshop' tab. Teachers and students can watch the recorded videos online if you were not able to attend in person.\n\nWe also assign homework to teachers and students. Please complete the homework as you work through the tutorials and post the answers under the 'Forum' tab by logging in to the PSC webpage. Once you pass the tests, you can start scoring the pulsar plots and making discoveries!\n\nThanks,\nPSC Team";
+				self::rmail($to, $subject, $message, "From: " . App::get('config')->get('psrsearch_mailfrom'));
+
+				$to = "listserv@listserv.wvu.edu";
+				$subject = "";
+				$message = "SUBSCRIBE PSCTEACHERS $fname $lname";
+				self::rmail($to,$subject,$message,"From: ".$email);
+
+				Models\Usermap::create( $member_id, User::get('id') );
+
+		                $this->view
+					->set('name', "$fname $lname")
+					->setLayout('teacher_success')
+					->display();
+			}
+			else if ($member_type == 'mentor')
+			{
+				$hub_id = Request::getInt('hub_id', 0);
+
+				$member_id = Models\Members::create($username, $email, $lname, $fname, $member_type);
+
+				if ($member_id === false)
+				{
+					return $this->error_exit("Unable to create new Psrsearch member (already exists?)", "mentor_fail");
+				}
+
+				$mentor_id = Models\Mentors::create($member_id, $hub_id);
+
+				if ($mentor_id === false)
+				{
+					return $this->error_exit("Unable to create new mentor record)", "mentor_fail");
+				}
+
+				$to = "maura.mclaughlin@mail.wvu.edu, sheather@nrao.edu";
+				$subject = "New Mentor Registration - PSC database site";
+				$message = "$fname $lname has registered at pulsars.nanograv.org.";
+				$message = wordwrap($message, 70, "\r\n");
+				self::rmail($to, $subject ,$message, "From: " .  App::get('config')->get('psrsearch_mailfrom') );
+
+				$to = "listserv@listserv.wvu.edu";
+				$subject = "";
+				$message = "SUBSCRIBE PSCMENTORS $fname $lname";
+				self::rmail($to, $subject, $message, "From: $email");
+
+				Models\Usermap::create( $member_id, User::get('id') );
+
+		                $this->view
+					->set('name', "$fname $lname")
+					->setLayout('mentor_success')
+					->display();
+			}
+			else if ($member_type == 'astronomer')
+			{
+				$member_id = Models\Members::create($username, $email, $lname, $fname, $member_type);
+
+				if ($member_id === false)
+				{
+					return $this->error_exit("Unable to create new Psrsearch member (already exists?)", "astronomer_fail");
+				}
+
+				$astronomer_id = Models\Astronomers::create($member_id);
+
+				if ($astronomer_id === false)
+				{
+					return $this->error_exit("Unable to create new astronomer record", "astronomer_fail");
+				}
+
+				Models\Usermap::create( $member_id, User::get('id') );
+
+		                $this->view
+					->set('name', "$fname $lname")
+					->setLayout('astronomer_success')
+					->display();
+			}
+			else
+			{
+				return $this->error_exit("Unable to create a new Psrsearch member of this type", "unknown_fail");
+			}
+		}
+
         }
 }

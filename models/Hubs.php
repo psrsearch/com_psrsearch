@@ -11,16 +11,16 @@ use \Components\Psrsearch\Models;
 
 include_once __DIR__ . DS . 'Database.php';
 
-class Users
+class Hubs
 {
-	static function member_id($user_id)
+	static function all()
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT member_id FROM psrsearch_users WHERE user_id=? LIMIT 1";
+                $sql = "SELECT * FROM psrsearch_hubs;";
 
-                $db->prepare($sql)->bind( array($user_id));
+                $db->setQuery($sql);
 
-                return $db->loadResult();
+                return $db->loadAssocList();
 	}
 }

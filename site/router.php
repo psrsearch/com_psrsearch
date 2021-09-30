@@ -70,6 +70,12 @@ class Router extends Base
 	 */
 	public function parse(&$segments)
 	{
+		//  DRouter::add('GET', '{option=psrseach}', '{task=grade}') 
+		//  DRouter::add('GET', '{option=psrseach}', '{controller:dashboard}', '(task=dashboard)') 
+		//  DRouter::add('GET', '{option=psrseach}', '{controller:activity}', '(task=summary)')
+
+
+
 		$nsegments = count($segments);
 
 		if ($nsegments == 0)
@@ -79,7 +85,7 @@ class Router extends Base
 		else if ($segments[0] == 'dashboard')
 		{
 			$vars['controller'] = 'dashboard';
-			$vars['task'] = 'display';
+			$vars['task'] = 'dashboard';
 		}
 		else if ($segments[0] == 'activity')
 		{
@@ -89,188 +95,68 @@ class Router extends Base
 			{
 				$vars['task'] = 'summary';
 			}
-			else if ($segments[1] == 'summary')
+			else if ($nsegments == 2)
 			{
-				$vars['task'] = 'summary';
-
-				if ($nsegments == 2)
+				if (is_numeric($segments[1]))
 				{
-				}
-				elseif ($nsegments <= 4)
-				{
-					if (in_array($segments[2], array('student','astronomer','member','mentor','teacher')))
-					{
-						if ($nsegments != 4)
-						{
-							App::abort(400, 'Missing id');
-						}
-
-						$vars[ $segments[2] . "_id"] = $segments[3];
-					}
-					else
-					{
-						App::abort(400, 'Invalid summary type');
-					}
+					$vars['task'] = 'summary';
+					$vars['member_id'] = $segments[1];
 				}
 				else
 				{
-					App::abort(400, 'Too many routing segments');
+					$vars['task'] = $segments[1];
 				}
 			}
-			else if ($segments[1] == 'plots')
+			else if ($nsegments == 3)
 			{
-				$vars['task'] = 'plots';
-
-				if ($nsegments == 2)
-				{
-				}
-				else if ($nsegments <= 4)
-				{
-					if (in_array($segments[2], array('student','astronomer','member','mentor','teacher')))
-					{
-						if ($nsegments != 4)
-						{
-							App::abort(400, 'Missing id');
-						}
-
-						$vars[ $segments[2] . "_id"] = $segments[3];
-					}
-					else
-					{
-						App::abort(400, 'Invalid summary type');
-					}
-				}
-				else
-				{
-					App::abort(400, 'Too many routing segments');
-				}
-			}
-			else if ($segments[1] == 'bestplots')
-			{
-				$vars['task'] = 'bestplots';
-
-				if ($nsegments == 2)
-				{
-				}
-				else if ($nsegments <= 4)
-				{
-					if (in_array($segments[2], array('student','astronomer','member','mentor','teacher')))
-					{
-						if ($nsegments != 4)
-						{
-							App::abort(400, 'Missing id');
-						}
-
-						$vars[ $segments[2] . "_id"] = $segments[3];
-					}
-					else
-					{
-						App::abort(400, 'Invalid summary type');
-					}
-				}
-				else
-				{
-					App::abort(400, 'Too many routing segments');
-				}
-			}
-			else if ($segments[1] == 'knownpulsars')
-			{
-				$vars['task'] = 'knownpulsars';
-
-				if ($nsegments == 2)
-				{
-				}
-				else if ($nsegments <= 4)
-				{
-					if (in_array($segments[2], array('student','astronomer','member','mentor','teacher')))
-					{
-						if ($nsegments != 4)
-						{
-							App::abort(400, 'Missing id');
-						}
-
-						$vars[ $segments[2] . "_id"] = $segments[3];
-					}
-					else
-					{
-						App::abort(400, 'Invalid summary type');
-					}
-				}
-				else
-				{
-					App::abort(400, 'Too many routing segments');
-				}
-			}
-			else if ($segments[1] == 'rfi')
-			{
-				$vars['task'] = 'rfi';
-
-				if ($nsegments == 2)
-				{
-				}
-				else if ($nsegments <= 4)
-				{
-					if (in_array($segments[2], array('student','astronomer','member','mentor','teacher')))
-					{
-						if ($nsegments != 4)
-						{
-							App::abort(400, 'Missing id');
-						}
-
-						$vars[ $segments[2] . "_id"] = $segments[3];
-					}
-					else
-					{
-						App::abort(400, 'Invalid summary type');
-					}
-				}
-				else
-				{
-					App::abort(400, 'Too many routing segments');
-				}
+				$vars['task'] = $segments[1];
+				$vars['member_id'] = $segments[2];
 			}
 		}
 		else if (isset($segments[0]) && $segments[0] == 'teams')
 		{
-			/*
-			   /teams
-			   /teams/summary
-			   /teams/:team_id (task = view)
-			   /teams/:team_id/manage
-			*/
-
 			$vars['controller'] = $segments[0];
 
 			if ($nsegments == 1)
 			{
-				$vars['task'] = 'view';
+				$vars['task'] = 'myteams';
 			}
-			else if (isset($segments[1])) 
+			else if ($nsegments == 2) 
 			{
 				if ($segments[1] == 'summary')
 				{
 					$vars['task'] = 'summary';
 				}
+				else if ($segments[1] == 'manage')
+				{
+					$vars['task'] = 'manage';
+				}
+				else if ($segments[1] == 'view')
+				{
+					$vars['task'] = 'view';
+				}
 				else
 				{
 					$vars['team_id'] = $segments[1];
-			
-					if (isset($segments[2])) 
-					{
-						if (in_array($segments[2], array('manage')))
-						{
-							$vars['task'] = $segments[2];
-						}
-						else
-						{
-							App::abort(404, "Not Found");
-						}
-					}
-					else
-					{
-						$vars['task'] = 'view';
-					}
+					$vars['task'] = 'view';
 				}
+			}
+			else if ($nsegments == 3)
+			{
+				$vars['team_id'] = $segments[1];
+		
+				if (in_array($segments[2], array('manage','view')))
+				{
+					$vars['task'] = $segments[2];
+				}
+				else
+				{
+					App::abort(404, "Not Found");
+				}
+			}
+			else
+			{
+				App::abort(404, "Not Found");
 			}
 		}
 		else if (isset($segments[0]) && $segments[0] == 'plots')
@@ -324,6 +210,15 @@ class Router extends Base
 				$vars['task'] = 'faq';
 			}
 		}
+		else if (isset($segments[0]) && $segments[0] == 'profile')
+		{
+			$vars['controller'] = 'profile';
+
+			if ($nsegments >= 1)
+			{
+				$vars['task'] = 'profile';
+			}
+		}
 		else if (isset($segments[0]) && $segments[0] == 'register')
 		{
 			$vars['controller'] = 'register';
@@ -347,6 +242,11 @@ class Router extends Base
 			{
 				$vars['id'] = $segments[2];
 			}
+		}
+
+		if ($vars == array())
+		{
+			App::abort(404, 'Not Found');
 		}
 
 		return $vars;
