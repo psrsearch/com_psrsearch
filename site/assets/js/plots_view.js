@@ -1,11 +1,10 @@
 function clear_page() {
 
     document.getElementById('telescope').innerHTML = '';
-    document.getElementById('centralfreq').innerHTML = '';
+    //document.getElementById('centralfreq').innerHTML = '';
     document.getElementById('ra').innerHTML = '';
     document.getElementById('dec').innerHTML = '';
     document.getElementById('odate').innerHTML = '';
-    document.getElementById('olength').innerHTML = '';
     document.getElementById('mjd').innerHTML = '';
     document.getElementById('period').innerHTML = '';
     document.getElementById('dm').innerHTML = '';
@@ -145,32 +144,35 @@ function psr_meta(element, meta) {
     [year, month, day, hour, minute, secondsf] = mjd_to_datetime(meta['MJD']);
 
     document.getElementById('telescope').innerHTML = meta['telescope'];
-    document.getElementById('centralfreq').innerHTML = ((meta['lowfreq'] + meta['highfreq']) / 2.0).toPrecision(6) + " Mhz";
+    //document.getElementById('centralfreq').innerHTML = ((meta['lowfreq'] + meta['highfreq']) / 2.0).toPrecision(6) + " Mhz";
 
     arr = meta['ra_hms'].split(':');
-    ra_h = $.trim(arr[0]) + "h";
-    ra_m = $.trim(arr[1]) + "m";
-    ra_s = $.trim(arr[2]) + "s";
+    ra_h = $.trim(arr[0]) + ":";
+    ra_m = $.trim(arr[1]) + ":";
+    ra_s = Math.trunc( parseFloat($.trim(arr[2])) );
 
     arr = meta['dec_dms'].split(':');
-    dec_d = $.trim(arr[0]) + "d";
-    dec_m = $.trim(arr[1]) + "m";
-    dec_s = $.trim(arr[2]) + "s";
+    dec_d = $.trim(arr[0]) + ":";
+    dec_m = $.trim(arr[1]) + ":";
+    dec_s = Math.trunc( parseFloat($.trim(arr[2])) );
 
     if (meta.hasOwnProperty('sigma')) {
       sigma = meta['sigma'].toPrecsision(4);
     } else {
       sigma = 'N/A';
     }
-    document.getElementById('ra').innerHTML = ra_h + ra_m + ra_s;
-    document.getElementById('dec').innerHTML = dec_d + dec_m + dec_s;
+    document.getElementById('ra').innerHTML = ra_h + ra_m + padLeadingZeros(ra_s,2);
+    document.getElementById('dec').innerHTML = dec_d + dec_m + padLeadingZeros(dec_s,2);
     document.getElementById('odate').innerHTML = year + "-" + padLeadingZeros(month, 2) + "-" + padLeadingZeros(day, 2)
-    document.getElementById('olength').innerHTML = meta['observation_length'].toPrecision(4) + " s";
+    //document.getElementById('olength').innerHTML = meta['observation_length'].toPrecision(4) + " s";
 
-    document.getElementById('mjd').innerHTML = meta['MJD'].toPrecision(7);
-    document.getElementById('period').innerHTML = meta['period'].toPrecision(4) + ' s';
-    document.getElementById('dm').innerHTML = meta['bestdm'].toPrecision(4) + ' pc/cm³';
-    document.getElementById('pdot').innerHTML = meta['pdot'].toPrecision(4) + ' s/s';
+    document.getElementById('mjd').innerHTML = meta['MJD'].toPrecision(10);
+
+    period = meta['period'] * 1000;
+
+    document.getElementById('period').innerHTML = period.toPrecision(8) + ' ms';
+    document.getElementById('dm').innerHTML = meta['bestdm'].toPrecision(4) + ' pc cm<sup>-3</sup>';
+    document.getElementById('pdot').innerHTML = meta['pdot'].toFixed(20);
     document.getElementById('chi2').innerHTML = meta['chisqr'].toPrecision(4);
     document.getElementById('sigma').innerHTML = sigma;
 
