@@ -19,10 +19,20 @@ include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Students.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Astronomers.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Mentors.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Usermap.php';
+include 'base.php';
 
-class Register extends SiteController
+class Register extends Base
 {
 	static $email_debug = "nkissebe@gmail.com";
+
+	public function __construct()
+        {
+                $this->redirect_notregistered = false;
+                $this->redirect_notactivated = false;
+
+                parent::__construct();
+        }
+
 
 	static function rmail($to, $subject, $message, $additional_headers = [], $additional_params = "")
 	{
@@ -31,16 +41,12 @@ class Register extends SiteController
 			$to = self::$email_debug;
 		}
 
-		// return mail($to, $subject, $message, $additional_headers, $additional_params);
-
                 $msg = new \Hubzero\Mail\Message();
                 $msg->setSubject($subject);
                 $msg->addFrom( App::get('config')->get('psrsearch_mailfrom'), 'Psrsearch Application');
                 $msg->addPart($message, 'text/plain');
 		$msg->setTo($to);
 		$msg->send();
-
-
 	}
 
 	function error_exit($msg, $layout)
@@ -53,6 +59,11 @@ class Register extends SiteController
 
         public function registrationTask()
         {
+		if ($this->member_type != 'unknown')
+		{
+			$this->view->setLayout('alreadyregistered')->display();
+			return;
+		}
 
 		if (Request::getMethod() == 'GET')
 		{

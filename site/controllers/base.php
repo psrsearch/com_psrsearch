@@ -27,30 +27,62 @@ class Base extends SiteController
 {
 	public $redirect_notregistered = true;
 	public $redirect_notactivated = true;
+	public $redirect_notloggedin = true;
+	public $member_id = 0;
+	public $member = array();
+	public $member_type = "unknown";
+	public $member_activated = false;
+	public $student_id = 0;
+	public $mentor_id = 0;
+	public $astronomer_id = 0;
+	public $admin_id = 0;
+	public $team_id = 0;
+	public $user_id = 0;
 
 	public function __construct()
         {
                 parent::__construct();
 
-                $this->member_id = Models\Usermap::member_id(User::get('id'));
-		$this->member = Models\Members::member($this->member_id);
-                $this->member_type = $this->member['member_type'];
-		$this->member_activated = $this->member['activated'];
-		$this->student_id = 0;
-		$this->teacher_id = 0;
-		$this->mentor_id = 0;
-		$this->astronomer_id = 0;
-		$this->admin_id = 0;
-		$this->team_id = 0;
+		$user = User::getInstance();
+ 
+		$return ='/psrsearch'; //base64_encode(Request::getString('REQUEST_URI', '', 'server'));
 
-		if ($this->redirect_notregistered && $this->member_id == 0)
+                if ($user->isGuest())
 		{
-		        App::redirect(Route::url('index.php?option=com_psrsearch&task=register&required=1'));
+                	if ($this->redirect_notloggedin)
+                	{
+	                        App::redirect( Route::url('index.php?option=com_psrsearch&return=' . base64_encode($return)) );
+        	        }
+
+			return;
 		}
 
-		if ($this->redirect_notactivated && !$this->member_activated)
+		$this->user_id = User::get('id');
+
+                $this->member_id = Models\Usermap::member_id($this->user_id);
+
+		if ($this->member_id == 0)
 		{
-		        App::redirect(Route::url('index.php?option=com_psrsearch&task=dashboard'));
+			if ($this->redirect_notregistered)
+			{
+				App::redirect( Route::url('index.php?option=com_psrsearch&return=' . base64_encode($return)) );
+			}
+
+			return;
+		}
+
+		$this->member = Models\Members::member($this->member_id);
+		$this->member_activated = $this->member['activated'];
+                $this->member_type = $this->member['member_type'];
+
+		if (!$this->member_activated)
+		{
+			if ($this->redirect_notactivated)
+			{
+				App::redirect( Route::url('index.php?option=com_psrsearch&return=' . base64_encode($return)) );
+			}
+
+			return;
 		}
 
 		if ($this->member_type == 'student')

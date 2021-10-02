@@ -22,23 +22,6 @@ include_once 'base.php';
 
 class Dashboard extends Base
 {	
-	public function __construct()
-	{
-		$this->redirect_notactivated = false;
-
-		if (0)
-		{
-			Request::setVar('task', 'notactivated');
-		}
-
-                parent::__construct();
-	}
-
-	public function notactivatedTask()
-	{
-		echo "User not activated";
-	}
-
         public function dashboardTask()
         {
                 $user = User::getInstance();

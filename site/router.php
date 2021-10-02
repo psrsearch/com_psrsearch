@@ -80,7 +80,8 @@ class Router extends Base
 
 		if ($nsegments == 0)
 		{
-			$vars['controller'] = 'plots';
+			//$vars['controller'] = 'plots';
+			return;
 		}
 		else if ($segments[0] == 'dashboard')
 		{

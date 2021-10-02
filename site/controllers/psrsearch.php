@@ -3,40 +3,74 @@
  * @package    hubzero-cms
  * @copyright  Copyright (c) 2005-2021 The Regents of the University of California.
  * @license    http://opensource.org/licenses/MIT MIT
+ * @trademark  HUBzero is a registered trademark of The Regents of the University of California.
  */
 
 namespace Components\Psrsearch\Site\Controllers;
 
 use Hubzero\Component\SiteController;
 
-class Psrsearch extends SiteController
+include_once 'base.php';
+
+class Psrsearch extends Base
 {
+	public function __construct()
+        {
+                $this->redirect_notloggedin = false;
+                $this->redirect_notregistered = false;
+                $this->redirect_notactivated = false;
+
+                parent::__construct();
+        }
+
         public function displayTask()
         {
-		$user = User::getInstance();
+		$return = Request::getCmd('return', null);
 
-		if ($user->isGuest())
+		$login_url = 'index.php?option=com_users&view=login';
+
+		$psrsearch_route = Route::url('index.php?option=com_psrsearch');
+
+		if ($return)
 		{
-		  	$return   = Route::url('index.php?option=com_psrsearch');
-                        $redirect = Route::url('index.php?option=com_users&view=login&return=' . base64_encode($return));
-
-                        //redirect
-                        App::redirect($redirect, Lang::txt('COM_PSRSEARCH_LOGIN_TO_USE'), 'warning');
+			$url = $login_url . '&return=' . $return;
+		}
+		else
+		{
+			$url = $login_url . '&return=' . base64_encode($psrsearch_route);
 		}
 
-		if (0)  // Check if user is linked to member
-		{
-		  	$return   = Route::url('index.php?option=com_psrsearch');
-                        $redirect = Route::url('index.php?option=com_psrsearch&view=register&return=' . base64_encode($return));
+		$link = Route::url($url, false);
 
-                        //redirect
-                        App::redirect($redirect);
+		if ($this->user_id == 0)
+		{
+			$this->view
+				->set('link', $link)
+				->setLayout('notloggedin')
+				->display();
+
+			return;
 		}
+
+		if ($this->member_id == 0)
+		{
+			$this->view->setLayout('notregistered')->display();
+
+			return;
+		}
+
+		if (!$this->member_activated)
+		{
+			$this->view->setLayout('notactivated')->display();
+			return;
+		}
+
 
                 $redirect = Route::url('index.php?option=com_psrsearch&view=plots');
 
                 //redirect
-                App::redirect($redirect);
+                //App::redirect($redirect);
 
+		$this->view->display();
         }
 }

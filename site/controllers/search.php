@@ -12,8 +12,9 @@ use \Components\Psrsearch\Models;
 
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'PsrSearch.php';
+include "base.php";
 
-class Search extends SiteController
+class Search extends Base
 {
 	public function searchTask()
         {

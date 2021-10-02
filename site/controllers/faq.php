@@ -11,8 +11,19 @@ use Hubzero\Component\SiteController;
 
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 
-class Faq extends SiteController
+include 'base.php';
+
+class Faq extends Base
 {
+	public function __construct()
+        {
+                $this->redirect_notloggedin = false;
+                $this->redirect_notregistered = false;
+                $this->redirect_notactivated = false;
+
+                parent::__construct();
+        }
+
         public function faqTask()
         {
 		$this->view

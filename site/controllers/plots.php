@@ -12,8 +12,9 @@ use \Components\Psrsearch\Models;
 
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Plot.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
+include 'base.php';
 
-class Plots extends SiteController
+class Plots extends Base
 {
         public function gradeTask()
         {

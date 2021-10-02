@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="component" version="1.5">
+	<name>Pulsar Search</name>
+	<description>Pulsar Search Application</description>
+	<administration>
+		<menu>Pulsar Search</menu>
+	</administration>
+</extension>
