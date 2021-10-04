@@ -7,9 +7,12 @@ $this->css();
 
 <?php Helpers\Html::psrsearch_navbar('dashboard'); ?>
 
-<article>
+<div class="contentpane">
+	<div class="content-header">
+		<h2>Dashboard (<?= $this->first_name ?> <?= $this->last_name ?>)</h2>
+	</div>
 
-        <h1 class="light">Dashboard (<?= $this->first_name ?> <?= $this->last_name ?>)</h1>
+	<div class="contentpaneopen">
 
 
         <section class="flex light column">
@@ -57,5 +60,7 @@ $this->css();
                 </div>
 	</section>
 
-</articale>
+	</div>
+	
+</div>
 

@@ -1,3 +1,7 @@
+.contentpane {
+	background: #F3F4F8;
+}
+
 article {
     display: flex;
     flex-direction: column;
@@ -8,8 +12,6 @@ article {
 
 section.flex {
     display: flex;
-    margin-left: 5%;     
-    margin-right: 5%;
     margin-top: 2%;
     padding-top: 10px;
 }
@@ -217,10 +219,6 @@ div.width33 {
     width: 33%;
 }
 
-a:link, a:visited {
-  text-decoration: underline;
-  color: #0A99D8;
-}
 
 input[type=text] {
     background-color: white;
