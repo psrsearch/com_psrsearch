@@ -13,22 +13,70 @@ include_once __DIR__ . DS . 'Database.php';
 
 class Astronomers
 {
-	static function member_id($astronomer_id)
+        static function activate($astro_id)
+        {
+                $db = Models\Database::getPsrsearchDBO();
+
+                $sql="UPDATE psrsearch_members, psrsearch_astronomers SET psrsearch_members.activated=1 WHERE psrsearch_members.member_id=psrsearch_astronomers.member_id AND psrsearch_astronomers.astro_id=?";
+
+                $db->prepare($sql)->bind( array($astro_id));
+
+                $db->execute();
+
+                return;
+        }
+
+        static function inactivate($astro_id)
+        {
+                $db = Models\Database::getPsrsearchDBO();
+
+                $sql="UPDATE psrsearch_members, psrsearch_astronomers SET psrsearch_members.activated=0 WHERE psrsearch_members.member_id=psrsearch_astronomers.member_id AND psrsearch_astronomers.astro_id=?";
+                
+                $db->prepare($sql)->bind( array($astro_id));
+
+                $db->execute();
+
+                return;
+        }
+
+        static function inactivated()
+        {
+                $db = Models\Database::getPsrsearchDBO();
+
+                $sql="SELECT psrsearch_astronomers.astro_id, psrsearch_members.firstname, psrsearch_members.lastname FROM psrsearch_astronomers, psrsearch_members WHERE psrsearch_members.member_id=psrsearch_astronomers.member_id AND psrsearch_members.activated=0 ORDER BY psrsearch_members.lastname";
+
+                $db->setQuery($sql);
+
+                return $db->loadAssocList();
+        }
+
+        static function activated()
+        {
+                $db = Models\Database::getPsrsearchDBO();
+
+                $sql="SELECT psrsearch_astronomers.astro_id, psrsearch_members.firstname, psrsearch_members.lastname FROM psrsearch_astronomers, psrsearch_members WHERE psrsearch_members.member_id=psrsearch_astronomers.member_id AND psrsearch_members.activated=1 ORDER BY psrsearch_members.lastname";
+
+                $db->setQuery($sql);
+
+                return $db->loadAssocList();
+        }
+
+	static function member_id($astro_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT m.member_id FROM psrsearch_members AS m, psrsearch_astronomers AS a WHERE m.member_id = a.member_id AND a.astronomer_id=? LIMIT 1";
+                $sql = "SELECT m.member_id FROM psrsearch_members AS m, psrsearch_astronomers AS a WHERE m.member_id = a.member_id AND a.astro_id=? LIMIT 1";
 
-                $db->prepare($sql)->bind( array($astronomer_id));
+                $db->prepare($sql)->bind( array($astro_id));
 
                 return $db->loadResult();
 	}
 
-	static function astronomer_id($member_id)
+	static function astro_id($member_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT astronomer_id FROM psrsearch_astronomers WHERE member_id = ?";
+                $sql = "SELECT astro_id FROM psrsearch_astronomers WHERE member_id = ?";
 
                 $db->prepare($sql)->bind( array($member_id));
 

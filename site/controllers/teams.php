@@ -119,27 +119,11 @@ class Teams extends Base
 
         	$week_name  = "$WeekBegin - $WeekEnd";
 
-		$teams = Models\Teams::all();
+		/* @TODO: There is an edgecase for the first and last weeks of the year 
+			where the year changes midweek
+		*/
 
-		$teamdata = array();
-
-		//foreach($teams as $index => $team)
-		foreach(array() as $index => $team)
-		{
-			$yearcnt = Models\ViewedPlots::team_viewed_plots_this_year($team['team_id']);
-
-			if ($yearcnt == 0) 
-			{
-				continue;
-			}
-
-			$item[0] = $team['team_name'];
-			$item[1] = Models\ViewedPlots::team_viewed_plots_this_week($team['team_id']);
-			$item[2] = Models\ViewedPlots::team_viewed_plots_this_month($team['team_id']);
-			$item[3] = Models\ViewedPlots::team_viewed_plots_total($team['team_id']);
-
-			$teamdata[] = $item;
-		}
+		$teamdata = Models\ViewedPlots::team_summaries(date("o"), date("n"), date("W"));
 
 		if ($this->student_id)
 		{

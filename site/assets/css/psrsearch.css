@@ -127,19 +127,10 @@ div.title {
     margin-bottom: 15px;
 }
 
-h1 {
-    padding-left: 2%;     
-    padding-right: 2%;
-    padding-top: 2%;
-    padding-bottom: 2%;
-    font-size: 200%;
-    font-weight: bold;
-}
-
 h2 {
     margin-top: 10px;
     margin-bottom: 10px;
-    font-size: 100%;
+    font-size: 200%;
     font-weight: bold;
 }
 
@@ -179,6 +170,13 @@ button, .button {
     padding-bottom: 5px;
     width: fit-content;
     margin-top: 10px;
+}
+
+td button
+{
+    padding-top: 0px;
+    padding-bottom: 0px;
+    margin-top: 0px;
 }
 
 div.divider {
@@ -303,6 +301,25 @@ nav.teams div#nav-active {
     border-color: #FFCB00;
 }
 
+nav.admin {
+    display: flex;
+    background-color: white;
+}
+
+nav.admin div {
+    cursor: pointer;
+    justify-content: center;
+    margin-bottom: 1%;
+    margin-right: 1.5em;
+}
+
+nav.admin div#nav-active {
+    border-width: 2px;
+    border-bottom-style: solid;
+    border-color: #FFCB00;
+}
+
+
 nav.teams div:hover {
     font-weight: bold;
 }
@@ -365,6 +382,14 @@ nav a:link, a:visited {
     border-width: 2px;
     border-right-style: solid;
     border-color: #f3f4f8;
+}
+
+table.admin {
+    width: fit-content;
+}
+
+th.name {
+    width: 200px;
 }
 
 .l-cell {

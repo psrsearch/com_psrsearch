@@ -13,6 +13,122 @@ include_once __DIR__ . DS . 'Database.php';
 
 class ViewedPlots
 {
+	static function rollupYears()
+	{
+                $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "REPLACE INTO `psrsearch_teams_yearly_rollup`
+  SELECT  t.team_id, 
+          YEAR(p.date_reviewed),
+          COUNT(p.plot_id),
+          SUM(p.known<>''), 
+          SUM(p.rfi<>0),
+          CURRENT_TIMESTAMP
+        FROM  psrsearch_viewed_plots AS p, 
+              psrsearch_studentteams AS st, 
+              psrsearch_teams AS t 
+        WHERE p.student_id=st.student_id 
+          AND st.team_id = t.team_id 
+        GROUP BY team_id, YEAR(p.date_reviewed)";
+
+		$db->setQuery($sql);
+
+		return $db->execute();
+	}
+
+	static function rollupMonths()
+	{
+                $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "REPLACE INTO `psrsearch_teams_monthly_rollup`
+  SELECT  t.team_id, 
+          YEAR(p.date_reviewed),
+          MONTH(p.date_reviewed),
+          COUNT(p.plot_id),
+          SUM(p.known<>''), 
+          SUM(p.rfi<>0),
+          CURRENT_TIMESTAMP
+        FROM  psrsearch_viewed_plots AS p, 
+              psrsearch_studentteams AS st, 
+              psrsearch_teams AS t 
+        WHERE p.student_id=st.student_id 
+          AND st.team_id = t.team_id 
+        GROUP BY team_id, YEAR(p.date_reviewed), MONTH(p.date_reviewed)";
+
+		$db->setQuery($sql);
+
+		return $db->execute();
+	}
+
+	static function rollupWeeks()
+	{
+                $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "REPLACE INTO `psrsearch_teams_weekly_rollup`
+  SELECT  t.team_id, 
+          YEAR(p.date_reviewed),
+          WEEK(p.date_reviewed),
+          COUNT(p.plot_id),
+          SUM(p.known<>''), 
+          SUM(p.rfi<>0),
+          CURRENT_TIMESTAMP
+        FROM  psrsearch_viewed_plots AS p, 
+              psrsearch_studentteams AS st, 
+              psrsearch_teams AS t 
+        WHERE p.student_id=st.student_id 
+          AND st.team_id = t.team_id 
+        GROUP BY team_id, YEAR(p.date_reviewed), WEEK(p.date_reviewed)";
+
+		$db->setQuery($sql);
+
+		return $db->execute();
+	}
+
+	static function rollupTotals()
+	{
+                $db = Models\Database::getPsrsearchDBO();
+
+
+		$sql = "REPLACE INTO `psrsearch_teams_total_rollup`
+  SELECT  t.team_id, 
+          COUNT(p.plot_id), 
+          SUM(p.known<>''), 
+          SUM(p.rfi<>0),
+          CURRENT_TIMESTAMP
+        FROM  psrsearch_viewed_plots AS p, 
+              psrsearch_studentteams AS st, 
+              psrsearch_teams AS t 
+        WHERE p.student_id=st.student_id 
+          AND st.team_id = t.team_id 
+        GROUP BY team_id";
+
+		$db->setQuery($sql);
+
+		return $db->execute();
+	}
+
+
+
+	static function team_summaries($year, $month, $week)
+	{
+                $db = Models\Database::getPsrsearchDBO();
+
+		$sql = 'SELECT t.team_name AS team, w.plot_count week, m.plot_count as month, a.plot_count AS total
+                                FROM
+                                        psrsearch_teams AS t 
+					LEFT JOIN psrsearch_teams_total_rollup AS a ON t.team_id = a.team_id
+					LEFT JOIN psrsearch_teams_weekly_rollup AS w ON t.team_id = w.team_id AND w.year = ? AND w.week = ?
+					LEFT JOIN psrsearch_teams_monthly_rollup AS m ON t.team_id = m.team_id AND m.year = ? AND m.month = ?
+					ORDER BY week DESC,month DESC,total DESC';
+
+		$db->prepare($sql)->bind( array($year, $week, $year, $month) );
+
+		$result = $db->loadAssocList();
+
+		return $result;
+	}
+
+
 	static function team_viewed_plots_this_year($team_id)
 	{
                 $db = Models\Database::getPsrsearchDBO();

@@ -30,20 +30,13 @@ $this->css();
 
 			<?php foreach($this->teamdata as $item): ?>
                         <tr>
-				<td><?= $item[0] ?></td>
-	                        <td><?= $item[1] ?></td>
-        	                <td><?= $item[2] ?></td>
-                	        <td><?= $item[3] ?></td>
+				<td><?= $item['team'] ?></td>
+	                        <td><?= $item['week'] ?></td>
+        	                <td><?= $item['month'] ?></td>
+                	        <td><?= $item['total'] ?></td>
                 	</tr>
 			<?php endforeach ?>
 		</table>
-	</section>
-
-	<section class="flex light column last">
-		<div class="row">
-			<p>This data is currently too slow to generate on the fly. (15+ seconds)<br>
-			Will implement rollup tables and asynchronous updates.</p>
-		</div>
 	</section>
 
 </article>

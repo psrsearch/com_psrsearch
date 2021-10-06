@@ -13,56 +13,104 @@ include_once __DIR__ . DS . 'Database.php';
 
 class Teachers
 {
+	static function activate($teacher_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql="UPDATE psrsearch_members, psrsearch_teachers SET psrsearch_members.activated=1 WHERE psrsearch_members.member_id=psrsearch_teachers.member_id AND psrsearch_teachers.teacher_id=?";
+
+		$db->prepare($sql)->bind( array($teacher_id));
+
+		$db->execute();
+
+		return;
+	}
+
+	static function inactivate($teacher_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql="UPDATE psrsearch_members, psrsearch_teachers SET psrsearch_members.activated=0 WHERE psrsearch_members.member_id=psrsearch_teachers.member_id AND psrsearch_teachers.teacher_id=?";
+
+		$db->prepare($sql)->bind( array($teacher_id));
+
+		$db->execute();
+
+		return;
+	}
+
+	static function inactivated()
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql="SELECT psrsearch_teachers.teacher_id, psrsearch_members.firstname, psrsearch_members.lastname FROM psrsearch_teachers, psrsearch_members WHERE psrsearch_members.member_id=psrsearch_teachers.member_id AND psrsearch_members.activated=0 ORDER BY psrsearch_members.lastname";
+
+		$db->setQuery($sql);
+
+		return $db->loadAssocList();
+	}
+
+	static function activated()
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql="SELECT psrsearch_teachers.teacher_id, psrsearch_members.firstname, psrsearch_members.lastname FROM psrsearch_teachers, psrsearch_members WHERE psrsearch_members.member_id=psrsearch_teachers.member_id AND psrsearch_members.activated=1 ORDER BY psrsearch_members.lastname";
+
+		$db->setQuery($sql);
+
+		return $db->loadAssocList();
+	}
+
 	static function member_id($teacher_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT m.member_id FROM psrsearch_members AS m, psrsearch_teachers AS t WHERE m.member_id = t.member_id AND t.teacher_id=? LIMIT 1";
+		$sql = "SELECT m.member_id FROM psrsearch_members AS m, psrsearch_teachers AS t WHERE m.member_id = t.member_id AND t.teacher_id=? LIMIT 1";
 
-                $db->prepare($sql)->bind( array($teacher_id));
+		$db->prepare($sql)->bind( array($teacher_id));
 
-                return $db->loadResult();
+		return $db->loadResult();
 	}
 
 	static function teacher_id($member_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT teacher_id FROM psrsearch_teachers WHERE member_id = ?";
+		$sql = "SELECT teacher_id FROM psrsearch_teachers WHERE member_id = ?";
 
-                $db->prepare($sql)->bind( array($member_id));
+		$db->prepare($sql)->bind( array($member_id));
 
-                return $db->loadResult();
+		return $db->loadResult();
 	}
 
 	static function teacher($teacher_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT teacher_id, school_id, psrsearch_teachers.member_id, teacher_status, sub_test1, sub_test2, email FROM psrsearch_teachers, psrsearch_members WHERE psrsearch_teachers.member_id = psrsearch_members.member_id AND teacher_id = ?";
+		$sql = "SELECT teacher_id, school_id, psrsearch_teachers.member_id, teacher_status, sub_test1, sub_test2, email FROM psrsearch_teachers, psrsearch_members WHERE psrsearch_teachers.member_id = psrsearch_members.member_id AND teacher_id = ?";
 
-                $db->prepare($sql)->bind( array($teacher_id) );
+		$db->prepare($sql)->bind( array($teacher_id) );
 
-                return $db->loadAssoc();
+		return $db->loadAssoc();
 	}
 
-        static function create($member_id, $school_id)
-        {
-                $db = Models\Database::getPsrsearchDBO();
+	static function create($member_id, $school_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "INSERT INTO psrsearch_teachers (teacher_id, school_id, member_id, teacher_status, sub_test1, sub_test2)  VALUE (NULL, ?, ?, 0, 0, 0)";
+		$sql = "INSERT INTO psrsearch_teachers (teacher_id, school_id, member_id, teacher_status, sub_test1, sub_test2)  VALUE (NULL, ?, ?, 0, 0, 0)";
 
-                $db->prepare($sql)->bind( array($school_id, $member_id) );
+		$db->prepare($sql)->bind( array($school_id, $member_id) );
 
-                $db->execute();
+		$db->execute();
 
-                $id = $db->insertid();
+		$id = $db->insertid();
 
-                if ($id < 1)
-                {
-                        return false;
-                }
+		if ($id < 1)
+		{
+			return false;
+		}
 
-                return $id;
-        }
+		return $id;
+	}
 }

@@ -229,6 +229,22 @@ class Router extends Base
 				$vars['task'] = 'registration';
 			}
 		}
+		else if (isset($segments[0]) && $segments[0] == 'admin')
+		{
+			$vars['controller'] = 'admin';
+
+			if ($nsegments == 1)
+			{
+				$vars['task'] = 'dashboard';
+			}
+			else if ($nsegments == 2)
+			{
+				if (in_array($segments[1], array('dashboard','teams','certifications','teachers','mentors','astronomers','schools')))
+				{
+					$vars['task'] = $segments[1];
+				}
+			}
+		}
 		else
 		{
 			if (isset($segments[0])) 
