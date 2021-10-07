@@ -170,9 +170,20 @@ function psr_meta(element, meta) {
 
     period = meta['period'] * 1000;
 
+
+    pdot = meta['pdot'].toPrecision(3);
+    coefficient = undefined;
+    exponent = undefined;
+
+    [coefficient, exponent] = pdot.split('e').map(Number);
+ 
+    if (exponent != undefined) {
+        pdot = `${coefficient} x 10<sup>${exponent}</sup>`;
+    }
+
     document.getElementById('period').innerHTML = period.toPrecision(8) + ' ms';
     document.getElementById('dm').innerHTML = meta['bestdm'].toPrecision(4) + ' pc cm<sup>-3</sup>';
-    document.getElementById('pdot').innerHTML = meta['pdot'].toFixed(20);
+    document.getElementById('pdot').innerHTML = pdot;
     document.getElementById('chi2').innerHTML = meta['chisqr'].toPrecision(4);
     document.getElementById('sigma').innerHTML = sigma;
 
