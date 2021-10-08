@@ -118,6 +118,8 @@ class Teams extends Base
                 $WeekEnd = date("m/d",time() + (6-$WeekDayNumber)*60*60*24);
 
         	$week_name  = "$WeekBegin - $WeekEnd";
+		$team_id = $this->team_id;
+		$team_name = Models\Teams::team_name($team_id);
 
 		/* @TODO: There is an edgecase for the first and last weeks of the year 
 			where the year changes midweek
@@ -131,6 +133,9 @@ class Teams extends Base
 		}
 		
 		$this->view
+			->set('member_type', $this->member_type)
+			->set('team_name', $team_name)
+			->set('team_id', $team_id)
 			->set('week_name', $week_name)
 			->set('month_name', $month_name)
 			->set('teamdata', $teamdata)

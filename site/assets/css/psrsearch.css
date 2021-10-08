@@ -262,7 +262,6 @@ nav.psr div:hover {
 nav.activity {
     display: flex;
     background-color: white;
-    padding-left: 2%;
 }
 
 nav.activity div {
@@ -285,7 +284,6 @@ nav.activity div:hover {
 nav.teams {
     display: flex;
     background-color: white;
-    padding-left: 2%;
 }
 
 nav.teams div {

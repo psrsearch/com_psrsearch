@@ -4,21 +4,21 @@ $this->css();
 
 ?>
 
-<article>
-        <div class="flex row light nomargin">
-                <h1>Registration Failure</h1>
+<div class="contentpane">
+        <div class="content-header">
+                <h2>Registration Failure</h2>
         </div>
+        <div class="contentpaneopen">
+		<section class="flex column light last">
+        	        <div class="row space-between">
+                	        <h3>Registration failed</h3>
+	                </div>
+			<div class="divider"></div>
+			<div class="flex column">
+				<p>Due to a processing error we have been unable to register you for the Psrsearch application</p>
+			        <p>The reported error was: <strong><?= $this->message ?></strong></p>
+			</div>
+		</section>
+	</div>
+</div>
 
-	<section class="flex column light last">
-                <div class="row space-between">
-                        <h2>Registration failed</h2>
-                </div>
-
-		<div class="divider"></div>
-
-		<div class="flex column">
-			<p>Due to a processing error we have been unable to register you for the Psrsearch application</p>
-		        <p>The reported error was: <strong><?= $this->message ?></strong></p>
-		</div>
-	</section>
-</article>

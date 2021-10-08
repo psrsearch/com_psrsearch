@@ -4,20 +4,19 @@ $this->css();
 
 ?>
 
-<article>
-        <div class="flex row light nomargin">
-                <h1 class="sr-only" >Not Registered</h1>
-        </div>
-
-	<section class="flex column light last">
-                <div class="row space-between">
-                        <h2>Please register</h2>
-                </div>
-
-		<div class="divider"></div>
-
-		<div class="flex column">
-			<p>In order to use the Pulsar Search application you must <a href="/psrsearch/register">register</a> first</p>
-		</div>
-	</section>
-</article>
+<div class="contentpane">
+	<div class="content-header">
+		<h2>Not Registered</h2>
+	</div>
+        <div class="contentpaneopen">
+		<section class="flex column light last">
+        	        <div class="row space-between">
+                	        <h3>Please register</h3>
+	                </div>
+			<div class="divider"></div>
+			<div class="flex column">
+				<p>In order to use the Pulsar Search application you must <a href="/psrsearch/register">register</a> first</p>
+			</div>
+		</section>
+	</div>
+</div>
