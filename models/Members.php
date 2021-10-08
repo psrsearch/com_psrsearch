@@ -75,7 +75,7 @@ class Members
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT member_id, password, email, member_type, lastname, firstname, activated, login, logout FROM psrsearch_members WHERE member_id=? LIMIT 1";
+                $sql = "SELECT member_id, user_name, password, email, member_type, lastname, firstname, activated, login, logout FROM psrsearch_members WHERE member_id=? LIMIT 1";
 
                 $db->prepare($sql)->bind( array($member_id));
 
