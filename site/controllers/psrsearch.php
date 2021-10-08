@@ -66,11 +66,8 @@ class Psrsearch extends Base
 		}
 
 
-                $redirect = Route::url('index.php?option=com_psrsearch&view=plots');
+                $redirect = Route::url('index.php?option=com_psrsearch&view=dashboard');
 
-                //redirect
-                //App::redirect($redirect);
-
-		$this->view->display();
+                App::redirect($redirect);
         }
 }
