@@ -40,7 +40,10 @@ class Pssv1_0 extends \Hubzero\Component\ApiController
 			Log:Debug("Exception " . var_export($e, true));
 		}
 		Log::debug("After request");
-		echo $res->getBody(); exit();
-		$this->send(json_decode($res->getBody()));
+		$body = $res->getBody();
+
+		$body = str_replace('NaN', 'null',$body);
+		echo $body; exit();
+		$this->send(json_decode($body));
         }
 }

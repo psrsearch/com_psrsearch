@@ -116,7 +116,10 @@ $this->css();
 		</section>
 
 		<section class="flex light column" id="your-grade">
+			<div class="flex row space-between">
 			<h3>Your grade</h3>
+			<div class="button" id="skip"><b>Skip</b></div>
+			</div>
 			<div class="divider"></div>
 			<div class="row bottom-border" id='plot-grades'>
 				 <div class="grade-option" id="b-noise">
@@ -173,6 +176,8 @@ $this->css();
 <script>
 
 data = <?php echo $this->data; ?>
+
+console.log(data['id']);
 
 update_page(data);
 

@@ -220,6 +220,15 @@ class Router extends Base
 				$vars['task'] = 'profile';
 			}
 		}
+		else if (isset($segments[0]) && $segments[0] == 'teacher')
+		{
+			$vars['controller'] = 'teacher';
+
+			if ($nsegments >= 1)
+			{
+				$vars['task'] = 'teacher';
+			}
+		}
 		else if (isset($segments[0]) && $segments[0] == 'register')
 		{
 			$vars['controller'] = 'register';

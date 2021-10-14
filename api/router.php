@@ -66,7 +66,7 @@ class Router extends Base
 	public function parse(&$segments)
 	{
                 $method = Request::method();
-
+		$nsegments = count($segments);
 		$vars = array();
 		$vars['task'] = 'methodNotAllowed';
 		$vars['controller'] = isset($segments[0]) ? $segments[0] : null;
@@ -91,6 +91,61 @@ class Router extends Base
 		else if ($vars['controller'] == 'gdm')
 		{
 			$vars['task'] = isset($segments[1]) ? $segments[1] : null;
+		}
+		else if ($vars['controller'] == 'plots')
+		{
+			// /psrsearch/api/plots/next/id
+			// /psrsearch/api/plots/next/data
+			// /psrsearch/api/plots/:id/data
+			// /psrsearch/api/plots/:id/grade
+			// /psrsearch/api/plots/:id/skip
+			if ($nsegments == 3)
+			{
+				if ($segments[1] == 'next')
+				{
+					if ($segments[2] == 'data')
+					{
+						$vars['task'] = 'plotsNextData';
+					}
+					else if ($segments[2] == 'id')
+					{
+						$vars['task'] = 'plotsNextId';
+					}
+					else
+					{
+						App::abort(404, 'Not Found');
+					}
+				}
+				else if ($segments[1] > 0)
+				{
+					$vars['id'] = $segments[1];
+
+					if ($segments[2] == 'data')
+					{
+						$vars['task'] = 'plotsData';
+					}
+					else if ($segments[2] == 'grade')
+					{
+						$vars['task'] = 'plotsGrade';
+					}
+					else if ($segments[2] == 'skip')
+					{
+						$vars['task'] = 'plotsSkip';
+					}
+					else
+					{
+						App::abort(404, 'Not Found');
+					}
+				}
+				else
+				{
+					App::abort(404, 'Not Found');
+				}
+			}
+			else
+			{
+				App::abort(404, 'Not Found');
+			}
 		}
 		else if ($vars['controller'] == 'plotdata')
 		{

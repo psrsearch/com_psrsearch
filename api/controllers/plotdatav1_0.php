@@ -3,7 +3,7 @@ namespace Components\Psrsearch\Api\Controllers;
 
 use \Components\Psrsearch\Models;
 
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Plot.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Plots.php';
 
 class Plotdatav1_0 extends \Hubzero\Component\ApiController
 {

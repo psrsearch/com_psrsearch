@@ -348,6 +348,52 @@ function psr_dmcurve_plot(element, width, height, rawdata, lowdm, highdm)
         )
 }
 
+function skip_plot(plotid) {
+	console.log("Skipping plotid = " + plotid);
+        var url = "https://dev.psc.aws.hubzero.org/api/psrsearch/plots/" + plotid + "/skip";
+        var xhr = new XMLHttpRequest();
+	var data = '';
+
+        xhr.open("GET", url);
+
+        xhr.setRequestHeader("Accept", "application/json");
+        xhr.setRequestHeader("Content-Type", "application/json");
+
+        xhr.onreadystatechange = function () {
+
+                if (xhr.readyState === 4) {
+			fetch_nextplot();
+                }
+        };
+
+        xhr.send();
+}
+
+function fetch_nextplot() {
+
+        var url = "https://dev.psc.aws.hubzero.org/api/psrsearch/plots/next/data";
+        var xhr = new XMLHttpRequest();
+	var data = '';
+
+	clear_page();
+
+        xhr.open("GET", url);
+
+        xhr.setRequestHeader("Accept", "application/json");
+        xhr.setRequestHeader("Content-Type", "application/json");
+
+        xhr.onreadystatechange = function () {
+
+                if (xhr.readyState === 4) {
+                        data = JSON.parse(xhr.responseText);
+			console.log("update_page(data)");
+			update_page(data);
+                }
+        };
+
+        xhr.send();
+}
+
 function fetch_plotdata(plotid) {
 
         var url = "https://dev.psc.aws.hubzero.org/api/psrsearch/plotdata/" + plotid;
@@ -415,8 +461,8 @@ function fetch_pss(ra, dec, radius, dm, dmtol) {
 
 		if (xhr.readyState === 4) {
 			pss = '';
- 			//console.log(xhr.status);
-			//console.log(xhr.responseText);
+ 			console.log(xhr.status);
+			console.log(xhr.responseText);
 			data = JSON.parse(xhr.responseText);
 			for (var key in data) {
 				value = data[key];

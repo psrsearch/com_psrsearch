@@ -92,6 +92,8 @@ class Base extends SiteController
 		}
 		else if ($this->member_type == 'teacher')
 		{
+			Document::set('showTeacher',true);
+
                 	$this->teacher_id = Models\Teachers::teacher_id($this->member_id);
 
 			$selected_team = Session::get('psrsearch.teacher_team_id', 0);
@@ -110,14 +112,20 @@ class Base extends SiteController
 		}
 		else if ($this->member_type == 'mentor')
 		{
+			Document::set('showMentor',true);
+
                 	$this->teacher_id = Models\Mentors::mentor_id($this->member_id);
 		}
 		else if ($this->member_type == 'astronomer')
 		{
+			Document::set('showAstronomer',true);
+
                 	$this->teacher_id = Models\Astronomers::mentor_id($this->member_id);
 		}
 		else if ($this->member_type == 'admin')
 		{
+			Document::set('showAdmin',true);
+
                 	$this->teacher_id = Models\Admins::admin_id($this->member_id);
 		}
         }

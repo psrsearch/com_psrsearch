@@ -10,7 +10,7 @@ namespace Components\Psrsearch\Site\Controllers;
 use Hubzero\Component\SiteController;
 use \Components\Psrsearch\Models;
 
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Plot.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Plots.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 include 'base.php';
 
@@ -22,10 +22,12 @@ class Plots extends Base
 
 		if ($id == 0)
 		{
-			$id = 1292911;
+			$id = Models\Plots::next_plot_id(8, $this->member_id);
+			//$id = 1292911;
 		}
 
-                $data = Models\Plot::getPlotData($id, true);
+                //$data = Models\Plots::getPlotData($id, true);
+                $data = Models\Plots::plot_data($id, true);
 
 		$this->view
 			->set('task', 'grade')
@@ -46,7 +48,7 @@ class Plots extends Base
 			$id = 1292911;
 		}
 
-                $data = Models\Plot::getPlotData($id, true);
+                $data = Models\Plots::getPlotData($id, true);
 
 		$this->view
 			->set('task', 'grade')
