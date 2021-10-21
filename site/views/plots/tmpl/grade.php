@@ -172,7 +172,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 			</div>
 		</section>
 
-		<section class="flex light row" id="your-grade">
+		<section class="flex light row space-between" id="your-grade">
 			<div class="row bottom-border space-evenly" id='plot-type'>
 
 				 <div class="grade-option" id="b-noise">
