@@ -472,6 +472,23 @@ option {
     flex-direction: row-reverse;
 }
 
+.page-head > .inner > header nav.nav nav.main > ul > li > a {
+    padding: 0;
+    margin-right: 20px;
+}
+
+.page-head > .inner > header nav.nav nav.main > ul {
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+nav.nav > nav.main > ul > li.selected > a  {
+    border-width: 2px;
+    border-bottom-style: solid;
+    border-color: #FFCB00;
+}
+
 /*plots*/
 section#plots-links { margin: 0; padding: 0; }
 section#your-grade { margin-top: 10px; }

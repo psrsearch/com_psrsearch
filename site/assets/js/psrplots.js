@@ -348,7 +348,7 @@ function psr_dmcurve_plot(element, width, height, rawdata, lowdm, highdm)
 }
 
 function skip_plot(plotid) {
-        var url = "https://dev.psc.aws.hubzero.org/api/psrsearch/plots/" + plotid + "/skip";
+        var url = "/api/psrsearch/plots/" + plotid + "/skip";
         var xhr = new XMLHttpRequest();
 	var data = '';
 
@@ -369,7 +369,7 @@ function skip_plot(plotid) {
 
 function fetch_nextplot() {
 
-        var url = "https://dev.psc.aws.hubzero.org/api/psrsearch/plots/next/data";
+        var url = "/api/psrsearch/plots/next/data";
         var xhr = new XMLHttpRequest();
 	var data = '';
 
@@ -393,7 +393,7 @@ function fetch_nextplot() {
 
 function fetch_plotdata(plotid) {
 
-        var url = "https://dev.psc.aws.hubzero.org/api/psrsearch/plotdata/" + plotid;
+        var url = "/api/psrsearch/plotdata/" + plotid;
         var xhr = new XMLHttpRequest();
 	var data = '';
 
@@ -416,7 +416,7 @@ function fetch_plotdata(plotid) {
 
 function fetch_gdm(ra, dec, dm, dmmodel) {
 
-	var url = "https://dev.psc.aws.hubzero.org/api/psrsearch/gdm/compute?ra=" + ra + "&dec=" + dec + "&dm=" + dm + "&dmmodel=" + dmmodel;
+	var url = "/api/psrsearch/gdm/compute?ra=" + ra + "&dec=" + dec + "&dm=" + dm + "&dmmodel=" + dmmodel;
 	var xhr = new XMLHttpRequest();
 
    	document.getElementById('gdm').innerHTML = '';
@@ -443,7 +443,7 @@ function fetch_gdm(ra, dec, dm, dmmodel) {
 
 function fetch_pss(ra, dec, radius, dm, dmtol) {
 
-	var url = "https://dev.psc.aws.hubzero.org/api/psrsearch/pss/search?ra=" + ra + "&dec=" + dec + "&radius=" + radius + "&dm=" + dm + "&dmtol=" + dmtol;
+	var url = "/api/psrsearch/pss/search?ra=" + ra + "&dec=" + dec + "&radius=" + radius + "&dm=" + dm + "&dmtol=" + dmtol;
 	var xhr = new XMLHttpRequest();
 
    	document.getElementById('pss').innerHTML = '';
