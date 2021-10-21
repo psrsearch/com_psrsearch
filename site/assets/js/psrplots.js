@@ -8,14 +8,14 @@
 function psr_profile_plot(element, width, height, rawdata)
 {
     var chart = { width: width, height: height }
-    var margin = { top: 30, right: 30, bottom: 60, left: 60 };
+    var margin = { top: 30, right: 30, bottom: 60, left: 50 };
     var div  = { width: chart.width + margin.left + margin.right, height: chart.height + margin.top + margin.bottom }
     var data = { width: rawdata.length, height: 1, content: [] }
 
     data.content = rawdata.concat(rawdata);
 
     data.width = data.width * 2
-
+    d3.selectAll("svg").remove()
     // append the svg object to the body of the page
     var svg = d3.select(element)
       .append("svg")
@@ -83,7 +83,7 @@ function psr_profile_plot(element, width, height, rawdata)
 function psr_tvp_plot(element, width, height, rawdata)
 {
     var chart = { width: width, height: height }
-    var margin = { top: 30, right: 30, bottom: 60, left: 60 };
+    var margin = { top: 30, right: 30, bottom: 60, left: 50 };
     var div  = { width: chart.width + margin.left + margin.right, height: chart.height + margin.top + margin.bottom }
     var px = { width:4, height: 8 }
     var data = { width: 64, height: 64, content: [] }
@@ -178,7 +178,7 @@ function psr_tvp_plot(element, width, height, rawdata)
 function psr_fvp_plot(element, width, height, lowfreq, highfreq, rawdata)
 {
     var chart = { width: width, height: height }
-    var margin = { top: 30, right: 30, bottom: 60, left: 60 };
+    var margin = { top: 30, right: 30, bottom: 60, left: 50 };
     var div  = { width: chart.width + margin.left + margin.right, height: chart.height + margin.top + margin.bottom }
     var px = { width:4, height: 8 }
     var data = { width: 64, height: 64, content: [] }
@@ -231,7 +231,6 @@ function psr_fvp_plot(element, width, height, lowfreq, highfreq, rawdata)
       .attr("y", chart.height + 40)
       .text("Phase");
 
-console.log("test: " + freq.max);
     // Build Y scales and axis
     var y = d3.scalePoint()
       .range([ chart.height-px.height, 0])
@@ -275,7 +274,7 @@ console.log("test: " + freq.max);
 function psr_dmcurve_plot(element, width, height, rawdata, lowdm, highdm)
 {
     var chart = { width: width, height: height }
-    var margin = { top: 30, right: 30, bottom: 60, left: 60 };
+    var margin = { top: 30, right: 30, bottom: 60, left: 50 };
     var div  = { width: chart.width + margin.left + margin.right, height: chart.height + margin.top + margin.bottom }
     var data = { width: rawdata.length, height: 1, content: [] }
 
@@ -349,7 +348,6 @@ function psr_dmcurve_plot(element, width, height, rawdata, lowdm, highdm)
 }
 
 function skip_plot(plotid) {
-	console.log("Skipping plotid = " + plotid);
         var url = "https://dev.psc.aws.hubzero.org/api/psrsearch/plots/" + plotid + "/skip";
         var xhr = new XMLHttpRequest();
 	var data = '';
@@ -386,7 +384,6 @@ function fetch_nextplot() {
 
                 if (xhr.readyState === 4) {
                         data = JSON.parse(xhr.responseText);
-			console.log("update_page(data)");
 			update_page(data);
                 }
         };
@@ -432,8 +429,6 @@ function fetch_gdm(ra, dec, dm, dmmodel) {
 	xhr.onreadystatechange = function () {
 
 		if (xhr.readyState === 4) {
- 			// console.log(xhr.status);
- 			// console.log(xhr.responseText);
 			data = JSON.parse(xhr.responseText);
  			distance = data.computed_d.value;
 			maxdm = data.max_dm.value;
@@ -461,17 +456,13 @@ function fetch_pss(ra, dec, radius, dm, dmtol) {
 
 		if (xhr.readyState === 4) {
 			pss = '';
- 			console.log(xhr.status);
-			console.log(xhr.responseText);
 			data = JSON.parse(xhr.responseText);
 			for (var key in data) {
 				value = data[key];
 				if (value.dec) {
-					console.log(key);
 					pss = pss + key + '<br>';
 				}
 			}
-			//console.log(data);
     			document.getElementById('pss').innerHTML = pss;
    		}
 	};
