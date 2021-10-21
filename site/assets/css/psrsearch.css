@@ -1,3 +1,7 @@
+.page-head > .inner > header {
+    padding: 1rem 0 1rem;
+}
+
 .contentpane {
 	background: #F3F4F8;
 }
@@ -56,16 +60,6 @@ section.hidden {
 }
 
 
-
-div.column3 {
-    display: flex;
-    flex-direction: column;
-    margin-bottom: 25px;
-    margin-top: 25px;
-    margin-left: 10px;
-    width: 33%;
-}
-
 label {
     font-weight: bold;
     font-size: 0.8em;
@@ -85,21 +79,11 @@ adiv label {
     text-align: left;
 }
 
-form {
-    margin-top: 2%;
-}
-
-form .row {
-    margin-top: 5px;
-    margin-bottom: 0px;
-}
-
-
 div.column {
     display: flex;
     flex-direction: column;
     margin-left: 10px;
-    margin-right: 10px;
+    margin-right: 10px; 
 }
 
 div.row {
@@ -134,25 +118,16 @@ h2 {
     font-weight: bold;
 }
 
-h3 {
-    margin-top: 10px;
-    margin-bottom: 10px;
+.contentpaneopen h1:first-child, .contentpaneopen h2:first-child, .contentpaneopen h3:first-child, .contentpaneopen h4:first-child, .contentpaneopen h5:first-child, .contentpaneopen h6:first-child 
+{
+    margin-top: 5px;
+    margin-bottom: 5px;
     font-size: 100%;
     font-weight: bold;
 }
 
 ol {
     margin-left: 1em;
-}
-
-div.key  {
-    width: 150px;
-    height: fit-content;
-    margin-right: 30px;
-}
-
-div.value {
-    width: 100px;
 }
 
 
@@ -169,7 +144,6 @@ button, .button {
     padding-top: 5px;
     padding-bottom: 5px;
     width: fit-content;
-    margin-top: 10px;
 }
 
 td button
@@ -199,20 +173,6 @@ div.bottom-border {
     border-bottom: 1px solid #e3e4e8;
 }                      
                                         
-div.grade-selected {                    
-    border-bottom: 1px solid #FFCB00;  
-}                               
-                       
-div.grade-selected svg path {           
-    stroke: #FFCB00;            
-    fill: #FFCB00;
-} 
-                                
-div.grade-icon {                        
-    width: 50px;                        
-    height: 50px;      
-}                               
-
 div.width33 {
     width: 33%;
 }
@@ -508,23 +468,61 @@ option {
 	font-size: 12px;
 }
 
-
+.row-reverse {
+    flex-direction: row-reverse;
+}
 
 /*plots*/
 section#plots-links { margin: 0; padding: 0; }
-div#plot-grades { margin-top: 2%; margin-left: 10%; margin-right: 10%; }
-div#comment-area { margin-top: 2%; margin-left: 3%; margin-right: 3%; margin-bottom: 2%;}
-div#ispulsar { margin-left:3%; margin-right:3%; margin-top: 2%; padding-top: 10px; display:none;}
-div#yg-p-b-isknown { padding-top: 2%; padding-bottom: 2%; width: 20%; }
-div#yg-p-b-newpulsar { padding-top: 2%; padding-bottom: 2%; width: 20%; }
-div#yg-ispulsar-known-container { margin-left:3%; margin-right:3%; margin-top: 2%; padding-top: 10px; display:none; }
+section#your-grade { margin-top: 10px; }
+div#plot-type { margin-top: 25px; margin-left: 50px; margin-right: 25px; margin-bottom: 25px;}
+div#knownpulsar { margin-top: 15px; margin-left: 3%; margin-right: 3%; margin-bottom: 10px;}
+div#comments { margin-top: 15px; margin-left: 3%; margin-right: 3%; margin-bottom: 10px;}
+div#pulsar-type { margin-top: 25px; margin-left: 25px; margin-right: 25px; margin-bottom: 25px; visibility: hidden; }
+div#ispulsar { margin-right: 10%; }
+div#knownpulsar { visibility:hidden; }
 div#atnf-link { margin-top: 1%; margin-bottom: 1%; }
+div#submit { visibility:hidden; }
 input#exclude-pulsars { margin-left: 110px;}
 input#exclude-rfi { margin-left: 110px;}
+#b-noise, #b-rfi, #b-isa {    width: 50px; margin-left: 10px; margin-right: 10px; margin-top: 5px; }
+#b-noise { margin-left: 20px; }
+#b-isa { margin-right: 10px; }
+div.chart > div.row.bottom-border { margin-left: 50px; margin-bottom: 10px;} 
+#b-newpulsar, #b-knownpulsar {    width: 100px;  margin-top: 5px; }
+#b-newpulsar { margin-left: 20px; }
+#b-knownpulsar { margin-right: 10px; }
+@media (min-width: 1200px) { #grade-view > div.contentpaneopen { padding-left: 8px !important; padding-right: 8px !important; } }
+.input-hidden { position: absolute; left: -9999px; }
+input[type=radio]:checked + label>div>div { border: 1px solid #fff; }
+input[type=radio] + label>div>div { border: 1px dashed #444; width: 30px; height: 30px; transition: transform 500ms; }
+input[type=radio] + label>div>div>svg { visibility: hidden; }
+input[type=radio]:checked + label>div>div>svg { visibility: visible; }
+input[type=radio]:checked + label>div>div { transform: rotateZ(0deg) rotateX(0deg); }
+input[type=radio]:focus + label>div>div { border: 1px solid #444; }
+#profile-plot { border-width: 3px; border-style: solid; border-color: white }
+#subints-plot { border-width: 3px; border-style: solid; border-color: white }
+#subbands-plot { border-width: 3px; border-style: solid; border-color: white }
+#DM-plot { border-width: 3px; border-style: solid; border-color: white }
+#plot-type { border-width: 3px; border-style: solid; border-color: white }
+#pulsar-type { border-width: 3px; border-style: solid; border-color: white }
+#grade-view > div.contentpaneopen { padding-top: 0px; }
+#grade-view section.flex { margin-top: 1%; padding-top: 0px; }
+#grade-view section.first { padding-top: 0px; }
+div.key  { width: 150px; height: fit-content; margin-right: 30px; }
+div.value { width: 150px; }
+div.column3 { display: flex; flex-direction: column; margin-bottom: 5px; margin-top: 5px; margin-left: 10px; width: 33%; }
+#grade-view div.column { margin-left: 0px; margin-right: 0px; }
+#grade-view div.row { margin-left: 0px; margin-right: 0px; }
+div.grade-selected { border-bottom: 1px solid #FFCB00; }                               
+div.grade-selected svg path { stroke: #FFCB00; fill: #FFCB00; } 
+div.grade-icon { width: 25px; height: 25px; }                               
 
 /*dashboard*/
 div#d-next, div#d-select { margin: 10px; }
 div#d-select { opacity: 40%; }
+div:focus { background-color: Aqua; }
+input:focus { background-color: Aqua; }
 
 /*search*/
 div#form { 
@@ -550,3 +548,5 @@ form#student-form label { width: 75px; padding-top: 10px; padding-bottom: 10px; 
 form#student-form select { padding-top: 10px; padding-bottom: 10px; margin-top: 5px; margin-bottom: 5px; }
 button#submit-mentor, button#submit-teacher { margin-top: 40px; }
 form#student-form label#birthday { width: inherit; margin-bottom: 0; padding-bottom: 0;}
+
+
