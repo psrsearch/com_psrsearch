@@ -264,7 +264,7 @@ class ViewedPlots
 	{
                 $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT 0, date_reviewed, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment from psrsearch_teacher_viewed_plots AS v, psrsearch_plots AS p WHERE p.id = v.plot_id AND v.teacher_id=? AND known NOT LIKE '%b%' and known NOT LIKE '%j%' ORDER BY (profile+subints+subbands+v.DM) DESC limit 0, 1000";
+		$sql = "SELECT 0, date_reviewed, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment from psrsearch_teacher_viewed_plots AS v, psrsearch_plots AS p WHERE p.plot_id = v.plot_id AND v.teacher_id=? AND known NOT LIKE '%b%' and known NOT LIKE '%j%' ORDER BY (profile+subints+subbands+v.DM) DESC limit 0, 1000";
 
 		$db->prepare($sql)->bind( array($teacher_id));
 
@@ -334,7 +334,7 @@ class ViewedPlots
 	{
                 $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT plot_id, date_reviewed, mjd, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, period, p.DM, chi2 FROM psrsearch_viewed_plots AS v, psrsearch_plots AS p WHERE p.id = v.plot_id AND v.student_id=?';
+		$sql = 'SELECT p.plot_id, date_reviewed, mjd, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, period, p.DM, chi2 FROM psrsearch_viewed_plots AS v, psrsearch_plots AS p WHERE p.plot_id = v.plot_id AND v.student_id=?';
 
 		$db->prepare($sql)->bind( array($student_id));
 
@@ -344,7 +344,7 @@ class ViewedPlots
 	{
                 $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT plot_id, date_reviewed, mjd, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, period, p.DM, chi2 FROM psrsearch_teacher_viewed_plots AS v, psrsearch_plots AS p WHERE p.id = v.plot_id AND v.teacher_id=?';
+		$sql = 'SELECT plot_id, date_reviewed, mjd, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, period, p.DM, chi2 FROM psrsearch_teacher_viewed_plots AS v, psrsearch_plots AS p WHERE p.plot_id = v.plot_id AND v.teacher_id=?';
 
 		$db->prepare($sql)->bind( array($teacher_id));
 
@@ -355,7 +355,7 @@ class ViewedPlots
 	{
                 $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT 0, date_reviewed, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment from psrsearch_viewed_plots AS v, psrsearch_plots AS p WHERE p.id = v.plot_id AND v.student_id=? AND known NOT LIKE '%b%' and known NOT LIKE '%j%' ORDER BY (profile+subints+subbands+v.DM) DESC limit 0, 1000";
+		$sql = "SELECT 0, date_reviewed, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment from psrsearch_viewed_plots AS v, psrsearch_plots AS p WHERE p.plot_id = v.plot_id AND v.student_id=? AND known NOT LIKE '%b%' and known NOT LIKE '%j%' ORDER BY (profile+subints+subbands+v.DM) DESC limit 0, 1000";
 
 		$db->prepare($sql)->bind( array($student_id));
 
@@ -366,7 +366,7 @@ class ViewedPlots
 	{
                 $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT 0, date_reviewed, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment from psrsearch_viewed_plots AS v, psrsearch_plots AS p WHERE p.id = v.plot_id AND v.student_id=? AND known regexp '[bBjJ][0-9]'";
+		$sql = "SELECT 0, date_reviewed, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment from psrsearch_viewed_plots AS v, psrsearch_plots AS p WHERE p.plot_id = v.plot_id AND v.student_id=? AND known regexp '[bBjJ][0-9]'";
 
 		$db->prepare($sql)->bind( array($student_id));
 
@@ -377,7 +377,7 @@ class ViewedPlots
 	{
                 $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT 0, date_reviewed, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment from psrsearch_teacher_viewed_plots AS v, psrsearch_plots AS p WHERE p.id = v.plot_id AND v.teacher_id=? AND known regexp '[bBjJ][0-9]'";
+		$sql = "SELECT 0, date_reviewed, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment from psrsearch_teacher_viewed_plots AS v, psrsearch_plots AS p WHERE p.plot_id = v.plot_id AND v.teacher_id=? AND known regexp '[bBjJ][0-9]'";
 
 		$db->prepare($sql)->bind( array($teacher_id));
 
@@ -388,7 +388,7 @@ class ViewedPlots
 	{
                 $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT 0, date_reviewed, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment from psrsearch_viewed_plots AS v, psrsearch_plots AS p WHERE p.id = v.plot_id AND v.student_id=? AND rfi=1";
+		$sql = "SELECT 0, date_reviewed, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment from psrsearch_viewed_plots AS v, psrsearch_plots AS p WHERE p.plot_id = v.plot_id AND v.student_id=? AND rfi=1";
 
 		$db->prepare($sql)->bind( array($student_id));
 
@@ -399,7 +399,7 @@ class ViewedPlots
 	{
                 $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT 0, date_reviewed, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment from psrsearch_teacher_viewed_plots AS v, psrsearch_plots AS p WHERE p.id = v.plot_id AND v.teacher_id=? AND rfi=1";
+		$sql = "SELECT 0, date_reviewed, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment from psrsearch_teacher_viewed_plots AS v, psrsearch_plots AS p WHERE p.plot_id = v.plot_id AND v.teacher_id=? AND rfi=1";
 
 		$db->prepare($sql)->bind( array($teacher_id));
 
