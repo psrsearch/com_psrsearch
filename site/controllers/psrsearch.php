@@ -65,8 +65,14 @@ class Psrsearch extends Base
 			return;
 		}
 
-
-                $redirect = Route::url('index.php?option=com_psrsearch&view=dashboard');
+		if ($this->member_type == 'admin')
+		{
+                	$redirect = Route::url('index.php?option=com_psrsearch&view=admin');
+		}
+		else
+		{
+                	$redirect = Route::url('index.php?option=com_psrsearch&view=dashboard');
+		}
 
                 App::redirect($redirect);
         }
