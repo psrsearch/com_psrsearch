@@ -12,6 +12,25 @@ include_once __DIR__ . DS . 'Database.php';
 
 class Plots
 {
+	static function previous_plot_id($survey_id, $member_id)
+	{
+		if ($member_id <= 0)
+		{
+			return null;
+		}
+
+		$db = Models\Database::getPsrsearchDBO();
+
+                /* most recent plot recorded in viewed_plots */
+
+		$sql ='SELECT plot_id FROM psrsearch_viewed_plots WHERE survey_id = ? AND member_id = ? ORDER BY created DESC LIMIT 1';
+
+		$db->prepare($sql)->bind( array($survey_id, $member_id) );
+
+		$id = $db->loadResult();
+
+	}
+
 	static function next_plot_id($survey_id, $member_id)
 	{
 		if ($member_id <= 0)
@@ -21,6 +40,7 @@ class Plots
 
 		$db = Models\Database::getPsrsearchDBO();
 
+                // state = 1 = current plot
 		$sql = 'SELECT plot_id FROM psrsearch_plots_unfinished WHERE survey_id = ? AND member_id = ? AND state = 1 LIMIT 1';
 
 		$db->prepare($sql)->bind( array($survey_id, $member_id) );

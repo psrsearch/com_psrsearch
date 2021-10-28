@@ -8,6 +8,29 @@ include_once 'base.php';
 
 class Plotsv1_0 extends Base
 {
+	public function plotsPreviosIdTask()
+	{
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if ($this->member_id == 0)
+		{
+			App::abort(401, 'Forbidden');
+		}
+
+
+		if ($this->member_id == 0)
+		{
+			App::abort(401, 'Forbidden');
+		}
+
+		$plot_id = Models\Plots::prev_plot_id(8,$this->member_id);
+
+		$this->send($plot_id);
+	}
+
         /**
          * Get next plot id to grade
          *

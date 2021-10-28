@@ -28,12 +28,14 @@ function update_page(data) {
 	psr_fvp_plot('#chart3', 256, 256, data['meta']['lowfreq'], data['meta']['highfreq'], data['FvP'])
 	psr_dmcurve_plot('#chart4', 256,256, data['DMc'], data['meta']['lowdm'], data['meta']['highdm'])
 
+	document.getElementById('plot_id').value = data['id'];
+
 	//psr_maybeapulsar_svg('yg-maybea-button')
-	psr_isapulsar_svg('yg-pulsar-button')
+	//psr_isapulsar_svg('yg-pulsar-button')
 	psr_rfi_svg('yg-rfi-button')
 	psr_noise_svg('yg-noise-button')
-	psr_notapulsar_svg('yg-isknown-button')
-	psr_isapulsar_svg('yg-newpulsar-button')
+	psr_isapulsar_svg('yg-isknown-button')
+	psr_newpulsar_svg('yg-newpulsar-button')
 
 	psr_notapulsar_svg('notapulsar1','notapulsar1')
 	psr_isapulsar_svg('isapulsar1')
@@ -63,9 +65,8 @@ function update_page(data) {
 
 	document.getElementById('b-noise').onclick = function() { update_plottype('plotType'); };
 	document.getElementById('b-rfi').onclick = function() { update_plottype('plotType'); };
-	document.getElementById('b-isa').onclick = function() { update_plottype('plotType'); };
-	document.getElementById('b-newpulsar').onclick = function() { update_pulsartype(this); };
-	document.getElementById('b-knownpulsar').onclick = function() { update_pulsartype(this); };
+	document.getElementById('b-newpulsar').onclick = function() { update_plottype('plotType'); };
+	document.getElementById('b-knownpulsar').onclick = function() { update_plottype('plotType'); };
         document.getElementById('skip').onclick= function() { skip_plot(data['id']); };
 
         document.getElementById('r-notapulsar1').addEventListener('focus', onfocus_grade);
@@ -83,10 +84,10 @@ function update_page(data) {
 
         document.getElementById('r-noise').addEventListener('focus', onfocus_grade);
         document.getElementById('r-rfi').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-isa').addEventListener('focus', onfocus_grade);
+        //document.getElementById('r-isa').addEventListener('focus', onfocus_grade);
         document.getElementById('r-noise').addEventListener('blur', onblur_grade);
         document.getElementById('r-rfi').addEventListener('blur', onblur_grade);
-        document.getElementById('r-isa').addEventListener('blur', onblur_grade);
+        //document.getElementById('r-isa').addEventListener('blur', onblur_grade);
 
         document.getElementById('r-knownpulsar').addEventListener('focus', onfocus_grade);
         document.getElementById('r-newpulsar').addEventListener('focus', onfocus_grade);
@@ -116,52 +117,25 @@ function update_page(data) {
 	Mousetrap.bind('f', function() { skip_plot(data['id']);});
 }
 
-function update_pulsartype(ele) {
-   selected_button_id = document.getElementById("pulsar-type").dataset.selected_button_id;
-
-   if (ele.id != 'b-knownpulsar') {
-       document.getElementById("knownpulsar").setAttribute('style', 'visibility: hidden');
-   } else {
-       document.getElementById("knownpulsar").setAttribute('style', 'visibility: visible');
-   }
-
-   if (selected_button_id != null) {
-        document.getElementById(selected_button_id).setAttribute('class','grade-option');
-   }
-
-   document.getElementById("pulsar-type").dataset.selected_button_id = ele.id;
-
-   ele.setAttribute('class','grade-option grade-selected');
-    update_form_elements();
-}
-
 function update_plottype(name) {
 
     eles =  document.getElementsByName(name);
-    pt = document.getElementById('pulsar-type');
-    ptvisible = window.getComputedStyle(pt).visibility;
 
     for (var i =0; i < eles.length; i++) {
         p = eles[i].parentElement;
 
         if (eles[i].checked) {
             p.setAttribute('class','grade-option grade-selected');
+            if (eles[i].id == 'r-knownpulsar') {
+                 document.getElementById('knownpulsar').style.visibility = 'visible';
+            } else {
+                 document.getElementById('knownpulsar').style.visibility = 'hidden';
+            }
 	}
 	else {
             p.setAttribute('class','grade-option');
 	}
-	if (eles[i].id == 'r-isa') {
-		if (eles[i].checked) {
-                    if (ptvisible == 'hidden') {
-			pt.style.visibility = 'visible';
-		    }
-		}
-		else {
-                    if (ptvisible == 'visible') {
-                        pt.style.visibility = 'hidden'; 
-                    }
-	        }
-        }
+
     }
     update_form_elements();
 }
@@ -363,7 +337,7 @@ console.log(meta);
 }
 
 function psr_noise_svg(element) {
-	document.getElementById(element).innerHTML = '<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 40 40" xml:space="preserve"><style>.st0{fill:#4a505a}</style><circle id="Ellipse_1" class="st0" cx="8" cy="9" r="3"/><circle id="Ellipse_2" class="st0" cx="3" cy="19" r="3"/><circle id="Ellipse_3" class="st0" cx="16" cy="17" r="3"/><circle id="Ellipse_4" class="st0" cx="13" cy="27" r="3"/><circle id="Ellipse_5" class="st0" cx="24" cy="8" r="3"/><circle id="Ellipse_6" class="st0" cx="30" cy="15" r="3"/><circle id="Ellipse_7" class="st0" cx="24" cy="22" r="3"/><circle id="Ellipse_8" class="st0" cx="4" cy="31" r="3"/><circle id="Ellipse_9" class="st0" cx="24" cy="33" r="3"/><circle id="Ellipse_10" class="st0" cx="37" cy="26" r="3"/><circle id="Ellipse_11" class="st0" cx="13" cy="37" r="3"/><circle id="Ellipse_12" class="st0" cx="33" cy="3" r="3"/><circle id="Ellipse_13" class="st0" cx="16" cy="3" r="3"/><circle id="Ellipse_14" class="st0" cx="33" cy="37" r="3"/></svg>'
+	document.getElementById(element).innerHTML = '<svg version="1.1" id="svg-rfi" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 40 40" xml:space="preserve"><style>.st0{fill:#4a505a}</style><circle id="Ellipse_1" class="st0" cx="8" cy="9" r="3"/><circle id="Ellipse_2" class="st0" cx="3" cy="19" r="3"/><circle id="Ellipse_3" class="st0" cx="16" cy="17" r="3"/><circle id="Ellipse_4" class="st0" cx="13" cy="27" r="3"/><circle id="Ellipse_5" class="st0" cx="24" cy="8" r="3"/><circle id="Ellipse_6" class="st0" cx="30" cy="15" r="3"/><circle id="Ellipse_7" class="st0" cx="24" cy="22" r="3"/><circle id="Ellipse_8" class="st0" cx="4" cy="31" r="3"/><circle id="Ellipse_9" class="st0" cx="24" cy="33" r="3"/><circle id="Ellipse_10" class="st0" cx="37" cy="26" r="3"/><circle id="Ellipse_11" class="st0" cx="13" cy="37" r="3"/><circle id="Ellipse_12" class="st0" cx="33" cy="3" r="3"/><circle id="Ellipse_13" class="st0" cx="16" cy="3" r="3"/><circle id="Ellipse_14" class="st0" cx="33" cy="37" r="3"/></svg>'
 }
 
 function psr_rfi_svg(element) {
@@ -380,5 +354,9 @@ function psr_maybeapulsar_svg(element) {
 
 function psr_isapulsar_svg(element) {
   document.getElementById(element).innerHTML = '<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 78.1 79" style="enable-background:new 0 0 78.1 79;" xml:space="preserve"> <g id="Group_97" transform="translate(49.706 50.682)"> <path id="Path_55" d="M18.6,20.7c-0.5,0-1-0.2-1.3-0.5l-17-17c-0.7-0.7-0.7-1.9,0-2.6s1.9-0.7,2.6,0l0,0l17,17 c0.7,0.7,0.7,1.9,0,2.6C19.6,20.5,19.1,20.7,18.6,20.7L18.6,20.7z"/> </g> <g id="Group_98" transform="translate(8.893 9.87)"> <path id="Path_56" d="M19,21c-0.5,0-1-0.2-1.3-0.5L0.3,3.2c-0.7-0.7-0.8-1.9,0-2.6s1.9-0.8,2.6,0c0,0,0,0,0,0l17.3,17.3 c0.7,0.7,0.7,1.9,0,2.6C19.9,20.8,19.5,21,19,21L19,21z"/> </g> <g id="Group_99" transform="translate(34.361 10.891)"> <path id="Path_57" d="M21.4,33c-1,0-1.9-0.8-1.8-1.9c0-0.8,0.5-1.5,1.2-1.7c6.9-2.4,10.5-10,8-16.9C26.4,5.6,18.8,2,12,4.5 C7.6,6,4.4,9.6,3.5,14.1c-0.2,1-1.2,1.6-2.2,1.4c-1-0.2-1.6-1.2-1.4-2.2c0,0,0,0,0,0c2-9.1,11-14.9,20.2-12.9 c9.1,2,14.9,11,12.9,20.2c-1.3,5.7-5.4,10.4-10.9,12.3C21.8,33,21.6,33,21.4,33z"/> </g> <g id="Group_100" transform="translate(31.45)"> <path id="Path_58" d="M23.2,46.9c-1,0-1.9-0.8-1.9-1.9c0-1,0.8-1.9,1.9-1.9c10.9,0,19.7-8.8,19.7-19.7c0-10.9-8.8-19.7-19.7-19.7 c-10.9,0-19.7,8.8-19.7,19.7c0,0.4,0,0.8,0,1.1c0.1,1-0.6,1.9-1.7,2s-1.9-0.6-2-1.7c0-0.1,0-0.1,0-0.2c0-0.4,0-0.9,0-1.3 C-0.2,10.5,10.3,0,23.2,0s23.5,10.5,23.5,23.5C46.7,36.4,36.2,46.9,23.2,46.9C23.2,46.9,23.2,46.9,23.2,46.9L23.2,46.9z"/> </g> <g id="Group_101" transform="translate(10.477 34.737)"> <path id="Path_59" d="M16.7,33.3c-9.4,0-16.9-7.6-16.9-16.9c0-7.6,5.1-14.3,12.5-16.3c1-0.3,2,0.3,2.3,1.3c0.3,1-0.3,2-1.3,2.3 C6.2,5.6,2,12.8,4,19.9s9.2,11.2,16.2,9.3c4-1.1,7.2-4,8.8-7.8c0.4-0.9,1.5-1.4,2.4-1c0.9,0.4,1.4,1.4,1,2.4 C29.9,29.2,23.6,33.4,16.7,33.3z"/> </g> <g id="Group_102" transform="translate(0 32.062)"> <path id="Path_60" d="M23.2,46.9C10.3,46.8-0.1,36.2,0,23.2C0.1,10.5,10.5,0.1,23.2,0c1,0,1.9,0.8,1.9,1.9c0,1-0.8,1.9-1.9,1.9 c-10.9,0-19.7,8.8-19.7,19.7s8.8,19.7,19.7,19.7S43,34.4,43,23.5c0,0,0,0,0,0c0-1,0.8-1.9,1.9-1.9c1,0,1.9,0.8,1.9,1.9 C46.7,36.4,36.2,46.9,23.2,46.9z"/> </g> <g id="Group_103" transform="translate(21.682 22.819)"> <path id="Path_61" d="M17.5,35.4c-9.8,0-17.7-7.9-17.7-17.7S7.7,0,17.5,0s17.7,7.9,17.7,17.7C35.2,27.5,27.3,35.4,17.5,35.4z M17.5,3.7c-7.7,0-14,6.3-14,14c0,7.7,6.3,14,14,14s14-6.3,14-14C31.5,10,25.2,3.7,17.5,3.7z"/> </g> </svg>';
+}
+
+function psr_newpulsar_svg(element) {
+  document.getElementById(element).innerHTML = '<svg version="1.1" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 126.7 127.7" style="enable-background:new 0 0 126.7 127.7" xml:space="preserve"><path d="M108.6 113c-.7 0-1.5-.3-2-.8L80.4 86c-1.1-1.1-1.1-2.9 0-4s2.9-1.1 4 0l26.1 26.1c1.1 1.1 1.1 2.9 0 4-.5.6-1.2.9-1.9.9zM46.2 50.6c-.7 0-1.5-.3-2-.8L17.5 23.1c-1.1-1.1-1.1-2.9 0-4s2.9-1.1 4 0l26.7 26.7c1.1 1.1 1.1 2.9 0 4-.5.6-1.2.8-2 .8zM89.3 70.6c-1.2 0-2.3-.7-2.7-1.9-.5-1.5.3-3.1 1.7-3.6 8.1-2.9 13.6-10.6 13.6-19.2 0-11.2-9.1-20.4-20.4-20.4-9.5 0-17.9 6.7-19.9 16-.3 1.5-1.9 2.5-3.4 2.2-1.5-.3-2.5-1.9-2.2-3.4 2.6-11.9 13.3-20.5 25.5-20.5 14.4 0 26.1 11.7 26.1 26.1 0 11-7 20.9-17.4 24.6-.3.1-.6.1-.9.1z"/><path d="M87.6 75.3c-1.6 0-2.9-1.3-2.9-2.9s1.3-2.9 2.9-2.9c16.8 0 30.4-13.6 30.4-30.4S104.4 8.7 87.6 8.7 57.2 22.4 57.2 39.1v1.8c.1 1.6-1.1 2.9-2.7 3-1.6.1-2.9-1.1-3-2.7 0-.7-.1-1.4-.1-2.1C51.4 19.2 67.7 3 87.6 3c19.9 0 36.1 16.2 36.1 36.1 0 20-16.2 36.2-36.1 36.2zM45.2 107.9c-14.4 0-26.1-11.7-26.1-26.1 0-11.8 7.9-22.1 19.3-25.2 1.5-.4 3.1.5 3.5 2 .4 1.5-.5 3.1-2 3.5-8.9 2.4-15 10.5-15 19.7 0 11.2 9.1 20.4 20.4 20.4 8.4 0 15.8-5 18.9-12.8.6-1.5 2.3-2.2 3.7-1.6 1.5.6 2.2 2.3 1.6 3.7-4.1 10-13.6 16.4-24.3 16.4z"/><path d="M39.1 124.7C19.2 124.7 3 108.5 3 88.6c0-19.9 16.2-36.1 36.1-36.1 1.6 0 2.9 1.3 2.9 2.9s-1.3 2.9-2.9 2.9c-16.8 0-30.4 13.6-30.4 30.4S22.3 119 39.1 119s30.4-13.6 30.4-30.4c0-1.6 1.3-2.9 2.9-2.9s2.9 1.3 2.9 2.9c0 19.9-16.3 36.1-36.2 36.1z"/><path class="highlighted" d="M55.4 92.8c-1.8 0-3.5-.9-4.5-2.5l-2.8-4.7-5.4-1.2c-2.6-.6-4.3-3-4-5.6l.5-5.4-3.6-4.1c-1.7-2-1.7-4.9 0-6.9l3.6-4.1-.5-5.4c-.3-2.6 1.5-5 4.1-5.6l5.3-1.2 2.8-4.7c1.3-2.3 4.1-3.2 6.6-2.1l5 2.1 5-2.2c2.4-1 5.2-.1 6.6 2.1l2.8 4.7 5.4 1.2c2.6.6 4.3 3 4 5.6l-.5 5.4 3.6 4.1c1.7 2 1.7 5-.1 6.9l-3.6 4.1.5 5.4c.3 2.6-1.5 5-4 5.6l-5.3 1.2-2.8 4.7c-1.3 2.3-4.1 3.2-6.6 2.1l-5-2.1-5 2.2c-.7.2-1.4.4-2.1.4zm13.7-5.6c0 .1 0 .1 0 0zm.7-.2zm-25.4-8.2 7.3 1.7 3.8 6.4 6.9-3 6.9 2.9 3.8-6.5 7.3-1.7-.7-7.5 4.9-5.6-4.8-5.5.7-7.5-7.3-1.7-3.8-6.5-6.9 3-6.9-2.9-3.9 6.4-7.3 1.6.7 7.4-4.9 5.7 4.9 5.6-.7 7.7zm0 .4zm36.2 0zm.3-.6zm-.3-26.5zm-36.2 0zm10.8-7.8zm.6-.2z"/><path class="highlighted" d="M66.4 58.5c0 1.1-.3 3-1.6 6.7l-.9 2.5H62l-1-2.6c-1.4-3.7-1.6-5.5-1.6-6.7 0-2.2 1.4-3.4 3.5-3.4 2.1.1 3.5 1.3 3.5 3.5zm-6.8 14.7c0-1.8 1.4-3.3 3.3-3.3s3.3 1.4 3.3 3.3-1.4 3.2-3.3 3.2-3.3-1.4-3.3-3.2z"/></svg>';
 }
 

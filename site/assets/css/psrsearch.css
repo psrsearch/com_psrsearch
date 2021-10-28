@@ -159,15 +159,6 @@ div.divider {
     border-color: #e3e4e8;
 }
 
-div.grade-option {
-    display: flex;      
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    cursor: pointer;            
-    width: 33%;
-    border-bottom: 1px solid rgb(255, 0, 0, 0.0);
-}
 
 div.bottom-border {
     border-bottom: 1px solid #e3e4e8;
@@ -499,29 +490,22 @@ div#pulsar-type { margin-top: 25px; margin-left: 25px; margin-right: 25px; margi
 div#ispulsar { margin-right: 10%; }
 div#knownpulsar { visibility:hidden; }
 div#atnf-link { margin-top: 1%; margin-bottom: 1%; }
-div#submit { visibility:hidden; }
+ibutton#submit { visibility:hidden; }
 input#exclude-pulsars { margin-left: 110px;}
 input#exclude-rfi { margin-left: 110px;}
-#b-noise, #b-rfi, #b-isa {    width: 50px; margin-left: 10px; margin-right: 10px; margin-top: 5px; }
-#b-noise { margin-left: 20px; }
-#b-isa { margin-right: 10px; }
-div.chart > div.row.bottom-border { margin-left: 50px; margin-bottom: 10px;} 
-#b-newpulsar, #b-knownpulsar {    width: 100px;  margin-top: 5px; }
-#b-newpulsar { margin-left: 20px; }
-#b-knownpulsar { margin-right: 10px; }
 @media (min-width: 1200px) { #grade-view > div.contentpaneopen { padding-left: 8px !important; padding-right: 8px !important; } }
 .input-hidden { position: absolute; left: -9999px; }
-input[type=radio]:checked + label>div>div { border: 1px solid #fff; }
 input[type=radio] + label>div>div { border: 1px dashed #444; width: 30px; height: 30px; transition: transform 500ms; }
-input[type=radio] + label>div>div>svg { visibility: hidden; }
-input[type=radio]:checked + label>div>div>svg { visibility: visible; }
-input[type=radio]:checked + label>div>div { transform: rotateZ(0deg) rotateX(0deg); }
+input[type=radio]:checked + label>div>div { border: 1px solid #fff; transform: rotateZ(0deg) rotateX(0deg); }
 input[type=radio]:focus + label>div>div { border: 1px solid #444; }
+input[type=radio] + label>div>div>svg { opacity: 20%; }
+input[type=radio]:checked + label>div>div>svg { stroke: #FFCB00; fill: #FFCB00; opacity: 100%; }
+input[type=radio]:checked + label>div>div>svg path { stroke: #FFCB00; fill: #FFCB00; opacity: 100%; }
+input[type=radio]:checked + label>div>div>svg .st0 { stroke: #FFCB00; opacity: 100%; }
 #profile-plot { border-width: 3px; border-style: solid; border-color: white }
 #subints-plot { border-width: 3px; border-style: solid; border-color: white }
 #subbands-plot { border-width: 3px; border-style: solid; border-color: white }
 #DM-plot { border-width: 3px; border-style: solid; border-color: white }
-#plot-type { border-width: 3px; border-style: solid; border-color: white }
 #pulsar-type { border-width: 3px; border-style: solid; border-color: white }
 #grade-view > div.contentpaneopen { padding-top: 0px; }
 #grade-view section.flex { margin-top: 1%; padding-top: 0px; }
@@ -531,9 +515,19 @@ div.value { width: 150px; }
 div.column3 { display: flex; flex-direction: column; margin-bottom: 5px; margin-top: 5px; margin-left: 10px; width: 33%; }
 #grade-view div.column { margin-left: 0px; margin-right: 0px; }
 #grade-view div.row { margin-left: 0px; margin-right: 0px; }
+#grade-view div.chart > div.row.bottom-border { margin-left: 50px; margin-bottom: 10px;} 
+#grade-view div#plot-type { border-width: 3px; border-style: solid; border-color: white; margin-left: 50px; padding-top: 5px;}
 div.grade-selected { border-bottom: 1px solid #FFCB00; }                               
-div.grade-selected svg path { stroke: #FFCB00; fill: #FFCB00; } 
 div.grade-icon { width: 25px; height: 25px; }                               
+div.grade-option {
+    display: flex;      
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;            
+    width: 95px;
+    border-bottom: 1px solid rgb(255, 0, 0, 0.0);
+}
 
 /*dashboard*/
 div#d-next, div#d-select { margin: 10px; }

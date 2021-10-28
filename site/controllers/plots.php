@@ -20,10 +20,48 @@ class Plots extends Base
         {
 		$id = Request::getInt('id', 0);
 
+		if (Request::getMethod() == "POST")
+		{
+			$action = Request::getCmd('action',null);
+
+			if ($action == 'skip')
+			{
+		                Models\Plots::skip_plot($id, $this->member_id);
+				$id = 0;
+			}
+			else if ($action == 'submit')
+			{
+				$profile = Request::getInt('profile',null);
+				$subints = Request::getInt('subints',null);
+				$subbands = Request::getInt('subbands',null);
+				$DM = Request::getInt('DM',null);
+
+
+				if ($profile !== null && $subints !== null && $subbands !== null && $DM !== null)
+				{
+					$plotType = Request::getInt('plotType',null);
+					$known = Request::getInt('known',null);
+					$comment = Request::getInt('comment',null);
+
+					if ($plotType != 3 || ($plotType == 3 && $known !== null))
+					{
+						var_dump($profile);
+						var_dump($subints);
+						var_dump($subbands);
+						var_dump($DM);
+						var_dump($plotType);
+						var_dump($known);
+						var_dump($comment);
+						die();
+					}
+				}
+
+			}
+		}
+
 		if ($id == 0)
 		{
 			$id = Models\Plots::next_plot_id(8, $this->member_id);
-			//$id = 1292911;
 		}
 
                 //$data = Models\Plots::getPlotData($id, true);

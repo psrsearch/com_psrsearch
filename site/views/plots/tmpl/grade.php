@@ -193,20 +193,8 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 						</div>
 					</label>
 				</div>
-				<div class="grade-option" id="b-isa">
-					<input type="radio" name="plotType" value="3" id="r-isa" class="input-hidden mousetrap" />
-                                        <label for="r-isa">
-						<div class="column align-center">
-							<div class="grade-icon" id="yg-pulsar-button"></div>
-								Pulsar
-						</div>
-					</label>
-				</div>
-			</div>
-			<div class="row bottom-border" id="pulsar-type">
-
 				<div class="grade-option" id="b-newpulsar">
-					<input type="radio" name="pulsarType" value="2" id="r-newpulsar" class="input-hidden mousetrap" />
+					<input type="radio" name="plotType" value="3" id="r-newpulsar" class="input-hidden mousetrap" />
                                         <label for="r-newpulsar">
 						<div class="column align-center">
 							<div class="grade-icon" id="yg-newpulsar-button"></div>
@@ -215,7 +203,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 					</label>
 				</div>
 				<div class="grade-option" id="b-knownpulsar">
-					<input type="radio" name="pulsarType" value="1" id="r-knownpulsar" class="input-hidden mousetrap" />
+					<input type="radio" name="plotType" value="4" id="r-knownpulsar" class="input-hidden mousetrap" />
                                         <label for="r-knownpulsar">
 						<div class="column align-center">
 							<div class="grade-icon" id="yg-isknown-button"></div>
@@ -227,20 +215,21 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 			<div class="column" id="knownpulsar">
 				<div class="column">
 					<label for="known">Known pulsar name</label>
-				        <textarea id="known" name="known" rows="1" cols="30"></textarea>
+				        <textarea id="known" name="known" rows="1" cols="40"></textarea>
 				</div>
 				<div id="atnf-link"><a href="http://www.atnf.csiro.au/research/pulsar/psrcat/" target="_blank">List of Known Pulsars: ATNF Pulsar Catalog</a></div>
 			</div>
 
 			<div class="column" id="comments">
 				<label for="comment">Comments</label>
-				<textarea id="comment" name="comment" rows="2" cols="30"></textarea>
+				<textarea id="comment" name="comment" rows="2" cols="40"></textarea>
 			</div>
 		</section>
 
 		<section class="flex dark last space-between row-reverse">
-			<div class="button" id="skip"><b>Skip</b></div>
-			<div class="button" id="submit"><b>Submit grading</b></div>
+			<button id="skip" name="action" value="skip">Skip</button>
+			<button id="submit" name="action" value="submit">Submit grading</button>
+			<input id="plot_id" type="hidden" name="id" value="">
 		</section>
 		</form>
 	</div>
