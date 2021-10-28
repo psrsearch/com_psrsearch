@@ -166,11 +166,13 @@ class ViewedPlots
 	{
                 $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st WHERE  v.student_id=st.student_id AND team_id=?';
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE  v.member_id=s.member_id AND s.student_id = st.student_id AND team_id=?';
 
 		$db->prepare($sql)->bind( array($team_id));
 
-		return $db->loadResult();
+		$result = $db->loadResult();
+
+		return ($result);
 	}
 
 	static function student_viewed_plots_this_year($student_id)
@@ -190,7 +192,7 @@ class ViewedPlots
 	{
                 $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE student_id=?';
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=?';
 
 		$db->prepare($sql)->bind( array($student_id));
 
@@ -201,7 +203,7 @@ class ViewedPlots
 	{
                 $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE student_id=? AND rfi=1';
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=? AND rfi=1';
 
 		$db->prepare($sql)->bind( array($student_id));
 
@@ -212,7 +214,7 @@ class ViewedPlots
 	{
                 $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st WHERE  v.student_id=st.student_id AND team_id=? AND rfi=1';
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND rfi=1';
 
 		$db->prepare($sql)->bind( array($team_id));
 
@@ -223,7 +225,7 @@ class ViewedPlots
 	{
                 $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE student_id=? AND known regexp '[bBjJ][0-9]'";
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=? AND known regexp '[bBjJ][0-9]'";
 
 		$db->prepare($sql)->bind( array($student_id));
 
@@ -234,7 +236,7 @@ class ViewedPlots
 	{
                 $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st WHERE  v.student_id=st.student_id AND team_id=? AND known regexp '[bBjJ][0-9]'";
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE  v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND known regexp '[bBjJ][0-9]'";
 
 		$db->prepare($sql)->bind( array($team_id));
 
