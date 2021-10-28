@@ -116,6 +116,21 @@ class Router extends Base
 						App::abort(404, 'Not Found');
 					}
 				}
+				else if ($segments[1] == 'previous')
+				{
+					if ($segments[2] == 'data')
+					{
+						$vars['task'] = 'plotsPreviousData';
+					}
+					else if ($segments[2] == 'id')
+					{
+						$vars['task'] = 'plotsPreviousId';
+					}
+					else
+					{
+						App::abort(404, 'Not Found');
+					}
+				}
 				else if ($segments[1] > 0)
 				{
 					$vars['id'] = $segments[1];
