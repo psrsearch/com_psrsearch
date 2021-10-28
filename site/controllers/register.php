@@ -118,11 +118,12 @@ class Register extends Base
 				}
 
 				$member_id = Models\Members::create($username, $email, $lname, $fname, $member_type);
-
 				if ($member_id === false)
 				{
 					return $this->error_exit("Unable to create new Psrsearch member (already exists?)", "student_fail");
 				}
+
+				Models\Usermap::create($member_id, $this->user_id);
 
 				$student_id = Models\Students::create($member_id, $school_id, $rank);
 
@@ -190,7 +191,7 @@ class Register extends Base
 					return $this->error_exit("Unable to create new Psrsearch member (already exists?)", "teacher_fail");
 				}
 
-				$teacher_id = Models\Teachers::create($school_id, $member_id);
+				$teacher_id = Models\Teachers::create($member_id, $school_id);
 
 				if ($teacher_id === false)
 				{
