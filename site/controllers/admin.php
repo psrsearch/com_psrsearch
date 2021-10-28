@@ -24,7 +24,8 @@ class Admin extends Base
 {
 	public function __construct()
 	{
-		Document::set('showAdmin',true);
+                $this->redirect_notregistered = false;
+                $this->redirect_notactivated = false;
 
                 parent::__construct();
 	}
@@ -66,6 +67,149 @@ class Admin extends Base
 			->setLayout('certifications')
 			->display();
 	}
+
+        public function membersTask()
+        {
+		$filters = array();
+
+                $filters['search'] = Request::getString('q', '');
+                $filters['sortby'] = strtolower(Request::getWord('sortby', 'title'));
+                $filters['limit']  = Request::getInt('limit', Config::get('list_limit'));
+                $filters['limit']  = ($filters['limit']) ? $filters['limit'] : 'all';
+                $filters['offset'] = Request::getInt('limitstart', 0);
+                $filters['index'] = '/testindex';
+
+		$total = Models\Members::count();
+		$members = Models\Members::all($filters);
+
+		$this->view
+			->set('total', $total)
+			->set('members', $members)
+			->set('filters', $filters)
+			->setLayout('members')
+			->display();
+        }
+
+       /**
+         * Find a user id by orcid
+         *
+         * @param   string  $orcid  ORCiD to look up
+         * @return  mixed   False if not found, string if found
+         */
+        public static function find_by_orcid($orcid)
+        {
+                if (empty($orcid))
+                {
+                        return false;
+                }
+
+                $db = \App::get('db');
+                $db->setQuery("SELECT uidNumber FROM `#__xprofiles` WHERE `orcid`=" . $db->quote($orcid));
+
+                $result = $db->loadResult();
+
+                if (empty($result))
+                {
+                        return false;
+                }
+
+                return $result;
+        }
+
+        public function members_createTask()
+        {
+		if ( Request::getMethod() == 'POST' )
+		{
+
+			$orcid = Request::getCmd('orcid', null);
+			$userid = self::find_by_orcid($orcid);
+
+			if (!$userid)
+			{
+				$this->view
+					->setLayout('members_notcreated')
+					->display();
+
+				return;
+			}
+
+			$profile = \Hubzero\User\Profile::getInstance($userid);
+
+			$id = Models\Members::create($profile->get('username'), $profile->get('email'), $profile->get('surname'), $profile->get('givenName'), 0);
+
+
+			Models\Usermap::create($id, $userid);
+
+			if (!$id)
+			{
+				$this->view
+					->setLayout('members_notcreated')
+					->display();
+
+				return;
+			}
+
+			App::redirect( Route::url('index.php?option=com_psrsearch&controller=admin&view=members&id=' . $id) );
+
+			return;
+		}
+
+		$this->view
+			->setLayout('members_create')
+			->display();
+        }
+
+        public function members_detailsTask()
+        {
+		$id = Request::getInt('id', null);
+
+		$member = Models\Members::member($id);
+		$member_type = $member['member_type'];
+		$isactivated = $member['activated'];
+
+		if ( Request::getMethod() == 'POST' )
+		{
+			$admin = Request::getCmd('admin', null);
+
+			if (($admin === null) || ($admin == 'on' && $member_type == 'admin') || ($admin === "" && $member_type != 'admin'))
+			{
+				// do nothing
+			}
+			else
+			{
+				Models\Members::set_membertype($id, $admin ? 'admin' : 'none');
+				$member = Models\Members::member($id);
+				$member_type = $member['member_type'];
+			}
+
+			$activated = Request::getCmd('activated', null);
+
+			if (($activated === null) || ($activated == 'on' && $isactivated) || ($activated === "" && !$isactivated))
+			{
+				// do nothing
+			}
+			else
+			{
+				Models\Members::set_activated($id, $activated);
+				$member = Models\Members::member($id);
+				$member_type = $member['member_type'];
+				$isactivated = $member['activated'];
+			}
+
+			App::redirect(Request::current());
+
+
+		}
+
+		$this->view
+			->setLayout('members_details')
+			->set('member', $member)
+			->set('member_type', $member_type)
+			->set('activated', $isactivated)
+			->display();
+        }
+
+
 
         public function teachersTask()
         {

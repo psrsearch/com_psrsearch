@@ -65,6 +65,11 @@ class Base extends SiteController
 		{
 			if ($this->redirect_notregistered)
 			{
+				if (User::authorize('core.admin',$this->_option))
+				{
+					App::redirect( Route::url('index.php?option=com_psrsearch&view=admin'));
+				}
+
 				App::redirect( Route::url('index.php?option=com_psrsearch&return=' . base64_encode($return)) );
 			}
 
@@ -79,6 +84,11 @@ class Base extends SiteController
 		{
 			if ($this->redirect_notactivated)
 			{
+				if (User::authorize('core.admin',$this->_option))
+				{
+					App::redirect( Route::url('index.php?option=com_psrsearch&view=admin'));
+				}
+
 				App::redirect( Route::url('index.php?option=com_psrsearch&return=' . base64_encode($return)) );
 			}
 

@@ -30,6 +30,7 @@ class Router extends Base
 	 */
 	public function build(&$query)
 	{
+		Log::debug("Router::build " . var_export($query,true));
 		$segments = array();
 
 		if (!empty($query['controller'])) 
@@ -37,15 +38,15 @@ class Router extends Base
 			$segments[] = $query['controller'];
 			unset($query['controller']);
 		}
-		if (!empty($query['task'])) 
-		{
-			$segments[] = $query['task'];
-			unset($query['task']);
-		}
 		if (!empty($query['view'])) 
 		{
 			$segments[] = $query['view'];
 			unset($query['view']);
+		}
+		if (!empty($query['task'])) 
+		{
+			$segments[] = $query['task'];
+			unset($query['task']);
 		}
 		if (!empty($query['id'])) 
 		{
@@ -53,6 +54,7 @@ class Router extends Base
 			unset($query['id']);
 		}
 
+		Log::debug("Router::build " . var_export($segments,true));
 		return $segments;
 	}
 
@@ -248,11 +250,25 @@ class Router extends Base
 			}
 			else if ($nsegments == 2)
 			{
-				if (in_array($segments[1], array('dashboard','teams','certifications','teachers','mentors','astronomers','schools')))
+				if (in_array($segments[1], array('dashboard','teams','certifications','teachers','mentors','astronomers','schools','members')))
 				{
 					$vars['task'] = $segments[1];
+					$vars['view'] = $segments[1];
 				}
 			}
+			else if ($nsegments == 3)
+			{
+				if ($segments[1] == 'members' && $segments[2] == 'create')
+				{
+					$vars['task'] = 'members_create';
+				}
+				else if ($segments[1] == 'members')
+				{
+					$vars['task'] = 'members_details';
+					$vars['id'] = $segments[2];
+				}
+			}
+			
 		}
 		else
 		{
