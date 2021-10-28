@@ -9,29 +9,30 @@ namespace Components\Psrsearch\Models;
 
 use \Components\Psrsearch\Models;
 
+include_once __DIR__ . DS . 'Admins.php';
 include_once __DIR__ . DS . 'Database.php';
 
 class Members
 {
 	static function to_member_type_id($member_type)
 	{
-		if ($type == "admin")
+		if ($member_type == "admin")
 		{
 			$result = 1;
 		}
-		else if ($type == "astronomer")
+		else if ($member_type == "astronomer")
 		{
 			$result = 2;
 		}
-		else if ($type == "student")
+		else if ($member_type == "student")
 		{
 			$result = 3;
 		}
-		else if ($type == "teacher")
+		else if ($member_type == "teacher")
 		{
 			$result = 4;
 		}
-		else if ($type == "mentor")
+		else if ($member_type == "mentor")
 		{
 			$result = 5;
 		}
@@ -39,6 +40,8 @@ class Members
 		{
 			$result = 0;
 		}
+
+		return $result;
 	}
 
 	static function to_member_type($member_type_id)
@@ -70,6 +73,176 @@ class Members
 
 		return $result;
 	}
+
+        static function _optionInt($options, $key)
+	{
+		if (isset($options[$key]))
+		{
+			$value = intval( $options[$key] );
+
+			if ($value == $options[$key])
+			{
+				return $value;
+			}
+		}
+		
+		return null;
+	}
+
+	static function set_activated($member_id, $activated)
+	{
+		if (!is_numeric($member_id) || $member_id  < 0)
+		{
+			return false;
+		}
+
+		if (!is_numeric($activated))
+		{
+			$activated = $activated ? '1' : '0';
+		}
+
+		$db = Models\Database::getPsrsearchDBO();
+
+                $sql = "UPDATE psrsearch_members SET activated = ? WHERE member_id = ?";
+
+                $db->prepare($sql)->bind( array($activated, $member_id));
+
+		$db->execute();
+
+		return;
+	}
+
+	static function set_membertype($member_id, $member_type)
+	{
+		if (!is_numeric($member_id) || $member_id  < 0)
+		{
+			return false;
+		}
+
+
+		if (!is_numeric($member_type))
+		{
+			$member_type = self::to_member_type_id($member_type);
+		}
+
+		if (! in_array($member_type, array(0,1,2,3,4,5)))
+		{
+			return false;
+		}
+
+
+		$member = Models\Members::member($member_id);
+		$old_member_type = $member['member_type'];
+                $new_member_type = self::to_member_type($member_type);
+		$db = Models\Database::getPsrsearchDBO();
+
+                $sql = "UPDATE psrsearch_members SET member_type = ? WHERE member_id = ?";
+
+                $db->prepare($sql)->bind( array($member_type, $member_id));
+
+		$db->execute();
+
+		if ($new_member_type == 'admin')
+		{
+			Models\Admins::add_member($member_id);
+		}
+		else if ($new_member_type == 'student')
+		{
+			Models\Students::add_member($member_id);
+		}
+		else if ($new_member_type == 'mentor')
+		{
+			Models\Mentors::add_member($member_id);
+		}
+		else if ($new_member_type == 'astronomer')
+		{
+			Models\Astronomers::add_member($member_id);
+		}
+		else if ($new_member_type == 'teacher')
+		{
+			Models\Teachers::add_member($member_id);
+		}
+
+		if ($old_member_type == 'admin')
+		{
+			Models\Admins::remove_member($member_id);
+		}
+		else if ($old_member_type == 'student')
+		{
+			Models\Students::remove_member($member_id);
+		}
+		else if ($old_member_type == 'mentor')
+		{
+			Models\Mentors::remove_member($member_id);
+		}
+		else if ($old_member_type == 'astronomer')
+		{
+			Models\Astronomers::remove_member($member_id);
+		}
+		else if ($new_member_type == 'teacher')
+		{
+			Models\Teachers::remove_member($member_id);
+		}
+
+
+	}
+
+	static function count()
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+                $sql = "SELECT COUNT(*) FROM psrsearch_members";
+
+                $db->prepare($sql)->bind( array());
+
+                $result = $db->loadResult();
+
+ 		return $result;
+	}
+
+	static function all($options)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$limit = self::_optionInt($options, 'limit');
+		$offset = self::_optionInt($options, 'offset');
+		$search = $options['search'];
+
+		if ($limit < 0)
+		{
+			$limit = 0;
+		}
+		if ($limit === null)
+		{
+			$limit = 18446744073709551615;
+		}
+		if ($offset < 0)
+		{
+			$offset = 0;
+		}
+		if ($offset === null)
+		{
+			$offset = 0;
+		}
+
+                $sql = "SELECT m.member_id, user_name, password, email, member_type, lastname, firstname, activated, login, logout, u.user_id FROM psrsearch_members AS m LEFT JOIN  psrsearch_usermap AS u ON u.member_id = m.member_id ";
+
+		if ($search)
+		{
+			$search = $db->escape($search);
+
+			$sql .= "WHERE CONCAT_WS(' ', firstname, lastname) LIKE '%" . $search . "%' ";
+		}
+
+		$sql .= " LIMIT ?,?";
+
+                $db->prepare($sql)->bind( array($offset,$limit));
+
+                $result = $db->loadAssocList();
+
+ 		return $result;
+	}
+
 
 	static function member($member_id)
 	{

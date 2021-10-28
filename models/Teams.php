@@ -50,7 +50,7 @@ class Teams
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT s.student_id, rank, m.member_id, user_name, email, lastname, firstname, sub_test1, sub_test2, stu_status FROM psrsearch_studentteams AS st, psrsearch_students AS s, psrsearch_members AS m WHERE m.member_id = s.member_id AND st.student_id = s.student_id AND st.team_id=?";
+                $sql = "SELECT s.student_id, rank, m.member_id, user_name, email, lastname, firstname, sub_test1, sub_test2, stu_status, m.activated FROM psrsearch_studentteams AS st, psrsearch_students AS s, psrsearch_members AS m WHERE m.member_id = s.member_id AND st.student_id = s.student_id AND st.team_id=?";
 
                 $db->prepare($sql)->bind( array($team_id));
 

@@ -28,25 +28,61 @@ $this->css();
 		</section>
         	<section class="flex light column last">
                 	<div class="row space-between">
-                        	<h3>Members</h3>
+                        	<h3>Inactivated Members</h3>
 	                </div>
                 	<div class="divider"></div>
+			<form method="POST">
                 	<table>
                         	<tr>
                                 	<th>Name</th>
 	                                <th>Email</th>
         	                        <th>Status</th>
                 	                <th>Actions</th>
-                        	</tr>
-                		<?php foreach($this->team_members as $item): ?>
+                        	</tr> 
+                		<?php foreach($this->team_members as $item): 
+					if ($item['activated'])
+					{
+						continue;
+					}
+				?>
                         	<tr>
                                 	<td><?= $item['firstname'] ?> <?= $item['lastname'] ?> </td>
 	                                <td><?= $item['email'] ?></td>
         	                        <td><?= $item['stu_status'] ?></td>
-                	                <td> Deactivate</td>
+                	                <td><button name="activate" value="<?= $item['member_id'] ?>">Activate</button></td>
                         	</tr>
                 		<?php endforeach ?>
                 	</table>
+			</form>
+	        </section>
+        	<section class="flex light column last">
+                	<div class="row space-between">
+                        	<h3>Activated Members</h3>
+	                </div>
+                	<div class="divider"></div>
+			<form method="POST">
+                	<table>
+                        	<tr>
+                                	<th>Name</th>
+	                                <th>Email</th>
+        	                        <th>Status</th>
+                	                <th>Actions</th>
+                        	</tr> 
+                		<?php foreach($this->team_members as $item): 
+					if (!$item['activated'])
+					{
+						continue;
+					}
+				?>
+                        	<tr>
+                                	<td><?= $item['firstname'] ?> <?= $item['lastname'] ?> </td>
+	                                <td><?= $item['email'] ?></td>
+        	                        <td><?= $item['stu_status'] ?></td>
+                	                <td><button name="inactivate" value="<?= $item['member_id'] ?>">Inactivate</button></td>
+                        	</tr>
+                		<?php endforeach ?>
+                	</table>
+			</form>
 	        </section>
 	</div>
 </div>

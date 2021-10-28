@@ -153,6 +153,22 @@ class Teams extends Base
 		}
 
 		$team_name = Models\Teams::team_name($team_id);
+
+		if (Request::getMethod() == 'POST')
+		{
+			$activate = Request::getCmd('activate');
+			$inactivate = Request::getCmd('inactivate');
+
+			if ($activate)
+			{
+				Models\Members::set_activated($activate,1);
+			}
+			else if ($inactivate)
+			{
+				Models\Members::set_activated($inactivate,0);
+			}
+		}
+
 		$team_members = Models\Teams::members($team_id);
 
 		if (!$team_name)
@@ -162,6 +178,7 @@ class Teams extends Base
 
 		$this->view
 			->set('team_name', $team_name)
+			->set('member_type', $this->member_type)
 			->set('team_id', $team_id)
 			->set('team_members', $team_members)
 			->set('menu', 'teacher')

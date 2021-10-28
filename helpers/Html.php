@@ -97,6 +97,7 @@ class Html
 		$dashboard  = ($active == 'dashboard') ? " id='nav-active'" : '';
 		$teams = ($active == 'teams') ? " id='nav-active'" : '';
 		$teachers = ($active == 'teachers') ? " id='nav-active'" : '';
+		$members = ($active == 'members') ? " id='nav-active'" : '';
 		$mentors = ($active == 'mentors') ? " id='nav-active'" : '';
 		$astronomers = ($active == 'astronomers') ? " id='nav-active'" : '';
 		$schools = ($active == 'schools') ? " id='nav-active'" : '';
@@ -104,6 +105,7 @@ class Html
 
 		echo "		<nav class='admin'>
 			<div$dashboard><a href='/psrsearch/admin/dashboard'>Dashboard</a></div>
+			<div$members><a href='/psrsearch/admin/members'>Members</a></div>
 			<div$teams><a href='/psrsearch/admin/teams'>Teams</a></div>
 			<div$certifications><a href='/psrsearch/admin/certifications'>Certifications</a></div>
 			<div$teachers><a href='/psrsearch/admin/teachers'>Teachers</a></div>
