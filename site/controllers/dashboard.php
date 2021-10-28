@@ -36,18 +36,28 @@ class Dashboard extends Base
                 }
 
 		$member = Models\Members::member($this->member_id);
-		$num_plots_reviewed = Models\ViewedPlots::student_viewed_plots_total($this->student_id);
-		$num_known = Models\ViewedPlots::student_viewed_plots_known_count($this->student_id);
-		$num_rfi = Models\ViewedPlots::student_viewed_plots_rfi($this->student_id);
-                $first_name = $member['firstname'];
-                $last_name = $member['lastname'];
-		$activitydata = Models\EventLog::member_events($this->member_id);
-		$last_activity_date = $activitydata ? $activitydata[0][0] : "None";
+		$first_name = $member['firstname'];
+		$last_name = $member['lastname'];
 
 		if ($this->member_type == 'student')
 		{
+			$num_plots_reviewed = Models\ViewedPlots::student_viewed_plots_total($this->student_id);
+			$num_known = Models\ViewedPlots::student_viewed_plots_known_count($this->student_id);
+			$num_rfi = Models\ViewedPlots::student_viewed_plots_rfi($this->student_id);
+			$activitydata = Models\EventLog::member_events($this->member_id);
+			$last_activity_date = $activitydata ? $activitydata[0][0] : "None";
+
 			$this->view
-				->setLayout('dashboard');
+				->setLayout('dashboard')
+				->set('last_activity_date', $last_activity_date)
+				->set('first_name', $first_name)
+				->set('last_name', $last_name)
+				->set('num_plots_reviewed', $num_plots_reviewed)
+				->set('num_known', $num_known)
+				->set('num_rfi', $num_rfi)
+				->set('member_id', $this->member_id)
+				->set('member_type', $this->member_type)
+	                        ->display();
 		}
 		else if ($this->member_type == 'teacher')
 		{
@@ -81,17 +91,9 @@ class Dashboard extends Base
 			$this->view
 				->set('teams', $team_list)
 				->setLayout('dashboard_teacher');
+
+			return;
 		}
 
-		$this->view
-			->set('last_activity_date', $last_activity_date)
-			->set('first_name', $first_name)
-			->set('last_name', $last_name)
-			->set('num_plots_reviewed', $num_plots_reviewed)
-			->set('num_known', $num_known)
-			->set('num_rfi', $num_rfi)
-			->set('member_id', $this->member_id)
-			->set('member_type', $this->member_type)
-                        ->display();
         }
 }
