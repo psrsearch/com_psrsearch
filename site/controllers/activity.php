@@ -126,7 +126,14 @@ class Activity extends Base
 		$first_name = $member['firstname'];
 		$last_name = $member['lastname'];
 
-		$last_activity_date = $plotdata[0][1];
+		if ($plotdata == array())
+		{
+			$last_activity_date = "None";
+		}
+		else
+		{
+			$last_activity_date = $plotdata[0][1];
+		}
 
 		$this->view
 			->set('last_activity_date', $last_activity_date)
@@ -141,10 +148,10 @@ class Activity extends Base
 			->display();
         }
 
-        public function bestplotsTask()
-        {
+	public function bestplotsTask()
+    {
 		$member_id = Request::getCmd('member_id', $this->member_id);
-	        $member_type = Models\Members::member_type($member_id);
+	    $member_type = Models\Members::member_type($member_id);
 
 		$member = Models\Members::member($member_id);
 
@@ -182,7 +189,14 @@ class Activity extends Base
 		$first_name = $member['firstname'];
 		$last_name = $member['lastname'];
 
-		$last_activity_date = $plotdata[0][1];
+		if ($plotdata == array())
+		{
+			$last_activity_date = "None";
+		}
+		else
+		{
+			$last_activity_date = $plotdata[0][1];
+		}
 
 		$this->view
 			->set('last_activity_date', $last_activity_date)
