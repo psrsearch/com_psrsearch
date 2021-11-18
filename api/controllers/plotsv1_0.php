@@ -50,7 +50,7 @@ class Plotsv1_0 extends Base
 			App::abort(401, 'Forbidden');
 		}
 
-		$plot_id = Models\Plots::next_plot_id(8,$this->member_id);
+		$plot_id = Models\Plots::next_plot_id(8,$this->member_id,$this->team_id);
 
 		$this->send($plot_id);
 	}
@@ -69,7 +69,7 @@ class Plotsv1_0 extends Base
 			App::abort(404, 'Not Found');
 		}
 
-		$id = Models\Plots::next_plot_id(8,$this->member_id);
+		$id = Models\Plots::next_plot_id(8,$this->member_id,$this->team_id);
 		$data = Models\Plots::plot_data($id, false);
 
 		$this->send($data);
