@@ -16,17 +16,17 @@ include 'base.php';
 
 class Plots extends Base
 {
-        public function gradeTask()
-        {
+    public function gradeTask()
+    {
 		$id = Request::getInt('id', 0);
 
 		if (Request::getMethod() == "POST")
 		{
 			$action = Request::getCmd('action',null);
-
+			
 			if ($action == 'skip')
 			{
-		                Models\Plots::skip_plot($id, $this->member_id);
+		        Models\Plots::skip_plot($id, $this->member_id);
 				$id = 0;
 			}
 			else if ($action == 'submit')
@@ -36,23 +36,36 @@ class Plots extends Base
 				$subbands = Request::getInt('subbands',null);
 				$DM = Request::getInt('DM',null);
 
-
 				if ($profile !== null && $subints !== null && $subbands !== null && $DM !== null)
 				{
 					$plotType = Request::getInt('plotType',null);
-					$known = Request::getInt('known',null);
-					$comment = Request::getInt('comment',null);
+
+					if ($plotType == 4)
+					{
+						$known = Request::getString('known',null);
+					}
+					else
+					{
+						$known = '';
+					}
+
+					$comment = Request::getString('comment',null);
 
 					if ($plotType != 3 || ($plotType == 3 && $known !== null))
 					{
-						var_dump($profile);
-						var_dump($subints);
-						var_dump($subbands);
-						var_dump($DM);
-						var_dump($plotType);
-						var_dump($known);
-						var_dump($comment);
-						die();
+						$grade = new \stdClass();
+						$grade->profile = $profile;
+						$grade->subints = $subints;
+						$grade->subbands = $subbands;
+						$grade->DM = $DM;
+						$grade->plotType = $plotType;
+						$grade->known = $known;
+						$grade->comment = $comment;
+						
+						if (Models\Plots::grade_plot($id, $this->member_id, $grade))
+						{
+							$id = 0; // grading was successful, this will trigger a new plot below
+						}
 					}
 				}
 
@@ -61,7 +74,7 @@ class Plots extends Base
 
 		if ($id == 0)
 		{
-			$id = Models\Plots::next_plot_id(8, $this->member_id);
+			$id = Models\Plots::next_plot_id(8, $this->member_id, $this->team_id);
 		}
 
                 //$data = Models\Plots::getPlotData($id, true);

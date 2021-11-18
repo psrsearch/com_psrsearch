@@ -29,7 +29,7 @@ section.wrap {
 }
 
 section.first {
-    margin-top: 25px;
+    margin-top: 0px;
 }
 
 section.last {
@@ -111,9 +111,9 @@ div.title {
     margin-bottom: 15px;
 }
 
-h2 {
-    margin-top: 10px;
-    margin-bottom: 10px;
+div.contentpane div.content-header h2 {
+    padding-top: 0.5em;
+    padding-bottom: 0.5em;
     font-size: 200%;
     font-weight: bold;
 }
@@ -240,7 +240,7 @@ nav.teams {
 nav.teams div {
     cursor: pointer;
     justify-content: center;
-    margin-bottom: 1%;
+    margin-bottom: 0.5em;
     margin-right: 1.5em;
 }
 
@@ -362,7 +362,7 @@ th.name {
     font-size: 2.5em;
     color: #FFCB00;
     font-weight: bold;
-    padding: 20px;
+    padding: 0px;
 }
 
 .summary-data a:link, .summary-data a:visited {
@@ -370,10 +370,15 @@ th.name {
     color: #FFCB00;
 }
 
+table th {
+        width: 1%;
+}
+
 .summary-hdr {
-    padding-top: 40px;
+    padding-top: 10px;
     padding-bottom: 0px;
     border-bottom: 0;
+    width: 1%;
 }
 
 tr {
@@ -480,6 +485,14 @@ nav.nav > nav.main > ul > li.selected > a  {
     border-color: #FFCB00;
 }
 
+
+.default:before {
+    content: "*";
+}
+td .normal:before {
+    content: "  ";
+}
+
 /*plots*/
 section#plots-links { margin: 0; padding: 0; }
 section#your-grade { margin-top: 10px; }
@@ -490,7 +503,7 @@ div#pulsar-type { margin-top: 25px; margin-left: 25px; margin-right: 25px; margi
 div#ispulsar { margin-right: 10%; }
 div#knownpulsar { visibility:hidden; }
 div#atnf-link { margin-top: 1%; margin-bottom: 1%; }
-ibutton#submit { visibility:hidden; }
+button#submitit { visibility:hidden; }
 input#exclude-pulsars { margin-left: 110px;}
 input#exclude-rfi { margin-left: 110px;}
 @media (min-width: 1200px) { #grade-view > div.contentpaneopen { padding-left: 8px !important; padding-right: 8px !important; } }
@@ -502,6 +515,10 @@ input[type=radio] + label>div>div>svg { opacity: 20%; }
 input[type=radio]:checked + label>div>div>svg { stroke: #FFCB00; fill: #FFCB00; opacity: 100%; }
 input[type=radio]:checked + label>div>div>svg path { stroke: #FFCB00; fill: #FFCB00; opacity: 100%; }
 input[type=radio]:checked + label>div>div>svg .st0 { stroke: #FFCB00; opacity: 100%; }
+#skip { border-width: 3px; border-style: solid; border-color: white }
+#submitit { border-width: 3px; border-style: solid; border-color: white }
+#knownpulsar { border-width: 3px; border-style: solid; border-color: white }
+#comments { border-width: 3px; border-style: solid; border-color: white }
 #profile-plot { border-width: 3px; border-style: solid; border-color: white }
 #subints-plot { border-width: 3px; border-style: solid; border-color: white }
 #subbands-plot { border-width: 3px; border-style: solid; border-color: white }

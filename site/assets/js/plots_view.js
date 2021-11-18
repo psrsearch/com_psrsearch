@@ -14,6 +14,7 @@ function clear_page() {
     document.getElementById('score').innerHTML = '';
     document.getElementById('gdm').innerHTML = ' ';
     document.getElementById('pss').innerHTML = '';
+    document.getElementById('plotid').innerHTML = '';
     //document.getElementById('chart1').innerHTML = '<svg width="336" height="346">';
     //document.getElementById('chart2').innerHTML = '<svg width="336" height="346">';
     //document.getElementById('chart3').innerHTML = '<svg width="336" height="346">';
@@ -22,7 +23,7 @@ function clear_page() {
 
 function update_page(data) {
 	clear_page();
-	psr_meta('meta', data['meta'])
+	psr_meta('meta', data['meta'], data['id'])
 	psr_profile_plot('#chart1', 256,256, data['profile'])
 	psr_tvp_plot('#chart2', 256, 256, data['TvP'])
 	psr_fvp_plot('#chart3', 256, 256, data['meta']['lowfreq'], data['meta']['highfreq'], data['FvP'])
@@ -67,58 +68,191 @@ function update_page(data) {
 	document.getElementById('b-rfi').onclick = function() { update_plottype('plotType'); };
 	document.getElementById('b-newpulsar').onclick = function() { update_plottype('plotType'); };
 	document.getElementById('b-knownpulsar').onclick = function() { update_plottype('plotType'); };
-        document.getElementById('skip').onclick= function() { skip_plot(data['id']); };
+    document.getElementById('skip').onclick= function() { skip_plot(data['id']); };
 
-        document.getElementById('r-notapulsar1').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-notapulsar2').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-notapulsar3').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-notapulsar4').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-maybeapulsar1').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-maybeapulsar2').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-maybeapulsar3').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-maybeapulsar4').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-isapulsar1').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-isapulsar2').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-isapulsar3').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-isapulsar4').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-notapulsar1').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-notapulsar2').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-notapulsar3').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-notapulsar4').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-maybeapulsar1').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-maybeapulsar2').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-maybeapulsar3').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-maybeapulsar4').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-isapulsar1').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-isapulsar2').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-isapulsar3').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-isapulsar4').addEventListener('focus', onfocus_grade);
+    document.getElementById('comment').addEventListener('focus', onfocus_grade);
+    document.getElementById('known').addEventListener('focus', onfocus_grade);
+    document.getElementById('submitit').addEventListener('focus', onfocus_grade);
+    document.getElementById('skip').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-noise').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-rfi').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-knownpulsar').addEventListener('focus', onfocus_grade);
+    document.getElementById('r-newpulsar').addEventListener('focus', onfocus_grade);
 
-        document.getElementById('r-noise').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-rfi').addEventListener('focus', onfocus_grade);
-        //document.getElementById('r-isa').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-noise').addEventListener('blur', onblur_grade);
-        document.getElementById('r-rfi').addEventListener('blur', onblur_grade);
-        //document.getElementById('r-isa').addEventListener('blur', onblur_grade);
+    document.getElementById('r-notapulsar1').addEventListener('blur', onblur_grade);
+    document.getElementById('r-notapulsar2').addEventListener('blur', onblur_grade);
+    document.getElementById('r-notapulsar3').addEventListener('blur', onblur_grade);
+    document.getElementById('r-notapulsar4').addEventListener('blur', onblur_grade);
+    document.getElementById('r-maybeapulsar1').addEventListener('blur', onblur_grade);
+    document.getElementById('r-maybeapulsar2').addEventListener('blur', onblur_grade);
+    document.getElementById('r-maybeapulsar3').addEventListener('blur', onblur_grade);
+    document.getElementById('r-maybeapulsar4').addEventListener('blur', onblur_grade);
+    document.getElementById('r-isapulsar1').addEventListener('blur', onblur_grade);
+    document.getElementById('r-isapulsar2').addEventListener('blur', onblur_grade);
+    document.getElementById('r-isapulsar3').addEventListener('blur', onblur_grade);
+    document.getElementById('r-isapulsar4').addEventListener('blur', onblur_grade);
+    document.getElementById('comment').addEventListener('blur', onblur_grade);
+    document.getElementById('known').addEventListener('blur', onblur_grade);
+    document.getElementById('submitit').addEventListener('blur', onblur_grade);
+    document.getElementById('skip').addEventListener('blur', onblur_grade);
+    document.getElementById('r-noise').addEventListener('blur', onblur_grade);
+    document.getElementById('r-rfi').addEventListener('blur', onblur_grade);
+    document.getElementById('r-knownpulsar').addEventListener('blur', onblur_grade);
+    document.getElementById('r-newpulsar').addEventListener('blur', onblur_grade);
 
-        document.getElementById('r-knownpulsar').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-newpulsar').addEventListener('focus', onfocus_grade);
-        document.getElementById('r-knownpulsar').addEventListener('blur', onblur_grade);
-        document.getElementById('r-newpulsar').addEventListener('blur', onblur_grade);
-
-        document.getElementById('r-notapulsar1').addEventListener('blur', onblur_grade);
-        document.getElementById('r-notapulsar2').addEventListener('blur', onblur_grade);
-        document.getElementById('r-notapulsar3').addEventListener('blur', onblur_grade);
-        document.getElementById('r-notapulsar4').addEventListener('blur', onblur_grade);
-        document.getElementById('r-maybeapulsar1').addEventListener('blur', onblur_grade);
-        document.getElementById('r-maybeapulsar2').addEventListener('blur', onblur_grade);
-        document.getElementById('r-maybeapulsar3').addEventListener('blur', onblur_grade);
-        document.getElementById('r-maybeapulsar4').addEventListener('blur', onblur_grade);
-        document.getElementById('r-isapulsar1').addEventListener('blur', onblur_grade);
-        document.getElementById('r-isapulsar2').addEventListener('blur', onblur_grade);
-        document.getElementById('r-isapulsar3').addEventListener('blur', onblur_grade);
-        document.getElementById('r-isapulsar4').addEventListener('blur', onblur_grade);
-        console.log("Moustrap init");
-	Mousetrap.bind('1', function() { focus_grade('profile');});
+    document.getElementById('known').addEventListener('input', update_form_elements);
+    
+  	Mousetrap.bind('1', function() { focus_grade('profile');});
 	Mousetrap.bind('2', function() { focus_grade('subints');});
 	Mousetrap.bind('3', function() { focus_grade('subbands');});
 	Mousetrap.bind('4', function() { focus_grade('DM');});
 	Mousetrap.bind('5', function() { focus_grade('plotType');});
-	Mousetrap.bind('6', function() { focus_grade('pulsarType');});
-	Mousetrap.bind('n', function() { skip_plot(data['id']);});
-	Mousetrap.bind('f', function() { skip_plot(data['id']);});
+	Mousetrap.bind('6', function() { focus_block('known'); return false;});
+	Mousetrap.bind('7', function() { focus_block('comment'); return false;});
+	Mousetrap.bind('8', function() { focus_block('submitit');});
+	Mousetrap.bind('9', function() { focus_block('skip');});
+
+    Mousetrap.bind('z', function() { set_grade('noise')})
+    Mousetrap.bind('r', function() { set_grade('rfi') })
+    Mousetrap.bind('w', function() { set_grade('newpulsar') })
+    Mousetrap.bind('k', function() { set_grade('known');})
+    Mousetrap.bind('n', function() { set_grade('not');})
+    Mousetrap.bind('m', function() { set_grade('maybe');})
+    Mousetrap.bind('p', function() { set_grade('is');})
+
+	Mousetrap.bind(['enter','f'], function() { submit_plot(); return false; });
+    Mousetrap.bind('s', function() { skip_plot(data['id']);});
+
+    focus_grade('profile');
 }
 
-function update_plottype(name) {
+function submit_plot() {
+    submit = document.getElementById('submitit')
+    form = document.getElementById("grade")
+    if (submit.style.visibility == 'visible') {
+        submit.click()
+//        form.submit(); // HTMLFormElement.prototype.submit.call(form)  // workaround the fact we named the button "submit"
+    } else {
+        alert('DONT SUBMIT')
 
+    }
+  
+}
+
+function set_grade(grade) {
+
+    if (grade == 'known') {
+        document.getElementById('r-knownpulsar').checked = true
+        update_plottype('plotType');
+        setTimeout("document.getElementById('known').focus()",100); // if done synchronously it will fail when first making box visible
+        return
+    }
+
+    if (grade == 'noise') {
+        document.getElementById('r-noise').checked = true
+        update_plottype('plotType');
+        document.getElementById('submitit').focus()
+        return  
+    }
+
+    if (grade == 'rfi') {
+        document.getElementById('r-rfi').checked = true
+        update_plottype('plotType');
+        document.getElementById('submitit').focus()
+        return  
+    }
+
+    if (grade == 'newpulsar') {
+        document.getElementById('r-newpulsar').checked = true
+        update_plottype('plotType');
+        document.getElementById('submitit').focus()
+        return  
+    }
+
+    profile = document.getElementById('profile-plot');
+
+    if (profile.contains(document.activeElement)) {
+
+        if (grade == 'not') {
+            document.getElementById('r-notapulsar1').checked = true
+        } else if (grade == 'maybe') {
+            document.getElementById('r-maybeapulsar1').checked = true
+        } else if ( grade == 'is') {
+            document.getElementById('r-isapulsar1').checked = true
+        }
+
+        focus_grade('subints');
+        
+        return
+    }
+
+    subints = document.getElementById('subints-plot');
+
+    if (subints.contains(document.activeElement)) {
+
+        if (grade == 'not') {
+            document.getElementById('r-notapulsar2').checked = true
+        } else if (grade == 'maybe') {
+            document.getElementById('r-maybeapulsar2').checked = true
+        } else if ( grade == 'is') {
+            document.getElementById('r-isapulsar2').checked = true
+        }
+
+        focus_grade('subbands');     
+
+        return
+    }
+
+    subbands = document.getElementById('subbands-plot');
+
+    if (subbands.contains(document.activeElement)) {
+
+        if (grade == 'not') {
+            document.getElementById('r-notapulsar3').checked = true
+        } else if (grade == 'maybe') {
+            document.getElementById('r-maybeapulsar3').checked = true
+        } else if ( grade == 'is') {
+            document.getElementById('r-isapulsar3').checked = true
+        }
+
+        focus_grade('DM');     
+
+        return
+    }
+    
+    dm = document.getElementById('DM-plot');
+
+    if (dm.contains(document.activeElement)) {
+
+        if (grade == 'not') {
+            document.getElementById('r-notapulsar4').checked = true
+        } else if (grade == 'maybe') {
+            document.getElementById('r-maybeapulsar4').checked = true
+        } else if ( grade == 'is') {
+            document.getElementById('r-isapulsar4').checked = true
+        }
+
+        focus_grade('plotType');
+
+        return
+    }
+}
+
+
+function update_plottype(name) {
+    console.log("update_plottype()")
     eles =  document.getElementsByName(name);
 
     for (var i =0; i < eles.length; i++) {
@@ -127,9 +261,11 @@ function update_plottype(name) {
         if (eles[i].checked) {
             p.setAttribute('class','grade-option grade-selected');
             if (eles[i].id == 'r-knownpulsar') {
+                console.log("make knownpulsar visible")
                  document.getElementById('knownpulsar').style.visibility = 'visible';
             } else {
                  document.getElementById('knownpulsar').style.visibility = 'hidden';
+                 document.getElementById('known').value = '';
             }
 	}
 	else {
@@ -159,7 +295,21 @@ function onfocus_grade(event) {
         document.getElementById('plot-type').style.borderColor = "black";
    }
    else if (this.name == "pulsarType") {
-        document.getElementById('pulsar-type').style.borderColor = "black";
+    document.getElementById('pulsar-type').style.borderColor = "black";
+   }
+   else if (this.name == "comment") {
+    document.getElementById('comments').style.borderColor = "black";
+   }
+   else if (this.name == "known") {
+    console.log("make knownpulsar black")
+
+    document.getElementById('knownpulsar').style.borderColor = "black";
+   }
+   else if (this.name == "submit") {
+    document.getElementById('submitit').style.borderColor = "black";
+   }
+   else if (this.name == "skip") {
+    document.getElementById('skip').style.borderColor = "black";
    }
 }
 function onblur_grade(event) {
@@ -182,11 +332,24 @@ function onblur_grade(event) {
    else if (this.name == "pulsarType") {
         document.getElementById('pulsar-type').style.borderColor = "white";
    }
+   else if (this.name == "comments") {
+        document.getElementById('comments').style.borderColor = "white";
+   }
+   else if (this.name == "comment") {
+    document.getElementById('comments').style.borderColor = "white";
+   }
+   else if (this.name == "known") {
+    document.getElementById('knownpulsar').style.borderColor = "white";
+   }
+   else if (this.name == "submit") {
+    document.getElementById('submitit').style.borderColor = "white";
+   }
+   else if (this.name == "skip") {
+    document.getElementById('skip').style.borderColor = "white";
+   }
 }
 
 function focus_grade(name) {
-
-    console.log("focus_grade(" + name + ")");
 
     focus = false;
     eles =  document.getElementsByName(name);
@@ -201,6 +364,12 @@ function focus_grade(name) {
     if (!focus) {
         eles[0].focus();
     }
+}
+
+function focus_block(name) {
+
+    document.getElementById(name).focus();
+
 }
 
 function update_grade(name) {
@@ -224,7 +393,8 @@ function update_grade(name) {
 
 function update_form_elements()
 {
-   var submit = document.getElementById('submit');
+   var submit = document.getElementById('submitit');
+   var known = document.getElementById("known");
    var profile = document.querySelector('input[name="profile"]:checked');
    var subints = document.querySelector('input[name="subints"]:checked');
    var subbands = document.querySelector('input[name="subbands"]:checked');
@@ -235,15 +405,24 @@ function update_form_elements()
    if (!profile || !subints || !subbands || !DM) {
 	submit.style.visibility = 'hidden';
    }
-   else if (plotType && ((plotType.value == 1) || (plotType.value == 2))) {
-	submit.style.visibility = 'visible';
-   }
-   else if (pulsarType && ((pulsarType.value == 1) || (pulsarType.value == 2))) {
+   else if (plotType && ((plotType.value == 1) || (plotType.value == 2) || (plotType.value == 3))) {
 	submit.style.visibility = 'visible';
    }
    else {
-	submit.style.visibility = 'hidden';
+       if (plotType && ((plotType.value == 4)) && (known.value.length > 0)) {
+         submit.style.visibility = 'visible';   
+       } else {
+	      submit.style.visibility = 'hidden';
+       }
    }
+   if (plotType && (plotType.value == 4)) {
+       document.getElementById('knownpulsar').style.visibility = 'visible';
+   } else {
+    document.getElementById('knownpulsar').style.visibility = 'hidden';
+    document.getElementById('known').value = '';
+
+   }
+
 
 }
 
@@ -284,7 +463,8 @@ function padLeadingZeros(num, size) {
     return s;
 }
 
-function psr_meta(element, meta) {
+function psr_meta(element, meta, id) {
+    console.log(meta);
     [year, month, day, hour, minute, secondsf] = mjd_to_datetime(meta['MJD']);
 
     document.getElementById('telescope').innerHTML = meta['telescope'];
@@ -324,12 +504,13 @@ function psr_meta(element, meta) {
     if (exponent != undefined) {
         pdot = `${coefficient} x 10<sup>${exponent}</sup>`;
     }
-console.log(meta);
+
     document.getElementById('period').innerHTML = period.toPrecision(8) + ' ms';
     document.getElementById('dm').innerHTML = meta['bestdm'].toPrecision(4) + ' pc cm<sup>-3</sup>';
     document.getElementById('pdot').innerHTML = pdot;
     document.getElementById('chi2').innerHTML = meta['redchisqr']; // .toPrecision(4);
     document.getElementById('sigma').innerHTML = sigma;
+    document.getElementById('plotid').innerHTML = id;
 
     document.getElementById('score').innerHTML = meta['peace_score'].toPrecision(4);
     fetch_gdm(meta['ra_d'], meta['dec_d'], meta['bestdm'], 'ymw16');

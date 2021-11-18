@@ -161,7 +161,7 @@ function psr_tvp_plot(element, width, height, rawdata)
     // Build colormap
     var colormap  = d3.scaleLinear()
       .domain(d3.extent(data.content))
-      .range(["black","white"]);
+      .range(["white","black"]);
 
     // Build plot
     svg.selectAll()
@@ -256,7 +256,7 @@ function psr_fvp_plot(element, width, height, lowfreq, highfreq, rawdata)
 
     // Build colormap
     var colormap  = d3.scaleLinear()
-      .range(["black","white"])
+      .range(["white","black"])
       .domain(d3.extent(data.content))
 
     // Build plot
@@ -431,7 +431,7 @@ function fetch_gdm(ra, dec, dm, dmmodel) {
 		if (xhr.readyState === 4) {
 			data = JSON.parse(xhr.responseText);
  			distance = data.computed_d.value;
-			maxdm = data.max_dm.value;
+			maxdm = data.max_dm.value.toFixed(4);
 			gdm = "<b> max DM = " + maxdm + " pc/cc</b>";
 			//gdm = "For <b>DM = " + dm + " pc/cc,</b> find <b>distance = " + distance + " pc</b> with the YMW16 model. Along this LOS, <b> max DM = " + maxdm + " pc/cc";
     			document.getElementById('gdm').innerHTML = gdm;

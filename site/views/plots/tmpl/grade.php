@@ -30,6 +30,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
        				<div class='row' title="Pdot is the period derivative which is the rate of change of the period over time."><div class='key'>Pdot</div><div class='value' id="pdot"></div></div>
        				<div class='row' title="Chi-squared is a statistic denoting the significance of the pulse profile. Higher chi-squared values indicate that the profile is less consistent with noise and more likely to be a real signal."><div class='key'>Chi-squared</div><div class='value' id="chi2"></div></div>
        				<div class='row' title="Sigma represents the significance of the profile's chi-squared values. Higher values of sigma correspond to profiles that are less consistent with noise."><div class='key'>Sigma</div><div class='value' id="sigma"></div></div>
+				<div class="row"> <div class="key">ID</div><div class='value' id='plotid'>PlotID</div></div>
 			</div>
 			<div class="column3">
 				<div class="row"><a href="https://pulsar.cgca-hub.org/compute">Galactic Dispersion Model</a></div>
@@ -226,9 +227,9 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 			</div>
 		</section>
 
-		<section class="flex dark last space-between row-reverse">
+		<section class="flex row dark last space-between">
+			<button id="submitit" name="action" value="submit">Finish</button>
 			<button id="skip" name="action" value="skip">Skip</button>
-			<button id="submit" name="action" value="submit">Submit grading</button>
 			<input id="plot_id" type="hidden" name="id" value="">
 		</section>
 		</form>
