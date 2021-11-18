@@ -104,6 +104,18 @@ class Teams
 		return $result;
 	}
 
+	static function member_count($team_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT COUNT(*) FROM psrsearch_studentteams WHERE team_id = ?";
+
+        $db->prepare($sql)->bind( array($team_id) );
+        $result = $db->loadResult();
+
+		return $result;
+	}
+
 	static function school_teams($school_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
