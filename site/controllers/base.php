@@ -21,6 +21,7 @@ include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'ViewedPlots.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'EventLog.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Usermap.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
+include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Log.php';
 
 
 class Base extends SiteController
@@ -40,26 +41,26 @@ class Base extends SiteController
 	public $user_id = 0;
 
 	public function __construct()
-        {
-                parent::__construct();
+	{
+		parent::__construct();
 
 		$user = User::getInstance();
  
 		$return ='/psrsearch'; //base64_encode(Request::getString('REQUEST_URI', '', 'server'));
 
-                if ($user->isGuest())
+		if ($user->isGuest())
 		{
-                	if ($this->redirect_notloggedin)
-                	{
-	                        App::redirect( Route::url('index.php?option=com_psrsearch&return=' . base64_encode($return)) );
-        	        }
+        	if ($this->redirect_notloggedin)
+            {
+				App::redirect( Route::url('index.php?option=com_psrsearch&return=' . base64_encode($return)) );
+			}
 
 			return;
 		}
 
 		$this->user_id = User::get('id');
 
-                $this->member_id = Models\Usermap::member_id($this->user_id);
+        $this->member_id = Models\Usermap::member_id($this->user_id);
 
 		if ($this->member_id == 0)
 		{
@@ -104,7 +105,7 @@ class Base extends SiteController
 		{
 			Document::set('showTeacher',true);
 
-                	$this->teacher_id = Models\Teachers::teacher_id($this->member_id);
+			$this->teacher_id = Models\Teachers::teacher_id($this->member_id);
 
 			$selected_team = Session::get('psrsearch.teacher_team_id', 0);
 
@@ -124,19 +125,19 @@ class Base extends SiteController
 		{
 			Document::set('showMentor',true);
 
-                	$this->teacher_id = Models\Mentors::mentor_id($this->member_id);
+			$this->teacher_id = Models\Mentors::mentor_id($this->member_id);
 		}
 		else if ($this->member_type == 'astronomer')
 		{
 			Document::set('showAstronomer',true);
 
-                	$this->teacher_id = Models\Astronomers::mentor_id($this->member_id);
+		$this->teacher_id = Models\Astronomers::mentor_id($this->member_id);
 		}
 		else if ($this->member_type == 'admin')
 		{
 			Document::set('showAdmin',true);
 
-                	$this->teacher_id = Models\Admins::admin_id($this->member_id);
+			$this->teacher_id = Models\Admins::admin_id($this->member_id);
 		}
         }
 }
