@@ -164,9 +164,16 @@ class ViewedPlots
 
 	static function team_viewed_plots_total($team_id)
 	{
-                $db = Models\Database::getPsrsearchDBO();
+        $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE  v.member_id=s.member_id AND s.student_id = st.student_id AND team_id=?';
+		if (is_numeric($team_id))
+		{
+			$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE  v.member_id=s.member_id AND s.student_id = st.student_id AND team_id=?';
+		}
+		else
+		{
+			$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s, psrsearch_teams AS t  WHERE t.team_name=? AND v.member_id=s.member_id AND s.student_id = st.student_id AND st.team_id=t.team_id';
+		}
 
 		$db->prepare($sql)->bind( array($team_id));
 
@@ -190,7 +197,7 @@ class ViewedPlots
 
 	static function student_viewed_plots_total($student_id)
 	{
-                $db = Models\Database::getPsrsearchDBO();
+        $db = Models\Database::getPsrsearchDBO();
 
 		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=?';
 
@@ -201,7 +208,7 @@ class ViewedPlots
 
 	static function student_viewed_plots_rfi($student_id)
 	{
-                $db = Models\Database::getPsrsearchDBO();
+        $db = Models\Database::getPsrsearchDBO();
 
 		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=? AND rfi=1';
 
@@ -210,9 +217,31 @@ class ViewedPlots
 		return $db->loadResult();
 	}
 
+	static function student_viewed_plots_newpulsar($student_id)
+	{
+        $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=? AND new_pulsar";
+
+		$db->prepare($sql)->bind( array($student_id));
+
+		return $db->loadResult();
+	}
+
+	static function student_viewed_plots_noise($student_id)
+	{
+        $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=? AND NOT rfi AND NOT known regexp '[bBjJ][0-9]' AND NOT new_pulsar";
+
+		$db->prepare($sql)->bind( array($student_id));
+
+		return $db->loadResult();
+	}
+
 	static function team_viewed_plots_rfi($team_id)
 	{
-                $db = Models\Database::getPsrsearchDBO();
+        $db = Models\Database::getPsrsearchDBO();
 
 		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND rfi=1';
 
@@ -221,9 +250,31 @@ class ViewedPlots
 		return $db->loadResult();
 	}
 
+	static function team_viewed_plots_noise($team_id)
+	{
+        $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND NOT rfi AND NOT known regexp '[bBjJ][0-9]' AND NOT new_pulsar";
+
+		$db->prepare($sql)->bind( array($team_id));
+
+		return $db->loadResult();
+	}
+
+	static function team_viewed_plots_newpulsar($team_id)
+	{
+        $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND new_pulsar";
+
+		$db->prepare($sql)->bind( array($team_id));
+
+		return $db->loadResult();
+	}
+
 	static function student_viewed_plots_known_count($student_id)
 	{
-                $db = Models\Database::getPsrsearchDBO();
+        $db = Models\Database::getPsrsearchDBO();
 
 		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=? AND known regexp '[bBjJ][0-9]'";
 
@@ -234,9 +285,17 @@ class ViewedPlots
 
 	static function team_viewed_plots_known_count($team_id)
 	{
-                $db = Models\Database::getPsrsearchDBO();
+        $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE  v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND known regexp '[bBjJ][0-9]'";
+
+		if (is_numeric($team_id))
+		{
+			$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE  v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND known regexp '[bBjJ][0-9]'";
+		}
+		else
+		{
+			$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s, psrsearch_teams AS t  WHERE t.team_name=? AND v.member_id=s.member_id AND s.student_id=st.student_id AND st.team_id=t.team_id AND known regexp '[bBjJ][0-9]'";
+		}
 
 		$db->prepare($sql)->bind( array($team_id));
 
@@ -255,11 +314,13 @@ class ViewedPlots
 
 	static function student_viewed_plots_summary($student_id)
 	{
-                $total = self::student_viewed_plots_total($student_id);
+        $total = self::student_viewed_plots_total($student_id);
 		$known = self::student_viewed_plots_known_count($student_id);
 		$rfi = self::student_viewed_plots_rfi($student_id);
+		$noise = self::student_viewed_plots_noise($student_id);
+		$newpulsar = self::student_viewed_plots_newpulsar($student_id);
 
-		return array( 'total' => $total, 'known' => $known, 'rfi' => $rfi );
+		return array( 'total' => $total, 'known' => $known, 'rfi' => $rfi, 'noise' => $noise, 'newpulsar' => $newpulsar );
 	}
 
 	static function teacher_best_viewed_plots($teacher_id)
@@ -344,9 +405,9 @@ class ViewedPlots
 	}
 	static function teacher_viewed_plots($teacher_id)
 	{
-                $db = Models\Database::getPsrsearchDBO();
+        $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT plot_id, date_reviewed, mjd, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, period, p.DM, chi2 FROM psrsearch_teacher_viewed_plots AS v, psrsearch_plots AS p WHERE p.plot_id = v.plot_id AND v.teacher_id=?';
+		$sql = 'SELECT p.plot_id, date_reviewed, mjd, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, period, p.DM, chi2 FROM psrsearch_teacher_viewed_plots AS v, psrsearch_plots AS p WHERE p.plot_id = v.plot_id AND v.teacher_id=?';
 
 		$db->prepare($sql)->bind( array($teacher_id));
 
