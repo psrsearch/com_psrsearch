@@ -97,7 +97,7 @@ class Teams extends Base
 
 		foreach($team_members as $item)
 		{
-			$summary = Models\ViewedPlots::student_viewed_plots_summary($item['student_id']);
+			$summary = Models\ViewedPlots::member_viewed_plots_summary($item['member_id']);
 
 			$data[] = array( 
 				'firstname' => $item['firstname'], 

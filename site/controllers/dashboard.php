@@ -37,7 +37,7 @@ class Dashboard extends Base
 
 				if ($this->member_type == 'student')
 				{
-					$team_list = array( Models\Teams::student_team_id($this->student_id) );
+					$team_list = Models\Teams::student_team($this->student_id);
 				}
 				else if ($this->member_type == 'teacher')
 				{
@@ -59,9 +59,9 @@ class Dashboard extends Base
 				$last_name = $member['lastname'];
 
 
-				$num_plots_reviewed = Models\ViewedPlots::student_viewed_plots_total($this->student_id);
-				$num_known = Models\ViewedPlots::student_viewed_plots_known_count($this->student_id);
-				$num_rfi = Models\ViewedPlots::student_viewed_plots_rfi($this->student_id);
+				$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($this->member_id);
+				$num_known = Models\ViewedPlots::member_viewed_plots_known_count($this->member_id);
+				$num_rfi = Models\ViewedPlots::member_viewed_plots_rfi($this->member_id);
 				$activitydata = Models\EventLog::member_events($this->member_id);
 				$last_activity_date = $activitydata ? $activitydata[0][0] : "None";
 

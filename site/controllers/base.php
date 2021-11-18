@@ -98,6 +98,7 @@ class Base extends SiteController
 
 		if ($this->member_type == 'student')
 		{
+			Document::set('showStudent',true);
                 	$this->student_id = Models\Students::student_id($this->member_id);
 			$this->team_id = Models\Teams::student_team_id($this->student_id);
 		}

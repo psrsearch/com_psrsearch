@@ -35,6 +35,17 @@ class Teams
                 return $db->loadResult();
         }
 
+	static function student_team($student_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+	
+		$sql = "SELECT t.team_id, t.team_name FROM psrsearch_studentteams AS st, psrsearch_teams AS t WHERE t.team_id=st.team_id AND student_id=?";
+
+		$db->prepare($sql)->bind( array($student_id));
+	
+		return $db->loadAssocList();
+	}
+
 	static function team_name($team_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
