@@ -10,25 +10,29 @@ $this->css();
 <div class="contentpane">
         <div class="content-header">
         	<h2 class="light">Team (<?= $this->team_name ?>)</h2>
-		<?php Helpers\Html::team_navbar('overview',$this->member_type,$this->team_id) ?>
+			<?php Helpers\Html::team_navbar('overview',$this->member_type,$this->team_id) ?>
         </div>
         <div class="contentpaneopen">
-		<section class="flex light column">
+		<section class="flex light column first">
 			<div class="row space-between">
-				<h3>Team Activity Snapshot</h3>
+				<h3>Summary</h3>
 				<div>Last activity: <b><?= $this->last_activity_date ?></b></div>
 			</div>
 			<div class="divider"></div>
 			<table>
 				<tr>
-					<th class="l-cell summary-hdr" scope="col" align="center">Plots Reviewed</th>
-					<th class="m-cell summary-hdr" scope="col" align="center">Known Pulsars Found</th>
-					<th class="r-cell summary-hdr" scope="col" align="center">RFI Found</th>
+					<th class="l-cell summary-hdr" scope="col" align="center">Plots Graded</th>
+					<th class="r-cell summary-hdr" scope="col" align="center">Noise</th>
+					<th class="r-cell summary-hdr" scope="col" align="center">RFI</th>
+					<th class="m-cell summary-hdr" scope="col" align="center">Known Pulsars</th>
+					<th class="m-cell summary-hdr" scope="col" align="center">New Pulsars</th>
 				</tr>
 				<tr>
 					<td class="l-cell summary-data" align="center"><?= $this->num_plots_reviewed ?></td>
+					<td class="m-cell summary-data" align="center"><?= $this->num_noise ?></td>
+					<td class="m-cell summary-data" align="center"><?= $this->num_rfi ?></td>
 					<td class="m-cell summary-data" align="center"><?= $this->num_known ?></td>
-					<td class="r-cell summary-data" align="center"><?= $this->num_rfi ?></td>
+					<td class="r-cell summary-data" align="center"><?= $this->num_newpulsar ?></td>
 				</tr>
 			</table>
 		</section>
@@ -40,16 +44,20 @@ $this->css();
 			<table>
 				<tr>
                         		<th scope="col">Name</th>
-                        		<th scope="col">Total</th>
-	                        	<th scope="col">Known</th>
-        	                	<th scope="col">RFI</th>
+                        		<th scope="col" align="center">Plots Graded</th>
+        	                	<th scope="col" align="center">Noise</th>
+        	                	<th scope="col" align="center">RFI</th>
+	                        	<th scope="col" align="center">Known Pulsars</th>
+	                        	<th scope="col" align="center">New Pulsars</th>
 				</tr>
 				<?php foreach($this->team_summary as $item): ?>
 	                        <tr>
         	                        <td><?= $item['firstname'] ?> <?= $item['lastname'] ?></td>
-                	                <td><?= $item['total'] ?></td>
-                        	        <td><?= $item['known'] ?></td>
-                                	<td><?= $item['rfi'] ?></td>
+                	                <td align="center"><?= $item['total'] ?></td>
+									<td align="center"><?= $item['noise'] ?></td>
+                                	<td align="center"><?= $item['rfi'] ?></td>
+                        	        <td align="center"><?= $item['known'] ?></td>
+									<td align="center"><?= $item['newpulsar'] ?></td>
 	                        </tr>
 				<?php endforeach ?>
 

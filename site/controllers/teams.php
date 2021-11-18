@@ -34,19 +34,49 @@ class Teams extends Base
 
 	public function myteamsTask()
 	{
-		if ($this->member_type == 'teacher')
-                {
-                        $team_list = Models\Teams::teams_teacher_of($this->teacher_id);
+
+		if (Request::getMethod() == 'POST')
+		{
+			$action = Request::getCmd();
 		}
 
+
+		if ($this->member_type == 'student')
+		{
+			$team_list = array( Models\Teams::student_team_id($this->student_id) );
+		}
+		else if ($this->member_type == 'teacher')
+		{
+			$team_list = Models\Teams::teams_teacher_of($this->teacher_id);
+		}
+
+		foreach($team_list as $team)
+		{
+			$data['name'] = $team['team_name'];
+			$data['num_plots_reviewed'] = Models\ViewedPlots::team_viewed_plots_total($team['team_id']);
+			$data['num_known'] = Models\ViewedPlots::team_viewed_plots_known_count($team['team_id']);
+			$data['num_rfi'] = Models\ViewedPlots::team_viewed_plots_rfi($team['team_id']);
+			$data['num_members'] = Models\Teams::member_count($team['team_id']);
+			$data['team_id'] = $team['team_id'];
+			$team_data[] = $data;
+		}
+
+		$member = Models\Members::member($this->member_id);
+
+		$first_name = $member['firstname'];
+		$last_name = $member['lastname'];
+
 		$this->view
-			->set('teams', $team_list)
+			->set('team_data', $team_data)
+			->set('first_name', $first_name)
+			->set('last_name', $last_name)
+			->set('member_type', $this->member_type)
 			->setLayout('myteams')
 			->display();
 	}
 
-        public function viewTask()
-        {
+    public function viewTask()
+    {
 		$team_id = Request::getCmd('team_id', $this->team_id);
 		$team_name = Models\Teams::team_name($team_id);
 
@@ -55,22 +85,28 @@ class Teams extends Base
 			App::abort(404);
 		}
 
-                $num_plots_reviewed = Models\ViewedPlots::team_viewed_plots_total($team_id);
-                $num_known = Models\ViewedPlots::team_viewed_plots_known_count($team_id);
-                $num_rfi = Models\ViewedPlots::team_viewed_plots_rfi($team_id);
+        $num_plots_reviewed = Models\ViewedPlots::team_viewed_plots_total($team_id);
+        $num_known = Models\ViewedPlots::team_viewed_plots_known_count($team_id);
+        $num_rfi = Models\ViewedPlots::team_viewed_plots_rfi($team_id);
+        $num_noise = Models\ViewedPlots::team_viewed_plots_noise($team_id);
+        $num_newpulsar = Models\ViewedPlots::team_viewed_plots_newpulsar($team_id);
 
 		$team_members = Models\Teams::members($team_id);
 
 		$data = array();
+
 		foreach($team_members as $item)
 		{
 			$summary = Models\ViewedPlots::student_viewed_plots_summary($item['student_id']);
+
 			$data[] = array( 
 				'firstname' => $item['firstname'], 
 				'lastname' => $item['lastname'], 
 				'total' => $summary['total'], 
 				'known' => $summary['known'], 
-				'rfi' => $summary['rfi']
+				'rfi' => $summary['rfi'],
+				'noise' => $summary['noise'],
+				'newpulsar' => $summary['newpulsar']
 				);
 		}
 
@@ -106,8 +142,10 @@ class Teams extends Base
 			->set('num_plots_reviewed', $num_plots_reviewed)
 			->set('num_known', $num_known)
 			->set('num_rfi', $num_rfi)
-                       	->setLayout('view')
-                       	->display();
+			->set('num_noise', $num_noise)
+			->set('num_newpulsar', $num_newpulsar)
+            ->setLayout('view')
+            ->display();
         }
 
         public function summaryTask()

@@ -13,7 +13,7 @@ $this->css();
                 <?php Helpers\Html::team_navbar('manage',$this->member_type,$this->team_id) ?>
         </div>
         <div class="contentpaneopen">
-	        <section class="flex light column">
+	        <section class="flex light column first">
         	        <div class="row space-between">
                 	        <h3>Rename Team</h3>
 	                </div>
@@ -36,7 +36,7 @@ $this->css();
                         	<tr>
                                 	<th>Name</th>
 	                                <th>Email</th>
-        	                        <th>Status</th>
+        	                        <th>Certification Level</th>
                 	                <th>Actions</th>
                         	</tr> 
                 		<?php foreach($this->team_members as $item): 
@@ -65,7 +65,7 @@ $this->css();
                         	<tr>
                                 	<th>Name</th>
 	                                <th>Email</th>
-        	                        <th>Status</th>
+        	                        <th>Certification Level</th>
                 	                <th>Actions</th>
                         	</tr> 
                 		<?php foreach($this->team_members as $item): 
