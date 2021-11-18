@@ -7,6 +7,9 @@
 -->
 
 <config>
+        <fieldset name="general" label="COM_PSRSEARCH_CONFIG_FIELDSET_GENERAL">
+                <field name="logfile" type="text" menu="hide" default="/var/log/hubzero-cms/psrsearch.log" label="COM_PSRSEARCH_LOGFILE" description="COM_PSRSEARCH_LOGFILE_DESC" size="50" />
+        </fieldset>
         <fieldset name="permissions" label="JCONFIG_PERMISSIONS_LABEL" description="JCONFIG_PERMISSIONS_DESC">
                 <field name="rules" type="rules" label="JCONFIG_PERMISSIONS_LABEL" class="inputbox" validate="rules" filter="rules" component="com_psrsearch" section="component" />
         </fieldset>
