@@ -44,28 +44,28 @@ class Psrsearch extends Base
 
 		if ($this->user_id == 0)
 		{
+                        $redirect = Route::url('index.php?option=com_users&view=login');
+			$redirect = $link;
+			/*
 			$this->view
 				->set('link', $link)
 				->setLayout('notloggedin')
 				->display();
-
 			return;
+			*/
 		}
-
-		if ($this->member_id == 0)
+		else if ($this->member_id == 0)
 		{
 			$this->view->setLayout('notregistered')->display();
 
 			return;
 		}
-
-		if (!$this->member_activated)
+		else if (!$this->member_activated)
 		{
 			$this->view->setLayout('notactivated')->display();
 			return;
 		}
-
-		if ($this->member_type == 'admin')
+		else if ($this->member_type == 'admin')
 		{
                 	$redirect = Route::url('index.php?option=com_psrsearch&view=admin');
 		}
