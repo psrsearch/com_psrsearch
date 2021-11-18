@@ -38,5 +38,16 @@ class Base extends \Hubzero\Component\ApiController
                 $this->member = Models\Members::member($this->member_id);
                 $this->member_activated = $this->member['activated'];
                 $this->member_type = $this->member['member_type'];
+
+		if ($this->member_type == 'student')
+                {
+                        $this->student_id = Models\Students::student_id($this->member_id);
+                        $this->team_id = Models\Teams::student_team_id($this->student_id);
+                }
+		else
+		{
+			$this->student_id = 0;
+			$this->team_id = 0;
+		}
         }
 }
