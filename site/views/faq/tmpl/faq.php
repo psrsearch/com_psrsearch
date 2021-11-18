@@ -25,7 +25,7 @@ $this->css();
                 		<div class="column">
 					<h4>Teachers</h4>
 					<ol>
-						<li><a href="#tea1">How do I register on the database?</a></li>
+						<li><a href="#tea1">How do I register to use the pulsar search application?</a></li>
 						<li><a href="#tea2">How do I add a team?</a></li>
 						<li><a href="#tea3">How do I activate students?</a></li>
 						<li><a href="#tea4">How can I monitor my students' activity and progress?</a></li>
@@ -53,8 +53,8 @@ $this->css();
 			<div class="divider"></div>
 
 	        	<div class="column">
-				<h4><a name="tea1">Q1. How do I register on the database?</a></h4>
-				<p>Go to http://psrsearch.wvu.edu/psc/teachRegister.php. Choose your own login information and select your school. Email pulsar.astronomer to say that you have registered, as your account will have to be activated before you can log in.</p>
+				<h4><a name="tea1">Q1. How do I register to use the pulsar search application?</a></h4>
+				<p>Go to https://pulsars.nanograv.org/psrsearch/register. Choose your own login information and select your school. Your account will have to be activated by an administrator before you will be able to use the application.</p>
 	
 				<h4><a name="tea2">Q2. How do I add a team?</a></h4>
 				<p>First, log in to the database. The home screen has a blank field under "Add Teams." Type your team name and then click "Submit."</p>
