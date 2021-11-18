@@ -35,65 +35,47 @@ class Dashboard extends Base
                         App::redirect($redirect, Lang::txt('COM_PSRSEARCH_LOGIN_TO_USE'), 'warning');
                 }
 
-		$member = Models\Members::member($this->member_id);
-		$first_name = $member['firstname'];
-		$last_name = $member['lastname'];
-
-		if ($this->member_type == 'student')
-		{
-			$num_plots_reviewed = Models\ViewedPlots::student_viewed_plots_total($this->student_id);
-			$num_known = Models\ViewedPlots::student_viewed_plots_known_count($this->student_id);
-			$num_rfi = Models\ViewedPlots::student_viewed_plots_rfi($this->student_id);
-			$activitydata = Models\EventLog::member_events($this->member_id);
-			$last_activity_date = $activitydata ? $activitydata[0][0] : "None";
-
-			$this->view
-				->setLayout('dashboard')
-				->set('last_activity_date', $last_activity_date)
-				->set('first_name', $first_name)
-				->set('last_name', $last_name)
-				->set('num_plots_reviewed', $num_plots_reviewed)
-				->set('num_known', $num_known)
-				->set('num_rfi', $num_rfi)
-				->set('member_id', $this->member_id)
-				->set('member_type', $this->member_type)
-	                        ->display();
-		}
-		else if ($this->member_type == 'teacher')
-		{
-			$this->teacher_id = Models\Teachers::teacher_id($this->member_id);
-			$team_list = Models\Teams::teams_teacher_of($this->teacher_id);
-
-
-
-			$checked = 0;
-
-			for ($i = 0; $i < count($team_list); $i++)
-			{
-				if ($team_list[$i]['team_id'] == $this->team_id)
+				if ($this->member_type == 'student')
 				{
-					$team_list[$i]['checked'] = 'checked';
-					$checked = $i;
+					$team_list = array( Models\Teams::student_team_id($this->student_id) );
 				}
-				else
+				else if ($this->member_type == 'teacher')
 				{
-					$team_list[$i]['checked'] = '';
+					$team_list = Models\Teams::teams_teacher_of($this->teacher_id);
 				}
+
+				foreach($team_list as $team)
+				{
+					$data['name'] = $team['team_name'];
+					$data['num_plots_reviewed'] = Models\ViewedPlots::team_viewed_plots_total($team['team_id']);
+					$data['num_known'] = Models\ViewedPlots::team_viewed_plots_known_count($team['team_id']);
+					$data['num_rfi'] = Models\ViewedPlots::team_viewed_plots_rfi($team['team_id']);
+					$data['team_id'] = $team['team_id'];
+					$team_data[] = $data;
+				}
+
+				$member = Models\Members::member($this->member_id);
+				$first_name = $member['firstname'];
+				$last_name = $member['lastname'];
+
+
+				$num_plots_reviewed = Models\ViewedPlots::student_viewed_plots_total($this->student_id);
+				$num_known = Models\ViewedPlots::student_viewed_plots_known_count($this->student_id);
+				$num_rfi = Models\ViewedPlots::student_viewed_plots_rfi($this->student_id);
+				$activitydata = Models\EventLog::member_events($this->member_id);
+				$last_activity_date = $activitydata ? $activitydata[0][0] : "None";
+
+				$this->view
+					->setLayout('dashboard')
+					->set('team_data', $team_data)
+					->set('last_activity_date', $last_activity_date)
+					->set('first_name', $first_name)
+					->set('last_name', $last_name)
+					->set('num_plots_reviewed', $num_plots_reviewed)
+					->set('num_known', $num_known)
+					->set('num_rfi', $num_rfi)
+					->set('member_id', $this->member_id)
+					->set('member_type', $this->member_type)
+	                ->display();
 			}
-
-			if (!$checked)
-			{
-				$team_list[0]['checked'] = 'checked';
-				$this->team_id = $team_list[0]['team_id'];
-			        Session::set('psrsearch.teacher_team_id', $this->team_id);
-			}
-
-			$this->view
-				->set('teams', $team_list)
-				->setLayout('dashboard_teacher');
-
-			return;
-		}
-
-        }
 }
