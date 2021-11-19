@@ -493,7 +493,32 @@ td .normal:before {
     content: "  ";
 }
 
+.underline {
+    text-decoration: underline;
+    display: inline-block;
+}
+
+
+#blah {
+    border-radius: 5px;
+    color: white;
+    background-color: #0A99D8;
+    width: fit-content;
+    height: 12px;
+}
 /*plots*/
+#copyplotlink svg path { fill: black; }
+#copyplotlink { 
+    padding-top: 2px;
+    padding-bottom: 0px;
+    padding-right: 5px;
+    padding-left: 5px;
+    margin-left: 5px;
+    fill: black;
+    background-color: white;
+    width: 24px;
+    border-radius: 5px;
+}
 section#plots-links { margin: 0; padding: 0; }
 section#your-grade { margin-top: 10px; }
 div#plot-type { margin-top: 25px; margin-left: 50px; margin-right: 25px; margin-bottom: 25px;}
@@ -563,7 +588,7 @@ div#form {
     flex-shrink: 0;
     min-height: 500px;
 }
-form#compositeSearch label { width: 95px; text-align: right; }
+form#compositeSearch label { width: 150px; text-align: right; }
 button#simplesearch { text-align: right; margin-left: 140px; margin-bottom: 15px;}
 button#complexsearch { text-align: right; margin-left: 140px; margin-bottom: 15px; }
 .row.checkboxes { margin-top: 10px; }

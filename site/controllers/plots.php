@@ -90,8 +90,8 @@ class Plots extends Base
 		return;
 	}
 
-        public function displayTask()
-        {
+    public function displayTask()
+    {
 		$id = Request::getInt('id', 0);
 
 		if ($id == 0)
@@ -99,7 +99,7 @@ class Plots extends Base
 			$id = 1292911;
 		}
 
-                $data = Models\Plots::getPlotData($id, true);
+		$data = Models\Plots::plot_data($id, true);
 
 		$this->view
 			->set('task', 'grade')
@@ -111,8 +111,8 @@ class Plots extends Base
 		return;
 	}
 
-        public function viewTask()
-        {
+    public function viewTask()
+    {
 		$id = Request::getInt('id', 0);
 
 		if ($id == 0)
@@ -120,9 +120,8 @@ class Plots extends Base
 			$id = 1292911;
 		}
 
-                $data = Models\Plot::getPlotData($id, true);
+		$data = Models\Plots::plot_data($id, true);
 
-//var_dump($data);die();
 		if ($data == false)
 		{
 			$this->view->set('error', 'Data for this plot is not available');

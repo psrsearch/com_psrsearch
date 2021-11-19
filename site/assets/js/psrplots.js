@@ -38,6 +38,7 @@ function psr_profile_plot(element, width, height, rawdata)
     svg.append("g")
       .attr("transform", "translate(0," + (chart.height +2) + ")")
       .style('font-family', 'inherit')
+      .style('color', 'black')
       .call(xAxis);
 
     svg.append("text")
@@ -59,6 +60,7 @@ function psr_profile_plot(element, width, height, rawdata)
     svg.append('g')
       .attr('transform', 'translate(-2,0)')
       .style('font-family', 'inherit')
+      .style('color', 'black')
       .call(yAxis)
 
     svg.append("text")
@@ -127,6 +129,7 @@ function psr_tvp_plot(element, width, height, rawdata)
     svg.append('g')
       .attr('transform', 'translate(0,' + (chart.height + 2) + ')')
       .style('font-family', 'inherit')
+      .style('color', 'black')
       .call(xAxis)
 
     svg.append("text")
@@ -149,6 +152,7 @@ function psr_tvp_plot(element, width, height, rawdata)
     svg.append('g')
       .attr('transform', 'translate(-2,0)')
       .style('font-family', 'inherit')
+      .style('color', 'black')
       .call(yAxis)
 
     svg.append("text")
@@ -223,6 +227,7 @@ function psr_fvp_plot(element, width, height, lowfreq, highfreq, rawdata)
     svg.append('g')
       .attr('transform', 'translate(0,' + (chart.height + 2) + ')')
       .style('font-family', 'inherit')
+      .style('color', 'black')
       .call(xAxis)
 
     svg.append("text")
@@ -238,13 +243,14 @@ function psr_fvp_plot(element, width, height, lowfreq, highfreq, rawdata)
 
     const yScale = d3.scalePoint()
       .range([ 0, chart.height-1 ])
-      .domain( [freq.min, freq.max.toPrecision(6)] )
+      .domain( [freq.min.toFixed(2), freq.max.toFixed(2)] )
 
     const yAxis = d3.axisLeft().scale(yScale).ticks(5);
 
     svg.append('g')
       .attr('transform', 'translate(-2,0)')
       .style('font-family', 'inherit')
+      .style('color', 'black')
       .call(yAxis)
 
     svg.append("text")
@@ -252,7 +258,7 @@ function psr_fvp_plot(element, width, height, lowfreq, highfreq, rawdata)
       .attr("transform", "rotate(-90)")
       .attr("y", -margin.left+20)
       .attr("x", -margin.top-chart.height/2+85)
-      .text("Frequency (Mhz)");
+      .text("Frequency (MHz)");
 
     // Build colormap
     var colormap  = d3.scaleLinear()
@@ -302,6 +308,7 @@ function psr_dmcurve_plot(element, width, height, rawdata, lowdm, highdm)
     svg.append("g")
       .attr("transform", "translate(0," + (chart.height + 2) + ")")
       .style('font-family', 'inherit')
+      .style('color', 'black')
       .call(xAxis);
 
     svg.append("text")
@@ -326,6 +333,7 @@ function psr_dmcurve_plot(element, width, height, rawdata, lowdm, highdm)
 
     svg.append("g")
       .style('font-family', 'inherit')
+      .style('color', 'black')
       .call(yAxis);
 
     svg.append("text")
@@ -431,8 +439,8 @@ function fetch_gdm(ra, dec, dm, dmmodel) {
 		if (xhr.readyState === 4) {
 			data = JSON.parse(xhr.responseText);
  			distance = data.computed_d.value;
-			maxdm = data.max_dm.value.toFixed(4);
-			gdm = "<b> max DM = " + maxdm + " pc/cc</b>";
+			maxdm = data.max_dm.value.toFixed(0);
+			gdm = "<p>max DM = " + maxdm + " pc/cm<sup>3</sup></p>";
 			//gdm = "For <b>DM = " + dm + " pc/cc,</b> find <b>distance = " + distance + " pc</b> with the YMW16 model. Along this LOS, <b> max DM = " + maxdm + " pc/cc";
     			document.getElementById('gdm').innerHTML = gdm;
    		}

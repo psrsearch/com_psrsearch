@@ -30,7 +30,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
        				<div class='row' title="Pdot is the period derivative which is the rate of change of the period over time."><div class='key'>Pdot</div><div class='value' id="pdot"></div></div>
        				<div class='row' title="Chi-squared is a statistic denoting the significance of the pulse profile. Higher chi-squared values indicate that the profile is less consistent with noise and more likely to be a real signal."><div class='key'>Chi-squared</div><div class='value' id="chi2"></div></div>
        				<div class='row' title="Sigma represents the significance of the profile's chi-squared values. Higher values of sigma correspond to profiles that are less consistent with noise."><div class='key'>Sigma</div><div class='value' id="sigma"></div></div>
-				<div class="row"> <div class="key">ID</div><div class='value' id='plotid'>PlotID</div></div>
+				    <div class="row"> <div class="key">ID</div><div class='value2' id='plotid'>PlotID</div><div id='copyplotlink' title="Copy plot link to clipboard"></div></div>
 			</div>
 			<div class="column3">
 				<div class="row"><a href="https://pulsar.cgca-hub.org/compute">Galactic Dispersion Model</a></div>
@@ -51,7 +51,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 						<label for="r-notapulsar1">
 							<div class="column align-center">
 								<div class="grade-icon" id="notapulsar1"></div>
-								Not a pulsar
+								<p><span class="underline">N</span>ot a pulsar</p>
 							</div>
 						</label>
 					</div>
@@ -60,7 +60,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 						<label for="r-maybeapulsar1">
 						<div class="column align-center">
 								<div class="grade-icon" id="maybeapulsar1"></div>
-								Maybe
+								<p><span class="underline">M</span>aybe</p>
 							</div>
 						</label>
 					</div>
@@ -69,7 +69,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 						<label for="r-isapulsar1">
 							<div class="column align-center">
 								<div class="grade-icon" id="isapulsar1"></div>
-								Pulsar
+								<p><span class="underline">P</span>ulsar</p>
 							</div>
 						</label>
 					</div>
@@ -83,7 +83,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 						<label for="r-notapulsar2">
 							<div class="column align-center">
 								<div class="grade-icon" id="notapulsar2"></div>
-								Not a pulsar
+								<p><span class="underline">N</span>ot a pulsar</p>
 							</div>
 						</label>
 					</div>
@@ -92,7 +92,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 						<label for="r-maybeapulsar2">
 						<div class="column align-center">
 								<div class="grade-icon" id="maybeapulsar2"></div>
-								Maybe
+								<p><span class="underline">M</span>aybe</p>
 							</div>
 						</label>
 					</div>
@@ -101,7 +101,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 						<label for="r-isapulsar2">
 							<div class="column align-center">
 								<div class="grade-icon" id="isapulsar2"></div>
-								Pulsar
+								<p><span class="underline">P</span>ulsar</p>
 							</div>
 						</label>
 					</div>
@@ -115,7 +115,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 						<label for="r-notapulsar3">
 							<div class="column align-center">
 								<div class="grade-icon" id="notapulsar3"></div>
-								Not a pulsar
+								<p><span class="underline">N</span>ot a pulsar</p>
 							</div>
 						</label>
 					</div>
@@ -124,7 +124,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 						<label for="r-maybeapulsar3">
 						<div class="column align-center">
 								<div class="grade-icon" id="maybeapulsar3"></div>
-								Maybe
+								<p><span class="underline">M</span>aybe</p>
 							</div>
 						</label>
 					</div>
@@ -133,7 +133,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 						<label for="r-isapulsar3">
 							<div class="column align-center">
 								<div class="grade-icon" id="isapulsar3"></div>
-								Pulsar
+								<p><span class="underline">P</span>ulsar</p>
 							</div>
 						</label>
 					</div>
@@ -147,7 +147,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 						<label for="r-notapulsar4">
 							<div class="column align-center">
 								<div class="grade-icon" id="notapulsar4"></div>
-								Not a pulsar
+								<p><span class="underline">N</span>ot a pulsar</p>
 							</div>
 						</label>
 					</div>
@@ -156,7 +156,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 						<label for="r-maybeapulsar4">
 						<div class="column align-center">
 								<div class="grade-icon" id="maybeapulsar4"></div>
-								Maybe
+								<p><span class="underline">M</span>aybe</p>
 							</div>
 						</label>
 					</div>
@@ -165,7 +165,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 						<label for="r-isapulsar4">
 							<div class="column align-center">
 								<div class="grade-icon" id="isapulsar4"></div>
-								Pulsar
+								<p><span class="underline">P</span>ulsar</p>
 							</div>
 						</label>
 					</div>
@@ -181,7 +181,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
                                         <label for="r-noise">
 						<div class="column align-center">
 							<div class="grade-icon" id="yg-noise-button"></div>
-								Noise
+								<p>Noise (<span class="underline">z</span>)</p>
 						</div>
 					</label>
 				</div>
@@ -190,7 +190,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
                                         <label for="r-rfi">
 						<div class="column align-center">
 							<div class="grade-icon" id="yg-rfi-button"></div>
-								RFI
+								<p><span class="underline">R</span>FI</p>
 						</div>
 					</label>
 				</div>
@@ -199,7 +199,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
                                         <label for="r-newpulsar">
 						<div class="column align-center">
 							<div class="grade-icon" id="yg-newpulsar-button"></div>
-								New pulsar
+								<p>Ne<span class="underline">w</span> pulsar</p>
 						</div>
 					</label>
 				</div>
@@ -208,7 +208,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
                                         <label for="r-knownpulsar">
 						<div class="column align-center">
 							<div class="grade-icon" id="yg-isknown-button"></div>
-								Known pulsar
+								<p><span class="underline">K</span>nown pulsar</p>
 						</div>
 					</label>
 				</div>
@@ -228,8 +228,8 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 		</section>
 
 		<section class="flex row dark last space-between">
-			<button id="submitit" name="action" value="submit">Finish</button>
-			<button id="skip" name="action" value="skip">Skip</button>
+			<button id="submitit" name="action" value="submit"><span class="underline">F</span>inish</button>
+			<button id="skip" name="action" value="skip"><span class="underline">S</span>kip</button>
 			<input id="plot_id" type="hidden" name="id" value="">
 		</section>
 		</form>
