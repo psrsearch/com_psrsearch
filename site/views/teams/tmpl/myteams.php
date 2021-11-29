@@ -24,6 +24,7 @@ $this->css();
                <table>
                         <tr>
                                 <th scope="col"></th>
+                                <th align="center"scope="col">Membership Requests</th>
                                 <th align="center"scope="col">Plots Reviewed</th>
                                 <th align="center"scope="col">Known Pulsars Found</th>
                                 <th align="center"scope="col">RFI Found</th>
@@ -32,6 +33,7 @@ $this->css();
                         <?php foreach($this->team_data as $team): ?>
                         <tr>
                                 <td><a href='/psrsearch/teams/<?=$team['team_id']?>'><?=$team['name']?></a></td>
+                                <td align="center"><div><div class="chip red">12</div></td>
                                 <td align="center"><?=$team['num_plots_reviewed']?></td>
                                 <td align="center"><?=$team['num_known']?></td>
                                 <td align="center"><?=$team['num_rfi']?></td>
@@ -52,8 +54,8 @@ $this->css();
 			<div class="flex row">
 				<form method="POST">
 				<label for="newteam">Team Name</label>
-				<input id="newteam" type="text">
-				<input class="button" type="submit" name="action" value="New Team">
+				<input id="newteam" type="text" name="team_name">
+				<button name="action" value="create">New Team</button>
 				</form>
 			</div>
 		</section>

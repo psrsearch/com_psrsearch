@@ -13,15 +13,37 @@ include_once __DIR__ . DS . 'Database.php';
 
 class Teams
 {
+	static function create($team_name, $teacher_id)
+	{
+		$team_name = trim($team_name);
+
+		if ($team_name == '' || $teacher_id == '')
+		{
+			return false;
+		}
+
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "INSERT INTO psrsearch_teams (team_name, teacher_id) VALUE (?,?)";
+        
+		$db->prepare($sql)->bind( array($team_name, $teacher_id) );
+
+		$db->execute();
+
+		$id = $db->insertid();
+
+		return $id;
+	}
+
 	static function all()
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT * FROM psrsearch_teams;";
+        $sql = "SELECT * FROM psrsearch_teams;";
 
-                $db->setQuery($sql);
+        $db->setQuery($sql);
 
-                return $db->loadAssocList();
+        return $db->loadAssocList();
 	}
 
 	static function student_team_id($student_id)
@@ -50,11 +72,11 @@ class Teams
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT team_name FROM psrsearch_teams WHERE team_id=?;";
+        $sql = "SELECT team_name FROM psrsearch_teams WHERE team_id=?;";
 
-                $db->prepare($sql)->bind( array($team_id));
+        $db->prepare($sql)->bind( array($team_id));
 
-                return $db->loadResult();
+        return $db->loadResult();
 	}
 
 	static function members($team_id)
@@ -146,12 +168,24 @@ class Teams
 
 		$sql = "INSERT INTO psrsearch_studentteams (studentteam_id, student_id, team_id, leader) VALUES (NULL, ?, ?, 0)";
 
-                $db->prepare($sql)->bind( array($student_id, $team_id));
+        $db->prepare($sql)->bind( array($student_id, $team_id));
 
 		$db->execute();
 
 		$id = $db->insertid();
 
 		return $id;
+	}
+
+	static function remove_student($team_id, $student_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "DELETE FROM psrsearch_studentteams WHERE team_id=? AND student_id=?";
+
+                $db->prepare($sql)->bind( array($team_id, $student_id));
+
+		$db->execute();
+
 	}
 }

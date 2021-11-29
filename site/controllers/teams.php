@@ -15,11 +15,29 @@ include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teams.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'ViewedPlots.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Students.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Schools.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 include_once 'base.php';
 
 class Teams extends Base
 {
+	static $email_debug = "nkissebe@gmail.com";
+
+	static function rmail($to, $subject, $message, $additional_headers = [], $additional_params = "")
+	{
+		if (self::$email_debug != "")
+		{
+			$to = self::$email_debug;
+		}
+
+        $msg = new \Hubzero\Mail\Message();
+        $msg->setSubject($subject);
+        $msg->addFrom( App::get('config')->get('psrsearch_mailfrom'), 'Psrsearch Application');
+        $msg->addPart($message, 'text/plain');
+		$msg->setTo($to);
+		$msg->send();
+	}
+
 	public function teamsTask()
 	{
 		if ($this->member_type == 'teacher')
@@ -32,12 +50,118 @@ class Teams extends Base
 		}
 	}
 
+    public function cancelTask()
+	{
+		$pending_student_id = Models\Students::student_id($this->member_id);
+		$pending_team_id = Models\Teams::student_team_id($pending_student_id);
+
+		if ($pending_team_id)
+		{
+			Models\Teams::remove_student($pending_team_id, $pending_student_id);
+		}
+
+		App::redirect('/psrsearch/dashboard');
+	}
+
+	public function joinTask()
+	{
+		$member = Models\Members::member($this->member_id);
+
+		if (!$member)
+		{
+			App::redirect('/psrsearch/dashboard');
+		}
+
+		$first_name = $member['firstname'];
+		$last_name = $member['lastname'];
+		$email = $member['email'];
+
+		if (Request::getMethod() == 'POST')
+		{
+			$team_id = Request::getInt('team_id', 0);
+
+			$pending_student_id = Models\Students::student_id($this->member_id);
+
+			$studentteam_id = Models\Teams::add_student($team_id, $pending_student_id);
+
+			if (!$studentteam_id)
+			{
+				return $this->error_exit("Unable to add student to team", "student_fail");
+			}
+
+			$teacher_id = Models\Teams::teacher_id($team_id);
+
+			if (!$teacher_id)
+			{
+				return $this->error_exit("Unable to determine who the teacher for the requested team is");
+			}
+
+			$teacher = Models\Teachers::teacher($teacher_id);
+			$teacher_email = $teacher['email'];
+
+			$message2 = "Dear Team Leader,\r\n\r\nI have registered on the PSC database site.  Could you please approve my account?\r\n\r\nThanks,\r\n$first_name $last_name ($email)";
+			$message2 = wordwrap($message2, 70, "\r\n");
+			self::rmail($teacher_email, "Request to activate my account - PSC database site", $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
+
+			App::redirect('/psrsearch/dashboard');
+
+		}
+		else if (Request::getMethod() == 'GET')
+		{
+
+			$member = Models\Members::member($this->member_id);
+
+			$first_name = $member['firstname'];
+			$last_name = $member['lastname'];
+
+			$school = Models\Schools::school_from_team($this->team_id);
+
+			if ($school)
+			{
+				$schoolname = $school['schoolname'];
+			}
+			else
+			{
+				$schoolname = '';
+			}
+
+			$schools = Models\Schools::all();
+
+			$team_name = Models\Teams::team_name($this->team_id);
+
+			$this->view
+				->setLayout('join')
+				->set('email', $member['email'])
+				->set('first_name', $first_name)
+				->set('last_name', $last_name)
+				->set('member_type', $this->member_type)
+				->set('team_id', $this->team_id)
+				->set('team_name', $team_name)
+				->set('schools', $schools)
+				->set('activated', $member['activated'])
+				->set('school_name', $schoolname)
+				->display();
+
+		}
+	}
+
 	public function myteamsTask()
 	{
 
 		if (Request::getMethod() == 'POST')
 		{
-			$action = Request::getCmd();
+			$action = Request::getCmd('action', null);
+			$team_name = Request::getString('team_name', null);
+
+			if ($action == 'create')
+			{
+				if (!$this->teacher_id)
+				{
+					App::redirect(404);
+				}
+
+				Models\Teams::create($team_name, $this->teacher_id);
+			}
 		}
 
 
@@ -78,12 +202,13 @@ class Teams extends Base
     public function viewTask()
     {
 		$team_id = Request::getCmd('team_id', $this->team_id);
-		$team_name = Models\Teams::team_name($team_id);
 
-		if (empty($team_name))
+		if ($team_id == 0)
 		{
-			App::abort(404);
+			return $this->summaryTask();
 		}
+
+		$team_name = Models\Teams::team_name($team_id);
 
         $num_plots_reviewed = Models\ViewedPlots::team_viewed_plots_total($team_id);
         $num_known = Models\ViewedPlots::team_viewed_plots_known_count($team_id);
@@ -146,10 +271,10 @@ class Teams extends Base
 			->set('num_newpulsar', $num_newpulsar)
             ->setLayout('view')
             ->display();
-        }
+    }
 
-        public function summaryTask()
-        {
+    public function summaryTask()
+    {
 		$month_name = date("F");
                 $WeekDayNumber = date('w');
                 $WeekBegin = date("m/d",time() - ($WeekDayNumber)*60*60*24);

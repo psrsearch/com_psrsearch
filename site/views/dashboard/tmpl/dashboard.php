@@ -3,20 +3,94 @@
 use \Components\Psrsearch\Helpers;
 
 $this->css();
+
+$login_url = Route::url("index.php?option=com_users&view=login&return=" . base64_encode(Request::getString("REQUEST_URI", "", "server")));
+
 ?>
 
 <?php Helpers\Html::psrsearch_navbar('dashboard'); ?>
 
 <div class="contentpane">
 	<div class="content-header">
-		<h2>Dashboard (<?= $this->first_name ?> <?= $this->last_name ?>)<?php Helpers\Html::member_type_badge($this->member_type);?></h2>
+                <?php if (User::isGuest()): ?>
+                        <h2>Dashboard <?php Helpers\Html::member_type_badge($this->member_type);?></h2>
+                <?php else: ?>
+                        <h2>Dashboard (<?= $this->first_name ?> <?= $this->last_name ?>)<?php Helpers\Html::member_type_badge($this->member_type);?></h2>
+                <?php endif ?>
 	</div>
 
-	<div class="contentpaneopen">
+        <div class="contentpaneopen">
 
         <section class="flex light column first">
                 <div class="row space-between">
-                        <h2>Team Activity snapshot</h2>
+                        <h2>Available Actions</h2>
+                </div>
+
+                <div class="divider"></div>
+
+                <?php if (User::isGuest()): ?>
+                <div class="flex row space-between align-center">
+                        <div><p>You need to login before you can grade plots.</p></div>
+     	                <div class="flex row space-around align-center">
+                                <div class="button" id="d-login">
+                                        <a href='<?= $login_url ?>'>Login</a>
+                                </div>
+			</div>
+        	</div>
+                <?php else: ?>
+
+                <?php if ($this->member_type == 'guest'): ?>
+                <div class="flex row space-between align-center">
+                        <div><p>You need to register as a PSC search collaborator before you can grade plots</p></div>
+     	                <div class="flex row space-around align-center">
+                                <div class="button" id="d-cert"><a href='/psrsearch/register'>Register</a></div>
+			</div>
+        	</div>
+                <?php endif ?>
+
+                <?php if ($this->team_id == 0 && $this->pending_team_id == 0): ?>
+                <div class="flex row space-between align-center">
+                        <div><p>You need to join a pulsar search team</p></div>
+     	                <div class="flex row space-around align-center">
+                                <div class="button" id="d-cert"><a href='/psrsearch/teams/join'>Join a team</a></div>
+			</div>
+        	</div>
+                <?php endif ?>
+
+                <?php if ($this->pending_team_id != 0) : ?>
+                <div class="flex row space-between align-center">
+                        <div><p>Your team membership request to () is pending.</p></div>
+     	                <div class="flex row space-around align-center">
+                                <div class="button" id="d-cert"><a href='/psrsearch/teams/join/cancel'>Cancel Request</a></div>
+			</div>
+        	</div>
+                <?php endif ?>
+
+                <?php if ($this->certification_status != 2 && $this->activated): ?>
+                <div class="flex row space-between align-center">
+                        <div><p>You need to get certified before you can grade plots.</p></div>
+     	                <div class="flex row space-around align-center">
+                                <div class="button" id="d-cert"><a href='/psrsearch/certification'>Get Certified</a></div>
+			</div>
+        	</div>
+                <?php endif ?>
+
+                <?php if ($this->certification_status == 2): ?>
+                <div class="flex row space-between align-center">
+			<div><p>You are ready to grade your next plot.</p></div>
+	                <div class="flex row space-around align-center">
+        	        	<div class="button" id="d-next"><a href='/psrsearch/plots/grade'>Grade next available plot</a></div>
+			</div>
+        	</div>
+                <?php endif ?>
+
+                <?php endif ?>
+        </section>
+
+        <?php if ($this->team_data): ?>
+        <section class="flex light column">
+                <div class="row space-between">
+                        <h2>Team Grading Summary</h2>
                 </div>
 
                 <div class="divider"></div>
@@ -39,26 +113,12 @@ $this->css();
                 </table>
 
 	</section>
+        <?php endif ?>
 
-        <section class="flex light column">
-                <div class="row space-between">
-                        <h2>Data (available to grade)</h2>
-                </div>
-
-                <div class="divider"></div>
-
-		<div class="flex row space-between align-center">
-			<div><p>You are ready to grade your next plot.</p></div>
-	                <div class="flex row space-around align-center">
-        	        	<div class="button" id="d-next"><a href='/psrsearch/plots/grade'>Grade next available plot</a></div>
-                		<div class="button" id="d-select">Select plot from list</div>
-			</div>
-        	</div>
-	</section>
-
+        <?php if ($this->member_type != 'guest'): ?>
         <section class="flex light column last">
                 <div class="row space-between">
-                        <h2>Grading Activity snapshot</h2>
+                        <h2>My Grading Summary</h2>
 			<div>Last activity: <?= $this->last_activity_date ?></div>
                 </div>
 
@@ -84,6 +144,7 @@ $this->css();
 			<div><p><a href='/psrsearch/activity'>See activity details</a></p></div>
                 </div>
 	</section>
+        <?php endif ?>
 
 	</div>
 	

@@ -8,11 +8,16 @@ $this->css();
 <?php Helpers\Html::psrsearch_navbar('teams'); ?>
 
 <div class="contentpane">
+		<?php if ($this->team_id): ?>
         <div class="content-header">
         	<h2 class="light">Team (<?= $this->team_name ?>)</h2>
 			<?php Helpers\Html::team_navbar('overview',$this->member_type,$this->team_id) ?>
         </div>
+		<?php endif ?>
+
         <div class="contentpaneopen">
+
+		<?php if ($this->team_id): ?>
 		<section class="flex light column first">
 			<div class="row space-between">
 				<h3>Summary</h3>
@@ -36,6 +41,9 @@ $this->css();
 				</tr>
 			</table>
 		</section>
+		<?php endif ?>
+
+		<?php if ($this->team_id): ?>
 		<section class="flex light column last">
 			<div class="row space-between">
 				<h3>Members</h3>
@@ -62,7 +70,9 @@ $this->css();
 				<?php endforeach ?>
 
 			</table>
-	        </section>
+	    </section>
+		<?php endif ?>
+		
 	</div>
 </div>
 
