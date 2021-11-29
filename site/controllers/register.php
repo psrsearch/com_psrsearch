@@ -59,7 +59,7 @@ class Register extends Base
 
         public function registrationTask()
         {
-		if ($this->member_type != 'unknown')
+		if ($this->member_type != 'guest')
 		{
 			$this->view->setLayout('alreadyregistered')->display();
 			return;

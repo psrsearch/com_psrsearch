@@ -146,8 +146,8 @@ class Html
 		}
 		else
 		{
-			$class = 'chip unknown';
-			$text = 'Unknown';
+			$class = 'chip guest';
+			$text = 'Guest';
 		}
 		echo "<span class='$class'>$text</span>";
 	}

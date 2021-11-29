@@ -138,6 +138,10 @@ class Router extends Base
 				{
 					$vars['task'] = 'view';
 				}
+				else if ($segments[1] == 'join')
+				{
+					$vars['task'] = 'join';
+				}
 				else
 				{
 					$vars['team_id'] = $segments[1];
@@ -146,11 +150,14 @@ class Router extends Base
 			}
 			else if ($nsegments == 3)
 			{
-				$vars['team_id'] = $segments[1];
-		
 				if (in_array($segments[2], array('manage','view')))
 				{
+					$vars['team_id'] = $segments[1];
 					$vars['task'] = $segments[2];
+				}
+				else if ($segments[1] == 'join' && $segments[2] == 'cancel')
+				{
+					$vars['task'] = 'cancel';
 				}
 				else
 				{

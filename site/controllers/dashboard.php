@@ -26,7 +26,7 @@ class Dashboard extends Base
         {
                 $user = User::getInstance();
 
-                if ($user->isGuest())
+                if (False && $user->isGuest())
                 {
                         $return   = Route::url('index.php?option=com_psrsearch&view=dashboard');
                         $redirect = Route::url('index.php?option=com_users&view=login&return=' . base64_encode($return));
@@ -43,6 +43,11 @@ class Dashboard extends Base
 				{
 					$team_list = Models\Teams::teams_teacher_of($this->teacher_id);
 				}
+				else
+				{
+					$team_list = array();
+				}
+				$team_data = array();
 
 				foreach($team_list as $team)
 				{
@@ -54,16 +59,38 @@ class Dashboard extends Base
 					$team_data[] = $data;
 				}
 
-				$member = Models\Members::member($this->member_id);
-				$first_name = $member['firstname'];
-				$last_name = $member['lastname'];
+				$pending_student_id = 0;
+				$pending_team_id = 0;
+				$pending_team_name = '';
+				$first_name = "Guest";
+				$last_name = '';
+				$num_plots_reviewed = 0;
+				$num_known = 0;
+				$num_rfi = 0;
+				$activity_data = array();
+				$last_activity_date = 'None';
+				$certification_status = 0;
 
+				if ($this->member_id)
+				{
+					$member = Models\Members::member($this->member_id);
+					$first_name = $member['firstname'];
+					$last_name = $member['lastname'];
 
-				$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($this->member_id);
-				$num_known = Models\ViewedPlots::member_viewed_plots_known_count($this->member_id);
-				$num_rfi = Models\ViewedPlots::member_viewed_plots_rfi($this->member_id);
-				$activitydata = Models\EventLog::member_events($this->member_id);
-				$last_activity_date = $activitydata ? $activitydata[0][0] : "None";
+					if (!$this->member_activated)
+					{
+						$pending_student_id = Models\Students::student_id($this->member_id);
+						$pending_team_id = Models\Teams::student_team_id($pending_student_id);
+						$pending_team_name= Models\Teams::team_name($pending_team_id);
+					}
+
+					$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($this->member_id);
+					$num_known = Models\ViewedPlots::member_viewed_plots_known_count($this->member_id);
+					$num_rfi = Models\ViewedPlots::member_viewed_plots_rfi($this->member_id);
+					$activitydata = Models\EventLog::member_events($this->member_id);
+					$last_activity_date = $activitydata ? $activitydata[0][0] : "None";
+					$certification_status = Models\Members::certification_status($this->member_id);
+				}
 
 				$this->view
 					->setLayout('dashboard')
@@ -76,6 +103,12 @@ class Dashboard extends Base
 					->set('num_rfi', $num_rfi)
 					->set('member_id', $this->member_id)
 					->set('member_type', $this->member_type)
+					->set('team_id', $this->team_id)
+					->set('activated', $this->member_activated)
+					->set('certification_status', $certification_status)
+					->set('pending_team_id', $pending_team_id)
+					->set('pending_team_name', $pending_team_name)
+					->set('pending_student_id', $pending_student_id)
 	                ->display();
 			}
 }

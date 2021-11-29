@@ -177,7 +177,7 @@ class Admin extends Base
 			}
 			else
 			{
-				Models\Members::set_membertype($id, $admin ? 'admin' : 'none');
+				Models\Members::set_membertype($id, $admin ? 'admin' : 'guest');
 				$member = Models\Members::member($id);
 				$member_type = $member['member_type'];
 			}

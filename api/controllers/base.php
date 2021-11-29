@@ -10,7 +10,7 @@ class Base extends \Hubzero\Component\ApiController
 {
 	public $member_id = 0;
 	public $member = array();
-	public $member_type = "unknown";
+	public $member_type = "guest";
 	public $member_activated = false;
         public $user_id = 0;
 

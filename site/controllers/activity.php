@@ -22,10 +22,10 @@ include_once 'base.php';
 
 class Activity extends Base 
 {
-        public function summaryTask()
-        {
+    public function summaryTask()
+    {
 		$member_id = Request::getCmd('member_id', $this->member_id);
-	        $member_type = Models\Members::member_type($member_id);
+	    $member_type = Models\Members::member_type($member_id);
 		$member = Models\Members::member($member_id);
 
 		if ($member_type == 'student')
@@ -56,11 +56,25 @@ class Activity extends Base
 			$num_known = Models\ViewedPlots::mentor_viewed_plots_known($astronomer_id);
 			$num_rfi = Models\ViewedPlots::mentor_viewed_plots_rfi($astronomer_id);
 		}
+		else
+		{
+			$num_plots_reviewed = 0;
+			$num_known = 0;
+			$num_rfi = 0;
+		}
 
 		$activitydata = Models\EventLog::member_events($member_id);
 
-		$first_name = $member['firstname'];
-		$last_name = $member['lastname'];
+		if ($member)
+		{
+			$first_name = $member['firstname'];
+			$last_name = $member['lastname'];
+		}
+		else
+		{
+			$first_name = "Guest";
+			$last_name = '';
+		}
 
 		if ($activitydata == array())
 		{
@@ -83,12 +97,12 @@ class Activity extends Base
 			->set('activitydata', $activitydata)
 			->setLayout('summary')
 			->display();
-        }
+    }
 
-        public function plotsTask()
-        {
+    public function plotsTask()
+    {
 		$member_id = Request::getCmd('member_id', $this->member_id);
-	        $member_type = Models\Members::member_type($member_id);
+	    $member_type = Models\Members::member_type($member_id);
 
 		$member = Models\Members::member($member_id);
 
@@ -120,11 +134,25 @@ class Activity extends Base
 			$num_plots_pending = Models\ViewedPlots::astronomer_viewed_plots_pending($astronomer_id);
 			$plotdata = Models\ViewedPlots::astronomer_viewed_plots($astronomer_id);
 		}
+		else
+		{
+			$num_plots_reviewed = 0;
+			$num_plots_pending = 0;
+			$plotdata = array();
+		}
 
 		$member = Models\Members::member($member_id);
 
-		$first_name = $member['firstname'];
-		$last_name = $member['lastname'];
+		if ($member)
+		{
+			$first_name = $member['firstname'];
+			$last_name = $member['lastname'];
+		}
+		else
+		{
+			$first_name = 'Guest';
+			$last_name = '';
+		}
 
 		if ($plotdata == array())
 		{
@@ -146,7 +174,7 @@ class Activity extends Base
 			->set('plotdata', $plotdata)
 			->setLayout('plots')
 			->display();
-        }
+    }
 
 	public function bestplotsTask()
     {
@@ -183,11 +211,25 @@ class Activity extends Base
 			$num_plots_pending = Models\ViewedPlots::astronomer_viewed_plots_pending($astronomer_id);
 			$plotdata = Models\ViewedPlots::astronomer_best_viewed_plots($astronomer_id);
 		}
+		else
+		{
+			$num_plots_reviewed = 0;
+			$num_plots_pending = 0;
+			$plotdata = array();
+		}
 
 		$member = Models\Members::member($member_id);
 
-		$first_name = $member['firstname'];
-		$last_name = $member['lastname'];
+		if ($member)
+		{
+			$first_name = $member['firstname'];
+			$last_name = $member['lastname'];
+		}
+		else
+		{
+			$first_name = 'Guest';
+			$last_name = '';
+		}
 
 		if ($plotdata == array())
 		{
@@ -209,12 +251,12 @@ class Activity extends Base
 			->set('plotdata', $plotdata)
 			->setLayout('bestplots')
 			->display();
-        }
+    }
 
-        public function knownpulsarsTask()
-        {
+    public function knownpulsarsTask()
+    {
 		$member_id = Request::getCmd('member_id', $this->member_id);
-	        $member_type = Models\Members::member_type($member_id);
+	    $member_type = Models\Members::member_type($member_id);
 
 		$member = Models\Members::member($member_id);
 
@@ -246,11 +288,25 @@ class Activity extends Base
 			$num_plots_pending = Models\ViewedPlots::astronomer_viewed_plots_pending($astronomer_id);
 			$plotdata = Models\ViewedPlots::astronomer_knownpulsars_viewed_plots($astronomer_id);
 		}
+		else
+		{
+			$num_plots_reviewed = 0;
+			$num_plots_pending = 0;
+			$plotdata = array();
+		}
 
 		$member = Models\Members::member($member_id);
 
-		$first_name = $member['firstname'];
-		$last_name = $member['lastname'];
+		if ($member)
+		{
+			$first_name = $member['firstname'];
+			$last_name = $member['lastname'];
+		}
+		else
+		{
+			$first_name = 'Guest';
+			$last_name = '';
+		}
 
 		$this->view
 			->set('last_activity_date', 'None')
@@ -263,12 +319,12 @@ class Activity extends Base
 			->set('plotdata', $plotdata)
 			->setLayout('knownpulsars')
 			->display();
-        }
+	}
 
-        public function rfiTask()
-        {
+    public function rfiTask()
+    {
 		$member_id = Request::getCmd('member_id', $this->member_id);
-	        $member_type = Models\Members::member_type($member_id);
+	    $member_type = Models\Members::member_type($member_id);
 
 		$member = Models\Members::member($member_id);
 
@@ -300,11 +356,25 @@ class Activity extends Base
 			$num_plots_pending = Models\ViewedPlots::astronomer_viewed_plots_pending($astronomer_id);
 			$plotdata = Models\ViewedPlots::astronomer_rfi_viewed_plots($astronomer_id);
 		}
+		else
+		{
+			$num_plots_reviewed = 0;
+			$num_plots_pending = 0;
+			$plotdata = array();
+		}
 
 		$member = Models\Members::member($member_id);
 
-		$first_name = $member['firstname'];
-		$last_name = $member['lastname'];
+		if ($member)
+		{
+			$first_name = $member['firstname'];
+			$last_name = $member['lastname'];
+		}
+		else
+		{
+			$first_name = 'Guest';
+			$last_name = '';
+		}
 
 		$this->view
 			->set('last_activity_date', 'None')

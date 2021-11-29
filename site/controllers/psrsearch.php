@@ -15,16 +15,23 @@ include_once 'base.php';
 class Psrsearch extends Base
 {
 	public function __construct()
-        {
-                $this->redirect_notloggedin = false;
-                $this->redirect_notregistered = false;
-                $this->redirect_notactivated = false;
+    {
+        $this->redirect_notloggedin = false;
+        $this->redirect_notregistered = false;
+        $this->redirect_notactivated = false;
 
-                parent::__construct();
-        }
+        parent::__construct();
+    }
 
-        public function displayTask()
-        {
+    public function displayTask()
+    {
+
+		$redirect = Route::url('index.php?option=com_psrsearch&view=dashboard');
+		App::redirect($redirect);
+		return;
+
+		// Previous handler forced reigstration and role assignment up front
+
 		$return = Request::getCmd('return', null);
 
 		$login_url = 'index.php?option=com_users&view=login';
@@ -44,15 +51,8 @@ class Psrsearch extends Base
 
 		if ($this->user_id == 0)
 		{
-                        $redirect = Route::url('index.php?option=com_users&view=login');
+            $redirect = Route::url('index.php?option=com_users&view=login');
 			$redirect = $link;
-			/*
-			$this->view
-				->set('link', $link)
-				->setLayout('notloggedin')
-				->display();
-			return;
-			*/
 		}
 		else if ($this->member_id == 0)
 		{
@@ -67,13 +67,13 @@ class Psrsearch extends Base
 		}
 		else if ($this->member_type == 'admin')
 		{
-                	$redirect = Route::url('index.php?option=com_psrsearch&view=admin');
+           	$redirect = Route::url('index.php?option=com_psrsearch&view=admin');
 		}
 		else
 		{
-                	$redirect = Route::url('index.php?option=com_psrsearch&view=dashboard');
+           	$redirect = Route::url('index.php?option=com_psrsearch&view=dashboard');
 		}
 
-                App::redirect($redirect);
-        }
+		App::redirect($redirect);
+    }
 }

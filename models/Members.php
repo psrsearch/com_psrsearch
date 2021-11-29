@@ -14,6 +14,48 @@ include_once __DIR__ . DS . 'Database.php';
 
 class Members
 {
+	static function certification_status($member_id)
+	{
+		$member = self::member($member_id);
+
+		if ($member['member_type'] == 'admin') // admin
+		{
+			$table = 'psrsearch_admins';
+		}
+		else if ($member['member_type'] == 'astronomer') // astronomer
+		{
+			$table = 'psrsearch_astronomers';
+		}
+		else if ($member['member_type'] == 'student') // students
+		{
+			$table = 'psrsearch_students';
+			$prefix = 'stu';
+		}
+		else if ($member['member_type'] == 'teacher') // teacher
+		{
+			$table = 'psrsearch_teachers';
+			$prefix = 'teacher';
+		}
+		else if ($member['member_type'] == 'mentor') // mentors
+		{
+			$table = 'psrsearch_mentors';
+		}
+		else
+		{
+			var_dump($member);die();
+		}
+
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT ${prefix}_status FROM " . $table . ' WHERE member_id=?';
+
+        $db->prepare($sql)->bind( array($member_id));
+
+        $result = $db->loadResult();
+//var_dump($sql);var_dump($result);var_dump($member_id);die();
+		return $result;
+	}
+
 	static function to_member_type_id($member_type)
 	{
 		if ($member_type == "admin")
@@ -68,7 +110,7 @@ class Members
 		}
 		else
 		{
-			$result = 'none';
+			$result = 'guest';
 		}
 
 		return $result;
@@ -119,7 +161,6 @@ class Members
 			return false;
 		}
 
-
 		if (!is_numeric($member_type))
 		{
 			$member_type = self::to_member_type_id($member_type);
@@ -133,12 +174,12 @@ class Members
 
 		$member = Models\Members::member($member_id);
 		$old_member_type = $member['member_type'];
-                $new_member_type = self::to_member_type($member_type);
+        $new_member_type = self::to_member_type($member_type);
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "UPDATE psrsearch_members SET member_type = ? WHERE member_id = ?";
+        $sql = "UPDATE psrsearch_members SET member_type = ? WHERE member_id = ?";
 
-                $db->prepare($sql)->bind( array($member_type, $member_id));
+        $db->prepare($sql)->bind( array($member_type, $member_id));
 
 		$db->execute();
 
@@ -246,13 +287,18 @@ class Members
 
 	static function member($member_id)
 	{
+		if (!$member_id)
+		{
+			return false;
+		}
+
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT member_id, user_name, password, email, member_type, lastname, firstname, activated, login, logout FROM psrsearch_members WHERE member_id=? LIMIT 1";
+        $sql = "SELECT member_id, user_name, password, email, member_type, lastname, firstname, activated, login, logout FROM psrsearch_members WHERE member_id=? LIMIT 1";
 
-                $db->prepare($sql)->bind( array($member_id));
+        $db->prepare($sql)->bind( array($member_id));
 
-                $result = $db->loadAssoc();
+        $result = $db->loadAssoc();
 
 		$result['member_type_id'] = $result['member_type'];
  		$result['member_type'] = self::to_member_type( $result['member_type_id'] );

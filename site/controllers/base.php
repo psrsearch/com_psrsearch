@@ -31,7 +31,7 @@ class Base extends SiteController
 	public $redirect_notloggedin = true;
 	public $member_id = 0;
 	public $member = array();
-	public $member_type = "unknown";
+	public $member_type = "guest";
 	public $member_activated = false;
 	public $student_id = 0;
 	public $mentor_id = 0;
@@ -50,7 +50,7 @@ class Base extends SiteController
 
 		if ($user->isGuest())
 		{
-        	if ($this->redirect_notloggedin)
+        	if (False && $this->redirect_notloggedin)
             {
 				App::redirect( Route::url('index.php?option=com_psrsearch&return=' . base64_encode($return)) );
 			}
@@ -64,7 +64,7 @@ class Base extends SiteController
 
 		if ($this->member_id == 0)
 		{
-			if ($this->redirect_notregistered)
+			if (False && $this->redirect_notregistered)
 			{
 				if (User::authorize('core.admin',$this->_option))
 				{
@@ -79,11 +79,11 @@ class Base extends SiteController
 
 		$this->member = Models\Members::member($this->member_id);
 		$this->member_activated = $this->member['activated'];
-                $this->member_type = $this->member['member_type'];
+        $this->member_type = $this->member['member_type'];
 
 		if (!$this->member_activated)
 		{
-			if ($this->redirect_notactivated)
+			if (False && $this->redirect_notactivated)
 			{
 				if (User::authorize('core.admin',$this->_option))
 				{
@@ -99,7 +99,7 @@ class Base extends SiteController
 		if ($this->member_type == 'student')
 		{
 			Document::set('showStudent',true);
-                	$this->student_id = Models\Students::student_id($this->member_id);
+            $this->student_id = Models\Students::student_id($this->member_id);
 			$this->team_id = Models\Teams::student_team_id($this->student_id);
 		}
 		else if ($this->member_type == 'teacher')
@@ -126,19 +126,23 @@ class Base extends SiteController
 		{
 			Document::set('showMentor',true);
 
-			$this->teacher_id = Models\Mentors::mentor_id($this->member_id);
+			$this->mentor_id = Models\Mentors::mentor_id($this->member_id);
 		}
 		else if ($this->member_type == 'astronomer')
 		{
 			Document::set('showAstronomer',true);
 
-		$this->teacher_id = Models\Astronomers::mentor_id($this->member_id);
+			$this->astronomer_id = Models\Astronomers::mentor_id($this->member_id);
 		}
 		else if ($this->member_type == 'admin')
 		{
 			Document::set('showAdmin',true);
 
-			$this->teacher_id = Models\Admins::admin_id($this->member_id);
+			$this->admin_id = Models\Admins::admin_id($this->member_id);
 		}
-        }
+
+		$this->certification_status = Models\Members::certification_status($this->member_id);
+
+		Document::set('certification_status', $this->certification_status);
+	}
 }
