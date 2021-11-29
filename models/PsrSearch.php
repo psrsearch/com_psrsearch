@@ -120,6 +120,19 @@ class PsrSearch
 		$exclude_pulsar_cond="";
 		$score_cond="";
 
+		$db = Models\Database::getPsrsearchDBO();
+
+		if ($this->submit == 'plotid')
+		{
+			$sql = "SELECT plot_id, period, dm, chi2, mjd, ra_hr, ra_min, dec_deg, dec_min, score, profile, subints,subbands, dmcurve, Known, rfi FROM psrsearch_finished_plots WHERE plot_id=? LIMIT 1";
+            
+			$db->prepare($sql)->bind( array($this->id));
+
+			$fftdata = $db->loadAssocList();
+
+			return array( $fftdata, array() );
+		}
+
 		if (!empty($this->low_mjd))
 		{
 			$mjd_cond = "and mjd >= '$this->low_mjd'";
@@ -189,8 +202,6 @@ class PsrSearch
 			$sp = 0;
 		}
 
-		$db = Models\Database::getPsrsearchDBO();
-
 		if ($this->searchKind == "complex")
 		{
 			$locationBounds = $this->get_locationBounds($this->ra_hr,$this->ra_min,$this->ra_range,$this->dec_deg,$this->dec_min,$this->dec_range);
@@ -255,7 +266,7 @@ class PsrSearch
 		else
 		{
 			$sql = "SELECT plot_id, period, dm, chi2, mjd, ra_hr, ra_min, dec_deg, dec_min, score, profile, subints,subbands, dmcurve, Known, rfi FROM psrsearch_finished_plots WHERE 1=1 $mjd_cond $dm_cond $period_cond $chi_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT 5000";
-                	$db->setQuery($sql);
+            $db->setQuery($sql);
 			$fftdata = $db->loadAssocList();
 
 			$sql = "SELECT plot_id, mjd, ra_hr, ra_min, dec_deg, dec_min, score, profile, subints, subbands, Known, rfi FROM finished_spplots where 1=1 $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT 5000";

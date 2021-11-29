@@ -17,7 +17,7 @@ include "base.php";
 class Search extends Base
 {
 	public function searchTask()
-        {
+    {
 		if (Request::getMethod() == 'POST')
 		{
 			$search = new Models\PsrSearch;
@@ -43,19 +43,22 @@ class Search extends Base
 			$search->dec_min = Request::getCmd('dec_min', '');
 			$search->dec_range = Request::getCmd('Decrange', '');
 
+			$search->submit = Request::getCmd('submit', null);
+			$search->id = Request::getInt('id', null);
+
 			list($fftdata, $spdata) = $search->search();
 
-	                $this->view
+            $this->view
 				->set('fftdata', $fftdata)
 				->set('spdata', $spdata)
-        	                ->setLayout('results')
-                	        ->display();
+               	->setLayout('results')
+    	       	->display();
+
+			return;
 		}
-		else
-		{
-                	$this->view
-                        	->setLayout('search')
-	                        ->display();
-		}
+
+		$this->view
+           	->setLayout('search')
+            ->display();
 	}
 }
