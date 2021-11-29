@@ -18,6 +18,14 @@ class Plots extends Base
 {
     public function gradeTask()
     {
+		$certification_status = Models\Members::certification_status($this->member_id);
+
+		if ($certification_status != 2)
+		{
+			App::redirect( Route::url('index.php?option=com_psrsearch&view=dashboard') );
+			return;
+		}
+		
 		$id = Request::getInt('id', 0);
 
 		if (Request::getMethod() == "POST")

@@ -494,21 +494,25 @@ function psr_meta(element, meta, id) {
     document.getElementById('mjd').innerHTML = meta['MJD'].toPrecision(10);
 
     period = meta['period'] * 1000;
+    perioderr = meta['perioderr'] * 1000 * 1000;
 
 
     pdot = meta['pdot'].toPrecision(3);
+    pdoterr = (meta['pdoterr'] * 1000 * 1000 * 1000.0).toFixed(1);
     coefficient = undefined;
     exponent = undefined;
 
     [coefficient, exponent] = pdot.split('e').map(Number);
  
     if (exponent != undefined) {
-        pdot = `${coefficient} x 10<sup>${exponent}</sup>`;
+        exponent = exponent + 1;
+        coefficient = (coefficient / 10).toFixed(1);
+        pdot = `${coefficient}(${pdoterr}) x 10<sup>${exponent}</sup>`;
     }
 
-    document.getElementById('period').innerHTML = period.toPrecision(8) + ' ms';
-    document.getElementById('dm').innerHTML = meta['bestdm'].toPrecision(4) + ' pc cm<sup>-3</sup>';
-    document.getElementById('pdot').innerHTML = pdot;
+    document.getElementById('period').innerHTML = period.toFixed(6) + '(' + perioderr.toFixed(0) + ') ms';
+    document.getElementById('dm').innerHTML = meta['bestdm'].toFixed(3) + ' pc/cm<sup>-3</sup>';
+    document.getElementById('pdot').innerHTML = pdot ;
     document.getElementById('chi2').innerHTML = meta['redchisqr']; // .toPrecision(4);
     document.getElementById('sigma').innerHTML = sigma;
     document.getElementById('plotid').innerHTML = id;

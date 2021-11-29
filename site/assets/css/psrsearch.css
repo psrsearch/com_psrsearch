@@ -414,7 +414,15 @@ option {
 	margin: 0 10px;
 	text-align: center;
 	cursor: pointer;
-        vertical-align: middle;
+    vertical-align: middle;
+}
+
+.chip.red {
+	background: red;
+	color: ghostwhite;
+    width: fit-content;
+    padding-top: 4px;
+    padding-bottom: 4px;
 }
 
 .chip.student{
@@ -497,6 +505,10 @@ td .normal:before {
     text-decoration: underline;
     display: inline-block;
 }
+
+
+
+
 
 
 #blah {

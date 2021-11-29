@@ -13,8 +13,8 @@ function psr_profile_plot(element, width, height, rawdata)
     var data = { width: rawdata.length, height: 1, content: [] }
 
     data.content = rawdata.concat(rawdata);
-
     data.width = data.width * 2
+
     d3.selectAll("svg").remove()
     // append the svg object to the body of the page
     var svg = d3.select(element)
@@ -69,7 +69,7 @@ function psr_profile_plot(element, width, height, rawdata)
       .attr("y", -margin.left+20)
       .attr("x", -margin.top-chart.height/2+50)
       .text("Intensity");
-
+console.log(rawdata)
     // Add the line
     svg.append("path")
       .datum(data.content)
@@ -77,8 +77,8 @@ function psr_profile_plot(element, width, height, rawdata)
       .attr("stroke", "steelblue")
       .attr("stroke-width", 1.5)
       .attr("d", d3.line()
-        .x(function(d,i) { return x(i); })
-        .y(function(d) { return y(d); })
+        .x(function(d,i) { console.log("x = " + i); return x(i); })
+        .y(function(d) { console.log("y = " + d) ;return y(d); })
         )
 }
 
@@ -88,12 +88,14 @@ function psr_tvp_plot(element, width, height, rawdata)
     var margin = { top: 30, right: 30, bottom: 60, left: 50 };
     var div  = { width: chart.width + margin.left + margin.right, height: chart.height + margin.top + margin.bottom }
     var px = { width:4, height: 8 }
-    var data = { width: 64, height: 64, content: [] }
+    //var data = { width: 64, height: 64, content: [] }
+    var data = { width: 63, height: 64, content: [] }
 
     // incoming data needs to include width and height, we have hard coded 64x64 here
 
     for(y = 0; y < data.height; y++)
     {
+      rawdata[y].pop()
         //data.content = data.content.concat(rawdata.slice( y*data.width, (y*data.width)+data.width));
 	//data.content = data.content.concat(rawdata.slice( y*data.width, (y*data.width)+data.width));
 
@@ -165,15 +167,15 @@ function psr_tvp_plot(element, width, height, rawdata)
     // Build colormap
     var colormap  = d3.scaleLinear()
       .domain(d3.extent(data.content))
-      .range(["white","black"]);
+      .range(["black","white"]);
 
     // Build plot
     svg.selectAll()
       .data(data.content)
       .enter()
       .append("rect")
-      .attr("x", function(d,i) { return x(i%128); })
-      .attr("y", function(d,i) { return y(Math.floor(i/128)) })
+      .attr("x", function(d,i) { return x(i%126); })
+      .attr("y", function(d,i) { return y(Math.floor(i/126)) })
       .attr("width", px.width)
       .attr("height", px.height)
       .style("fill", function(d) { return colormap(d)} )
@@ -185,18 +187,33 @@ function psr_fvp_plot(element, width, height, lowfreq, highfreq, rawdata)
     var margin = { top: 30, right: 30, bottom: 60, left: 50 };
     var div  = { width: chart.width + margin.left + margin.right, height: chart.height + margin.top + margin.bottom }
     var px = { width:4, height: 8 }
-    var data = { width: 64, height: 64, content: [] }
+    var data = { width: 62, height: 62, content: [] }
+    //var data = { width: 64, height: 64, content: [] }
     var freq = { min: lowfreq, max: highfreq }
 
     // incoming data needs to include width and height, we have hard coded 64x64 here
     // incoming data needs to include min and max frequency for axis labels, hardcoded a sample here
 
-    for(y = 0; y < data.height; y++)
+    rawdata.pop()
+    rawdata.pop()
+    for(y = 0; y < rawdata.length; y++)
     {
-        //data.content = data.content.concat(rawdata.slice( y*data.width, (y*data.width)+data.width));
+        zeroes =[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+        rawdata[y].pop()
+        rawdata[y].pop()
+        console.log("llength = " + rawdata[y].length)
+        //if (y > 61)  
+        //{
+        //  data.content.push.apply(data.content, zeroes)
+        //  data.content.push.apply(data.content, zeroes)
+       // }
+        //else
+         {
+          //data.content = data.content.concat(rawdata.slice( y*data.width, (y*data.width)+data.width));
 	//data.content = data.content.concat(rawdata.slice( y*data.width, (y*data.width)+data.width));
-        data.content.push.apply(data.content, rawdata[y])
-        data.content.push.apply(data.content, rawdata[y])
+          data.content.push.apply(data.content, rawdata[y])
+          data.content.push.apply(data.content, rawdata[y])
+        }
     }
 
     data.width = data.width * 2
@@ -243,7 +260,7 @@ function psr_fvp_plot(element, width, height, lowfreq, highfreq, rawdata)
 
     const yScale = d3.scalePoint()
       .range([ 0, chart.height-1 ])
-      .domain( [freq.min.toFixed(2), freq.max.toFixed(2)] )
+      .domain( [freq.max.toFixed(2), freq.min.toFixed(2)] )
 
     const yAxis = d3.axisLeft().scale(yScale).ticks(5);
 
@@ -262,9 +279,8 @@ function psr_fvp_plot(element, width, height, lowfreq, highfreq, rawdata)
 
     // Build colormap
     var colormap  = d3.scaleLinear()
-      .range(["white","black"])
+      .range(["black","white"])
       .domain(d3.extent(data.content))
-
     // Build plot
     svg.selectAll()
       .data(data.content)
