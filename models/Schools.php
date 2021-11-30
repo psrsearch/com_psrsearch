@@ -26,13 +26,18 @@ class Schools
 
 	static function create($schoolname, $address)
 	{
+		if (($schoolname == '') || ($address == ''))
+		{
+			return false;
+		}
+
 		$db = Models\Database::getPsrsearchDBO();
 
 		$sql = "INSERT INTO psrsearch_schools (school_id, schoolname, address) VALUE (NULL, ?, ?)";
 
-        $db->prepare($sql)->bind( array($schoolname, $address) );
+                $db->prepare($sql)->bind( array($schoolname, $address) );
 
-        $db->execute();
+                $db->execute();
 
 		$id = $db->insertid();
 
