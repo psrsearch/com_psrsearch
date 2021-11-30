@@ -96,8 +96,8 @@ class Plots
 
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, member_id, state, modified, created) " .
-			"SELECT plot_id, 0, 0, NOW(), NOW() " .
+		$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
+			"SELECT plot_id, ?, 0, 0, NOW(), NOW() " .
 			"FROM   psrsearch_plots " .
 			"WHERE  survey_id = ? AND data_type = 1  " .
 			"LIMIT  $total " .
@@ -105,7 +105,7 @@ class Plots
 
 		Log::debug($sql);
 
-		$db->prepare($sql)->bind( array($survey_id) );
+		$db->prepare($sql)->bind( array($survey_id, $survey_id) );
 
 		$db->execute();
 
