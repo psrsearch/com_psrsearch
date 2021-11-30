@@ -50,8 +50,8 @@ class Base extends SiteController
 
 		if ($user->isGuest())
 		{
-        	if (False && $this->redirect_notloggedin)
-            {
+			if (False && $this->redirect_notloggedin)
+            		{
 				App::redirect( Route::url('index.php?option=com_psrsearch&return=' . base64_encode($return)) );
 			}
 
@@ -60,7 +60,7 @@ class Base extends SiteController
 
 		$this->user_id = User::get('id');
 
-        $this->member_id = Models\Usermap::member_id($this->user_id);
+		$this->member_id = Models\Usermap::member_id($this->user_id);
 
 		if ($this->member_id == 0)
 		{
@@ -79,7 +79,7 @@ class Base extends SiteController
 
 		$this->member = Models\Members::member($this->member_id);
 		$this->member_activated = $this->member['activated'];
-        $this->member_type = $this->member['member_type'];
+		$this->member_type = $this->member['member_type'];
 
 		if (!$this->member_activated)
 		{
@@ -99,7 +99,7 @@ class Base extends SiteController
 		if ($this->member_type == 'student')
 		{
 			Document::set('showStudent',true);
-            $this->student_id = Models\Students::student_id($this->member_id);
+			$this->student_id = Models\Students::student_id($this->member_id);
 			$this->team_id = Models\Teams::student_team_id($this->student_id);
 		}
 		else if ($this->member_type == 'teacher')
@@ -114,9 +114,12 @@ class Base extends SiteController
 			{
 				$team = Models\Teams::teacher_default_team($this->teacher_id);
 
-				$selected_team = $team['team_id'];
+				if ($team)
+				{
+					$selected_team = $team['team_id'];
 
-				Session::set('psrsearch.teacher_team_id', $selected_team);
+					Session::set('psrsearch.teacher_team_id', $selected_team);
+				}
 			}
 
 			$this->team_id = $selected_team;
@@ -144,5 +147,11 @@ class Base extends SiteController
 		$this->certification_status = Models\Members::certification_status($this->member_id);
 
 		Document::set('certification_status', $this->certification_status);
+
+		if ($this->certification_status == 2)
+		{
+			Document::set('showActivity',true);
+		}
+
 	}
 }
