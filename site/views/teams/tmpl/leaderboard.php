@@ -10,10 +10,14 @@ $this->css();
 <div class="contentpane">
         <div class="content-header">
                 <h2 class="light">Team Summary (Leaderboard)</h2>
-                <?php Helpers\Html::team_navbar('overview',$this->member_type,$this->team_id) ?>
+                <?php if ($this->team_id):
+			Helpers\Html::team_navbar('overview',$this->member_type,$this->team_id);
+		endif;
+		?>
+
         </div>
         <div class="contentpaneopen">
-		<section class="flex light column">
+		<section class="flex light column first">
 			<div class="row space-between">
 				<h3>Leaderboard</h3>
 	                </div>
