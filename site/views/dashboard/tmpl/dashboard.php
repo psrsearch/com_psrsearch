@@ -48,7 +48,16 @@ $login_url = Route::url("index.php?option=com_users&view=login&return=" . base64
         	</div>
                 <?php endif ?>
 
-                <?php if ($this->team_id == 0 && $this->pending_team_id == 0): ?>
+                <?php if ($this->member_type == 'teacher' && $this->team_id == 0 && $this->pending_teacher_id == 0): ?>
+                <div class="flex row space-between align-center">
+                        <div><p>You need to create a pulsar search team</p></div>
+     	                <div class="flex row space-around align-center">
+                                <div class="button" id="d-cert"><a href='/psrsearch/teams'>Create a team</a></div>
+			</div>
+        	</div>
+                <?php endif ?>
+
+                <?php if ($this->member_type == 'student' && $this->team_id == 0 && $this->pending_team_id == 0): ?>
                 <div class="flex row space-between align-center">
                         <div><p>You need to join a pulsar search team</p></div>
      	                <div class="flex row space-around align-center">
@@ -57,9 +66,15 @@ $login_url = Route::url("index.php?option=com_users&view=login&return=" . base64
         	</div>
                 <?php endif ?>
 
+                <?php if ($this->pending_teacher_id != 0) : ?>
+                <div class="flex row space-between align-center">
+                        <div><p>Your request to register as a teacher is still pending.</p></div>
+        	</div>
+                <?php endif ?>
+
                 <?php if ($this->pending_team_id != 0) : ?>
                 <div class="flex row space-between align-center">
-                        <div><p>Your team membership request to () is pending.</p></div>
+                        <div><p>Your team membership request to (<?= $this->pending_team_name ?>) is pending.</p></div>
      	                <div class="flex row space-around align-center">
                                 <div class="button" id="d-cert"><a href='/psrsearch/teams/join/cancel'>Cancel Request</a></div>
 			</div>
@@ -115,7 +130,7 @@ $login_url = Route::url("index.php?option=com_users&view=login&return=" . base64
 	</section>
         <?php endif ?>
 
-        <?php if ($this->member_type != 'guest'): ?>
+        <?php if ($this->certification_status == 2 && $this->member_activated): ?>
         <section class="flex light column last">
                 <div class="row space-between">
                         <h2>My Grading Summary</h2>
