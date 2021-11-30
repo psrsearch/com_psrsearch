@@ -60,6 +60,7 @@ class Dashboard extends Base
 				}
 
 				$pending_student_id = 0;
+				$pending_teacher_id = 0;
 				$pending_team_id = 0;
 				$pending_team_name = '';
 				$first_name = "Guest";
@@ -79,6 +80,7 @@ class Dashboard extends Base
 
 					if (!$this->member_activated)
 					{
+						$pending_teacher_id = Models\Teachers::teacher_id($this->member_id);
 						$pending_student_id = Models\Students::student_id($this->member_id);
 						$pending_team_id = Models\Teams::student_team_id($pending_student_id);
 						$pending_team_name= Models\Teams::team_name($pending_team_id);
@@ -109,6 +111,8 @@ class Dashboard extends Base
 					->set('pending_team_id', $pending_team_id)
 					->set('pending_team_name', $pending_team_name)
 					->set('pending_student_id', $pending_student_id)
+					->set('pending_teacher_id', $pending_teacher_id)
+					->set('member_activated', $this->member_activated)
 	                ->display();
 			}
 }
