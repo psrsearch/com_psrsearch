@@ -13,7 +13,7 @@ $this->css();
         </div>
         <div class="contentpaneopen">
 
-
+		<?php if ($this->team_data): ?>
 		<section class="flex light column first">
                 <div class="row space-between">
                         <h2>My Teams</h2>
@@ -21,7 +21,7 @@ $this->css();
 
                 <div class="divider"></div>
 
-               <table>
+                <table>
                         <tr>
                                 <th scope="col"></th>
                                 <th align="center"scope="col">Membership Requests</th>
@@ -33,17 +33,16 @@ $this->css();
                         <?php foreach($this->team_data as $team): ?>
                         <tr>
                                 <td><a href='/psrsearch/teams/<?=$team['team_id']?>'><?=$team['name']?></a></td>
-                                <td align="center"><div><div class="chip red">12</div></td>
+                                <td align="center"><div><div <?php if ($team['num_inactivated_members']): ?> class="chip red"<?php endif ?>><?= $team['num_inactivated_members'] ?></div></td>
                                 <td align="center"><?=$team['num_plots_reviewed']?></td>
                                 <td align="center"><?=$team['num_known']?></td>
                                 <td align="center"><?=$team['num_rfi']?></td>
-                                <td align="center"><?=$team['num_members']?></td>
+                                <td align="center"><?=$team['num_activated_members']?></td>
                         </tr>
                         <?php endforeach ?>
                 </table>
-
-	</section>
-
+		</section>
+		<?php endif ?>
 
 
 		<section class="flex light column last">
