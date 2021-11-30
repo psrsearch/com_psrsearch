@@ -32,6 +32,7 @@ $this->js('register.js');
 						<input type="radio" name="type" value="teacher" id="teacher">
 						<label for="teacher">Teacher</label>
 					</div>
+					<!--
 					<div class="register-member" onClick="registerAs()">
 						<input type="radio" name="type" value="astronomer" id="astronomer">
 						<label for="astronomer">Astronomer</label>
@@ -40,6 +41,7 @@ $this->js('register.js');
 						<input type="radio" name="type" value="mentor" id="mentor">
 						<label for="mentor">Mentor</label>
 					</div>
+					-->
 				</nav>
         			<div id="register-student" hidden>
                 			<div>

@@ -9,6 +9,7 @@ namespace Components\Psrsearch\Site\Controllers;
 
 use Hubzero\Component\SiteController;
 use \Components\Psrsearch\Models;
+use \Components\Psrsearch\Helpers;
 
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teams.php';
@@ -19,11 +20,12 @@ include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Students.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Astronomers.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Mentors.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Usermap.php';
+include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'PsrsearchSession.php';
 include 'base.php';
 
 class Register extends Base
 {
-	static $email_debug = "nkissebe@gmail.com";
+	static $email_debug = "";
 
 	public function __construct()
         {
@@ -123,8 +125,6 @@ class Register extends Base
 					return $this->error_exit("Unable to create new Psrsearch member (already exists?)", "student_fail");
 				}
 
-				Models\Usermap::create($member_id, $this->user_id);
-
 				$student_id = Models\Students::create($member_id, $school_id, $rank);
 
 				if (!$student_id)
@@ -160,9 +160,8 @@ class Register extends Base
 				$message = "SUBSCRIBE PSCSTUDENTS $fname $lname";
                                 self::rmail($to, $subject, $message, "From: " . $email);
 
-
 				Models\Usermap::create( $member_id, User::get('id') );
-
+				Helpers\PsrsearchSession::set_certification_cookie();
 		                $this->view
 					->set('name', "$fname $lname")
 					->setLayout('student_success')
@@ -170,7 +169,7 @@ class Register extends Base
 			}
 			else if ($member_type == 'teacher')
 			{
-				$school_id = Request::getInt('school_id', 0);
+				$school_id = Request::getInt('sch_id', 0);
 				$newschool_name = Request::getVar('newschool_name', '');
 				$newschool_address = Request::getVar('newschool_address', '');
 
@@ -209,6 +208,7 @@ class Register extends Base
 				self::rmail($to,$subject,$message,"From: ".$email);
 
 				Models\Usermap::create( $member_id, User::get('id') );
+				Helpers\PsrsearchSession::set_certification_cookie();
 
 		                $this->view
 					->set('name', "$fname $lname")
@@ -245,6 +245,7 @@ class Register extends Base
 				self::rmail($to, $subject, $message, "From: $email");
 
 				Models\Usermap::create( $member_id, User::get('id') );
+				Helpers\PsrsearchSession::set_certification_cookie();
 
 		                $this->view
 					->set('name', "$fname $lname")
@@ -268,6 +269,7 @@ class Register extends Base
 				}
 
 				Models\Usermap::create( $member_id, User::get('id') );
+				Helpers\PsrsearchSession::set_certification_cookie();
 
 		                $this->view
 					->set('name', "$fname $lname")
