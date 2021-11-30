@@ -100,13 +100,6 @@ class Teams
 
                 $result = $db->loadAssocList();
 
-		for ($i = 0; $i < count($result); $i++)
-		{
-			$result[$i]['default'] = '0';
-		}
-
-		$result[0]['default'] = '1';
-
 		return $result;
 
 	}
@@ -120,6 +113,11 @@ class Teams
                 $db->prepare($sql)->bind( array($teacher_id));
 
                 $result = $db->loadAssocList();
+
+		if ($result == array())
+		{
+			return false;
+		}
 
 		return $result[0];
 	}
@@ -137,14 +135,26 @@ class Teams
 		return $result;
 	}
 
-	static function member_count($team_id)
+	static function inactivated_member_count($team_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(*) FROM psrsearch_studentteams WHERE team_id = ?";
+   		$sql = "SELECT COUNT(*) FROM psrsearch_studentteams AS st, psrsearch_students AS s, psrsearch_members AS m WHERE st.student_id=s.student_id AND s.member_id=m.member_id AND st.team_id = ? AND m.activated = 0";
 
-        $db->prepare($sql)->bind( array($team_id) );
-        $result = $db->loadResult();
+        	$db->prepare($sql)->bind( array($team_id) );
+        	$result = $db->loadResult();
+
+		return $result;
+	}
+
+	static function activated_member_count($team_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+   		$sql = "SELECT COUNT(*) FROM psrsearch_studentteams AS st, psrsearch_students AS s, psrsearch_members AS m WHERE st.student_id=s.student_id AND s.member_id=m.member_id AND st.team_id = ? AND m.activated = 1";
+
+        	$db->prepare($sql)->bind( array($team_id) );
+        	$result = $db->loadResult();
 
 		return $result;
 	}
