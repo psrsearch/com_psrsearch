@@ -40,7 +40,11 @@ class Teams extends Base
 
 	public function teamsTask()
 	{
-		if ($this->member_type == 'teacher')
+		if (!$this->member_activated)
+		{
+			return $this->summaryTask();
+		}
+		else if ($this->member_type == 'teacher')
 		{
 			return $this->myteamsTask();
 		}
@@ -174,13 +178,16 @@ class Teams extends Base
 			$team_list = Models\Teams::teams_teacher_of($this->teacher_id);
 		}
 
+		$team_data = array();
+
 		foreach($team_list as $team)
 		{
 			$data['name'] = $team['team_name'];
 			$data['num_plots_reviewed'] = Models\ViewedPlots::team_viewed_plots_total($team['team_id']);
 			$data['num_known'] = Models\ViewedPlots::team_viewed_plots_known_count($team['team_id']);
 			$data['num_rfi'] = Models\ViewedPlots::team_viewed_plots_rfi($team['team_id']);
-			$data['num_members'] = Models\Teams::member_count($team['team_id']);
+			$data['num_activated_members'] = Models\Teams::activated_member_count($team['team_id']);
+			$data['num_inactivated_members'] = Models\Teams::inactivated_member_count($team['team_id']);
 			$data['team_id'] = $team['team_id'];
 			$team_data[] = $data;
 		}
