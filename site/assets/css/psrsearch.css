@@ -300,6 +300,9 @@ nav.register div:hover {
     font-weight: bold;
 }
 
+a:link {
+text-decoration: underline;
+}
 
 nav a:link, a:visited {
   text-decoration: none;

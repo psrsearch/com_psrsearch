@@ -179,7 +179,7 @@ class Register extends Base
 
 					if ($school_id === false)
 					{
-						return $this->error_exit("Unable the requested new school", "teacher_fail");
+						return $this->error_exit("Unable to create the requested new school record", "teacher_fail");
 					}
 				}
 

@@ -30,7 +30,7 @@ $this->js('register.js');
 					</div>
 					<div class="register-member" onClick="registerAs()">
 						<input type="radio" name="type" value="teacher" id="teacher">
-						<label for="teacher">Teacher</label>
+						<label for="teacher">Team Leader</label>
 					</div>
 					<!--
 					<div class="register-member" onClick="registerAs()">
@@ -85,19 +85,19 @@ $this->js('register.js');
 		        	<div id="register-teacher" hidden>
 					<form method="POST" id="teacher-form">
 						<label for="school-select">School Name</label>
-						<select required name="school" id="school-select" onClick="selectschool(event)">
+						<select required name="sch_id" id="school-select" onClick="selectschool(event)">
 							<option value="" disabled selected>--Please choose an option--</option>
 							<option value="other">-OTHER-</option>
 							<?php foreach ($this->schools as $item): ?>
 								<option value="<?= $item['school_id'] ?>"><?= $item['schoolname'] ?></option>
 							<?php endforeach; ?>
 						</select>
-			                	<p>Can't find your school in the list? Add a <a href="#schoolinfo" onClick="return newschool(event)">new</a> school</p>
+			                	<p>Can't find your school in the list? <a href="#schoolinfo" onClick="return newschool(event)">Add a new school.</a></p>
 						<div id="schoolinfo" hidden>
 							<label for="school-name">Your school name</label>
-					                <textarea id="school-name" rows="1" cols="40" oninput="newschool_input()" ></textarea>
+					                <textarea name="newschool_name" id="school-name" rows="1" cols="40" oninput="newschool_input()" ></textarea>
         					        <label for="school-address">Your School Address</label>
-                					<textarea id="school-address" rows="4" cols="40" oninput="newschool_input()"></textarea>
+                					<textarea name="newschool_address" id="school-address" rows="4" cols="40" oninput="newschool_input()"></textarea>
 						</div>
 						<button id="submit-teacher" name="member_type" value="teacher" hidden>Register as a Teacher</button>
 					</form>
