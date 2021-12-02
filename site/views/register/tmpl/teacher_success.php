@@ -11,7 +11,7 @@ $this->css();
         <div class="contentpaneopen">
 		<section class="flex column light last">
         	       	<div class="row space-between">
-				<h3>Teacher registration successful</h3>
+				<h3>Team leader registration successful</h3>
 	               	</div>
 			<div class="divider"></div>
 			<div class="flex column">

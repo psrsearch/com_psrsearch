@@ -6,12 +6,12 @@ $this->css();
 
 <div class="contentpane">
 	<div class="content-header">
-		<h2>Student Registration Failed</h2>
+		<h2>Team Member Registration Failed</h2>
 	</div>
 	<div class="contentpaneopen">
 		<section class="flex column light last">
                 	<div class="row space-between">
-                        	<h3>Student registration failed</h3>
+                        	<h3>Team member registration failed</h3>
                 	</div>
 			<div class="divider"></div>
 			<div class="flex column">

@@ -108,7 +108,7 @@ class Register extends Base
 
 				if (!$teacher_id)
 				{
-					return $this->error_exit("Unable to determine who the teacher for the requested team is");
+					return $this->error_exit("Unable to determine who the team leader for the requested team is");
 				}
 
 				$teacher = Models\Teachers::teacher($teacher_id);
@@ -116,7 +116,7 @@ class Register extends Base
 
 				if (!$teacher_email)
 				{
-					return $this->error_exit("Unable to determine how to email the teacher for the requested team");
+					return $this->error_exit("Unable to determine how to email the team leader for the requested team");
 				}
 
 				$member_id = Models\Members::create($username, $email, $lname, $fname, $member_type);
@@ -147,11 +147,11 @@ class Register extends Base
 				$message = wordwrap($message, 70, "\r\n");
                                 self::rmail($to, $subject, $message, "From: " .  App::get('config')->get('psrsearch_mailfrom') );
 
-                                $message2 = "Dear Teacher,\r\n\r\nI have registered on the PSC database site.  Could you please approve my account?\r\n\r\nThanks,\r\n$fname $lname ($email)";
+                                $message2 = "Dear Team Leader,\r\n\r\nI have registered on the PSC database site.  Could you please approve my account?\r\n\r\nThanks,\r\n$fname $lname ($email)";
                                 $message2 = wordwrap($message2, 70, "\r\n");
 				self::rmail($teacher_email, "Request to activate my account - PSC database site", $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
 
-                                $message3 = "$fname $lname, Thank you for registering on the PSC database site. Your teacher can activate your account and give you access to begin pulsar training.";
+                                $message3 = "$fname $lname, Thank you for registering on the PSC database site. Your team leader can activate your account and give you access to begin pulsar training.";
 				$message3 = wordwrap($message3, 70, "\r\n");
 				self::rmail($email, "Welcome to the PSC", $message3, "From: " . App::get('config')->get('psrsearch_mailfrom') );
 
@@ -194,12 +194,12 @@ class Register extends Base
 
 				if ($teacher_id === false)
 				{
-					return $this->error_exit("Unable to create a teacher record", "teacher_fail");
+					return $this->error_exit("Unable to create a team leader record", "teacher_fail");
 				}
 
                                 $to = $email;
 				$subject="Welcome - PSC database site";
-				$message = "Welcome to the PSC! Please follow these steps to get started in making pulsar discoveries.\n\n1)  As a requirement to be a full-fledged PSC member, all new teachers and students should attend a six week online workshop (1 hr per week) and then work through the pulsar certifications. Once that is done, the students can start looking at the plots (by logging in to the database) to search for pulsars. The PSC webpage has recorded videos online under the 'Workshop' tab. Teachers and students can watch the recorded videos online if you were not able to attend in person.\n\nWe also assign homework to teachers and students. Please complete the homework as you work through the tutorials and post the answers under the 'Forum' tab by logging in to the PSC webpage. Once you pass the tests, you can start scoring the pulsar plots and making discoveries!\n\nThanks,\nPSC Team";
+				$message = "Welcome to the PSC! Please follow these steps to get started in making pulsar discoveries.\n\nAs a requirement to be a full-fledged PSC member, all new members should attend a six week online workshop (1 hr per week) and then work through the pulsar certifications. Once that is done, members can start analyzing pulsar candidate plots (by logging in to the database) to search for pulsars. The PSC webpage has recorded videos online under the 'Workshop' tab. Members can watch the recorded videos online if you were not able to attend in person.\n\nWe also assign homework to members. Please complete the homework as you work through the tutorials and post the answers in your workshop's slack channel https://join.slack.com/t/pulsarsearchc-nuj2956/shared_invite/zt-yudyqapj-GK41FyTWOI4X90Gpk~4t7w. Once you pass the tests, you can start scoring the pulsar plots and making discoveries!\n\nThanks,\nPSC Team";
 				self::rmail($to, $subject, $message, "From: " . App::get('config')->get('psrsearch_mailfrom'));
 
 				$to = "listserv@listserv.wvu.edu";

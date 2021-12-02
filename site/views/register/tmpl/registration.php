@@ -26,7 +26,7 @@ $this->js('register.js');
 		        	<nav class="register">
 					<div class="register-member" onClick="registerAs()">
 						<input type="radio" name="type" value="student" id="student">
-						<label for="student">Student</label>
+						<label for="student">Team Member</label>
 					</div>
 					<div class="register-member" onClick="registerAs()">
 						<input type="radio" name="type" value="teacher" id="teacher">
@@ -45,8 +45,8 @@ $this->js('register.js');
 				</nav>
         			<div id="register-student" hidden>
                 			<div>
-						<p>If you do not see your school in the list please contact your teacher sponsor. They will need to register first to create a school entry as well as a team.</p>
-						<p>If you have been unable to secure a teacher sponsor and will be working independently please choose "Green Bank Observatry" as your school with "GBScience" as your team.</p>
+						<p>If you do not see your school in the list please contact your team sponsor. They will need to register first to create a school entry as well as a team.</p>
+						<p>If you have been unable to secure a team sponsor and will be working independently please choose "Green Bank Observatry" as your school with "GBScience" as your team.</p>
 					</div>
 					<form method="POST" id="student-form">
 						<div class="flex row nomargin">
@@ -79,13 +79,13 @@ $this->js('register.js');
 							<label id="birthday" for="datepicker">Your Birthday (mm/dd/yyyy)</label>
 				        	        <input required type="text" name="birthdate" size="40" id="datepicker" oninput="student_input(event)">
 						</div>
-						<button id="submit-student" name="member_type" value="student" hidden>Register as a Student</button>
+						<button id="submit-student" name="member_type" value="student" hidden>Register as a Team Member</button>
 					</form>
 			        </div>
 		        	<div id="register-teacher" hidden>
 					<form method="POST" id="teacher-form">
 						<label for="school-select">School Name</label>
-						<select required name="sch_id" id="school-select" onClick="selectschool(event)">
+						<select required name="sch_id" id="school-select" onChange="selectschool(event)">
 							<option value="" disabled selected>--Please choose an option--</option>
 							<option value="other">-OTHER-</option>
 							<?php foreach ($this->schools as $item): ?>
@@ -99,7 +99,7 @@ $this->js('register.js');
         					        <label for="school-address">Your School Address</label>
                 					<textarea name="newschool_address" id="school-address" rows="4" cols="40" oninput="newschool_input()"></textarea>
 						</div>
-						<button id="submit-teacher" name="member_type" value="teacher" hidden>Register as a Teacher</button>
+						<button id="submit-teacher" name="member_type" value="teacher" hidden>Register as a Team Leader</button>
 					</form>
 			        </div>
         			<div id="register-astronomer" hidden>

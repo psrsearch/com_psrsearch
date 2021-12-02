@@ -122,12 +122,12 @@ class Html
 		if ($member_type == 'student')
 		{
 			$class = 'chip student';
-			$text = 'Student';
+			$text = 'Team Member';
 		}
 		else if ($member_type == 'teacher')
 		{
 			$class = 'chip teacher';
-			$text = 'Teacher';
+			$text = 'Team Leader';
 		}
 		else if ($member_type == 'mentor')
 		{

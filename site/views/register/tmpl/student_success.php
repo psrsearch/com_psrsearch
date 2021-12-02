@@ -11,12 +11,12 @@ $this->css();
 	<div class="contentpaneopen">
 		<section class="flex column light last">
         	       	<div class="row space-between">
-				<h3>Student registration successful</h3>
+				<h3>Team member registration successful</h3>
 	               	</div>
 			<div class="divider"></div>
 			<div class="flex column">
 				<p>Thank you <?= $this->name ?>.</p>
-			        <p>Your account has been created.  Your teacher can activate your account and give you access to begin pulsar training.</p>
+			        <p>Your account has been created.  Your team leader can activate your account and give you access to begin pulsar training.</p>
 				<p><a href="/psrsearch/dashboard">Go to your pulsar search dashboard</a></p>
 			</div>
 		</section>

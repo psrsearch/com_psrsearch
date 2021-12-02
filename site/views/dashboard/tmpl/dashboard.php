@@ -82,7 +82,7 @@ $login_url = Route::url("index.php?option=com_users&view=login&return=" . base64
 
                 <?php if ($this->pending_teacher_id != 0) : ?>
                 <div class="flex row space-between align-center">
-                        <div><p>Your request to register as a teacher is still pending.</p></div>
+                        <div><p>Your request to register as a team leader is still pending.</p></div>
         	</div>
                 <?php endif ?>
 
