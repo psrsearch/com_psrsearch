@@ -59,12 +59,12 @@ class Register extends Base
 			->display();
 	}	
 
-        public function registrationTask()
-        {
+    public function registrationTask()
+    {
 		if ($this->member_type != 'guest')
 		{
-			$this->view->setLayout('alreadyregistered')->display();
-			return;
+			Session::set('psrsearch.error', 'You are already registered as a psrsearch member');
+			App::redirect('/psrsearch/dashboard');
 		}
 
 		if (Request::getMethod() == 'GET')
