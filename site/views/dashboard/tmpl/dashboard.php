@@ -9,7 +9,11 @@ $login_url = Route::url("index.php?option=com_users&view=login&return=" . base64
 ?>
 
 <?php Helpers\Html::psrsearch_navbar('dashboard'); ?>
-
+<style>
+.error:before {
+        content: "\26a0";
+}
+</style>
 <div class="contentpane">
 	<div class="content-header">
                 <?php if (User::isGuest()): ?>
@@ -22,6 +26,16 @@ $login_url = Route::url("index.php?option=com_users&view=login&return=" . base64
         <div class="contentpaneopen">
 
         <section class="flex light column first">
+
+        <?php if ($this->getError()): ?>
+                <div class="flex column">
+                        <p class="error"><?php echo $this->getError(); ?></p>
+                </div>
+        </section>
+
+        <section class="flex light column">
+        <?php endif ?>
+
                 <div class="row space-between">
                         <h2>Available Actions</h2>
                 </div>
@@ -116,6 +130,7 @@ $login_url = Route::url("index.php?option=com_users&view=login&return=" . base64
                                 <th align="center"scope="col">Plots Reviewed</th>
                                 <th align="center"scope="col">Known Pulsars Found</th>
                                 <th align="center"scope="col">RFI Found</th>
+                                <th align="center"scope="col">Noise Found</th>
                         </tr>
                         <?php foreach($this->team_data as $team): ?>
                         <tr>
@@ -144,11 +159,13 @@ $login_url = Route::url("index.php?option=com_users&view=login&return=" . base64
                                 <th class="l-cell summary-hdr" scope="col" align="center">Plots Reviewed</th>
                                 <th class="m-cell summary-hdr" scope="col" align="center">Known Pulsars Found</th>
                                 <th class="r-cell summary-hdr" scope="col" align="center">RFI Found</th>
+                                <th class="r-cell summary-hdr" scope="col" align="center">Noise Found</th>
                         </tr>
                         <tr>
                                 <td class="l-cell summary-data" align="center"><a href='/psrsearch/activity/plots'><?= $this->num_plots_reviewed ?></a></td>
                                 <td class="m-cell summary-data" align="center"><a href='/psrsearch/activity/knownpulsars'><?= $this->num_known ?></a></td>
                                 <td class="r-cell summary-data" align="center"><a href='/psrsearch/activity/rfi'><?= $this->num_rfi ?></a></td>
+                                <td class="r-cell summary-data" align="center"><?= $this->num_noise ?></td>
                         </tr>
                 </table>
 

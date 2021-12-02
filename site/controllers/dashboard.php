@@ -68,6 +68,7 @@ class Dashboard extends Base
 				$num_plots_reviewed = 0;
 				$num_known = 0;
 				$num_rfi = 0;
+				$num_noise = 0;
 				$activity_data = array();
 				$last_activity_date = 'None';
 				$certification_status = 0;
@@ -89,6 +90,7 @@ class Dashboard extends Base
 					$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($this->member_id);
 					$num_known = Models\ViewedPlots::member_viewed_plots_known_count($this->member_id);
 					$num_rfi = Models\ViewedPlots::member_viewed_plots_rfi($this->member_id);
+					$num_noise = Models\ViewedPlots::member_viewed_plots_noise($this->member_id);
 					$activitydata = Models\EventLog::member_events($this->member_id);
 					$last_activity_date = $activitydata ? $activitydata[0][0] : "None";
 					$certification_status = Models\Members::certification_status($this->member_id);
@@ -103,6 +105,7 @@ class Dashboard extends Base
 					->set('num_plots_reviewed', $num_plots_reviewed)
 					->set('num_known', $num_known)
 					->set('num_rfi', $num_rfi)
+					->set('num_noise', $num_noise)
 					->set('member_id', $this->member_id)
 					->set('member_type', $this->member_type)
 					->set('team_id', $this->team_id)
@@ -113,6 +116,7 @@ class Dashboard extends Base
 					->set('pending_student_id', $pending_student_id)
 					->set('pending_teacher_id', $pending_teacher_id)
 					->set('member_activated', $this->member_activated)
+					->setError($this->getError())
 	                ->display();
 			}
 }

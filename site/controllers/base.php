@@ -46,6 +46,12 @@ class Base extends SiteController
 
 		$user = User::getInstance();
  
+		$msg = Session::get('psrsearch.error', null);
+
+		$this->setError( $msg );
+
+		Session::set('psrsearch.error', null);
+
 		$return ='/psrsearch'; //base64_encode(Request::getString('REQUEST_URI', '', 'server'));
 
 		if ($user->isGuest())
