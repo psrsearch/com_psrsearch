@@ -21,7 +21,16 @@ include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 include_once 'base.php';
 
 class Dashboard extends Base
-{	
+{
+	public function __construct()
+	{
+			$this->redirect_notloggedin = false;
+			$this->redirect_notregistered = false;
+			$this->redirect_notactivated = false;
+
+			parent::__construct();
+	}
+
         public function dashboardTask()
         {
                 $user = User::getInstance();
@@ -54,7 +63,9 @@ class Dashboard extends Base
 					$data['name'] = $team['team_name'];
 					$data['num_plots_reviewed'] = Models\ViewedPlots::team_viewed_plots_total($team['team_id']);
 					$data['num_known'] = Models\ViewedPlots::team_viewed_plots_known_count($team['team_id']);
+					$data['num_new'] = Models\ViewedPlots::team_viewed_plots_newpulsar($team['team_id']);
 					$data['num_rfi'] = Models\ViewedPlots::team_viewed_plots_rfi($team['team_id']);
+					$data['num_noise'] = Models\ViewedPlots::team_viewed_plots_noise($team['team_id']);
 					$data['team_id'] = $team['team_id'];
 					$team_data[] = $data;
 				}
@@ -67,6 +78,7 @@ class Dashboard extends Base
 				$last_name = '';
 				$num_plots_reviewed = 0;
 				$num_known = 0;
+				$num_new = 0;
 				$num_rfi = 0;
 				$num_noise = 0;
 				$activity_data = array();
@@ -89,6 +101,7 @@ class Dashboard extends Base
 
 					$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($this->member_id);
 					$num_known = Models\ViewedPlots::member_viewed_plots_known_count($this->member_id);
+					$num_new = Models\ViewedPlots::member_viewed_plots_newpulsar($this->member_id);
 					$num_rfi = Models\ViewedPlots::member_viewed_plots_rfi($this->member_id);
 					$num_noise = Models\ViewedPlots::member_viewed_plots_noise($this->member_id);
 					$activitydata = Models\EventLog::member_events($this->member_id);
@@ -105,6 +118,7 @@ class Dashboard extends Base
 					->set('num_plots_reviewed', $num_plots_reviewed)
 					->set('num_known', $num_known)
 					->set('num_rfi', $num_rfi)
+					->set('num_new', $num_new)
 					->set('num_noise', $num_noise)
 					->set('member_id', $this->member_id)
 					->set('member_type', $this->member_type)

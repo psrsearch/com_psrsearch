@@ -44,7 +44,7 @@ $login_url = Route::url("index.php?option=com_users&view=login&return=" . base64
 
                 <?php if (User::isGuest()): ?>
                 <div class="flex row space-between align-center">
-                        <div><p>You need to login before you can grade plots.</p></div>
+                        <div><p>You need to login before you can use the PSRSearch application.</p></div>
      	                <div class="flex row space-around align-center">
                                 <div class="button" id="d-login">
                                         <a href='<?= $login_url ?>'>Login</a>
@@ -126,18 +126,21 @@ $login_url = Route::url("index.php?option=com_users&view=login&return=" . base64
 
                <table>
                         <tr>
-                                <th scope="col"></th>
-                                <th align="center"scope="col">Plots Reviewed</th>
-                                <th align="center"scope="col">Known Pulsars Found</th>
-                                <th align="center"scope="col">RFI Found</th>
-                                <th align="center"scope="col">Noise Found</th>
+                                <th scope="col">Team</th>
+                                <th align="center"scope="col">Plots</th>
+                                <th align="center"scope="col">New Pulsars</th>
+                                <th align="center"scope="col">Known Pulsars</th>
+                                <th align="center"scope="col">RFI</th>
+                                <th align="center"scope="col">Noise</th>
                         </tr>
                         <?php foreach($this->team_data as $team): ?>
                         <tr>
                                 <td><a href='/psrsearch/teams/<?=$team['team_id']?>'><?=$team['name']?></a></td>
                                 <td align="center"><?=$team['num_plots_reviewed']?></td>
+                                <td align="center"><?=$team['num_new']?></td>
                                 <td align="center"><?=$team['num_known']?></td>
                                 <td align="center"><?=$team['num_rfi']?></td>
+                                <td align="center"><?=$team['num_noise']?></td>
                         </tr>
                         <?php endforeach ?>
                 </table>
@@ -156,13 +159,15 @@ $login_url = Route::url("index.php?option=com_users&view=login&return=" . base64
 
                <table>
                         <tr>
-                                <th class="l-cell summary-hdr" scope="col" align="center">Plots Reviewed</th>
-                                <th class="m-cell summary-hdr" scope="col" align="center">Known Pulsars Found</th>
-                                <th class="r-cell summary-hdr" scope="col" align="center">RFI Found</th>
-                                <th class="r-cell summary-hdr" scope="col" align="center">Noise Found</th>
+                                <th class="l-cell summary-hdr" scope="col" align="center">Plots</th>
+                                <th class="m-cell summary-hdr" scope="col" align="center">New Pulsars</th>
+                                <th class="m-cell summary-hdr" scope="col" align="center">Known Pulsars</th>
+                                <th class="r-cell summary-hdr" scope="col" align="center">RFI</th>
+                                <th class="r-cell summary-hdr" scope="col" align="center">Noise</th>
                         </tr>
                         <tr>
                                 <td class="l-cell summary-data" align="center"><a href='/psrsearch/activity/plots'><?= $this->num_plots_reviewed ?></a></td>
+                                <td class="m-cell summary-data" align="center"><a href='/psrsearch/activity/knownpulsars'><?= $this->num_new ?></a></td>
                                 <td class="m-cell summary-data" align="center"><a href='/psrsearch/activity/knownpulsars'><?= $this->num_known ?></a></td>
                                 <td class="r-cell summary-data" align="center"><a href='/psrsearch/activity/rfi'><?= $this->num_rfi ?></a></td>
                                 <td class="r-cell summary-data" align="center"><?= $this->num_noise ?></td>
