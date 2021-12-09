@@ -387,12 +387,7 @@ class Members
 			return false;
 		}
 
-		if ($lastname == "")
-		{
-			return false;
-		}
-
-		if ($firstname == "")
+		if ($lastname == "" && $firstname == "")
 		{
 			return false;
 		}
