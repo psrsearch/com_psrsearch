@@ -306,26 +306,47 @@ class Members
  		return $result;
 	}
 
+	static function memberbyEmail($email)
+	{
+		if (!$email)
+		{
+			return false;
+		}
+
+		$db = Models\Database::getPsrsearchDBO();
+
+        $sql = "SELECT member_id, user_name, password, email, member_type, lastname, firstname, activated, login, logout FROM psrsearch_members WHERE email=? LIMIT 1";
+
+        $db->prepare($sql)->bind( array($member_id));
+
+        $result = $db->loadAssoc();
+
+		$result['member_type_id'] = $result['member_type'];
+ 		$result['member_type'] = self::to_member_type( $result['member_type_id'] );
+
+ 		return $result;
+	}
+
 	static function member_id($student_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT m.member_id FROM psrsearch_members AS m, psrsearch_students AS s WHERE m.member_id = s.member_id AND s.student_id=? LIMIT 1";
+        $sql = "SELECT m.member_id FROM psrsearch_members AS m, psrsearch_students AS s WHERE m.member_id = s.member_id AND s.student_id=? LIMIT 1";
 
-                $db->prepare($sql)->bind( array($student_id));
+        $db->prepare($sql)->bind( array($student_id));
 
-                return $db->loadResult();
+        return $db->loadResult();
 	}
 
 	static function member_type($member_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT member_type FROM psrsearch_members WHERE member_id =? LIMIT 1";
+        $sql = "SELECT member_type FROM psrsearch_members WHERE member_id =? LIMIT 1";
 
-                $db->prepare($sql)->bind( array($member_id));
+        $db->prepare($sql)->bind( array($member_id));
 
-                $type = $db->loadResult();
+        $type = $db->loadResult();
 
 		$result = self::to_member_type($type);
 
@@ -336,11 +357,11 @@ class Members
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "UPDATE members SET login=1 WHERE member_id = ?;";
+        $sql = "UPDATE members SET login=1 WHERE member_id = ?;";
 
-                $db->prepare($sql)->bind( array($member_id));
+        $db->prepare($sql)->bind( array($member_id));
 
-                return $db->loadResult();
+        return $db->loadResult();
 	}
 
 	static function logout($member_id)
