@@ -99,48 +99,44 @@ class Activity extends Base
 			->display();
     }
 
-    public function plotsTask()
+    public function plots($type)
     {
+		if (!in_array($type,array('all','best','new','known','rfi','noise')))
+		{
+			return false;
+		}
+
 		$member_id = Request::getCmd('member_id', $this->member_id);
 	    $member_type = Models\Members::member_type($member_id);
-
 		$member = Models\Members::member($member_id);
 
 		if ($member_type == 'student')
 		{
-			$student_id = Models\Students::student_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($member_id);
-			$num_plots_pending = Models\ViewedPlots::member_viewed_plots_pending($member_id);
-			$plotdata = Models\ViewedPlots::member_viewed_plots($member_id);
+			$member_type = 'member';
+			$id = $member_id;
 		}
 		else if ($member_type == 'teacher')
 		{
-			$teacher_id = Models\Teachers::teacher_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::teacher_viewed_plots_total($teacher_id);
-			$num_plots_pending = Models\ViewedPlots::teacher_viewed_plots_pending($member_id);
-			$plotdata = Models\ViewedPlots::teacher_viewed_plots($teacher_id);
+			$id = Models\Teachers::teacher_id($member_id);
 		}
 		else if ($member_type == 'mentor')
 		{
-			$mentor_id = Models\Teachers::mentor_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
-			$num_plots_pending = Models\ViewedPlots::mentor_viewed_plots_pending($member_id);
-			$plotdata = Models\ViewedPlots::mentor_viewed_plots($mentor_id);
+			$id = Models\Teachers::mentor_id($member_id);
 		}
 		else if ($member_type == 'astronomer')
 		{
-			$astronomer_id = Models\Teachers::astronomer_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::astronomer_viewed_plots_total($astronomer_id);
-			$num_plots_pending = Models\ViewedPlots::astronomer_viewed_plots_pending($astronomer_id);
-			$plotdata = Models\ViewedPlots::astronomer_viewed_plots($astronomer_id);
+			$id = Models\Teachers::astronomer_id($member_id);
 		}
 		else
 		{
-			$num_plots_reviewed = 0;
-			$num_plots_pending = 0;
-			$plotdata = array();
+			$id = 0;
 		}
+		
+		$vpfunc = "${member_type}_${type}_viewed_plots";
+//		$plotdata = Models\ViewedPlots::$vpfunc($id);
 
+		$plotdata = Models\ViewedPlots::viewed_plots($type, $member_type, $id);
+		
 		$member = Models\Members::member($member_id);
 
 		if ($member)
@@ -169,225 +165,42 @@ class Activity extends Base
 			->set('member_id', $member_id)
 			->set('first_name', $first_name)
 			->set('last_name', $last_name)
-			->set('num_plots_reviewed', $num_plots_reviewed)
-			->set('num_plots_pending', $num_plots_pending)
 			->set('plotdata', $plotdata)
+			->set('title','Plots')
+			->set('menuitem',$type)
 			->setLayout('plots')
 			->display();
     }
 
-	public function bestplotsTask()
+	public function plotsTask()
     {
-		$member_id = Request::getCmd('member_id', $this->member_id);
-	    $member_type = Models\Members::member_type($member_id);
-
-		$member = Models\Members::member($member_id);
-
-		if ($member_type == 'student')
-		{
-			$student_id = Models\Students::student_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($member_id);
-			$num_plots_pending = Models\ViewedPlots::member_viewed_plots_pending($member_id);
-			$plotdata = Models\ViewedPlots::member_best_viewed_plots($member_id);
-		}
-		else if ($member_type == 'teacher')
-		{
-			$teacher_id = Models\Teachers::teacher_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::teacher_viewed_plots_total($teacher_id);
-			$num_plots_pending = Models\ViewedPlots::teacher_viewed_plots_pending($teacher_id);
-			$plotdata = Models\ViewedPlots::teacher_best_viewed_plots($teacher_id);
-		}
-		else if ($member_type == 'mentor')
-		{
-			$mentor_id = Models\Teachers::mentor_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
-			$num_plots_pending = Models\ViewedPlots::mentor_viewed_plots_pending($mentor_id);
-			$plotdata = Models\ViewedPlots::mentor_best_viewed_plots($mentor_id);
-		}
-		else if ($member_type == 'astronomer')
-		{
-			$astronomer_id = Models\Teachers::astronomer_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::astronomer_viewed_plots_total($astronomer_id);
-			$num_plots_pending = Models\ViewedPlots::astronomer_viewed_plots_pending($astronomer_id);
-			$plotdata = Models\ViewedPlots::astronomer_best_viewed_plots($astronomer_id);
-		}
-		else
-		{
-			$num_plots_reviewed = 0;
-			$num_plots_pending = 0;
-			$plotdata = array();
-		}
-
-		$member = Models\Members::member($member_id);
-
-		if ($member)
-		{
-			$first_name = $member['firstname'];
-			$last_name = $member['lastname'];
-		}
-		else
-		{
-			$first_name = 'Guest';
-			$last_name = '';
-		}
-
-		if ($plotdata == array())
-		{
-			$last_activity_date = "None";
-		}
-		else
-		{
-			$last_activity_date = $plotdata[0][1];
-		}
-
-		$this->view
-			->set('last_activity_date', $last_activity_date)
-			->set('member_type', $member_type)
-			->set('member_id', $member_id)
-			->set('first_name', $first_name)
-			->set('last_name', $last_name)
-			->set('num_plots_reviewed', $num_plots_reviewed)
-			->set('num_plots_pending', $num_plots_pending)
-			->set('plotdata', $plotdata)
-			->setLayout('bestplots')
-			->display();
+		return self::plots('all');
     }
 
-    public function knownpulsarsTask()
+	public function bestTask()
     {
-		$member_id = Request::getCmd('member_id', $this->member_id);
-	    $member_type = Models\Members::member_type($member_id);
+		return self::plots('best');
+    }
 
-		$member = Models\Members::member($member_id);
-
-		if ($member_type == 'student')
-		{
-			$student_id = Models\Students::student_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($member_id);
-			$num_plots_pending = Models\ViewedPlots::member_viewed_plots_pending($member_id);
-			$plotdata = Models\ViewedPlots::member_knownpulsars_viewed_plots($member_id);
-		}
-		else if ($member_type == 'teacher')
-		{
-			$teacher_id = Models\Teachers::teacher_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::teacher_viewed_plots_total($teacher_id);
-			$num_plots_pending = Models\ViewedPlots::teacher_viewed_plots_pending($teacher_id);
-			$plotdata = Models\ViewedPlots::teacher_knownpulsars_viewed_plots($teacher_id);
-		}
-		else if ($member_type == 'mentor')
-		{
-			$mentor_id = Models\Teachers::mentor_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
-			$num_plots_pending = Models\ViewedPlots::mentor_viewed_plots_pending($mentor_id);
-			$plotdata = Models\ViewedPlots::mentor_knownpulsars_viewed_plots($mentor_id);
-		}
-		else if ($member_type == 'astronomer')
-		{
-			$astronomer_id = Models\Teachers::astronomer_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::astronomer_viewed_plots_total($astronomer_id);
-			$num_plots_pending = Models\ViewedPlots::astronomer_viewed_plots_pending($astronomer_id);
-			$plotdata = Models\ViewedPlots::astronomer_knownpulsars_viewed_plots($astronomer_id);
-		}
-		else
-		{
-			$num_plots_reviewed = 0;
-			$num_plots_pending = 0;
-			$plotdata = array();
-		}
-
-		$member = Models\Members::member($member_id);
-
-		if ($member)
-		{
-			$first_name = $member['firstname'];
-			$last_name = $member['lastname'];
-		}
-		else
-		{
-			$first_name = 'Guest';
-			$last_name = '';
-		}
-
-		$this->view
-			->set('last_activity_date', 'None')
-			->set('member_type', $member_type)
-			->set('member_id', $member_id)
-			->set('first_name', $first_name)
-			->set('last_name', $last_name)
-			->set('num_plots_reviewed', $num_plots_reviewed)
-			->set('num_plots_pending', $num_plots_pending)
-			->set('plotdata', $plotdata)
-			->setLayout('knownpulsars')
-			->display();
+    public function knownTask()
+    {
+		return self::plots('known');
 	}
 
-    public function rfiTask()
+    public function newTask()
     {
-		$member_id = Request::getCmd('member_id', $this->member_id);
-	    $member_type = Models\Members::member_type($member_id);
+		return self::plots('new');
+	}
 
-		$member = Models\Members::member($member_id);
+    public function noiseTask()
+    {
+		return self::plots('noise');
+	}
 
-		if ($member_type == 'student')
-		{
-			$student_id = Models\Students::student_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($member_id);
-			$num_plots_pending = Models\ViewedPlots::member_viewed_plots_pending($member_id);
-			$plotdata = Models\ViewedPlots::member_rfi_viewed_plots($member_id);
-		}
-		else if ($member_type == 'teacher')
-		{
-			$teacher_id = Models\Teachers::teacher_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::teacher_viewed_plots_total($teacher_id);
-			$num_plots_pending = Models\ViewedPlots::teacher_viewed_plots_pending($teacher_id);
-			$plotdata = Models\ViewedPlots::teacher_rfi_viewed_plots($teacher_id);
-		}
-		else if ($member_type == 'mentor')
-		{
-			$mentor_id = Models\Teachers::mentor_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
-			$num_plots_pending = Models\ViewedPlots::mentor_viewed_plots_pending($mentor_id);
-			$plotdata = Models\ViewedPlots::mentor_rfi_viewed_plots($mentor_id);
-		}
-		else if ($member_type == 'astronomer')
-		{
-			$astronomer_id = Models\Teachers::astronomer_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::astronomer_viewed_plots_total($astronomer_id);
-			$num_plots_pending = Models\ViewedPlots::astronomer_viewed_plots_pending($astronomer_id);
-			$plotdata = Models\ViewedPlots::astronomer_rfi_viewed_plots($astronomer_id);
-		}
-		else
-		{
-			$num_plots_reviewed = 0;
-			$num_plots_pending = 0;
-			$plotdata = array();
-		}
-
-		$member = Models\Members::member($member_id);
-
-		if ($member)
-		{
-			$first_name = $member['firstname'];
-			$last_name = $member['lastname'];
-		}
-		else
-		{
-			$first_name = 'Guest';
-			$last_name = '';
-		}
-
-		$this->view
-			->set('last_activity_date', 'None')
-			->set('member_type', $member_type)
-			->set('member_id', $member_id)
-			->set('first_name', $first_name)
-			->set('last_name', $last_name)
-			->set('num_plots_reviewed', $num_plots_reviewed)
-			->set('num_plots_pending', $num_plots_pending)
-			->set('plotdata', $plotdata)
-			->setLayout('rfi')
-			->display();
-        }
+	public function rfiTask()
+    {
+		return self::plots('rfi');
+	}
 
 }
 

@@ -10,14 +10,14 @@ $this->css();
 <div class="contentpane">
         <div class="content-header">
 		<h2>Activity (<?= $this->first_name?> <?= $this->last_name ?>)<?php Helpers\Html::member_type_badge($this->member_type);?></h2>
-		<?php Helpers\Html::activity_navbar('bestplots', $this->member_id) ?>
+		<?php Helpers\Html::activity_navbar($this->menuitem, $this->member_id) ?>
         </div>
 
         <div class="contentpaneopen">
 
 	        <section class="flex light column last">
         	        <div class="row space-between">
-                	        <h3>Best Plots</h3>
+                	        <h3><?= $this->title ?></h3>
 	                </div>
 
 			<div class="divider"></div>
@@ -40,13 +40,13 @@ $this->css();
 					<th class="m-cell" scope="col" >Known</th>
 					<th class="r-cell" scope="col" >Comment</th>
 				</tr>
-				<?php $i = 0; foreach($this->plotdata as $item): $i = $i + 1; ?>
 
+				<?php $i = 0; foreach($this->plotdata as $item): $i = $i + 1; ?>
 				<tr>
 					<td><?= $i ?></td>
 					<td><?= $item[1] ?></td>
-                        	        <td><?= $item[2] ?>h<?= $item[3] ?>m<?= $item[4] ?>s</td>
-                                	<td><?= $item[5] ?>h<?= $item[6] ?>m<?= $item[7] ?>s</td>
+                    <td><?= $item[2] ?>h<?= $item[3] ?>m<?= $item[4] ?>s</td>
+                    <td><?= $item[5] ?>h<?= $item[6] ?>m<?= $item[7] ?>s</td>
 					<td><?= $item[8] ?></td>
 					<td><?= $item[9] ?></td>
 					<td><?= $item[10] ?></td>
@@ -60,6 +60,7 @@ $this->css();
 					<td class="l-cell"><?= $item[18] ?></td>
 				</tr>
 				<?php endforeach ?>
+
 			</table>
 		</section>
 	</div>
