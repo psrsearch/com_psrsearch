@@ -17,20 +17,20 @@ class Usermap
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT member_id FROM psrsearch_usermap WHERE user_id=? LIMIT 1";
+        $sql = "SELECT member_id FROM psrsearch_usermap WHERE user_id=? LIMIT 1";
 
-                $db->prepare($sql)->bind( array($user_id));
+        $db->prepare($sql)->bind( array($user_id));
 
-                return $db->loadResult();
+        return $db->loadResult();
 	}
 
 	static function create($member_id, $user_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "INSERT INTO psrsearch_usermap (user_id, member_id) VALUE (?, ?)";
+        $sql = "INSERT INTO psrsearch_usermap (user_id, member_id) VALUE (?, ?)";
 
-                $db->prepare($sql)->bind( array($user_id, $member_id));
+        $db->prepare($sql)->bind( array($user_id, $member_id));
 
 		$db->execute();
 
@@ -42,6 +42,21 @@ class Usermap
 		}
 
 		return $id;
+	}
+
+	static function autolink_student($user_id, $team_id)
+	{
+		return false;
+
+		$user = User::getInstance($user_id);
+	}
+
+	static function autolink_teacher($user_id, $school_id)
+	{
+		return false;
+
+		$user = User::getInstance($user_id);
+
 	}
 
 }
