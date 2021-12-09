@@ -56,9 +56,9 @@ class Base extends SiteController
 
 		if ($user->isGuest())
 		{
-			if (False && $this->redirect_notloggedin)
-            		{
-				App::redirect( Route::url('index.php?option=com_psrsearch&return=' . base64_encode($return)) );
+			if ($this->redirect_notloggedin)
+        	{
+				App::redirect( Route::url('index.php?option=com_psrsearch&view=dashboard'));
 			}
 
 			return;
@@ -83,6 +83,27 @@ class Base extends SiteController
 			return;
 		}
 
+		$event_id = Session::get('psc.session_event_id', 0);
+
+		if ($this->member_id)
+		{
+			$phpdate = time();
+			$mysqldate = date('Y-m-d H:i:s', $phpdate);
+
+			if ($event_id == 0)  // first psrsearch load after login
+			{
+				Models\Members::login($this->member_id);
+
+				$event_id = Models\EventLog::log(NULL, $this->member_id, $phpdate, '', $mysqldate, $mysqldate);
+
+				Session::set('psc.session_event_id', $event_id);
+			}
+			else
+			{
+				Models\EventLog::last_seen($event_id, $phpdate, $mysqldate);
+			}
+		}
+
 		$this->member = Models\Members::member($this->member_id);
 		$this->member_activated = $this->member['activated'];
 		$this->member_type = $this->member['member_type'];
@@ -105,12 +126,14 @@ class Base extends SiteController
 		if ($this->member_type == 'student')
 		{
 			Document::set('showStudent',true);
+			Document::set('showTeams',true);
 			$this->student_id = Models\Students::student_id($this->member_id);
 			$this->team_id = Models\Teams::student_team_id($this->student_id);
 		}
 		else if ($this->member_type == 'teacher')
 		{
 			Document::set('showTeacher',true);
+			Document::set('showTeams',true);
 
 			$this->teacher_id = Models\Teachers::teacher_id($this->member_id);
 

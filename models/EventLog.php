@@ -43,7 +43,11 @@ class EventLog
 
                 $db->prepare($sql)->bind( array($event_id, $member_id, $event, $loggedtime, $login, $logout) );
 
-                return $db->loadRowList();
+                $db->execute();
+
+                $id = $db->insertid();
+
+                return $id;
 	}
 
 	static function last_event($member_id)
@@ -64,6 +68,17 @@ class EventLog
 		$sql = "UPDATE psrsearch_event_log SET logout=? WHERE event_id = ?";
 
                 $db->prepare($sql)->bind( array($mysqldata, $event_id) );
+
+                return $db->loadResult();
+	}
+
+        static function last_seen($event_id, $phpdate, $mysqldate)
+	{
+                $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "UPDATE psrsearch_event_log SET event=?, logout=? WHERE event_id = ?";
+
+                $db->prepare($sql)->bind( array($phpdate, $mysqldate, $event_id) );
 
                 return $db->loadResult();
 	}
