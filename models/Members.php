@@ -306,7 +306,7 @@ class Members
  		return $result;
 	}
 
-	static function memberbyEmail($email)
+	static function unlinked_members($email)
 	{
 		if (!$email)
 		{
@@ -315,14 +315,11 @@ class Members
 
 		$db = Models\Database::getPsrsearchDBO();
 
-        $sql = "SELECT member_id, user_name, password, email, member_type, lastname, firstname, activated, login, logout FROM psrsearch_members WHERE email=? LIMIT 1";
+        $sql = "SELECT m.* FROM psrsearch_members AS m LEFT JOIN psrsearch_usermap AS um ON m.member_id=um.member_id WHERE email=? AND user_id IS NULL AND member_type IN (3,4)";
 
-        $db->prepare($sql)->bind( array($member_id));
+        $db->prepare($sql)->bind( array($email));
 
-        $result = $db->loadAssoc();
-
-		$result['member_type_id'] = $result['member_type'];
- 		$result['member_type'] = self::to_member_type( $result['member_type_id'] );
+        $result = $db->loadAssocList();
 
  		return $result;
 	}
@@ -452,6 +449,17 @@ class Members
 	}
 
 
+	function team($member_id)
+	{
+		$teacher_id = Models\Teachers::teacher_id($member_id);
 
+		if ($teacher_id)
+		{
+
+		}
+		$student_id = Models\Students::student_id($member_id);
+
+
+	}
 
 }
