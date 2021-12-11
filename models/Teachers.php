@@ -113,4 +113,18 @@ class Teachers
 
 		return $id;
 	}
+
+	static function teams($teacher_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+        $sql = "SELECT team_id, team_name FROM psrsearch_teams WHERE teacher_id = ? ORDER BY team_id";
+	
+        $db->prepare($sql)->bind( array($teacher_id));
+
+        $result = $db->loadAssocList();
+	
+		return $result;
+	}
+
 }
