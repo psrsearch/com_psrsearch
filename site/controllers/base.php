@@ -65,11 +65,13 @@ class Base extends SiteController
 		}
 
 		$this->user_id = User::get('id');
-
 		$this->member_id = Models\Usermap::member_id($this->user_id);
+		$this->unlinked = array();
 
 		if ($this->member_id == 0)
 		{
+			$this->unlinked = Models\Members::unlinked_members(User::get('email'));
+
 			if (False && $this->redirect_notregistered)
 			{
 				if (User::authorize('core.admin',$this->_option))
