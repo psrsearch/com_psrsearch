@@ -130,6 +130,7 @@ class Dashboard extends Base
 					->set('pending_student_id', $pending_student_id)
 					->set('pending_teacher_id', $pending_teacher_id)
 					->set('member_activated', $this->member_activated)
+					->set('unlinked', $this->unlinked)
 					->setError($this->getError())
 	                ->display();
 			}
