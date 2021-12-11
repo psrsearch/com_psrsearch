@@ -76,7 +76,7 @@ class Router extends Base
 		//  DRouter::add('GET', '{option=psrseach}', '{controller:dashboard}', '(task=dashboard)') 
 		//  DRouter::add('GET', '{option=psrseach}', '{controller:activity}', '(task=summary)')
 
-
+		$vars = array();
 
 		$nsegments = count($segments);
 
@@ -240,11 +240,18 @@ class Router extends Base
 		}
 		else if (isset($segments[0]) && $segments[0] == 'register')
 		{
-			$vars['controller'] = 'register';
-
-			if ($nsegments >= 1)
+			if ($nsegments == 1)
 			{
+				$vars['controller'] = 'register';
 				$vars['task'] = 'registration';
+			}
+			else if ($nsegments == 2)
+			{
+			    if ($segments[1] == 'link')	
+				{
+					$vars['controller'] = 'register';
+					$vars['task'] = 'link';
+				}
 			}
 		}
 		else if (isset($segments[0]) && $segments[0] == 'admin')
