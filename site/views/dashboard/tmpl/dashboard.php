@@ -53,7 +53,16 @@ $login_url = Route::url("index.php?option=com_users&view=login&return=" . base64
         	</div>
                 <?php else: ?>
 
-                <?php if ($this->member_type == 'guest'): ?>
+                <?php if ($this->unlinked): ?>
+                <div class="flex row space-between align-center">
+                        <div><p>Your email address matches an existing PSRsearch member. You can link your account to this PSRsearch member. </p></div>
+     	                <div class="flex row space-around align-center">
+                                <div class="button" id="d-cert"><a href='/psrsearch/register/link'>Link</a></div>
+			</div>
+        	</div>
+                <?php endif ?>
+
+                <?php if ($this->member_type == 'guest' && !$this->unlinked): ?>
                 <div class="flex row space-between align-center">
                         <div><p>You need to register as a PSC search collaborator before you can grade plots</p></div>
      	                <div class="flex row space-around align-center">
