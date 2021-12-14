@@ -25,9 +25,11 @@ class ViewedPlots
     	    	SUM(p.rfi<>0),
         		CURRENT_TIMESTAMP
 	        FROM psrsearch_viewed_plots AS p, 
-    	        psrsearch_studentteams AS st, 
+				psrsearch_students AS s, 
+    	        psrsearch_studentteams AS st,
         	    psrsearch_teams AS t 
-	        WHERE p.student_id=st.student_id 
+	        WHERE s.student_id=st.student_id 
+			  AND p.member_id=s.member_id
     	      AND st.team_id = t.team_id 
         	GROUP BY team_id, YEAR(p.created)";
 
@@ -49,9 +51,11 @@ class ViewedPlots
           		SUM(p.rfi<>0),
           		CURRENT_TIMESTAMP
         	FROM  psrsearch_viewed_plots AS p, 
-            	psrsearch_studentteams AS st, 
+            	psrsearch_studentteams AS st,
+				psrsearch_students AS s, 
             	psrsearch_teams AS t 
-        	WHERE p.student_id=st.student_id 
+        	WHERE s.student_id=st.student_id 
+			 	AND p.member_id=s.member_id
           		AND st.team_id = t.team_id 
         	GROUP BY team_id, YEAR(p.created), MONTH(p.created)";
 
@@ -74,8 +78,10 @@ class ViewedPlots
         		CURRENT_TIMESTAMP
         	FROM psrsearch_viewed_plots AS p, 
             	psrsearch_studentteams AS st, 
+				psrsearch_students AS s, 
             	psrsearch_teams AS t 
-        	WHERE p.student_id=st.student_id 
+        	WHERE s.student_id=st.student_id 
+				AND p.member_id=s.member_id
           		AND st.team_id = t.team_id 
         	GROUP BY team_id, YEAR(p.created), WEEK(p.created)";
 
@@ -96,9 +102,11 @@ class ViewedPlots
           		CURRENT_TIMESTAMP
         	FROM psrsearch_viewed_plots AS p, 
             	psrsearch_studentteams AS st, 
+				psrsearch_students AS s, 
             	psrsearch_teams AS t 
-        	WHERE p.student_id=st.student_id 
-          		AND st.team_id = t.team_id 
+        	WHERE s.student_id=st.student_id 
+				AND p.member_id=s.member_id
+    	  		AND st.team_id = t.team_id 
         	GROUP BY team_id";
 
 		$db->setQuery($sql);
@@ -199,6 +207,28 @@ class ViewedPlots
 		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v WHERE v.member_id=? AND rfi=1';
 
 		$db->prepare($sql)->bind( array($member_id));
+
+		return $db->loadResult();
+	}
+
+	static function teacher_viewed_plots_rfi($teacher_id)
+	{
+  		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_teacher_viewed_plots AS v WHERE v.teacher_id=? AND rfi=1';
+
+		$db->prepare($sql)->bind( array($teacher_id));
+
+		return $db->loadResult();
+	}
+
+	static function mentor_viewed_plots_rfi($mentor_id)
+	{
+  		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_mentor_viewed_plots AS v WHERE v.mentor_id=? AND rfi=1';
+
+		$db->prepare($sql)->bind( array($mentor_id));
 
 		return $db->loadResult();
 	}
@@ -311,6 +341,16 @@ class ViewedPlots
 		return $db->loadResult();
 	}
 
+	static function mentor_viewed_plots_total($mentor_id)
+	{
+        $db = Models\Database::getPsrsearchDBO();
+
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_mentor_viewed_plots WHERE mentor_id=?';
+
+		$db->prepare($sql)->bind( array($mentor_id));
+
+		return $db->loadResult();
+	}
 
 	static function teacher_viewed_plots_known_count($teacher_id)
 	{
@@ -323,11 +363,22 @@ class ViewedPlots
 		return $db->loadResult();
 	}
 
+	static function mentor_viewed_plots_known_count($mentor_id)
+	{
+        $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_mentor_viewed_plots WHERE mentor_id=? AND known REGEXP '[bBjJ][0-9]'";
+
+		$db->prepare($sql)->bind( array($mentor_id));
+
+		return $db->loadResult();
+	}
+
 	static function viewed_plots($filter, $member_type, $id)
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		if (in_array($member_type,array('member','student')))
+		if (in_array($member_type,array('member','student','astronomer')))
 		{
 			$member_type = 'member';
 			$table = 'psrsearch_viewed_plots';
@@ -335,6 +386,10 @@ class ViewedPlots
 		else if ($member_type == 'teacher')
 		{
 			$table = 'psrsearch_teacher_viewed_plots';
+		}
+		else if ($member_type == 'mentor')
+		{
+			$table = 'psrsearch_mentor_viewed_plots';
 		}
 		else
 		{
@@ -360,6 +415,10 @@ class ViewedPlots
 		else if ($filter == 'rfi')
 		{
 			$filter_clause = " AND rfi=1";
+		}
+		else if ($filter == 'noise')
+		{
+			$filter_clause = " AND rfi=0 AND (known IS NULL OR NOT known REGEXP '[bBjJ][0-9]')";
 		}
 		else
 		{
