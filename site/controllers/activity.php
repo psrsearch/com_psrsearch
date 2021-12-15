@@ -46,15 +46,14 @@ class Activity extends Base
 		{
 			$mentor_id = Models\Mentors::mentor_id($member_id);
 			$num_plots_reviewed = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
-			$num_known = Models\ViewedPlots::mentor_viewed_plots_known($mentor_id);
+			$num_known = Models\ViewedPlots::mentor_viewed_plots_known_count($mentor_id);
 			$num_rfi = Models\ViewedPlots::mentor_viewed_plots_rfi($mentor_id);
 		}
 		else if ($member_type == 'astronomer')
 		{
-			$astronoment_id = Models\Astronomers::astronomer_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::astronomer_viewed_plots_total($astronomer_id);
-			$num_known = Models\ViewedPlots::mentor_viewed_plots_known($astronomer_id);
-			$num_rfi = Models\ViewedPlots::mentor_viewed_plots_rfi($astronomer_id);
+			$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($member_id);
+			$num_known = Models\ViewedPlots::member_viewed_plots_known_count($member_id);
+			$num_rfi = Models\ViewedPlots::member_viewed_plots_rfi($member_id);
 		}
 		else
 		{
@@ -112,30 +111,33 @@ class Activity extends Base
 
 		if ($member_type == 'student')
 		{
-			$member_type = 'member';
+			$prefix = 'member';
 			$id = $member_id;
 		}
 		else if ($member_type == 'teacher')
 		{
+			$prefix = 'teacher';
 			$id = Models\Teachers::teacher_id($member_id);
 		}
 		else if ($member_type == 'mentor')
 		{
-			$id = Models\Teachers::mentor_id($member_id);
+			$prefix = 'mentor';
+			$id = Models\Mentors::mentor_id($member_id);
 		}
 		else if ($member_type == 'astronomer')
 		{
-			$id = Models\Teachers::astronomer_id($member_id);
+			$prefix = 'member';
+			$id = $member_id;
 		}
 		else
 		{
 			$id = 0;
 		}
 		
-		$vpfunc = "${member_type}_${type}_viewed_plots";
+		$vpfunc = "${prefix}_${type}_viewed_plots";
 //		$plotdata = Models\ViewedPlots::$vpfunc($id);
 
-		$plotdata = Models\ViewedPlots::viewed_plots($type, $member_type, $id);
+		$plotdata = Models\ViewedPlots::viewed_plots($type, $prefix, $id);
 		
 		$member = Models\Members::member($member_id);
 

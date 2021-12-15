@@ -24,7 +24,9 @@ class Members
 		}
 		else if ($member['member_type'] == 'astronomer') // astronomer
 		{
+			$prefix = 'astro';
 			$table = 'psrsearch_astronomers';
+			return 2;
 		}
 		else if ($member['member_type'] == 'student') // students
 		{
@@ -39,6 +41,7 @@ class Members
 		else if ($member['member_type'] == 'mentor') // mentors
 		{
 			$table = 'psrsearch_mentors';
+			$prefix = 'mentor';
 		}
 		else
 		{
@@ -315,7 +318,7 @@ class Members
 
 		$db = Models\Database::getPsrsearchDBO();
 
-        $sql = "SELECT m.* FROM psrsearch_members AS m LEFT JOIN psrsearch_usermap AS um ON m.member_id=um.member_id WHERE email=? AND user_id IS NULL AND member_type IN (3,4)";
+        $sql = "SELECT m.* FROM psrsearch_members AS m LEFT JOIN psrsearch_usermap AS um ON m.member_id=um.member_id WHERE email=? AND user_id IS NULL AND member_type IN (2,3,4,5)";
 
         $db->prepare($sql)->bind( array($email));
 

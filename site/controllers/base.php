@@ -166,7 +166,7 @@ class Base extends SiteController
 		{
 			Document::set('showAstronomer',true);
 
-			$this->astronomer_id = Models\Astronomers::mentor_id($this->member_id);
+			$this->astronomer_id = Models\Astronomers::astro_id($this->member_id);
 		}
 		else if ($this->member_type == 'admin')
 		{

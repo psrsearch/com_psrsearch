@@ -136,7 +136,7 @@ class Html
 			$class = 'chip mentor';
 			$text = 'Mentor';
 		}
-		else if ($member_type == 'Astronomer')
+		else if ($member_type == 'astronomer')
 		{
 			$class = 'chip astronomer';
 			$text = 'Astronomer';

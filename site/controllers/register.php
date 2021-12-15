@@ -122,6 +122,20 @@ class Register extends Base
 					$member['plotcount'] = Models\ViewedPlots::teacher_viewed_plots_total($teacher_id);
 
 				}
+				else if ($member['member_type_name'] == 'astronomer')
+				{
+					$member['teams'] = '';
+
+					$member['plotcount'] = Models\ViewedPlots::member_viewed_plots_total($member['member_id']);
+
+				}
+				else if ($member['member_type_name'] == 'mentor')
+				{
+					$mentor_id = Models\Mentors::mentor_id($member['member_id']);
+					$member['teams'] = '';
+
+					$member['plotcount'] = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
+				}
 
 				$unlinked[] = $member;
 			}

@@ -55,11 +55,20 @@ class Plots
 				'SELECT NULL, plot_id, ?, ?, ?, 1, NOW(), NOW() ' .
 				'FROM psrsearch_unfinished_plots ' .
 				'WHERE survey_id=? ' .
-				'GROUP by plot_id ' .
-				'HAVING SUM(CASE WHEN member_id=0 THEN 0 WHEN team_id=? THEN 100000 WHEN member_id!=? THEN 1 ELSE 1000000 END) < 1 ' .
-				'LIMIT 1';
-
-			$db->prepare($sql)->bind( array($survey_id, $member_id, $team_id, $survey_id, $team_id, $member_id) );
+				'GROUP by plot_id ';
+				
+			if ($team_id)
+			{
+				$sql .=	'HAVING SUM(CASE WHEN member_id=0 THEN 0 WHEN team_id=? THEN 100000 WHEN member_id!=? THEN 1 ELSE 1000000 END) < 1 ' .
+					'LIMIT 1';
+				$db->prepare($sql)->bind( array($survey_id, $member_id, $team_id, $survey_id, $team_id, $member_id) );
+			}
+			else
+			{
+				$sql .=	'HAVING SUM(CASE WHEN member_id=0 THEN 0 WHEN member_id!=? THEN 1 ELSE 1000000 END) < 1 ' .
+					'LIMIT 1';
+				$db->prepare($sql)->bind( array($survey_id, $member_id, $team_id, $survey_id, $member_id) );
+			}
 	
 			$db->execute();
 
