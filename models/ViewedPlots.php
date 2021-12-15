@@ -233,17 +233,6 @@ class ViewedPlots
 		return $db->loadResult();
 	}
 
-	static function teacher_viewed_plots_rfi($teacher_id)
-	{
-  		$db = Models\Database::getPsrsearchDBO();
-
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_teacher_viewed_plots AS v WHERE v.teacher_id=? AND rfi=1';
-
-		$db->prepare($sql)->bind( array($teacher_id));
-
-		return $db->loadResult();
-	}
-
 	static function member_viewed_plots_newpulsar($member_id)
 	{
         $db = Models\Database::getPsrsearchDBO();
