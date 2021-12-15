@@ -116,8 +116,20 @@ class Register extends Base
 				else if ($member['member_type_name'] == 'teacher')
 				{
 					$teacher_id = Models\Teachers::teacher_id($member['member_id']);
-					$teams = Models\Students::teams($teacher_id);
-					$member['teams'] = $teams;
+					$teams = Models\Teachers::teams($teacher_id);
+					$member['teams'] = '';
+					foreach($teams as $team)
+					{
+						$member['teams'] .= ' ' . $team['team_name'];
+					}
+					$member['teams'] = trim($member['teams']);
+					$status = Models\Members::certification_status($member['member_id']);
+					$member['status'] = 'uncertified';
+
+					if ($status == 2)
+					{
+						$member['status'] = 'certified';
+					}
 
 					$member['plotcount'] = Models\ViewedPlots::teacher_viewed_plots_total($teacher_id);
 
