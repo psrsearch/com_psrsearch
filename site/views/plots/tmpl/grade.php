@@ -1,7 +1,7 @@
 <?php
 use \Components\Psrsearch\Helpers;
 
-$this->js("d3.min.js")->js("mousetrap.min.js")->js("psrplots.js")->js("plots_view.js");
+$this->js("d3.v7.min.js")->js("mousetrap.min.js")->js("psrplots.js")->js("plots_view.js");
 $this->css();
 ?>
 
