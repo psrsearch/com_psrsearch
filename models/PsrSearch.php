@@ -184,7 +184,7 @@ class PsrSearch
 
 		if (!empty($this->exclude_rfi))
 		{
-                        $exclude_rfi_cond = "and  rfi = 0";
+			$exclude_rfi_cond = "and  rfi = 0";
 		}
 
 		if (!empty($this->exclude_pulsar))
@@ -228,7 +228,7 @@ class PsrSearch
 				")";
 			}
 
-                	$sql = "SELECT id FROM psrsearch_plots WHERE survey=8 AND ((((RA_hr=$locationBounds[0] AND RA_min>=$locationBounds[1]) OR (RA_hr>$locationBounds[0])) AND ((RA_hr=$locationBounds[2] AND RA_min<=$locationBounds[3]) OR (RA_hr<$locationBounds[2]))) AND $dec_condition) LIMIT $limit";
+                	$sql = "SELECT plot_id FROM psrsearch_plots WHERE survey_id=8 AND ((((RA_hr=$locationBounds[0] AND RA_min>=$locationBounds[1]) OR (RA_hr>$locationBounds[0])) AND ((RA_hr=$locationBounds[2] AND RA_min<=$locationBounds[3]) OR (RA_hr<$locationBounds[2]))) AND $dec_condition) LIMIT $limit";
                 	$db->setQuery($sql);
 			
 			$plots = $db->loadRowList();
@@ -239,17 +239,15 @@ class PsrSearch
 				$sql = "SELECT plot_id, period, dm, chi2, mjd, ra_hr, ra_min, dec_deg, dec_min, score, profile, subints,subbands, dmcurve, Known, rfi FROM psrsearch_finished_plots " .
 					"WHERE plot_id=$plot[0] $mjd_cond $dm_cond $period_cond $chi_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT $limit";
 
-
 				$db->setQuery($sql);
 				$result = $db->loadAssocList();
-
 				$fftdata = array_merge($fftdata, $result);
 			}
 
 			if ($sp)
 			{
-				$sql = "SELECT id FROM psrsearch_plots WHERE ((((RA_hr=$locationBounds[0] AND RA_min>=$locationBounds[1]) OR (RA_hr>$locationBounds[0])) AND ((RA_hr=$locationBounds[2] AND RA_min<=$locationBounds[3]) OR (RA_hr<$locationBounds[2]))) AND $dec_condition)";
-                		$db->setQuery($sql);
+				$sql = "SELECT plot_id FROM psrsearch_plots WHERE ((((RA_hr=$locationBounds[0] AND RA_min>=$locationBounds[1]) OR (RA_hr>$locationBounds[0])) AND ((RA_hr=$locationBounds[2] AND RA_min<=$locationBounds[3]) OR (RA_hr<$locationBounds[2]))) AND $dec_condition)";
+				$db->setQuery($sql);
 				$plots = $db->loadRowList();
 				$spdata = array();
 				foreach( $plots as $plot )
@@ -266,7 +264,7 @@ class PsrSearch
 		else
 		{
 			$sql = "SELECT fp.plot_id, fp.period, fp.dm, fp.chi2, fp.mjd, fp.ra_hr, fp.ra_min, fp.dec_deg, fp.dec_min, fp.score, fp.profile, fp.subints,fp.subbands, fp.dmcurve, fp.Known, fp.rfi FROM psrsearch_finished_plots AS fp, psrsearch_plots AS p WHERE p.plot_id=fp.plot_id AND p.survey_id=8 $mjd_cond $dm_cond $period_cond $chi_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by fp.score desc LIMIT 500";
-            $db->setQuery($sql);
+			$db->setQuery($sql);
 			$fftdata = $db->loadAssocList();
 
 			$sql = "SELECT plot_id, mjd, ra_hr, ra_min, dec_deg, dec_min, score, profile, subints, subbands, Known, rfi FROM finished_spplots where 1=1 $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT 500";
