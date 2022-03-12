@@ -5,6 +5,8 @@ use \Components\Psrsearch\Models;
 
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Usermap.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Students.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teams.php';
 
 class Base extends \Hubzero\Component\ApiController
 {
