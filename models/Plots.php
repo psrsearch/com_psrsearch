@@ -35,6 +35,12 @@ class Plots
 
 	static function next_plot_id($survey_id, $member_id, $team_id)
 	{
+		// state = 0, placeholder for unfinished plot (member_id = 0)
+		// state = 1, current plot for given user
+		// state = 2, plot has been skipped for a given user
+		// state = 3, plot has been graded for a given user
+
+
 		if ($member_id <= 0)
 		{
 			return null;
@@ -59,13 +65,15 @@ class Plots
 				
 			if ($team_id)
 			{
-				$sql .=	'HAVING SUM(CASE WHEN member_id=0 THEN 0 WHEN team_id=? THEN 100000 WHEN member_id!=? THEN 1 ELSE 1000000 END) < 1 ' .
-					'LIMIT 1';
+				// $sql .=	'HAVING SUM(CASE WHEN member_id=0 THEN 0 WHEN team_id=? THEN 100000 WHEN member_id!=? THEN 1 ELSE 1000000 END) < 5 ' .
+				//	'LIMIT 1';
+
+				$sql .=  " HAVING SUM(team_id=?) <= 2 AND SUM(member_id=?)=0 AND SUM(team_id<>0) < 5 LIMIT 1";
 				$db->prepare($sql)->bind( array($survey_id, $member_id, $team_id, $survey_id, $team_id, $member_id) );
 			}
 			else
 			{
-				$sql .=	'HAVING SUM(CASE WHEN member_id=0 THEN 0 WHEN member_id!=? THEN 1 ELSE 1000000 END) < 1 ' .
+				$sql .=	'HAVING SUM(CASE WHEN member_id=0 THEN 0 WHEN member_id!=? THEN 1 ELSE 1000000 END) < 5 ' .
 					'LIMIT 1';
 				$db->prepare($sql)->bind( array($survey_id, $member_id, $team_id, $survey_id, $member_id) );
 			}
@@ -212,6 +220,13 @@ class Plots
 		{
 			$grade->noise = 0;
 			$grade->rfi = 0;
+			$grade->known = null;
+			$grade->new_pulsar = 1;
+		}
+		else if ($grade->plotType == 4)
+		{
+			$grade->noise = 0;
+			$grade->rfi = 0;
 
 			if ($grade->known == null)
 			{
@@ -219,13 +234,6 @@ class Plots
 			}
 
 			$grade->new_pulsar = false;
-		}
-		else if ($grade->plotType == 4)
-		{
-			$grade->noise = 0;
-			$grade->rfi = 0;
-			$grade->known = null;
-			$grade->new_pulsar = 1;
 		}
 
 		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plotsgrade_plot($plot_id, $member_id): passed input verification");
