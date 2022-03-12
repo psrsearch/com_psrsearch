@@ -376,7 +376,7 @@ class ViewedPlots
 
 	static function viewed_plots($filter, $member_type, $id)
 	{
-        $db = Models\Database::getPsrsearchDBO();
+	        $db = Models\Database::getPsrsearchDBO();
 
 		if (in_array($member_type,array('member','student','astronomer')))
 		{
@@ -396,7 +396,7 @@ class ViewedPlots
 			return array();
 		}
 
-		$select_values = '0, created, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment';
+		$select_values = 'v.plot_id, created, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment';
 		$id_clause = "AND v.${member_type}_id=?";
 
 		if ($filter == 'all')
@@ -405,12 +405,15 @@ class ViewedPlots
 		}
 		else if ($filter == 'best')
 		{
-			$filter_clause = " AND known NOT LIKE '%b%' and known NOT LIKE '%j%' ORDER BY (profile+subints+subbands+v.DM) DESC limit 0, 1000";
+			$filter_clause = " AND (known IS NULL OR NOT known REGEXP '[bBjJ][0-9]') ORDER BY (profile+subints+subbands+v.DM) DESC limit 0, 1000";
 		}
 		else if ($filter == 'known')
 		{
 			$filter_clause = " AND known REGEXP '[bBjJ][0-9]'";
-
+		}
+		else if ($filter == 'new')
+		{
+			$filter_clause = " AND new_pulsar=1";
 		}
 		else if ($filter == 'rfi')
 		{

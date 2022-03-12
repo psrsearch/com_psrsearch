@@ -176,7 +176,7 @@ $login_url = Route::url("index.php?option=com_users&view=login&return=" . base64
                         </tr>
                         <tr>
                                 <td class="l-cell summary-data" align="center"><a href='/psrsearch/activity/plots'><?= $this->num_plots_reviewed ?></a></td>
-                                <td class="m-cell summary-data" align="center"><a href='/psrsearch/activity/knownpulsars'><?= $this->num_new ?></a></td>
+                                <td class="m-cell summary-data" align="center"><a href='/psrsearch/activity/newpulsars'><?= $this->num_new ?></a></td>
                                 <td class="m-cell summary-data" align="center"><a href='/psrsearch/activity/knownpulsars'><?= $this->num_known ?></a></td>
                                 <td class="r-cell summary-data" align="center"><a href='/psrsearch/activity/rfi'><?= $this->num_rfi ?></a></td>
                                 <td class="r-cell summary-data" align="center"><?= $this->num_noise ?></td>

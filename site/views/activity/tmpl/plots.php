@@ -43,10 +43,10 @@ $this->css();
 
 				<?php $i = 0; foreach($this->plotdata as $item): $i = $i + 1; ?>
 				<tr>
-					<td><?= $i ?></td>
+					<td><a href="/psrsearch/plots/view/<?= $item[0] ?>"><?= $item[0] ?></a></td>
 					<td><?= $item[1] ?></td>
-                    <td><?= $item[2] ?>h<?= $item[3] ?>m<?= $item[4] ?>s</td>
-                    <td><?= $item[5] ?>h<?= $item[6] ?>m<?= $item[7] ?>s</td>
+                    			<td><?= $item[2] ?>:<?= $item[3] ?>:<?= $item[4] ?></td>
+                    			<td><?= $item[5] ?>:<?= $item[6] ?>:<?= $item[7] ?></td>
 					<td><?= $item[8] ?></td>
 					<td><?= $item[9] ?></td>
 					<td><?= $item[10] ?></td>

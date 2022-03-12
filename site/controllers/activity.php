@@ -106,7 +106,7 @@ class Activity extends Base
 		}
 
 		$member_id = Request::getCmd('member_id', $this->member_id);
-	    $member_type = Models\Members::member_type($member_id);
+	    	$member_type = Models\Members::member_type($member_id);
 		$member = Models\Members::member($member_id);
 
 		if ($member_type == 'student')
@@ -184,12 +184,12 @@ class Activity extends Base
 		return self::plots('best');
     }
 
-    public function knownTask()
+    public function knownpulsarsTask()
     {
 		return self::plots('known');
 	}
 
-    public function newTask()
+    public function newpulsarsTask()
     {
 		return self::plots('new');
 	}

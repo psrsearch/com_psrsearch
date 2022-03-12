@@ -17,6 +17,7 @@ class Html
 		$known = ($active == 'known') ? " id ='nav-active'" : '';
 		$rfi = ($active == 'rfi') ? " id ='nav-active'" : '';
 		$noise = ($active == 'noise') ? " id ='nav-active'" : '';
+		$new = ($active == 'new') ? " id ='nav-active'" : '';
 
 
 		if ($member_id == null)
@@ -32,7 +33,8 @@ class Html
 			<div$summary><a href='/psrsearch/activity/$slug'>Summary</a></div>
 			<div$plots><a href='/psrsearch/activity/plots/$slug'>Plots</a></div>
 			<div$bestplots><a href='/psrsearch/activity/best/$slug'>Best Plots</a></div>
-			<div$known><a href='/psrsearch/activity/known/$slug'>Known Pulsars</a></div>
+			<div$known><a href='/psrsearch/activity/knownpulsars/$slug'>Known Pulsars</a></div>
+			<div$new><a href='/psrsearch/activity/newpulsars/$slug'>New Pulsars</a></div>
 			<div$rfi><a href='/psrsearch/activity/rfi/$slug'>RFI</a></div>
 			<div$noise><a href='/psrsearch/activity/noise/$slug'>Noise</a></div>
 		</nav>";
