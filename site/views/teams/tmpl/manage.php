@@ -75,7 +75,7 @@ $this->css();
 					}
 				?>
                         	<tr>
-                                	<td><?= $item['firstname'] ?> <?= $item['lastname'] ?> </td>
+                                	<td><a href="/psrsearch/activity/<?= $item['member_id'] ?>"><?= $item['firstname'] ?> <?= $item['lastname'] ?></a></td>
 	                                <td><?= $item['email'] ?></td>
         	                        <td><?= $item['stu_status'] ?></td>
                 	                <td><button name="inactivate" value="<?= $item['member_id'] ?>">Inactivate</button></td>
