@@ -65,13 +65,17 @@ class Router extends Base
 	 */
 	public function parse(&$segments)
 	{
-                $method = Request::method();
+		$method = Request::method();
 		$nsegments = count($segments);
 		$vars = array();
 		$vars['task'] = 'methodNotAllowed';
 		$vars['controller'] = isset($segments[0]) ? $segments[0] : null;
 
-		if ($vars['controller'] == 'teams')
+		if ($vars['controller'] == 'datatable')
+		{
+			$vars['task'] = isset($segments[1]) ? $segments[1] : null;
+		}
+		else if ($vars['controller'] == 'teams')
 		{
 			$vars['task'] = isset($segments[1]) ? $segments[1] : null;
 			$vars['school_id'] = isset($segments[2]) ? $segments[2] : 0;

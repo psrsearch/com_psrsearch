@@ -1,0 +1,270 @@
+<?php
+/**
+ * @package    hubzero-cms
+ * @copyright  Copyright (c) 2005-2021 The Regents of the University of California.
+ * @license    http://opensource.org/licenses/MIT MIT
+ */
+
+namespace Components\Psrsearch\Models;
+
+use \Components\Psrsearch\Models;
+
+include_once __DIR__ . DS . 'Database.php';
+include_once __DIR__ . DS . 'SSP.php';
+
+/*
+https://dev.psc.aws.hubzero.org/api/psrsearch/datatable/plots?member_id=4703&draw=1
+	&columns[0][data]=0
+	&columns[0][name]=
+	&columns[0][searchable]=true
+	&columns[0][orderable]=true
+	&columns[0][search][value]=
+	&columns[0][search][regex]=false
+	
+	&columns[1][data]=1
+	&columns[1][name]=
+	&columns[1][searchable]=true
+	&columns[1][orderable]=true
+	&columns[1][search][value]=
+	&columns[1][search][regex]=false
+	
+	&order[0][column]=0
+	&order[0][dir]=asc
+	&start=0&length=10
+	&search[value]=
+	&search[regex]=false
+	&_=1646695328464
+*/
+class DataTable
+{
+	public static function plotsSSP($params = array(), $filters = array())
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$columns = array(
+			array( 'db' => 'plot_id', 	'dt' => 0 ),
+			array( 'db' => 'ra',  		'dt' => 1 ),
+			array( 'db' => 'dec',   	'dt' => 2 ),
+			array( 'db' => 'mjd', 		'dt' => 3,),
+			array( 'db' => 'period',	'dt' => 4,),
+			array( 'db' => 'DM',		'dt' => 5,),
+			array( 'db' => 'chi2',		'dt' => 6,)
+		);
+
+		return SSP::request($db, $params, 'psrsearch_plots', 'plot_id', $columns, $whereResult=null, $whereAll=null );
+	}
+
+	public static function order($order, $columns)
+	{
+		$parts = array();
+
+		foreach($order as $def)
+		{
+			$field = "`" . $columns[ $def['column'] ]['data'] . "`";
+			$dir = $def['dir'];
+			$parts[] = $field . " " . $dir;
+		}
+
+		$clause = implode(",",$parts);
+
+		return $clause;
+	}
+
+	public static function plots($params = array(), $filters = array())
+	{
+		$search = 'blah';
+		$plot_field_lookup = array(
+			"plot_id" => "p.plot_id AS 'plot_id'", 
+			'created' => "vp.created AS 'created'",
+			'ra' => "p.ra AS 'ra'",
+			'ra_hr' => "p.RA_hr AS `ra_hr`",
+			'ra_min' => "p.RA_min AS `ra_min`",
+			'ra_sec' => "p.RA_sec AS `ra_sec`",
+			'dec' => "p.dec AS `dec`",
+			'dec_deg' => "p.Dec_deg AS `dec_deg`",
+			'dec_min' => "p.Dec_min AS `dec_min`",
+			'dec_sec' => "p.Dec_sec AS `dec_sec`",
+			'mjd' => 'p.mjd AS mjd',
+			'period' => 'p.period AS period',
+			'DM' => 'p.DM AS DM',
+			'chi2' => 'p.chi2 AS chi2'
+		);
+
+		$viewedplot_field_lookup = array(
+			'profile' => 'vp.profile AS profile',
+			'subints' => 'vp.subints AS subints',
+			'subbands' => 'vp.subbands AS subbands',
+			'DMcurve' => 'vp.DM AS DMcurve',
+			'rfi' => 'vp.rfi AS rfi',
+			'known' => 'vp.known AS known',
+			'comment' => 'vp.comment AS comment'
+		);
+
+		$column_globalsearch_lookup = array(
+			"plot_id" => "`plot_id` LIKE '%$search%'",
+			'created' => "`created` LIKE '%$search%'",
+			'ra' => "`ra` LIKE '%$search%'",
+			'dec' => "`dec` LIKE '%$search%'",
+			'mjd' => "`mjd` LIKE '%$search%'",
+			'period' => "`period` LIKE '%$search%'",
+			'DM' => "`DM` LIKE '%$search%'",
+			'chi2' => "`chi2` LIKE '%$search%'",
+			'profile' => "`profile` LIKE '%$search%'",
+			'subints' => "`subints` LIKE '%$search%'",
+			'subbands' => "`subbands` LIKE '%$search%'",
+			'DMcurve' => "`DMcurve` LIKE '%$search%'",
+			'rfi' => "`rfi` LIKE '%$search%'",
+			'known' => "`known` LIKE '%$search%'",
+			'comment' => "`comment` LIKE '%$search%'",
+		);
+
+		$column_columnsearch_lookup = array(
+			"plot_id" => "`plot_id` LIKE '%{SEARCH}%'",
+			'created' => "`created` LIKE '%{SEARCH}%'",
+			'ra' => "`ra` LIKE '%{SEARCH}%'",
+			'dec' => "`dec` LIKE '%{SEARCH}%'",
+			'mjd' => "`mjd` LIKE '%{SEARCH}%'",
+			'period' => "`period` LIKE '%{SEARCH}%'",
+			'DM' => "`DM` LIKE '%{SEARCH}%'",
+			'chi2' => "`chi2` LIKE '%{SEARCH}%'",
+			'profile' => "`profile` LIKE '%{SEARCH}%'",
+			'subints' => "`subints` LIKE '%{SEARCH}%'",
+			'subbands' => "`subbands` LIKE '%{SEARCH}%'",
+			'DMcurve' => "`DMcurve` LIKE '%{SEARCH}%'",
+			'rfi' => "`rfi` LIKE '%{SEARCH}%'",
+			'known' => "`known` LIKE '%{SEARCH}%'",
+			'comment' => "`comment` LIKE '%{SEARCH}%'",
+		);
+
+		/*
+			SELECT <> FROM psrsearch_plots AS p
+			SELECT <> FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id
+			SELECT <> FROM psrsearch_plots AS p JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id
+
+				p.plot_id AS `plot_id`
+				p.ra AS `ra`
+				p.dec AS `dec`
+				p.mjd AS `mjd`
+				p.period AS `period`
+				p.DM AS `DM`
+				p.chi2 AS `chi2`
+
+				vp.created AS `created`
+				vp.profile AS `profile`
+				vp.subints AS `subints`
+				vp.subbands AS `subbands`
+				vp.DM AS `DMcurve`
+				vp.rfi AS `rfi`
+				vp.known AS `known`
+				vp.comment AS `comment`
+
+			$filters[member_id]  viewed_plot join
+		*/
+
+		$result = array();
+		$start = $params['start'];
+		$length = $params['length'];
+		$columns = $params['columns'];
+		$order = $params['order'];
+
+		$view_clause = '1';
+		$order_clause_default = 'plot_id ASC';
+
+		if (isset($params['draw']))
+		{
+			$result['draw'] = $params['draw'];
+		}
+
+		$db = Models\Database::getPsrsearchDBO();
+
+		if (isset($filters['member_id']))
+		{
+			$view_clause = '';
+
+			if (isset($filters['view']))
+			{
+				if ($filters['view'] == 'all')
+				{
+					$view_clause = ' 1 ';
+				}
+				else if ($filters['view'] == 'best')
+				{
+					$view_clause = " known NOT LIKE '%b%' and known NOT LIKE '%j%'";
+					$order_clause_default = "(profile+subints+subbands+v.DM) DESC";
+				}
+				else if ($filters['view'] == 'known')
+				{
+					$view_clause = " known REGEXP '[bBjJ][0-9]'";
+		
+				}
+				else if ($filters['view'] == 'new')
+				{
+					$view_clause = " new_pulsar=1";
+		
+				}
+				else if ($filters['view'] == 'rfi')
+				{
+					$view_clause = " rfi=1";
+				}
+				else if ($filters['view'] == 'noise')
+				{
+					$view_clause = " rfi=0 AND (known IS NULL OR NOT known REGEXP '[bBjJ][0-9]')";
+				}
+				else
+				{
+					return false;
+				}
+			}
+			$search_fields = array();
+			
+			$fields = array();
+
+			foreach($plot_field_lookup as $k => $v)
+			{
+				$fields[] = $v;
+			}
+			foreach($viewedplot_field_lookup as $k => $v)
+			{
+				$fields[] = $v;
+			}
+
+			$select = "SELECT " . implode(', ',$fields);
+			$search_clause = implode(' OR ', $search_fields);
+			$order_clause = self::order($order,$columns);
+
+			$sql = $select . " FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.member_id=?";
+			$sql .= " WHERE 1 ";
+
+			if ($view_clause)
+			{
+				$sql .= ' AND ' . $view_clause;
+			}
+
+			if ($search_clause)
+			{
+				$sql .= " AND " . $search_clause;
+			}
+			$sql .= " ORDER BY " . (($order_clause) ? $order_clause : $order_clause_default);
+			$sql .= " LIMIT $start,$length";
+			
+			$db->prepare($sql)->bind( array($filters['member_id']));
+
+			//$result['data'] = $db->loadRowList();
+			$result['data'] = $db->loadAssocList();
+
+			$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.member_id=?";
+			$sql .= " WHERE 1 ";
+
+			if ($view_clause)
+			{
+				$sql .= ' AND ' . $view_clause;
+			}
+			$db->prepare($sql)->bind( array($filters['member_id']));
+			$result['recordsTotal'] = $db->loadResult();
+			$result['recordsFiltered'] = $result['recordsTotal'];
+		}
+
+		return $result;
+	}
+
+}
