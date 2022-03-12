@@ -1,7 +1,17 @@
-.page-head > .inner > header {
-    padding: 1rem 0 1rem;
+body {
+    min-width: 280px;
 }
 
+.page-head > .inner > header {
+    padding: 0.5rem 0 0.5rem;
+}
+#ppsrsearch-head > .inner > header {
+    padding: 0.25rem 0 0.25rem;
+}
+#ppsrsearch-head > div > header > div > div > a > img {
+    width: 30px;
+    height: 25px;
+}
 .contentpane {
 	background: #F3F4F8;
 }
@@ -58,12 +68,14 @@ section.hidden {
 .center {
     justify-content: center;
 }
-
+.right {
+    justify-content: right;
+}
 
 label {
     font-weight: bold;
     font-size: 0.8em;
-    margin-right: 15px;
+    amargin-right: 15px;
     display: block;
     color: black;
 }
@@ -111,6 +123,7 @@ div.title {
     margin-bottom: 15px;
 }
 
+
 div.contentpane div.content-header h2 {
     padding-top: 0.5em;
     padding-bottom: 0.5em;
@@ -125,6 +138,11 @@ div.contentpane div.content-header h2 {
     font-size: 100%;
     font-weight: bold;
 }
+/*
+@media (min-width: 512px) {
+    div.contentpane div.content-header h2 { font-size: 200%; }
+}
+*/
 
 ol {
     margin-left: 1em;
@@ -180,6 +198,9 @@ textarea {
     background-color: white;
     border-color: black;
     border: solid 1px;
+    font-size: min(1vw,1em);
+    padding: min(0.5vw,0.4em);
+    line-height: 1.2em;
 }
 
 textarea:required, select:required, input:required {
@@ -509,9 +530,10 @@ td .normal:before {
     display: inline-block;
 }
 
+div.grade-label {
+    white-space:nowrap;
 
-
-
+}
 
 
 #blah {
@@ -534,59 +556,210 @@ td .normal:before {
     width: 24px;
     border-radius: 5px;
 }
+
+table.t-meta  td { padding: 0px; padding-right: 1vw;}
+
+
+
 section#plots-links { margin: 0; padding: 0; }
-section#your-grade { margin-top: 10px; }
-div#plot-type { margin-top: 25px; margin-left: 50px; margin-right: 25px; margin-bottom: 25px;}
-div#knownpulsar { margin-top: 15px; margin-left: 3%; margin-right: 3%; margin-bottom: 10px;}
-div#comments { margin-top: 15px; margin-left: 3%; margin-right: 3%; margin-bottom: 10px;}
-div#pulsar-type { margin-top: 25px; margin-left: 25px; margin-right: 25px; margin-bottom: 25px; visibility: hidden; }
+section#your-grade { }
+
+div#plot-type   { width: fit-content;       padding: .5vw; margin-right: 1vw !important; flex-grow: 0; flex-shrink: 1; }
+div#comments    { width: 22vw;              padding: .5vw; margin-right: 1vw !important; flex-grow: 1; flex-shrink: 1; padding-top: 1px; border-color: white; border-width: 1px;}
+div#knownpulsar { width: 22vw;              padding: .5vw; margin-right: 1vw !important; flex-grow: 1; flex-shrink: 1; padding-top: 1px; border-color: white; border-width: 1px;}
+div#buttons     { width: fit-content;       margin-right: 0vw !important; flex-grow: 1; flex-shrink: 1; padding-top: 1px; padding-right: .75vw; border-color: black; border-width: 0px; border-style: solid; white-space: nowrap; }
+#submitit       { width: 3.5vw; height: 2.5vw;  border-width: 1px; border-style: solid; border-color: white; margin-bottom: .2vw; padding-left: .2vw; padding-right: .2vw;}
+#skip           { width: 3.5vw; height: 2.5vw;  border-width: 1px; border-style: solid; border-color: white; margin-top: .2vw; padding-left: .2vw; padding-right: .2vw; }
+
+
+div#pulsar-type { margin-top: 0px; margin-left: 25px; margin-right: 25px; margin-bottom: 25px; visibility: hidden; }
+
+#your-grade { margin-top: 1vh;}
+#knownpulsar > div.column { flex-grow: 0 !important;}
+div#atnf-link { margin-top: 1%; display: flex; flex-shrink: 1; flex-grow: 0;}
+
+
+#knownpulsar > div.column > label,
+#comments > label,
+#submitit,
+#meta > div > table > tbody > tr > td,
+#skip  { font-size: min(1vw,1em);}
+
+#atnf-link > a { font-size: min(.75vw,1em); line-height: 1vw; vertical-align: top; flex-shrink: 1; flex-grow: 0;}
+
 div#ispulsar { margin-right: 10%; }
 div#knownpulsar { visibility:hidden; }
-div#atnf-link { margin-top: 1%; margin-bottom: 1%; }
-button#submitit { visibility:hidden; }
+button#submitit { avisibility:hidden; }
 input#exclude-pulsars { margin-left: 110px;}
 input#exclude-rfi { margin-left: 110px;}
-@media (min-width: 1200px) { #grade-view > div.contentpaneopen { padding-left: 8px !important; padding-right: 8px !important; } }
+
+/*@media (min-width: 1200px) { #grade-view > div.contentpaneopen { padding-left: 8px !important; padding-right: 8px !important; } }*/
 .input-hidden { position: absolute; left: -9999px; }
-input[type=radio] + label>div>div { border: 1px dashed #444; width: 30px; height: 30px; transition: transform 500ms; }
+input[type=radio] + label>div>div { border: 1px dashed #444; transition: transform 500ms; }
 input[type=radio]:checked + label>div>div { border: 1px solid #fff; transform: rotateZ(0deg) rotateX(0deg); }
 input[type=radio]:focus + label>div>div { border: 1px solid #444; }
 input[type=radio] + label>div>div>svg { opacity: 20%; }
 input[type=radio]:checked + label>div>div>svg { stroke: #FFCB00; fill: #FFCB00; opacity: 100%; }
 input[type=radio]:checked + label>div>div>svg path { stroke: #FFCB00; fill: #FFCB00; opacity: 100%; }
 input[type=radio]:checked + label>div>div>svg .st0 { stroke: #FFCB00; opacity: 100%; }
-#skip { border-width: 3px; border-style: solid; border-color: white }
-#submitit { border-width: 3px; border-style: solid; border-color: white }
-#knownpulsar { border-width: 3px; border-style: solid; border-color: white }
-#comments { border-width: 3px; border-style: solid; border-color: white }
-#profile-plot { border-width: 3px; border-style: solid; border-color: white }
-#subints-plot { border-width: 3px; border-style: solid; border-color: white }
-#subbands-plot { border-width: 3px; border-style: solid; border-color: white }
-#DM-plot { border-width: 3px; border-style: solid; border-color: white }
+#knownpulsar { border-width: 1px; border-style: solid; border-color: white }
+#comments { border-width: 1px; border-style: solid; border-color: white }
+
+#profile-plot, #subints-plot, #subbands-plot, #DM-plot, #DMscatr-plot { border-width: 1px; border-style: solid; border-color: white; padding-bottom: min(0.5vw,.5em); }
+
+#profile-plot  { flex-grow: 1 !important; flex-basis: auto !important; width: 1vw; aheight: 500px;}
+#subints-plot  { flex-grow: 1 !important; flex-basis: auto !important; width: 1vw; aheight: 500px;}
+#subbands-plot { flex-grow: 1 !important; flex-basis: auto !important; width: 1vw; aheight: 500px;}
+#DM-plot       { flex-grow: 1 !important; flex-basis: auto !important; width: 1vw; !important; aheight: 500px !important;}
+#DMscattr-plot { flex-grow: 3 !important; flex-basis: auto !important; width: 3vw; !important; aheight: 500px !important;}
+/*
+
+3440 x 1755---- 1535
+1366 / 697  1.9598
+1280 / 653
+
+1280/560   2.2857
+640  280
+320  140
+160  70
+80   35
+
+
+*/
+/*#profile-plot > */
+div.flex.grades.row.center { padding-right: 0vw;}
+
 #pulsar-type { border-width: 3px; border-style: solid; border-color: white }
 #grade-view > div.contentpaneopen { padding-top: 0px; }
-#grade-view section.flex { margin-top: 1%; padding-top: 0px; }
-#grade-view section.first { padding-top: 0px; }
-div.key  { width: 150px; height: fit-content; margin-right: 30px; }
-div.value { width: 150px; }
-div.column3 { display: flex; flex-direction: column; margin-bottom: 5px; margin-top: 5px; margin-left: 10px; width: 33%; }
-#grade-view div.column { margin-left: 0px; margin-right: 0px; }
-#grade-view div.row { margin-left: 0px; margin-right: 0px; }
-#grade-view div.chart > div.row.bottom-border { margin-left: 50px; margin-bottom: 10px;} 
-#grade-view div.chart { flex-grow: 1; aflex-shrink: 1; aflex-basis: fit-content;}
+#grade-view section.flex { margin-top: .5vw; padding-top: 0px; padding-bottom: 0px;}
+#plots { margin-top: 1vh; padding-top: 0px !important; padding-bottom: 0px !important;}
 
-#grade-view div#plot-type { border-width: 3px; border-style: solid; border-color: white; margin-left: 50px; padding-top: 5px;}
+#grade-view > div.contentpaneopen { padding-left: min(0.5vw,3em) !important; padding-right: min(0.5vw,3em) !important; }
+#grade-view section.flex { margin-top: min(1vw,.5rem); padding: 0.5vw !important; padding-top: 0 !important; padding-bottom: 0 !important;}
+
+
+
+
+@media (max-aspect-ratio: 2/1) {
+    #agrade-view > div.contentpaneopen { padding-left: 0vw !important; padding-right: 0vw !important; }
+    #agrade-view section.flex { margin-top: 1vw; padding: 1vw !important;}
+}
+
+
+div.key  { width: 120px; height: fit-content; margin-right: 30px; font-size: 1.5vw; }
+div.value { width: 120px; font-size: 1.5vw;}
+div.column3 { display: flex; flex-direction: column; margin-bottom: 5px; margin-top: 5px; margin-left: 10px; width: 33%; }
+#grade-view div.column { margin-left: 1px; margin-right: 1px; flex-grow: 1; flex-shrink: 1; flex-basis:content;}
+#grade-view div.row { margin-left: 0px; margin-right: 0px; amargin-top: min(1vw,.5rem); }
+#grade-view div.chart > div.row.bottom-border { margin-left: 0px; margin-right: 0px; margin-bottom: 0px;} 
+#grade-view div.chart { flex-grow: 1; aflex-shrink: 1; aflex-basis: fit-content;}
+#chart4 { flex-grow: 1;}
+
+
+@media (max-aspect-ratio: 1366/697) {
+    #grade-view section.flex { margin-top: min(1vw,1vw); padding: 0.5vw !important; padding-top: 0 !important; padding-bottom: 0 !important;}
+    #grade-view div.row.grades { margin-top: 1.5vw; margin-bottom: 1.5vw;}
+}
+
+
+#pss { }
+#grade-view div#plot-type { border-width: 1px; border-style: solid; border-color: white; }
 div.grade-selected { border-bottom: 1px solid #FFCB00; }                               
-div.grade-icon { width: 25px; height: 25px; }                               
+
+#b-notapulsar1> label, #b-notapulsar2> label, #b-notapulsar3> label, #b-notapulsar4> label { width: 100%; }                               
+#b-isapulsar1> label, #b-isapulsar2> label, #b-isapulsar3> label, #b-isapulsar4> label { width: 100%; }                               
+#b-maybeapulsar1> label, #b-maybeapulsar2> label, #b-maybeapulsar3> label, #b-maybeapulsar4> label { width: 100%; }                               
+
 div.grade-option {
     display: flex;      
-    flex-direction: column;
+    flex-direction: row;
     justify-content: center;
     align-items: center;
     cursor: pointer;            
-    width: 95px;
+    awidth: 100%;
     border-bottom: 1px solid rgb(255, 0, 0, 0.0);
+    padding-left: .5vw;
+    padding-right: .5vw;
 }
+
+
+div.grade-icon { width: min(3vw,3em); height: min(3vw,3em);flex-grow: 1; aflex-shrink: 1; flex-basis: 1vw;}                               
+div.grade-text { width: fit-content; flex-grow: 1; flex-shrink: 1; aflex-basis: fit-content;}                               
+
+#profile-plot > div.flex.grades.row.bottom-border.center,
+#subints-plot > div.flex.grades.row.bottom-border.center,
+#subbands-plot > div.flex.grades.row.bottom-border.center,
+#DM-plot > div.flex.grades.row.bottom-border.center { margin-left: 15%; margin-right: 0%; justify-content: center;}
+#DMscattr-plot > div.flex.grades.row.bottom-border.center { margin-left: 15%; margin-right: 0%; justify-content: center;} 
+
+#b-notapulsar1 > label ,
+#b-maybeapulsar1 > label, 
+#b-isapulsar1 > label ,
+#b-notapulsar2 > label ,
+#b-maybeapulsar2 > label , 
+#b-isapulsar2 > label ,
+#b-notapulsar3 > label ,
+#b-maybeapulsar3 > label, 
+#b-isapulsar3 > label ,
+#b-notapulsar4 > label,
+#b-maybeapulsar4 > label, 
+#b-isapulsar4 > label { display: flex; flex-grow: 1; width: fit-content;}
+
+#b-notapulsar1 > label > div ,
+#b-maybeapulsar1 > label > div, 
+#b-isapulsar1 > label > div,
+#b-notapulsar2 > label > div ,
+#b-maybeapulsar2 > label > div, 
+#b-isapulsar2 > label > div,
+#b-notapulsar3 > label > div ,
+#b-maybeapulsar3 > label > div, 
+#b-isapulsar3 > label > div,
+#b-notapulsar4 > label > div ,
+#b-maybeapulsar4 > label > div, 
+#b-isapulsar4 > label > div { width: fit-content; flex-grow: 1;}
+
+#b-notapulsar1 > label > div > p,
+#b-maybeapulsar1 > label > div > p,
+#b-isapulsar1 > label > div > p,
+#b-notapulsar2 > label > div > p,
+#b-maybeapulsar2 > label > div > p,
+#b-isapulsar2 > label > div > p,
+#b-notapulsar3 > label > div > p,
+#b-maybeapulsar3 > label > div > p,
+#b-isapulsar3 > label > div > p,
+#b-notapulsar4 > label > div > p,
+#b-maybeapulsar4 > label > div > p,
+#b-isapulsar4 > label > div > p,
+div.grade-label { font-size: min(2vw,1em);}
+#meta { line-height: 1.6; font-size: 0.8em;}
+
+
+
+#psrsearch-head > div > header > div > div > a > strong::before {
+    display: block;
+    position: absolute;
+    height: 1px;
+    width: 2rem;
+    background: #FFCB00;
+    top: 50%;
+    left: -3.5rem;
+}
+#psrsearch-head > div > header > div > div { width: fit-content; flex-shrink: 0;}
+#psrsearch-head > div > header > div > div > a { font-size: 0.9rem;}
+#psrsearch-head > div > header > div > div > a > img { width: 41px; }
+
+
+
+/*
+@media (max-width: 512px) {
+    div.contentpane div.content-header h2 { font-size: 100%; }
+    table th { white-space: normal; }
+    .page > .inner > section.section, .page > .inner > form > section.section, .page > .inner > .contentpane > .contentpaneopen { padding: 0px !important; }
+    #grade-view div#plot-type { margin-left: 0px; }
+}
+*/
+
+#s-submit { margin-top: 5px !important; flex-grow: 1; flex-shrink: 1; }
 
 /*dashboard*/
 div#d-next, div#d-select { margin: 10px; }
@@ -618,5 +791,4 @@ form#student-form label { width: 75px; padding-top: 10px; padding-bottom: 10px; 
 form#student-form select { padding-top: 10px; padding-bottom: 10px; margin-top: 5px; margin-bottom: 5px; }
 button#submit-mentor, button#submit-teacher { margin-top: 40px; }
 form#student-form label#birthday { width: inherit; margin-bottom: 0; padding-bottom: 0;}
-
 
