@@ -21,6 +21,7 @@ class Members
 		if ($member['member_type'] == 'admin') // admin
 		{
 			$table = 'psrsearch_admins';
+			return 2;
 		}
 		else if ($member['member_type'] == 'astronomer') // astronomer
 		{
