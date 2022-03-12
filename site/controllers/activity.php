@@ -170,6 +170,8 @@ class Activity extends Base
 			->set('plotdata', $plotdata)
 			->set('title','Plots')
 			->set('menuitem',$type)
+			->set('filters',array())
+			->set('view', $type)
 			->setLayout('plots')
 			->display();
     }
