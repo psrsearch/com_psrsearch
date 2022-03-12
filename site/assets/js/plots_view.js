@@ -24,11 +24,11 @@ function clear_page() {
 function update_page(data) {
 	clear_page();
 	psr_meta('meta', data['meta'], data['id'])
-	psr_profile_plot('#chart1', 256,256, data['profile'])
-	psr_tvp_plot('#chart2', 256, 256, data['TvP'])
-	psr_fvp_plot('#chart3', 256, 256, data['meta']['lowfreq'], data['meta']['highfreq'], data['FvP'])
-	psr_dmcurve_plot('#chart4', 256,256, data['DMc'], data['meta']['lowdm'], data['meta']['highdm'])
-
+	psr_profile_plot('#chart1', 60,60, data['profile'])
+	psr_tvp_plot('#chart2', 60, 60, data['TvP'])
+	psr_fvp_plot('#chart3', 60, 60, data['meta']['lowfreq'], data['meta']['highfreq'], data['FvP'])
+	psr_dmcurve_plot('#chart4', 60,60, data['DMc'], data['meta']['lowdm'], data['meta']['highdm'])
+	if (document.getElementById('grade') == undefined) return;
 	document.getElementById('plot_id').value = data['id'];
 
 	//psr_maybeapulsar_svg('yg-maybea-button')
@@ -519,7 +519,7 @@ function psr_meta(element, meta, id) {
 }
 
 function psr_noise_svg(element) {
-	document.getElementById(element).innerHTML = '<svg version="1.1" id="svg-rfi" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 40 40" xml:space="preserve"><style>.st0{fill:#4a505a}</style><circle id="Ellipse_1" class="st0" cx="8" cy="9" r="3"/><circle id="Ellipse_2" class="st0" cx="3" cy="19" r="3"/><circle id="Ellipse_3" class="st0" cx="16" cy="17" r="3"/><circle id="Ellipse_4" class="st0" cx="13" cy="27" r="3"/><circle id="Ellipse_5" class="st0" cx="24" cy="8" r="3"/><circle id="Ellipse_6" class="st0" cx="30" cy="15" r="3"/><circle id="Ellipse_7" class="st0" cx="24" cy="22" r="3"/><circle id="Ellipse_8" class="st0" cx="4" cy="31" r="3"/><circle id="Ellipse_9" class="st0" cx="24" cy="33" r="3"/><circle id="Ellipse_10" class="st0" cx="37" cy="26" r="3"/><circle id="Ellipse_11" class="st0" cx="13" cy="37" r="3"/><circle id="Ellipse_12" class="st0" cx="33" cy="3" r="3"/><circle id="Ellipse_13" class="st0" cx="16" cy="3" r="3"/><circle id="Ellipse_14" class="st0" cx="33" cy="37" r="3"/></svg>'
+  document.getElementById(element).innerHTML = '<svg version="1.1" id="svg-rfi" xmlns="http://www.w3.org/2000/svg" x="0" y="0" viewBox="0 0 40 40" xml:space="preserve"><style>.st0{fill:#4a505a}</style><circle id="Ellipse_1" class="st0" cx="8" cy="9" r="3"/><circle id="Ellipse_2" class="st0" cx="3" cy="19" r="3"/><circle id="Ellipse_3" class="st0" cx="16" cy="17" r="3"/><circle id="Ellipse_4" class="st0" cx="13" cy="27" r="3"/><circle id="Ellipse_5" class="st0" cx="24" cy="8" r="3"/><circle id="Ellipse_6" class="st0" cx="30" cy="15" r="3"/><circle id="Ellipse_7" class="st0" cx="24" cy="22" r="3"/><circle id="Ellipse_8" class="st0" cx="4" cy="31" r="3"/><circle id="Ellipse_9" class="st0" cx="24" cy="33" r="3"/><circle id="Ellipse_10" class="st0" cx="37" cy="26" r="3"/><circle id="Ellipse_11" class="st0" cx="13" cy="37" r="3"/><circle id="Ellipse_12" class="st0" cx="33" cy="3" r="3"/><circle id="Ellipse_13" class="st0" cx="16" cy="3" r="3"/><circle id="Ellipse_14" class="st0" cx="33" cy="37" r="3"/></svg>'
 }
 
 function psr_rfi_svg(element) {

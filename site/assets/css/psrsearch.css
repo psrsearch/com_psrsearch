@@ -573,6 +573,8 @@ div.column3 { display: flex; flex-direction: column; margin-bottom: 5px; margin-
 #grade-view div.column { margin-left: 0px; margin-right: 0px; }
 #grade-view div.row { margin-left: 0px; margin-right: 0px; }
 #grade-view div.chart > div.row.bottom-border { margin-left: 50px; margin-bottom: 10px;} 
+#grade-view div.chart { flex-grow: 1; aflex-shrink: 1; aflex-basis: fit-content;}
+
 #grade-view div#plot-type { border-width: 3px; border-style: solid; border-color: white; margin-left: 50px; padding-top: 5px;}
 div.grade-selected { border-bottom: 1px solid #FFCB00; }                               
 div.grade-icon { width: 25px; height: 25px; }                               

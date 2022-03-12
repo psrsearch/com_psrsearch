@@ -300,7 +300,7 @@ function psr_dmcurve_plot(element, width, height, rawdata, lowdm, highdm)
       .range([ 0, chart.width-1 ])
       .domain( [lowdm,highdm] )
 
-    const xAxisGenerator = d3.axisBottom(x).scale(xScale).ticks(5).tickSizeOuter(0).tickSizeInner(3);
+    const xAxisGenerator = d3.axisBottom(x).scale(xScale).ticks(4).tickSizeOuter(0).tickSizeInner(3);
 
     svg.append("g")
       .attr("transform", "translate(-0.5," + (chart.height-1) + ")")
