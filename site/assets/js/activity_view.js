@@ -4,6 +4,7 @@ $(document).ready( function () {
     view = getDataFromElementById('view', extract = true, json = false);
     
     $('#plot_list').DataTable( {
+		order: [],
 		columns: [
 		    { "data": 'plot_id',
                 "render": function(data, type, row) {
