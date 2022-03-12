@@ -6,12 +6,30 @@ function clear_page() {
     document.getElementById('dec').innerHTML = '';
     document.getElementById('odate').innerHTML = '';
     document.getElementById('mjd').innerHTML = '';
-    document.getElementById('period').innerHTML = '';
-    document.getElementById('dm').innerHTML = '';
-    document.getElementById('pdot').innerHTML = '';
-    document.getElementById('chi2').innerHTML = '';
-    document.getElementById('sigma').innerHTML = '';
-    document.getElementById('score').innerHTML = '';
+
+    if (period_element = document.getElementById('period')) {
+        period_element.innerHTML = '';
+    }
+
+    if (dm_element = document.getElementById('dm')) {
+        dm_element.innerHTML = '';
+    }
+
+    if (pdot_element = document.getElementById('pdot')) {
+        pdot_element.innerHTML = '';
+    }
+
+    if (chi2_element = document.getElementById('chi2')) {
+        chi2_element.innerHTML = '';
+    }
+
+    if (sigma_element = document.getElementById('sigma')) {
+        sigma_element.innerHTML = '';
+    }
+
+    if (score_element = document.getElementById('score')) {
+        score_element.innerHTML = '';
+    }
     document.getElementById('gdm').innerHTML = ' ';
     document.getElementById('pss').innerHTML = '';
     document.getElementById('plotid').innerHTML = '';
@@ -24,10 +42,21 @@ function clear_page() {
 function update_page(data) {
 	clear_page();
 	psr_meta('meta', data['meta'], data['id'])
-	psr_profile_plot('#chart1', 60,60, data['profile'])
-	psr_tvp_plot('#chart2', 60, 60, data['TvP'])
-	psr_fvp_plot('#chart3', 60, 60, data['meta']['lowfreq'], data['meta']['highfreq'], data['FvP'])
-	psr_dmcurve_plot('#chart4', 60,60, data['DMc'], data['meta']['lowdm'], data['meta']['highdm'])
+
+    if (!('spp' in data)) {
+    	psr_profile_plot('#chart1', 60, 60, data['profile'])
+    	psr_tvp_plot('#chart2', 60, 60, data['TvP'])
+    	psr_fvp_plot('#chart3', 60, 60, data['meta']['lowfreq'], data['meta']['highfreq'], data['FvP'])
+    	psr_dmcurve_plot('#chart4', 60, 60, data['DMc'], data['meta']['lowdm'], data['meta']['highdm'])
+    }
+    else
+    {
+        psr_snr_histo('#chart1', 60, 80, data['spp'])
+        psr_dm_histo('#chart2', 60, 80, data['spp'])
+        psr_sigma_vs_dm('#chart3',60, 80, data['spp'])
+        psr_dm_vs_time('#chart4', 190, 50, data['spp'])       
+    }
+
 	if (document.getElementById('grade') == undefined) return;
 	document.getElementById('plot_id').value = data['id'];
 
@@ -464,58 +493,101 @@ function psr_meta(element, meta, id) {
     console.log(meta);
     [year, month, day, hour, minute, secondsf] = mjd_to_datetime(meta['MJD']);
 
-    document.getElementById('telescope').innerHTML = meta['telescope'];
-    //document.getElementById('centralfreq').innerHTML = ((meta['lowfreq'] + meta['highfreq']) / 2.0).toPrecision(6) + " Mhz";
-
-    arr = meta['ra_hms'].split(':');
-    ra_h = $.trim(arr[0]) + ":";
-    ra_m = $.trim(arr[1]) + ":";
-    ra_s = Math.trunc( parseFloat($.trim(arr[2])) );
-
-    arr = meta['dec_dms'].split(':');
-    dec_d = $.trim(arr[0]) + ":";
-    dec_m = $.trim(arr[1]) + ":";
-    dec_s = Math.trunc( parseFloat($.trim(arr[2])) );
-
-    if (meta.hasOwnProperty('sigma')) {
-      sigma = meta['sigma']; //.toPrecision(4);
-    } else {
-      sigma = 'N/A';
+    if ('telescope' in meta) {
+        document.getElementById('telescope').innerHTML = meta['telescope'];
+        //document.getElementById('centralfreq').innerHTML = ((meta['lowfreq'] + meta['highfreq']) / 2.0).toPrecision(6) + " Mhz";
     }
-    document.getElementById('ra').innerHTML = ra_h + ra_m + padLeadingZeros(ra_s,2);
-    document.getElementById('dec').innerHTML = dec_d + dec_m + padLeadingZeros(dec_s,2);
+
+    if ('ra_hms' in meta) {
+        arr = meta['ra_hms'].split(':');
+        ra_h = $.trim(arr[0]) + ":";
+        ra_m = $.trim(arr[1]) + ":";
+        ra_s = Math.trunc( parseFloat($.trim(arr[2])) );   
+        document.getElementById('ra').innerHTML = ra_h + ra_m + padLeadingZeros(ra_s,2);
+    }
+
+    if ('dec_dms' in meta) {
+        arr = meta['dec_dms'].split(':');
+        dec_d = $.trim(arr[0]) + ":";
+        dec_m = $.trim(arr[1]) + ":";
+        dec_s = Math.trunc( parseFloat($.trim(arr[2])) );    
+        document.getElementById('dec').innerHTML = dec_d + dec_m + padLeadingZeros(dec_s,2);
+    }
+
+    if ('sigma' in meta) {
+      sigma = meta['sigma']; //.toPrecision(4);
+      document.getElementById('sigma').innerHTML = sigma;
+    }
+
     document.getElementById('odate').innerHTML = year + "-" + padLeadingZeros(month, 2) + "-" + padLeadingZeros(day, 2)
     //document.getElementById('olength').innerHTML = meta['observation_length'].toPrecision(4) + " s";
 
-    document.getElementById('mjd').innerHTML = meta['MJD'].toPrecision(10);
-
-    period = meta['period'] * 1000;
-    perioderr = meta['perioderr'] * 1000 * 1000;
-
-
-    pdot = meta['pdot'].toPrecision(3);
-    pdoterr = (meta['pdoterr'] * 1000 * 1000 * 1000.0).toFixed(1);
-    coefficient = undefined;
-    exponent = undefined;
-
-    [coefficient, exponent] = pdot.split('e').map(Number);
- 
-    if (exponent != undefined) {
-        exponent = exponent + 1;
-        coefficient = (coefficient / 10).toFixed(1);
-        pdot = `${coefficient}(${pdoterr}) x 10<sup>${exponent}</sup>`;
+    if ('MJD' in meta) {
+        document.getElementById('mjd').innerHTML = meta['MJD'].toPrecision(10);
     }
 
-    document.getElementById('period').innerHTML = period.toFixed(6) + '(' + perioderr.toFixed(0) + ') ms';
-    document.getElementById('dm').innerHTML = meta['bestdm'].toFixed(3) + ' pc/cm<sup>-3</sup>';
-    document.getElementById('pdot').innerHTML = pdot ;
-    document.getElementById('chi2').innerHTML = meta['redchisqr']; // .toPrecision(4);
-    document.getElementById('sigma').innerHTML = sigma;
+    if ('period' in meta) {
+        period = meta['period'] * 1000;
+    
+        if ('perioderr' in meta) {
+            perioderr = meta['perioderr'] * 1000 * 1000;
+        }
+
+        document.getElementById('period').innerHTML = period.toFixed(6) + '(' + perioderr.toFixed(0) + ') ms';
+    }
+
+    if ('pdot' in meta) {
+        pdot = meta['pdot'].toPrecision(3);
+
+        if ('pdoterr' in meta) {
+            pdoterr = (meta['pdoterr'] * 1000 * 1000 * 1000.0).toFixed(1);
+        }
+    
+        coefficient = undefined;
+        exponent = undefined;
+
+        [coefficient, exponent] = pdot.split('e').map(Number);
+ 
+        if (exponent != undefined) {
+            exponent = exponent + 1;
+            coefficient = (coefficient / 10).toFixed(1);
+            pdot = `${coefficient}(${pdoterr}) x 10<sup>${exponent}</sup>`;
+        }
+
+        document.getElementById('pdot').innerHTML = pdot ;
+    }
+
+    if ('bestdm' in meta) {
+        document.getElementById('dm').innerHTML = meta['bestdm'].toFixed(3) + ' pc/cm<sup>-3</sup>';
+    }
+
+    if ('redchisqr' in meta) {
+        document.getElementById('chi2').innerHTML = meta['redchisqr']; // .toPrecision(4);
+    }
+
+    if ('N_sample' in meta) {
+        document.getElementById('nsample').innerHTML = meta['N_sample']; // .toPrecision(4);
+    }
+
+    if ('T_sample' in meta) {
+        tsample = document.getElementById('tsample');
+        if (tsample) {
+            tsample.innerHTML = meta['T_sample']; // .toPrecision(4);
+        }
+    }
+
+    if ('cfreq' in meta) {
+        document.getElementById('cfreq').innerHTML = meta['cfreq']; // .toPrecision(4);
+    }
+
     document.getElementById('plotid').innerHTML = id;
 
-    document.getElementById('score').innerHTML = meta['peace_score'].toPrecision(4);
+    if ('peace_score' in meta) {
+        document.getElementById('score').innerHTML = meta['peace_score'].toPrecision(4);
+    }
+
     fetch_gdm(meta['ra_d'], meta['dec_d'], meta['bestdm'], 'ymw16');
-    fetch_pss(meta['ra_d'], meta['dec_d'], "5.0", meta['bestdm'], '10.0');
+    fetch_pss(meta['ra_d'], meta['dec_d'], "2.0", meta['bestdm'], '10.0');
 }
 
 function psr_noise_svg(element) {
