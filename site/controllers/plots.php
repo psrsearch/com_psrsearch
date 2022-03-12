@@ -16,8 +16,8 @@ include 'base.php';
 
 class Plots extends Base
 {
-    public function gradeTask()
-    {
+	public function gradeTask()
+	{
 		$certification_status = Models\Members::certification_status($this->member_id);
 
 		if ($certification_status != 2)
@@ -34,7 +34,7 @@ class Plots extends Base
 			
 			if ($action == 'skip')
 			{
-		        Models\Plots::skip_plot($id, $this->member_id);
+				Models\Plots::skip_plot($id, $this->member_id);
 				$id = 0;
 			}
 			else if ($action == 'submit')
@@ -85,21 +85,34 @@ class Plots extends Base
 			$id = Models\Plots::next_plot_id(8, $this->member_id, $this->team_id);
 		}
 
-                //$data = Models\Plots::getPlotData($id, true);
-                $data = Models\Plots::plot_data($id, true);
+	        $plot = Models\Plots::plot_data($id);
+
+		if ($plot->plot_type == 1)
+		{
+			$layout = 'prepfold';
+		}
+		else if ($plot->plot_type == 2)
+
+		{
+			$layout = 'singlepulse';
+		}
+		else
+		{
+			$layout = 'missing';
+		}
 
 		$this->view
 			->set('task', 'grade')
-			->set('data', $data)
+			->set('data', $plot->data)
 			->set('plot_id', $id)
-			->setLayout('grade')
+			->setLayout($layout)
 			->display();
 
 		return;
 	}
-
-    public function displayTask()
-    {
+	
+	public function displayTask()
+	{
 		$id = Request::getInt('id', 0);
 
 		if ($id == 0)

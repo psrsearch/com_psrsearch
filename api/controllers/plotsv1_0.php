@@ -84,7 +84,7 @@ class Plotsv1_0 extends Base
 
 	public function plotsDataTask()
 	{
-                $id = Request::getCmd('id', null);
+		$id = Request::getCmd('id', null);
 
 		if (Request::getMethod() != 'GET')
 		{
@@ -93,7 +93,7 @@ class Plotsv1_0 extends Base
 
 		try
 		{
-			$data = Models\Plots::plot_data($id, false);
+			$data = Models\Plots::plot_data($id);
 		}
 		catch(Exception $e)
 		{
@@ -103,7 +103,7 @@ class Plotsv1_0 extends Base
 			}
 		}
 
-		$this->send($data);
+		$this->send($data->data);
 	}
 
         /**

@@ -317,54 +317,52 @@ class Plots
 
 		return true;
 	}
-		
-	static function plot_data($plot_id, $json = true)
+
+	static function plot($plot_id)
 	{
-		Log::debug("Psrsearch\Models\Plots::plot_data($plot_id)");
 		if (!\Hubzero\Utility\Validate::nonNegativeInteger($plot_id))
 		{
-			Log::debug("Psrsearch\Models\Plots::plot_data($plot_id) bad id");
 			return false;
 		}
 
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT * FROM psrsearch_plots where plot_id = ?";
+		$sql = "SELECT * FROM psrsearch_plots where plot_id = ? LIMIT 1";
 
-                $db->prepare($sql)->bind( array($plot_id) );
+		$db->prepare($sql)->bind( array($plot_id) );
 
-                $result =  $db->loadObjectList();
+		$result =  $db->loadObject();
+	
+		return $result;
+	}
+
+	static function plot_data($plot_id)
+	{
+		$result = self::plot($plot_id);
 
 		if (!$result)
 		{
-			Log::debug("Psrsearch\Models\Plots::plot_data($plot_id) id not found");
-			return false;
+			return $result;
 		}
 		
-		$filename = $result[0]->directory . "/" . $result[0]->filename;
+		$filename = $result->directory . "/" . $result->filename;
 
-		//if ( !is_file($filename) ) 
 		if ( !is_readable($filename) ) 
 		{
-			Log::debug("Psrsearch\Models\Plots::plot_data($plot_id) file not found: $filename");
-			return false;
+			$result->data = null;
 		}
-
-		$contents = file_get_contents($filename);
-
-		$id = '{"id":"' . $plot_id . '",';
-
-		$contents = $id . substr($contents,1);
-
-		if ($json)
+		else
 		{
-			Log::debug("Psrsearch\Models\Plots::plot_data($plot_id) return json");
-			return $contents;
+			$contents = file_get_contents($filename);
+
+			$id = '{"id":"' . $plot_id . '",';
+
+			$contents = $id . substr($contents,1);
+
+			$result->data = $contents;
 		}
 
-		$obj = json_decode($contents);
-
-		return $obj;
+		return $result;
 	}
 
 	static function getPlotData($plot_id, $json = true)
