@@ -145,6 +145,13 @@ class Register extends Base
 				{
 					$mentor_id = Models\Mentors::mentor_id($member['member_id']);
 					$member['teams'] = '';
+					$status = Models\Members::certification_status($member['member_id']);
+					$member['status'] = 'uncertified';
+
+					if ($status == 2)
+					{
+						$member['status'] = 'certified';
+					}
 
 					$member['plotcount'] = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
 				}
