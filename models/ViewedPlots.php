@@ -415,6 +415,11 @@ class ViewedPlots
 		{
 			$filter_clause = " AND new_pulsar=1";
 		}
+		else if ($filter == 'new')
+		{
+			$filter_clause = " AND new_pulsar=1";
+
+		}
 		else if ($filter == 'rfi')
 		{
 			$filter_clause = " AND rfi=1";
