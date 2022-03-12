@@ -166,7 +166,7 @@ function psr_tvp_plot(element, width, height, rawdata)
     // Build colormap
     var colormap  = d3.scaleLinear()
       .domain(d3.extent(data.content))
-      .range(["black","white"]);
+      .range(["white","black"]);
 
     // Build plot
     svg.selectAll()
@@ -276,7 +276,7 @@ function psr_fvp_plot(element, width, height, lowfreq, highfreq, rawdata)
 
     // Build colormap
     var colormap  = d3.scaleLinear()
-      .range(["black","white"])
+      .range(["white","black"])
       .domain(d3.extent(data.content))
     // Build plot
     svg.selectAll()
@@ -326,7 +326,7 @@ function psr_dmcurve_plot(element, width, height, rawdata, lowdm, highdm)
 
     svg.append("text")
       .attr("text-anchor", "end")
-      .attr("x", chart.width/2 + 20)
+      .attr("x", chart.width/2 + 45)
       .attr("y", chart.height + 40)
       .text("DM (pc/cm³)");
 
@@ -454,7 +454,6 @@ function fetch_gdm(ra, dec, dm, dmmodel) {
  			distance = data.computed_d.value;
 			maxdm = data.max_dm.value.toFixed(0);
 			gdm = "<p>max DM = " + maxdm + " pc/cm<sup>3</sup></p>";
-			//gdm = "For <b>DM = " + dm + " pc/cc,</b> find <b>distance = " + distance + " pc</b> with the YMW16 model. Along this LOS, <b> max DM = " + maxdm + " pc/cc";
     			document.getElementById('gdm').innerHTML = gdm;
    		}
 	};
