@@ -189,8 +189,8 @@ class DataTable
 				}
 				else if ($filters['view'] == 'best')
 				{
-					$view_clause = " known NOT LIKE '%b%' and known NOT LIKE '%j%'";
-					$order_clause_default = "(profile+subints+subbands+v.DM) DESC";
+					$view_clause = " (known IS NULL OR NOT known REGEXP '[bBjJ][0-9]') ";
+					$order_clause_default = "(profile+subints+subbands+DMcurve) DESC";
 				}
 				else if ($filters['view'] == 'known')
 				{
@@ -246,7 +246,7 @@ class DataTable
 			}
 			$sql .= " ORDER BY " . (($order_clause) ? $order_clause : $order_clause_default);
 			$sql .= " LIMIT $start,$length";
-			
+
 			$db->prepare($sql)->bind( array($filters['member_id']));
 
 			//$result['data'] = $db->loadRowList();
