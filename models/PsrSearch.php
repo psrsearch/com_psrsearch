@@ -119,12 +119,11 @@ class PsrSearch
 		$exclude_rfi_cond="";
 		$exclude_pulsar_cond="";
 		$score_cond="";
-
 		$db = Models\Database::getPsrsearchDBO();
 
 		if ($this->submit == 'plotid')
 		{
-			$sql = "SELECT plot_id, period, dm, chi2, mjd, ra_hr, ra_min, dec_deg, dec_min, score, profile, subints,subbands, dmcurve, Known, rfi FROM psrsearch_finished_plots WHERE plot_id=? LIMIT 1";
+			$sql = "SELECT plot_id, fp.period, fp.dm, fp.chi2, fp.mjd, fp.ra_hr, fp.ra_min, fp.dec_deg, fp.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.dmcurve, fp.Known, fp.rfi FROM psrsearch_finished_plots AS fp WHERE plot_id=? LIMIT 1";
             
 			$db->prepare($sql)->bind( array($this->id));
 
@@ -135,41 +134,42 @@ class PsrSearch
 
 		if (!empty($this->low_mjd))
 		{
-			$mjd_cond = "and mjd >= '$this->low_mjd'";
+			$mjd_cond = "and fp.mjd >= '$this->low_mjd'";
 		}
-		else if (!empty($upp_mjd))
+
+		if (!empty($this->upp_mjd))
 		{
-			$mjd_cond = $mjd_cond." and 'mjd <= $upp_mjd'";
+			$mjd_cond = $mjd_cond." and 'fp.mjd <= $this->upp_mjd'";
 		}
 
 		if (!empty($this->low_dm))
 		{
-			$dm_cond = "and dm >= '$this->low_dm'";
+			$dm_cond = "and fp.dm >= '$this->low_dm'";
 		}
 
 		if (!empty($this->upp_dm))
 		{
-			$dm_cond = $dm_cond." and dm <= '$this->upp_dm'";
+			$dm_cond = $dm_cond." and fp.dm <= '$this->upp_dm'";
 		}
 
 		if (!empty($this->low_period))
 		{
-			$period_cond = "and period >= '$this->low_period'";
+			$period_cond = "and fp.period >= '$this->low_period'";
 		}
 
 		if (!empty($this->upp_period))
 		{
-			$period_cond = $period_cond." and period <= '$this->upp_period'";
+			$period_cond = $period_cond." and fp.period <= '$this->upp_period'";
 		}
 
 		if (!empty($this->low_chi))
 		{
-			$chi_cond = "and chi2 >= '$this->low_chi'";
+			$chi_cond = "and fp.chi2 >= '$this->low_chi'";
 		}
 
 		if (!empty($this->upp_chi))
 		{
-			$chi_cond = $chi_cond." and chi2 <= '$this->upp_chi'";
+			$chi_cond = $chi_cond." and fp.chi2 <= '$this->upp_chi'";
 		}
 
 		if (!empty($this->start_date))
@@ -236,9 +236,8 @@ class PsrSearch
 			$fftdata = array();
 			foreach( $plots as $plot )
 			{
-				$sql = "SELECT plot_id, period, dm, chi2, mjd, ra_hr, ra_min, dec_deg, dec_min, score, profile, subints,subbands, dmcurve, Known, rfi FROM psrsearch_finished_plots " .
+				$sql = "SELECT plot_id, fp.period, fp.dm, fp.chi2, fp.mjd, fp.ra_hr, fp.ra_min, fp.dec_deg, fp.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.dmcurve, fp.Known, fp.rfi FROM psrsearch_finished_plots AS fp " .
 					"WHERE plot_id=$plot[0] $mjd_cond $dm_cond $period_cond $chi_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT $limit";
-
 				$db->setQuery($sql);
 				$result = $db->loadAssocList();
 				$fftdata = array_merge($fftdata, $result);
@@ -252,7 +251,7 @@ class PsrSearch
 				$spdata = array();
 				foreach( $plots as $plot )
 				{
-					$sql = "SELECT plot_id, mjd, ra_hr, ra_min, dec_deg, dec_min, score, profile, subints, subbands, Known, rfi FROM finished_spplots where plot_id=$plot[0] $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT $limit";
+					$sql = "SELECT plot_id, fp.mjd, ra_hr, ra_min, dec_deg, dec_min, score, profile, subints, subbands, Known, rfi FROM finished_spplots AS fp where plot_id=$plot[0] $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT $limit";
 
 					$db->setQuery($sql);
 					$result = $db->loadAssocList();
@@ -265,9 +264,10 @@ class PsrSearch
 		{
 			$sql = "SELECT fp.plot_id, fp.period, fp.dm, fp.chi2, fp.mjd, fp.ra_hr, fp.ra_min, fp.dec_deg, fp.dec_min, fp.score, fp.profile, fp.subints,fp.subbands, fp.dmcurve, fp.Known, fp.rfi FROM psrsearch_finished_plots AS fp, psrsearch_plots AS p WHERE p.plot_id=fp.plot_id AND p.survey_id=8 $mjd_cond $dm_cond $period_cond $chi_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by fp.score desc LIMIT 500";
 			$db->setQuery($sql);
+
 			$fftdata = $db->loadAssocList();
 
-			$sql = "SELECT plot_id, mjd, ra_hr, ra_min, dec_deg, dec_min, score, profile, subints, subbands, Known, rfi FROM finished_spplots where 1=1 $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT 500";
+			$sql = "SELECT plot_id, fp.mjd, ra_hr, ra_min, dec_deg, dec_min, score, profile, subints, subbands, Known, rfi FROM finished_spplots AS fp where 1=1 $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT 500";
                 	$db->setQuery($sql);
 			$spdata = $db->loadAssocList();
 		}
