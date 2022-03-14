@@ -139,7 +139,7 @@ class PsrSearch
 
 		if (!empty($this->upp_mjd))
 		{
-			$mjd_cond = $mjd_cond." and 'fp.mjd <= $this->upp_mjd'";
+			$mjd_cond = $mjd_cond." and fp.mjd <= '$this->upp_mjd'";
 		}
 
 		if (!empty($this->low_dm))
