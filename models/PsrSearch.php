@@ -251,7 +251,7 @@ class PsrSearch
 				$spdata = array();
 				foreach( $plots as $plot )
 				{
-					$sql = "SELECT fp.plot_id, fp.mjd, ra_hr, ra_min, dec_deg, dec_min, score, profile, subints, subbands, Known, rfi FROM finished_spplots AS fp where fp.plot_id=$plot[0] $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT $limit";
+					$sql = "SELECT fp.plot_id, fp.mjd, fp.ra_hr, fp.ra_min, fp.dec_deg, fp.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.Known, fp.rfi FROM finished_spplots AS fp where fp.plot_id=$plot[0] $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT $limit";
 
 					$db->setQuery($sql);
 					$result = $db->loadAssocList();
@@ -267,7 +267,7 @@ class PsrSearch
 
 			$fftdata = $db->loadAssocList();
 
-			$sql = "SELECT fp.plot_id, fp.mjd, ra_hr, ra_min, dec_deg, dec_min, score, profile, subints, subbands, Known, rfi FROM finished_spplots AS fp, psrsearch_plots AS p WHERE p.plot_id=fp.plot_id AND p.survey_id=8 $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT 500";
+			$sql = "SELECT fp.plot_id, fp.mjd, fp.ra_hr, fp.ra_min, fp.dec_deg, fp.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.Known, fp.rfi FROM finished_spplots AS fp, psrsearch_plots AS p WHERE p.plot_id=fp.plot_id AND p.survey_id=8 $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT 500";
                 	$db->setQuery($sql);
 			$spdata = $db->loadAssocList();
 		}
