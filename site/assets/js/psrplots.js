@@ -462,10 +462,12 @@ function fetch_pss(ra, dec, radius, dm, dmtol) {
 		if (xhr.readyState === 4) {
 			pss = '';
 			data = JSON.parse(xhr.responseText);
+console.log(data);
 			for (var key in data) {
 				value = data[key];
 				if (value.dec) {
-					pss = pss + key + '<br>';
+console.log(value);
+					pss = pss + key + ' [' + value.dm.value + ' pc/cc]' + ' [' + value.period.value + ' ms]' + '<br>';
 				}
 			}
       if (pss == '') { pss = 'No matches'}

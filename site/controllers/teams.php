@@ -188,6 +188,8 @@ class Teams extends Base
 			$data['num_rfi'] = Models\ViewedPlots::team_viewed_plots_rfi($team['team_id']);
 			$data['num_activated_members'] = Models\Teams::activated_member_count($team['team_id']);
 			$data['num_inactivated_members'] = Models\Teams::inactivated_member_count($team['team_id']);
+        		$data['num_noise'] = Models\ViewedPlots::team_viewed_plots_noise($team['team_id']);
+        		$data['num_new'] = Models\ViewedPlots::team_viewed_plots_newpulsar($team['team_id']);
 			$data['team_id'] = $team['team_id'];
 			$team_data[] = $data;
 		}
@@ -232,6 +234,7 @@ class Teams extends Base
 			$summary = Models\ViewedPlots::member_viewed_plots_summary($item['member_id']);
 
 			$data[] = array( 
+				'member_id' => $item['member_id'],
 				'firstname' => $item['firstname'], 
 				'lastname' => $item['lastname'], 
 				'total' => $summary['total'], 
@@ -355,4 +358,119 @@ class Teams extends Base
                         ->setLayout('manage')
                         ->display();
 	}
+
+    	public function plots($type)
+    	{
+		if (!in_array($type,array('all','best','new','known','rfi','noise')))
+		{
+			return false;
+		}
+
+		$team_id = Request::getCmd('team_id', NULL);
+		$member_id = Request::getCmd('member_id', $this->member_id);
+	    	$member_type = Models\Members::member_type($member_id);
+		$member = Models\Members::member($member_id);
+		$team_name = Models\Teams::team_name($team_id);
+
+		if ($member_type == 'student')
+		{
+			$prefix = 'member';
+			$id = $member_id;
+		}
+		else if ($member_type == 'teacher')
+		{
+			$prefix = 'teacher';
+			$id = Models\Teachers::teacher_id($member_id);
+		}
+		else if ($member_type == 'mentor')
+		{
+			$prefix = 'mentor';
+			$id = Models\Mentors::mentor_id($member_id);
+		}
+		else if ($member_type == 'astronomer')
+		{
+			$prefix = 'member';
+			$id = $member_id;
+		}
+		else
+		{
+			$id = 0;
+		}
+		
+
+		$plotdata = Models\ViewedPlots::viewed_plots($type, $prefix, $id);
+		
+		$member = Models\Members::member($member_id);
+
+		if ($member)
+		{
+			$first_name = $member['firstname'];
+			$last_name = $member['lastname'];
+		}
+		else
+		{
+			$first_name = 'Guest';
+			$last_name = '';
+		}
+
+		if ($plotdata == array())
+		{
+			$last_activity_date = "None";
+		}
+		else
+		{
+			$last_activity_date = $plotdata[0][1];
+		}
+
+		$this->view
+			->set('last_activity_date', $last_activity_date)
+			->set('member_id', $member_id)
+			->set('team_id', $team_id)
+			->set('team_name', $team_name)
+			->set('first_name', $first_name)
+			->set('last_name', $last_name)
+			->set('plotdata', $plotdata)
+			->set('title','Plots')
+			->set('menuitem',$type)
+			->set('filters',array())
+			->set('view', $type)
+			->setLayout('plots')
+			->display();
+	}
+
+	public function plotsTask()
+	{
+		return self::plots('all');
+	}
+
+	public function allTask()
+	{
+		return self::plots('all');
+	}
+
+	public function bestTask()
+	{
+		return self::plots('best');
+	}
+
+	public function knownpulsarsTask()
+	{
+		return self::plots('known');
+	}
+
+	public function newpulsarsTask()
+	{
+		return self::plots('new');
+	}
+
+	public function noiseTask()
+	{
+		return self::plots('noise');
+	}
+
+	public function rfiTask()
+	{
+		return self::plots('rfi');
+	}
+
 }

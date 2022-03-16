@@ -244,11 +244,22 @@ class Plots
 		// All of the below has to complete or we need to rollback
 		$db->transactionStart();
 
+		$student_id = Models\Students::student_id($member_id);
+
+		if ($student_id)
+		{
+			$team_id = Models\Teams::team_id($student_id);
+		}
+		else
+		{
+			$team_id = null;
+		}
+		
 		// Record grade
 		$sql =	'INSERT INTO psrsearch_viewed_plots ' .
-			'	(viewed_plot_id, plot_id, profile, subints, subbands, dm, rfi, known, member_id, comment, new_pulsar, created	) ' .
-			'VALUE	(NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW()) ';
-        $db->prepare($sql)->bind( array($plot_id, $grade->profile, $grade->subints, $grade->subbands, $grade->DM, $grade->rfi, $grade->known, $member_id, $grade->comment, $grade->new_pulsar) );
+			'	(viewed_plot_id, plot_id, profile, subints, subbands, dm, rfi, known, member_id, team_id, comment, new_pulsar, created	) ' .
+			'VALUE	(NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW()) ';
+        $db->prepare($sql)->bind( array($plot_id, $grade->profile, $grade->subints, $grade->subbands, $grade->DM, $grade->rfi, $grade->known, $member_id, $team_id, $grade->comment, $grade->new_pulsar) );
 		$db->execute();
 		$viewed_plot_id = $db->insertid();
 		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plotsgrade_plot($plot_id, $member_id): made viewed_plots entry [$viewed_plot_id]");

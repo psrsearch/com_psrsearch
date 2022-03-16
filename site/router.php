@@ -150,7 +150,7 @@ class Router extends Base
 			}
 			else if ($nsegments == 3)
 			{
-				if (in_array($segments[2], array('manage','view')))
+				if (in_array($segments[2], array('manage','view','plots')))
 				{
 					$vars['team_id'] = $segments[1];
 					$vars['task'] = $segments[2];
@@ -161,6 +161,22 @@ class Router extends Base
 				}
 				else
 				{
+					App::abort(404, "Not Found");
+				}
+			}
+			else if ($nsegments == 4)
+			{
+				if (in_array($segments[2], array('manage','view','plots')))
+				{
+					$vars['team_id'] = $segments[1];
+					$vars['task'] = $segments[2];
+
+					if ($vars['task'] == 'plots')
+					{
+						$vars['task'] = $segments[3];
+					}
+				}
+				else {
 					App::abort(404, "Not Found");
 				}
 			}

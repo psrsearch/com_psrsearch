@@ -26,14 +26,18 @@ $this->css();
 
         		<table>
 				<tr>
-					<th class="l-cell summary-hdr" scope="col" align="center">Plots Reviewed</th>
-					<th class="m-cell summary-hdr" scope="col" align="center">Known Pulsars Found</th>
-					<th class="r-cell summary-hdr" scope="col" align="center">RFI Found</th>
+					<th class="l-cell summary-hdr" scope="col" align="center">Plots Graded</th>
+					<th class="m-cell summary-hdr" scope="col" align="center">Noise</th>
+					<th class="r-cell summary-hdr" scope="col" align="center">RFI</th>
+					<th class="m-cell summary-hdr" scope="col" align="center">Known Pulsars</th>
+					<th class="m-cell summary-hdr" scope="col" align="center">New Pulsars</th>
 				</tr>
 				<tr>
-	                        	<td class="l-cell summary-data" align="center"><?= $this->num_plots_reviewed ?></td>
-	        	                <td class="m-cell summary-data" align="center"><?= $this->num_known ?></td>
-        	        	        <td class="r-cell summary-data" align="center"><?= $this->num_rfi ?></td>
+	                        	<td class="l-cell summary-data" align="center"><a href="/psrsearch/activity/<?= $this->member_id ?>/all"><?= $this->num_plots_reviewed ?></a></td>
+	        	                <td class="m-cell summary-data" align="center"><a href="/psrsearch/activity/<?= $this->member_id ?>/noise"><?= $this->num_noise ?></a></td>
+        	        	        <td class="r-cell summary-data" align="center"><a href="/psrsearch/activity/<?= $this->member_id ?>/rfi"><?= $this->num_rfi ?></a></td>
+	        	                <td class="m-cell summary-data" align="center"><a href="/psrsearch/activity/<?= $this->member_id ?>/known"><?= $this->num_known ?></a></td>
+	        	                <td class="m-cell summary-data" align="center"><a href="/psrsearch/activity/<?= $this->member_id ?>/new"><?= $this->num_new ?></a></td>
 				</tr>
 			</table>
 		</section>

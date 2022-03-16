@@ -29,10 +29,19 @@ $(document).ready( function () {
     		{ "data": "dec",
                 "render": function(data, type, row) {
                     if (type === 'display') {
+                        if (row.dec > 0) 
+			{
+				dir = '+';
+			}
+			else
+			{
+				dir = '';
+			}
+			
                         dec_hr = padLeadingZeros(row.dec_deg,2);
                         dec_min = padLeadingZeros(row.dec_min,2);
                         dec_sec = padLeadingZeros( parseFloat(row.dec_sec).toFixed(0),2);
-                        return dec_hr + ":" + dec_min + ":" + dec_sec;
+                        return dir + dec_hr + ":" + dec_min + ":" + dec_sec;
                     }
                     return data;
                 }
@@ -45,7 +54,13 @@ $(document).ready( function () {
                     return data;
                 }
             },
-    		{ "data": "period" },
+    		{ "data": "period",
+                "render": function(data, type, row) {
+                     if (type === 'display') { 
+                        return row.period*1000.0;
+                    }
+                    return data;
+                } },
     		{ "data": "DM" },
     		{ "data": "chi2" },
     		{ "data": "profile" },
