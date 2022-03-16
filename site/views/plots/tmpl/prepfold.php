@@ -72,6 +72,12 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 				    <td>ID</td>
 					<td id='plotid'>PlotID</td>
 				</tr>
+				<?php if ($this->prepfold): ?>
+				<tr>
+				    <td>Prepfold</td>
+					<td id='prepfold'><a target="_blank" href="/psrsearch/plots/prepfold/<?= $this->plot_id ?>">PREPFOLD</a></td>
+				</tr>
+				<?php endif ?>
 			</table></div>
 
 			<div><table>

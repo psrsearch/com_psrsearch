@@ -207,10 +207,13 @@ class Plots extends Base
 			$this->view->set('error', false);
 		}
 
+		$prepfold = Models\Plots::plot_prepfold_exists($id);
+
 		$this->view
 			->set('task', 'view')
 			->set('data', $data)
 			->set('plot_id', $id)
+			->set('prepfold', $prepfold)
 			->setLayout('view')
 			->display();
 
