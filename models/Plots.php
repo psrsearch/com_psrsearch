@@ -329,6 +329,24 @@ class Plots
 		return true;
 	}
 
+	static function plot_prepfold_exists($id)
+	{
+                $plot = self::plot($id);
+
+                $path_parts = pathinfo($plot->filename);
+
+                $filename = $path_parts['filename'];
+
+                $imgfilename = $plot->directory . '/' . $filename . ".ps.gz";
+
+                if (!file_exists($imgfilename))
+                {
+			return false;
+                }
+
+		return true;
+	}
+
 	static function plot($plot_id)
 	{
 		if (!\Hubzero\Utility\Validate::nonNegativeInteger($plot_id))
