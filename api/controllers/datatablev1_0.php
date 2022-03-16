@@ -18,6 +18,7 @@ class Datatablev1_0 extends Base
 			App::abort(404, 'Not Found');
 		}
 
+		$team_id = Request::getInt('team_id', NULL);
 		$member_id = Request::getInt('member_id', NULL);
 		$draw = Request::getInt('draw', NULL);
 		$params['start'] = Request::getInt('start',NULL);
@@ -26,9 +27,15 @@ class Datatablev1_0 extends Base
 		$params['order'] = Request::getVar('order',array());
 		$params['search'] = Request::getVar('search',array());
 		$filters['view'] = Request::getCmd('view',NULL);
+
 		if ($member_id)
 		{
 			$filters['member_id'] = $member_id;
+		}
+
+		if ($team_id)
+		{
+			$filters['team_id'] = $team_id;
 		}
 
 		if ($draw)

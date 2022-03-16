@@ -177,7 +177,7 @@ class DataTable
 
 		$db = Models\Database::getPsrsearchDBO();
 
-		if (isset($filters['member_id']))
+		if (isset($filters['member_id']) || isset($filters['team_id']))
 		{
 			$view_clause = '';
 
@@ -228,11 +228,21 @@ class DataTable
 				$fields[] = $v;
 			}
 
-			$select = "SELECT " . implode(', ',$fields);
+			$select_clause = implode(', ',$fields);
 			$search_clause = implode(' OR ', $search_fields);
 			$order_clause = self::order($order,$columns);
 
-			$sql = $select . " FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.member_id=?";
+			if ($filters['member_id'])
+			{
+				$sql = "SELECT " . $select_clause . " FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.member_id=?";
+			}
+			else if ($filters['team_id']) {
+
+				$select_clause = ' CONCAT(m.firstname," ",m.lastname) AS member, vp.member_id AS member_id, ' . $select_clause;
+
+				$sql = "SELECT " . $select_clause . " FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.team_id=? JOIN psrsearch_members AS m ON vp.member_id=m.member_id";
+			}
+
 			$sql .= " WHERE 1 ";
 
 			if ($view_clause)
@@ -247,19 +257,40 @@ class DataTable
 			$sql .= " ORDER BY " . (($order_clause) ? $order_clause : $order_clause_default);
 			$sql .= " LIMIT $start,$length";
 
-			$db->prepare($sql)->bind( array($filters['member_id']));
-
+			if ($filters['member_id'])
+			{
+				$db->prepare($sql)->bind( array($filters['member_id']));
+			}
+			else if ($filters['team_id'])
+			{
+				$db->prepare($sql)->bind( array($filters['team_id']));
+			}
 			//$result['data'] = $db->loadRowList();
 			$result['data'] = $db->loadAssocList();
 
-			$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.member_id=?";
+			if ($filters['member_id'])
+			{
+				$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.member_id=?";
+			}
+			else if ($filters['team_id'])
+			{
+				$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.team_id=? JOIN psrsearch_members AS m ON vp.member_id=m.member_id";
+			}
 			$sql .= " WHERE 1 ";
 
 			if ($view_clause)
 			{
 				$sql .= ' AND ' . $view_clause;
 			}
-			$db->prepare($sql)->bind( array($filters['member_id']));
+
+			if ($filters['member_id'])
+			{
+				$db->prepare($sql)->bind( array($filters['member_id']));
+			}
+			else if ($filters['team_id'])
+			{
+				$db->prepare($sql)->bind( array($filters['team_id']));
+			}
 			$result['recordsTotal'] = $db->loadResult();
 			$result['recordsFiltered'] = $result['recordsTotal'];
 		}

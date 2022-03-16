@@ -33,11 +33,11 @@ $this->css();
 					<th class="m-cell summary-hdr" scope="col" align="center">New Pulsars</th>
 				</tr>
 				<tr>
-					<td class="l-cell summary-data" align="center"><?= $this->num_plots_reviewed ?></td>
-					<td class="m-cell summary-data" align="center"><?= $this->num_noise ?></td>
-					<td class="m-cell summary-data" align="center"><?= $this->num_rfi ?></td>
-					<td class="m-cell summary-data" align="center"><?= $this->num_known ?></td>
-					<td class="r-cell summary-data" align="center"><?= $this->num_newpulsar ?></td>
+					<td class="l-cell summary-data" align="center"><a href="/psrsearch/teams/<?= $this->team_id ?>/plots/all"><?= $this->num_plots_reviewed ?></a></td>
+					<td class="m-cell summary-data" align="center"><a href="/psrsearch/teams/<?= $this->team_id ?>/plots/noise"><?= $this->num_noise ?></a></td>
+					<td class="m-cell summary-data" align="center"><a href="/psrsearch/teams/<?= $this->team_id ?>/plots/rfi"><?= $this->num_rfi ?></a></td>
+					<td class="m-cell summary-data" align="center"><a href="/psrsearch/teams/<?= $this->team_id ?>/plots/knownpulsars"><?= $this->num_known ?></a></td>
+					<td class="r-cell summary-data" align="center"><a href="/psrsearch/teams/<?= $this->team_id ?>/plots/newpulsars"><?= $this->num_newpulsar ?></a></td>
 				</tr>
 			</table>
 		</section>
@@ -60,12 +60,12 @@ $this->css();
 				</tr>
 				<?php foreach($this->team_summary as $item): ?>
 	                        <tr>
-        	                        <td><?= $item['firstname'] ?> <?= $item['lastname'] ?></td>
-                	                <td align="center"><?= $item['total'] ?></td>
-									<td align="center"><?= $item['noise'] ?></td>
-                                	<td align="center"><?= $item['rfi'] ?></td>
-                        	        <td align="center"><?= $item['known'] ?></td>
-									<td align="center"><?= $item['newpulsar'] ?></td>
+        	                        <td><a href="/psrsearch/activity/<?= $item['member_id'] ?>"><?= $item['firstname'] ?> <?= $item['lastname'] ?></a></td>
+                	                <td align="center"><a href="/psrsearch/activity/plots/<?= $item['member_id'] ?>"><?= $item['total'] ?></a></td>
+					<td align="center"><a href="/psrsearch/activity/noise/<?= $item['member_id'] ?>"><?= $item['noise'] ?></a></td>
+                                	<td align="center"><a href="/psrsearch/activity/rfi/<?= $item['member_id'] ?>"><?= $item['rfi'] ?></a></td>
+                        	        <td align="center"><a href="/psrsearch/activity/knownpulsars/<?= $item['member_id'] ?>"><?= $item['known'] ?></a></td>
+					<td align="center"><a href="/psrsearch/activity/newpulsars/<?= $item['member_id'] ?>"><?= $item['newpulsar'] ?></a></td>
 	                        </tr>
 				<?php endforeach ?>
 
