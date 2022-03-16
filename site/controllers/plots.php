@@ -16,6 +16,58 @@ include 'base.php';
 
 class Plots extends Base
 {
+	public function prepfoldTask()
+	{
+		$id = Request::getInt('id', 0);
+		
+	        $plot = Models\Plots::plot($id);
+
+		$path_parts = pathinfo($plot->filename);
+
+		$filename = $path_parts['filename'];
+
+		$imgfilename = $plot->directory . '/' . $filename . ".ps.gz";
+
+		if (!file_exists($imgfilename))
+		{
+			App::abort(404);
+		}
+
+		$fp = @gzopen($imgfilename, 'rb');
+
+		if ($fp) 
+		{
+			$data = '';
+
+        		while (!gzeof($fp)) 
+			{
+            			$data .= gzread($fp, 1024*1024);
+        		}
+
+			gzclose($fp);
+		}
+
+		$imagick = new \Imagick();
+		$imagick->readImageBlob($data);
+		$imagick->rotateimage('white', 90);
+		$imagick->setImageFormat( "png" );
+		$png = $imagick->getImageBlob();
+		header("Content-Type: image/png");
+		header("Content-Length: " . strlen($png));
+                header('Content-Disposition: inline;' . ' filename=' . $filename . ".png");
+
+                $depth = ob_get_level();
+
+                for ($i=0; $i < $depth; $i++)
+                {
+                        ob_end_clean();
+                }
+
+		echo $png;
+
+		exit;
+	}
+
 	public function gradeTask()
 	{
 		$certification_status = Models\Members::certification_status($this->member_id);
@@ -101,10 +153,13 @@ class Plots extends Base
 			$layout = 'missing';
 		}
 
+		$prepfold = Models\Plots::plot_prepfold_exists($id);
+
 		$this->view
 			->set('task', 'grade')
 			->set('data', $plot->data)
 			->set('plot_id', $id)
+			->set('prepfold', $prepfold)
 			->setLayout($layout)
 			->display();
 
