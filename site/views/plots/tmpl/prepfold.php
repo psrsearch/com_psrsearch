@@ -1,9 +1,9 @@
 <?php
 use \Components\Psrsearch\Helpers;
 
-$this->js("d3.v7.min.js")->js("d3fc.js")->js("mousetrap.min.js")->js("psrplots.js")->js("plots_view.js");
+$this->js("jquery.magnific-popup.min.js")->js("d3.v7.min.js")->js("d3fc.js")->js("mousetrap.min.js")->js("psrplots.js")->js("plots_view.js");
+$this->css('magnific-popup.css')->css();
 
-$this->css();
 ?>
 
 <?php Helpers\Html::psrsearch_navbar('plots'); ?>
@@ -72,12 +72,13 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 				    <td>ID</td>
 					<td id='plotid'>PlotID</td>
 				</tr>
-				<?php if ($this->prepfold): ?>
-				<tr>
-				    <td>Prepfold</td>
-					<td id='prepfold'><a target="_blank" href="/psrsearch/plots/prepfold/<?= $this->plot_id ?>">PREPFOLD</a></td>
-				</tr>
-				<?php endif ?>
+                                <?php if ($this->prepfold): ?>
+                                <tr>
+                                    <td>Prepfold</td>
+                                        <td id='prepfold'><a class='prepfold-popup' href="/psrsearch/plots/prepfold/<?= $this->plot_id ?>">PREPFOLD</a></td>
+                                </tr>
+                                <?php endif ?>
+
 			</table></div>
 
 			<div><table>
@@ -301,10 +302,17 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 		</form>
 	</div>
 </div>
+
 <script type="application/json" id="plot-data"><?= json_encode($this->data, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?></script>
 
-
 <script>
+
+
+$('.prepfold-popup').magnificPopup({
+  type: 'image'
+  // other options
+});
+
 function getDataFromElementById(id, extract = false, json = false) {
     var element = document.getElementById(id);
     if (element == null) return null;
@@ -312,12 +320,12 @@ function getDataFromElementById(id, extract = false, json = false) {
     if (string == "") return "";
     data = JSON.parse(string);
     if (extract) { element.innerHTML = ''; }
-    if (json) { data = JSON.parse(data); }
+    if (json) { data.data = JSON.parse(data.data); }
     return(data)
 }
 
 data = getDataFromElementById('plot-data', extract = true, json = true);
 
-update_page(data);
+update_page(data.data);
 
 </script>

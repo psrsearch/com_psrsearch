@@ -51,6 +51,7 @@ class Plots extends Base
 		$imagick->readImageBlob($data);
 		$imagick->rotateimage('white', 90);
 		$imagick->setImageFormat( "png" );
+		$imagick = $imagick->mergeImageLayers(\Imagick::LAYERMETHOD_FLATTEN);
 		$png = $imagick->getImageBlob();
 		header("Content-Type: image/png");
 		header("Content-Length: " . strlen($png));
@@ -157,7 +158,7 @@ class Plots extends Base
 
 		$this->view
 			->set('task', 'grade')
-			->set('data', $plot->data)
+			->set('data', $plot)
 			->set('plot_id', $id)
 			->set('prepfold', $prepfold)
 			->setLayout($layout)
@@ -175,11 +176,11 @@ class Plots extends Base
 			$id = 1292911;
 		}
 
-		$data = Models\Plots::plot_data($id, true);
+		$plot = Models\Plots::plot_data($id);
 
 		$this->view
 			->set('task', 'grade')
-			->set('data', $data)
+			->set('data', $plot)
 			->set('plot_id', $id)
 			->setLayout('display')
 			->display();
@@ -187,8 +188,8 @@ class Plots extends Base
 		return;
 	}
 
-    public function viewTask()
-    {
+	public function viewTask()
+	{
 		$id = Request::getInt('id', 0);
 
 		if ($id == 0)
@@ -196,9 +197,9 @@ class Plots extends Base
 			$id = 1292911;
 		}
 
-		$data = Models\Plots::plot_data($id, true);
+		$plot = Models\Plots::plot_data($id);
 
-		if ($data == false)
+		if ($plot == false)
 		{
 			$this->view->set('error', 'Data for this plot is not available');
 		}
@@ -211,7 +212,7 @@ class Plots extends Base
 
 		$this->view
 			->set('task', 'view')
-			->set('data', $data)
+			->set('data', $plot)
 			->set('plot_id', $id)
 			->set('prepfold', $prepfold)
 			->setLayout('view')

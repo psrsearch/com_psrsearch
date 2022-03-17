@@ -764,8 +764,6 @@ div.grade-label { font-size: min(2vw,1em);}
 /*dashboard*/
 div#d-next, div#d-select { margin: 10px; }
 div#d-select { opacity: 40%; }
-div:focus { background-color: Aqua; }
-input:focus { background-color: Aqua; }
 
 /*search*/
 div#form { 
@@ -792,3 +790,4 @@ form#student-form select { padding-top: 10px; padding-bottom: 10px; margin-top: 
 button#submit-mentor, button#submit-teacher { margin-top: 40px; }
 form#student-form label#birthday { width: inherit; margin-bottom: 0; padding-bottom: 0;}
 
+img.mfp-img { height: 90vh; object-fit: cover; }
