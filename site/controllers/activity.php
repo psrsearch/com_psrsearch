@@ -176,6 +176,11 @@ class Activity extends Base
 			->display();
     }
 
+	public function allTask()
+    {
+		return self::plots('all');
+    }
+
 	public function plotsTask()
     {
 		return self::plots('all');
