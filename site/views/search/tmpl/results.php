@@ -40,7 +40,7 @@ $this->css();
         	                        <td><?= $item['mjd'] ?></td>
                 	                <td><?= $item['ra_hr'] ?>:<?= $item['ra_min'] ?></td>
                         	        <td><?= $item['dec_deg'] ?>:<?= $item['dec_min'] ?></td>
-                                	<td><?= $item['period'] ?></td>
+                                	<td><?= number_format($item['period']*1000.0,5,'.','') ?></td>
 	                                <td><?= $item['dm'] ?></td>
         	                        <td><?= $item['chi2'] ?></td>
                 	                <td><?= $item['profile'] ?></td>
