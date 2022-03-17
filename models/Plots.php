@@ -248,7 +248,8 @@ class Plots
 
 		if ($student_id)
 		{
-			$team_id = Models\Teams::team_id($student_id);
+			$team_info = Models\Teams::student_team($student_id);
+			$team_id = $team_info[0]['team_id'];
 		}
 		else
 		{
