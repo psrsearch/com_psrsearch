@@ -29,7 +29,7 @@ $(document).ready( function () {
     		{ "data": "dec",
                 "render": function(data, type, row) {
                     if (type === 'display') {
-                        if (row.dec > 0) 
+                        if (row.dec_hr > 0) 
 			{
 				dir = '+';
 			}
@@ -57,7 +57,7 @@ $(document).ready( function () {
     		{ "data": "period",
                 "render": function(data, type, row) {
                      if (type === 'display') { 
-                        return row.period*1000.0;
+                        return parseFloat(row.period*1000.0).toFixed(5);
                     }
                     return data;
                 } },
