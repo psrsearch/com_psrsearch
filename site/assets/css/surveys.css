@@ -1,0 +1,13 @@
+#survey-requests-div, #survey-members-div {
+    padding: 1em;
+    width: 100%;
+}
+
+#survey-requests, #survey-members {
+    margin: 1em;
+    width: fit-content;
+}
+
+#survey-requests thead {
+    width: fit-content;
+}

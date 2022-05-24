@@ -30,7 +30,6 @@ class Router extends Base
 	 */
 	public function build(&$query)
 	{
-		Log::debug("Router::build " . var_export($query,true));
 		$segments = array();
 
 		if (!empty($query['controller'])) 
@@ -38,6 +37,54 @@ class Router extends Base
 			$segments[] = $query['controller'];
 			unset($query['controller']);
 		}
+
+		if (!empty($segments) && $segments[0] == 'surveys')
+		{
+			if (!empty($query['survey']))
+			{
+				$segments[] = $query['survey'];
+				unset($query['survey']);
+
+				if (!empty($query['task']))
+				{
+					$segments[] = $query['task'];
+					unset($query['task']);
+				}
+			}
+
+		}
+
+		if (!empty($segments) && $segments[0] == 'forum')
+		{
+			if (!empty($query['section']))
+			{
+				$segments[] = $query['section'];
+				unset($query['section']);
+
+				if (!empty($query['category']))
+				{
+					$segments[] = $query['category'];
+					unset($query['category']);
+
+				}
+
+				if (!empty($query['thread']))
+				{
+					$segments[] = $query['thread'];
+					unset($query['thread']);
+
+				}
+
+				//if (!empty($query['task']))
+				//{
+				//	$segments[] = $query['task'];
+				//	unset($query['task']);
+				//}
+			}
+
+			return $segments;
+		}
+
 		if (!empty($query['view'])) 
 		{
 			$segments[] = $query['view'];
@@ -79,6 +126,179 @@ class Router extends Base
 		$vars = array();
 
 		$nsegments = count($segments);
+
+		if (isset($segments[0]) && $segments[0] == 'surveys')
+		{
+			$vars['controller'] = $segments[0];
+
+			if (!isset($segments[1]))
+			{
+				$vars['task'] = 'surveys';
+			}
+			else if (isset($segments[1]) && !isset($segments[2]))
+			{
+				$vars['task'] = 'dashboard';
+				$vars['survey'] = $segments[1];
+			}
+			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'manage')
+			{
+				$vars['task'] = 'manage';
+				$vars['survey'] = $segments[1];
+			}
+			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'edit')
+			{
+				$vars['task'] = 'edit';
+				$vars['survey'] = $segments[1];
+			}
+			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'request')
+			{
+				$vars['task'] = 'request';
+				$vars['survey'] = $segments[1];
+			}
+			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'cancel')
+			{
+				$vars['task'] = 'cancel';
+				$vars['survey'] = $segments[1];
+			}
+			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'leave')
+			{
+				$vars['task'] = 'leave';
+				$vars['survey'] = $segments[1];
+			}
+			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'plots')
+			{
+				$vars['task'] = 'plots';
+				$vars['survey'] = $segments[1];
+			}
+			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'rfi')
+			{
+				$vars['task'] = 'rfi';
+				$vars['survey'] = $segments[1];
+			}
+			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'noise')
+			{
+				$vars['task'] = 'noise';
+				$vars['survey'] = $segments[1];
+			}
+			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'knownpulsars')
+			{
+				$vars['task'] = 'knownpulsars';
+				$vars['survey'] = $segments[1];
+			}
+			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'newpulsars')
+			{
+				$vars['task'] = 'newpulsars';
+				$vars['survey'] = $segments[1];
+			}
+
+			return($vars);
+		}
+		else if (isset($segments[0]) && $segments[0] == 'forum')
+		{
+				$vars['controller'] = $segments[0];
+
+				if (!isset($segments[1]))
+				{
+					$vars['task'] = 'sections';
+				}
+				else if (isset($segments[1]) && !isset($segments[2]))
+				{
+					if ($segments[1] == 'new')
+					{
+						$vars['task'] = 'newSection';
+					}
+					else
+					{
+						$vars['section'] = $segments[1];
+						$vars['task'] = 'sections';
+					}
+				}
+				else if (isset($segments[1]) && isset($segments[2]) && !isset($segments[3]))
+				{
+					$vars['section'] = $segments[1];
+
+					if ($segments[2] == 'new')
+					{
+						$vars['task'] = 'newCategory';
+					}
+					else if ($segments[2] == 'delete')
+					{
+						$vars['task'] = 'deleteSection';
+					}
+					else if ($segments[2] == 'edit')
+					{
+						$vars['task'] = 'editSection';
+					}
+					else
+					{
+						$vars['category'] = $segments[2];
+						$vars['task'] = 'categories';
+					}
+				}
+				else if (isset($segments[1]) && isset($segments[2]) && isset($segments[3]))
+				{
+					$vars['section'] = $segments[1];
+					$vars['category'] = $segments[2];
+
+					if ($segments[3] == 'new')
+					{
+						$vars['task'] = 'newThread';
+					}
+					else if ($segments[3] == 'edit')
+					{
+						$vars['task'] = 'editCategory';
+					}
+					else if ($segments[3] == 'delete')
+					{
+						$vars['task'] = 'deleteCategory';
+					}
+					else
+					{
+						$vars['task'] = 'threads';
+						$vars['thread'] = $segments[3];
+					}
+				}
+
+				return $vars;
+		}
+		else if (isset($segments[0]) && $segments[0] == 'plots')
+		{
+			// /psrsearch/plots 
+			// /psrsearch/plots/grade/survey_alias/id
+			// /psrsearch/plots/view/survey_alias/id
+			// /psrsearch/plots/grade/survey_alias
+
+			// /psrsearch/plots/grade/id
+			// /psrsearch/plots/view/id
+
+			$vars['controller'] = $segments[0];
+
+			if (isset($segments[1]) && in_array($segments[1], array('grade','view')))
+			{
+				if (isset($segments[2]) && ctype_digit($segments[2]) && !isset($segments[3]))
+				{
+					$vars['task'] = $segments[1];
+					$vars['id'] == $segments[2];
+				}
+				else if (isset($segments[2]) && !ctype_digit($segments[2]) && !isset($segments[3]))
+				{
+					$vars['task'] = $segments[1];
+					$vars['survey'] = $segments[2];
+				}
+				else if (isset($segments[2]) && !ctype_digit($segments[2]) && isset($segments[3]) && ctype_digit($segments[3]))
+				{
+					$vars['task'] = $segments[1];
+					$vars['survey'] = $segments[2];
+					$vars['id'] = $segments[3];
+				}
+			}
+			else
+			{
+				App::abort(404, "Not Found");
+			}
+
+			return $vars;
+		}
 
 		if ($nsegments == 0)
 		{
@@ -185,35 +405,6 @@ class Router extends Base
 				App::abort(404, "Not Found");
 			}
 		}
-		else if (isset($segments[0]) && $segments[0] == 'plots')
-		{
-			// /psrsearch/plots 
-			// /psrsearch/plots/grade
-			// /psrsearch/plots/view/id
-			// /psrsearch/plots/grade/id
-
-			$vars['controller'] = 'plots';
-
-			if ($nsegments >= 1)
-			{
-				$vars['task'] = 'grade';
-			}
-
-			if ($nsegments >= 2)
-			{
-				$vars['task'] = $segments[1];
-			}
-
-			if ($nsegments >= 3)
-			{
-				$vars['id'] = $segments[2];
-			}
-
-			if ($nsegments > 4)
-			{
-				App::abort(404);
-			}
-		}
 		else if (isset($segments[0]) && $segments[0] == 'search')
 		{
 			$vars['controller'] = 'search';
@@ -314,6 +505,8 @@ class Router extends Base
 			{
 				$vars['id'] = $segments[2];
 			}
+
+
 		}
 
 		if ($vars == array())
