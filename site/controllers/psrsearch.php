@@ -20,11 +20,22 @@ class Psrsearch extends Base
         $this->redirect_notregistered = false;
         $this->redirect_notactivated = false;
 
-        parent::__construct();
+		parent::__construct();
     }
 
+	
     public function displayTask()
     {
+		if ($this->juser->isGuest())
+		{
+			Pathway::append('Home');
+
+			$this->view
+				->setLayout('home')
+				->display();
+
+			return;
+		}
 
 		$redirect = Route::url('index.php?option=com_psrsearch&view=dashboard');
 		App::redirect($redirect);
@@ -49,10 +60,13 @@ class Psrsearch extends Base
 
 		$link = Route::url($url, false);
 
-		if ($this->user_id == 0)
+		if ($this->juser->isGuest())
 		{
-            $redirect = Route::url('index.php?option=com_users&view=login');
-			$redirect = $link;
+			$this->view
+				->setLayout('home')
+				->display();
+
+			return;
 		}
 		else if ($this->member_id == 0)
 		{
