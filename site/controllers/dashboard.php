@@ -15,8 +15,10 @@ include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Students.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teachers.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teams.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Surveys.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'ViewedPlots.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'EventLog.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Plots.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 include_once 'base.php';
 
@@ -24,7 +26,7 @@ class Dashboard extends Base
 {
 	public function __construct()
 	{
-			$this->redirect_notloggedin = false;
+			//$this->redirect_notloggedin = false;
 			$this->redirect_notregistered = false;
 			$this->redirect_notactivated = false;
 
@@ -33,6 +35,11 @@ class Dashboard extends Base
 
         public function dashboardTask()
         {
+
+				//Models\Plots::stage_unfinished_plots(8,50000);
+
+				//die();
+
                 $user = User::getInstance();
 
                 if (False && $user->isGuest())
@@ -85,6 +92,8 @@ class Dashboard extends Base
 				$last_activity_date = 'None';
 				$certification_status = 0;
 
+				$surveys = Models\Surveys::acl(NULL, $this->member_id);
+
 				if ($this->member_id)
 				{
 					$member = Models\Members::member($this->member_id);
@@ -131,6 +140,7 @@ class Dashboard extends Base
 					->set('pending_teacher_id', $pending_teacher_id)
 					->set('member_activated', $this->member_activated)
 					->set('unlinked', $this->unlinked)
+					->set('surveys', $surveys)
 					->setError($this->getError())
 	                ->display();
 			}

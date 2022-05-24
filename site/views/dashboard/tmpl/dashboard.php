@@ -114,13 +114,15 @@ $login_url = Route::url("index.php?option=com_users&view=login&return=" . base64
                 <?php endif ?>
 
                 <?php if ($this->certification_status == 2): ?>
+                <?php foreach($this->surveys as $survey): ?>
                 <div class="flex row space-between align-center">
-			<div><p>You are ready to grade your next plot.</p></div>
+                        <div><p>You are ready to grade your next plot in survey [<strong><?= $survey['title']?></strong>].</p></div>
 	                <div class="flex row space-around align-center">
-        	        	<div class="button" id="d-next"><a href='/psrsearch/plots/grade'>Grade next available plot</a></div>
-			</div>
+        	        	<div class="button" id="d-next"><a href='/psrsearch/plots/grade/<?= $survey['alias']?>'>Grade next available plot</a></div>
+        		</div>
         	</div>
-                <?php endif ?>
+                <?php endforeach ?>
+	        <?php endif ?>
 
                 <?php endif ?>
         </section>
