@@ -11,6 +11,7 @@ use Hubzero\Component\SiteController;
 use \Components\Psrsearch\Models;
 
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Plots.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Surveys.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 include 'base.php';
 
@@ -19,8 +20,13 @@ class Plots extends Base
 	public function prepfoldTask()
 	{
 		$id = Request::getInt('id', 0);
-		
-	        $plot = Models\Plots::plot($id);
+
+	    $plot = Models\Plots::plot($id);
+
+		if (!Models\Surveys::has_access($plot['survey_id'], $this->member_id))
+		{
+			App::abort(401, 'Access denied');
+		}
 
 		$path_parts = pathinfo($plot->filename);
 
@@ -71,6 +77,53 @@ class Plots extends Base
 
 	public function gradeTask()
 	{
+
+		$id = Request::getInt('id', null);
+
+		if ($id)
+		{
+			$plot = Models\Plots::plot_data($id);
+
+			if (!$plot)
+			{
+				App::abort('Not Found');
+			}
+		}
+
+		$survey = Request::getCmd('survey', NULL);
+
+		if ($survey)
+		{
+			$survey = Models\Surveys::survey($survey);
+
+			if (!$survey)
+			{
+				App::abort('Not Found');
+			}
+		}
+
+		if ($id && !$survey)
+		{
+			$survey = Models\Surveys::survey($plot['survey_id']);
+
+			if (!$survey)
+			{
+				App::abort('Not Found');
+			}
+		}
+
+		if ($id && $survey['id'] != $plot['survey_id'])
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		Pathway::append($survey['alias'], "/psrsearch/surveys/" . $survey['alias']);
+
+		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'read'))
+		{
+			App::abort(403,'Not authorized');
+		}
+
 		$certification_status = Models\Members::certification_status($this->member_id);
 
 		if ($certification_status != 2)
@@ -78,11 +131,14 @@ class Plots extends Base
 			App::redirect( Route::url('index.php?option=com_psrsearch&view=dashboard') );
 			return;
 		}
-		
-		$id = Request::getInt('id', 0);
 
 		if (Request::getMethod() == "POST")
 		{
+			if (!$id)
+			{
+				App::abort(404,'Not found');
+			}
+
 			$action = Request::getCmd('action',null);
 			
 			if ($action == 'skip')
@@ -135,26 +191,42 @@ class Plots extends Base
 
 		if ($id == 0)
 		{
-			$id = Models\Plots::next_plot_id(8, $this->member_id, $this->team_id);
+			$id = Models\Plots::next_plot_id($survey['survey_id'], $this->member_id, $this->team_id);
+
+			if ($id)
+			{
+				$plot = Models\Plots::plot_data($id);
+			}
+			else
+			{
+				$plot = false;
+			}
+
 		}
 
-	        $plot = Models\Plots::plot_data($id);
+		Pathway::append('Grade');
 
-		if ($plot->plot_type == 1)
+		if (!$plot)
+		{
+			$layout = 'noplots';
+		}
+		else if ($plot->plot_type == 1)
 		{
 			$layout = 'prepfold';
 		}
 		else if ($plot->plot_type == 2)
-
 		{
 			$layout = 'singlepulse';
 		}
+
+		if ($plot)
+		{
+			$prepfold = Models\Plots::plot_prepfold_exists($plot->plot_id);
+		}
 		else
 		{
-			$layout = 'missing';
+			$prepfold = false;
 		}
-
-		$prepfold = Models\Plots::plot_prepfold_exists($id);
 
 		$this->view
 			->set('task', 'grade')
@@ -167,37 +239,16 @@ class Plots extends Base
 		return;
 	}
 	
-	public function displayTask()
-	{
-		$id = Request::getInt('id', 0);
-
-		if ($id == 0)
-		{
-			$id = 1292911;
-		}
-
-		$plot = Models\Plots::plot_data($id);
-
-		$this->view
-			->set('task', 'grade')
-			->set('data', $plot)
-			->set('plot_id', $id)
-			->setLayout('display')
-			->display();
-
-		return;
-	}
-
 	public function viewTask()
 	{
 		$id = Request::getInt('id', 0);
 
-		if ($id == 0)
-		{
-			$id = 1292911;
-		}
-
 		$plot = Models\Plots::plot_data($id);
+
+		if (!Models\Surveys::has_access($plot['survey_id'], $this->member_id))
+		{
+			App::abort(401, 'Access denied');
+		}
 
 		if ($plot == false)
 		{
