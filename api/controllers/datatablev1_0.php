@@ -27,6 +27,13 @@ class Datatablev1_0 extends Base
 		$params['order'] = Request::getVar('order',array());
 		$params['search'] = Request::getVar('search',array());
 		$filters['view'] = Request::getCmd('view',NULL);
+		$finished_plots = Request::getCmd('finished_plots',0);
+		$survey_id = Request::getInt('survey_id',0);
+
+		if ($finished_plots)
+		{
+			$filters['finished_plots'] = $finished_plots;
+		}
 
 		if ($member_id)
 		{
@@ -36,6 +43,11 @@ class Datatablev1_0 extends Base
 		if ($team_id)
 		{
 			$filters['team_id'] = $team_id;
+		}
+
+		if ($survey_id)
+		{
+			$filters['survey_id'] = $survey_id;
 		}
 
 		if ($draw)

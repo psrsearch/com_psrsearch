@@ -22,45 +22,22 @@ include_once 'base.php';
 
 class Activity extends Base 
 {
+	public function execute()
+	{
+		parent::execute();
+	}
+
     public function summaryTask()
     {
 		$member_id = Request::getCmd('member_id', $this->member_id);
 	    $member_type = Models\Members::member_type($member_id);
 		$member = Models\Members::member($member_id);
 
-		if ($member_type == 'student')
-		{
-			$student_id = Models\Students::student_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($member_id);
-			$num_known = Models\ViewedPlots::member_viewed_plots_known_count($member_id);
-			$num_rfi = Models\ViewedPlots::member_viewed_plots_rfi($member_id);
-		}
-		else if ($member_type == 'teacher')
-		{
-			$teacher_id = Models\Teachers::teacher_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::teacher_viewed_plots_total($teacher_id);
-			$num_known = Models\ViewedPlots::teacher_viewed_plots_known_count($teacher_id);
-			$num_rfi = Models\ViewedPlots::teacher_viewed_plots_rfi($teacher_id);
-		}
-		else if ($member_type == 'mentor')
-		{
-			$mentor_id = Models\Mentors::mentor_id($member_id);
-			$num_plots_reviewed = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
-			$num_known = Models\ViewedPlots::mentor_viewed_plots_known_count($mentor_id);
-			$num_rfi = Models\ViewedPlots::mentor_viewed_plots_rfi($mentor_id);
-		}
-		else if ($member_type == 'astronomer')
-		{
-			$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($member_id);
-			$num_known = Models\ViewedPlots::member_viewed_plots_known_count($member_id);
-			$num_rfi = Models\ViewedPlots::member_viewed_plots_rfi($member_id);
-		}
-		else
-		{
-			$num_plots_reviewed = 0;
-			$num_known = 0;
-			$num_rfi = 0;
-		}
+		$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($member_id);
+		$num_known = Models\ViewedPlots::member_viewed_plots_known_count($member_id);
+		$num_rfi = Models\ViewedPlots::member_viewed_plots_rfi($member_id);
+		$num_noise = Models\ViewedPlots::member_viewed_plots_noise($member_id);
+		$num_new = Models\ViewedPlots::member_viewed_plots_newpulsar($member_id);
 
 		$activitydata = Models\EventLog::member_events($member_id);
 
@@ -93,6 +70,8 @@ class Activity extends Base
 			->set('num_plots_reviewed', $num_plots_reviewed)
 			->set('num_known', $num_known)
 			->set('num_rfi', $num_rfi)
+			->set('num_noise', $num_noise)
+			->set('num_new', $num_new)
 			->set('activitydata', $activitydata)
 			->setLayout('summary')
 			->display();

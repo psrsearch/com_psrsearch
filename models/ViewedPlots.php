@@ -173,7 +173,7 @@ class ViewedPlots
 
 		if (is_numeric($team_id))
 		{
-			$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE  v.member_id=s.member_id AND s.student_id = st.student_id AND st.team_id=?';
+			$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE  v.member_id=s.member_id AND s.student_id = st.student_id AND team_id=?';
 		}
 		else
 		{
@@ -259,7 +259,7 @@ class ViewedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=st.student_id AND st.team_id=? AND rfi=1';
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND rfi=1';
 
 		$db->prepare($sql)->bind( array($team_id));
 
@@ -270,7 +270,7 @@ class ViewedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=st.student_id AND st.team_id=? AND NOT rfi AND ( (known IS NULL ) OR (known NOT REGEXP '[bBjJ][0-9]')) AND NOT new_pulsar";
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND NOT rfi AND ( (known IS NULL ) OR (known NOT REGEXP '[bBjJ][0-9]')) AND NOT new_pulsar";
 
 		$db->prepare($sql)->bind( array($team_id));
 
@@ -281,7 +281,7 @@ class ViewedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=st.student_id AND st.team_id=? AND new_pulsar";
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND new_pulsar";
 
 		$db->prepare($sql)->bind( array($team_id));
 
@@ -305,7 +305,7 @@ class ViewedPlots
 
 		if (is_numeric($team_id))
 		{
-			$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE  v.member_id=s.member_id AND s.student_id=st.student_id AND st.team_id=? AND known REGEXP '[bBjJ][0-9]'";
+			$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE  v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND known REGEXP '[bBjJ][0-9]'";
 		}
 		else
 		{
@@ -374,30 +374,20 @@ class ViewedPlots
 		return $db->loadResult();
 	}
 
-	static function viewed_plots($filter, $member_type, $id)
+	static function viewed_plots($filter, $member_id)
 	{
-	        $db = Models\Database::getPsrsearchDBO();
+	    $db = Models\Database::getPsrsearchDBO();
 
-		if (in_array($member_type,array('member','student','astronomer')))
+		$select_values = 'v.plot_id, created, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment';
+
+		if ($member_id)
 		{
-			$member_type = 'member';
-			$table = 'psrsearch_viewed_plots';
-		}
-		else if ($member_type == 'teacher')
-		{
-			$table = 'psrsearch_teacher_viewed_plots';
-		}
-		else if ($member_type == 'mentor')
-		{
-			$table = 'psrsearch_mentor_viewed_plots';
+			$id_clause = "AND v.member_id=?";
 		}
 		else
 		{
-			return array();
+			$id_clause = "";
 		}
-
-		$select_values = 'v.plot_id, created, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment';
-		$id_clause = "AND v.${member_type}_id=?";
 
 		if ($filter == 'all')
 		{
@@ -433,10 +423,13 @@ class ViewedPlots
 			return array();
 		}
 
-		$sql = "SELECT ${select_values} FROM ${table} AS v, psrsearch_plots AS p WHERE p.plot_id = v.plot_id ${id_clause} ${filter_clause}";
+		$sql = "SELECT ${select_values} FROM psrsearch_viewed_plots AS v, psrsearch_plots AS p WHERE p.plot_id = v.plot_id ${id_clause} ${filter_clause}";
 
-		$db->prepare($sql)->bind( array($id));
-
+		if ($member_id)
+		{
+			$db->prepare($sql)->bind( array($member_id));
+		}
+		
 		return $db->loadRowList();
 	}
 

@@ -75,7 +75,7 @@ class DataTable
 		$search = 'blah';
 		$plot_field_lookup = array(
 			"plot_id" => "p.plot_id AS 'plot_id'", 
-			'created' => "vp.created AS 'created'",
+			'survey_id' => "p.survey_id AS 'survey_id'",
 			'ra' => "p.ra AS 'ra'",
 			'ra_hr' => "p.RA_hr AS `ra_hr`",
 			'ra_min' => "p.RA_min AS `ra_min`",
@@ -91,6 +91,7 @@ class DataTable
 		);
 
 		$viewedplot_field_lookup = array(
+			'created' => "vp.created AS 'created'",
 			'profile' => 'vp.profile AS profile',
 			'subints' => 'vp.subints AS subints',
 			'subbands' => 'vp.subbands AS subbands',
@@ -98,6 +99,16 @@ class DataTable
 			'rfi' => 'vp.rfi AS rfi',
 			'known' => 'vp.known AS known',
 			'comment' => 'vp.comment AS comment'
+		);
+
+		$finishedplot_field_lookup = array(
+			'profileavg' => 'fp.profile AS profileavg',
+			'subintsavg' => 'fp.subints AS subintsavg',
+			'subbandsavg' => 'fp.subbands AS subbandsavg',
+			'DMcurveavg' => 'fp.dmcurve AS DMcurveavg',
+			'scoreavg' => 'fp.score AS scoreavg',
+			'rfiavg' => 'fp.rfi AS rfiavg',
+			'knownavg' => 'fp.known AS knownavg',
 		);
 
 		$column_globalsearch_lookup = array(
@@ -116,6 +127,12 @@ class DataTable
 			'rfi' => "`rfi` LIKE '%$search%'",
 			'known' => "`known` LIKE '%$search%'",
 			'comment' => "`comment` LIKE '%$search%'",
+			'profileavg' => "`profileavg` LIKE '%$search%'",
+			'subintsavg' => "`subintsavg` LIKE '%$search%'",
+			'subbandsavg' => "`subbandsavg` LIKE '%$search%'",
+			'DMcurveavg' => "`DMcurveavg` LIKE '%$search%'",
+			'rfiavg' => "`rfiavg` LIKE '%$search%'",
+			'knownavg' => "`knownavg` LIKE '%$search%'",
 		);
 
 		$column_columnsearch_lookup = array(
@@ -134,6 +151,12 @@ class DataTable
 			'rfi' => "`rfi` LIKE '%{SEARCH}%'",
 			'known' => "`known` LIKE '%{SEARCH}%'",
 			'comment' => "`comment` LIKE '%{SEARCH}%'",
+			'profileavg' => "`profileavg` LIKE '%$search%'",
+			'subintsavg' => "`subintsavg` LIKE '%$search%'",
+			'subbandsavg' => "`subbandsavg` LIKE '%$search%'",
+			'DMcurveavg' => "`DMcurveavg` LIKE '%$search%'",
+			'rfiavg' => "`rfiavg` LIKE '%$search%'",
+			'knownavg' => "`knownavg` LIKE '%$search%'",
 		);
 
 		/*
@@ -177,7 +200,70 @@ class DataTable
 
 		$db = Models\Database::getPsrsearchDBO();
 
-		if (isset($filters['member_id']) || isset($filters['team_id']))
+		$fields = array();
+
+		foreach($plot_field_lookup as $k => $v)
+		{
+			$fields[] = $v;
+		}
+		/*
+		   If we are requesting a field in finished_plots
+		   we only return results in plots JOIN finished_plots
+		*/
+
+		foreach($filters as $k => $v)
+		{
+			if (isset($finishedplot_field_lookup[$k]))
+			{
+				$filters['finished_plots'] = 1;
+			}
+		}
+
+		if (isset($filters['finished_plots']))
+		{
+			$view_clause = '';
+
+			if (isset($filters['view']))
+			{
+				if ($filters['view'] == 'all')
+				{
+					$view_clause = ' 1 ';
+				}
+				else if ($filters['view'] == 'best')
+				{
+					$view_clause = " (fp.known IS NULL OR NOT fp.known REGEXP '[bBjJ][0-9]') ";
+					$order_clause_default = "(fp.profile+fp.subints+fp.subbands+fp.DMcurve) DESC";
+				}
+				else if ($filters['view'] == 'known')
+				{
+					$view_clause = " fp.known REGEXP '[bBjJ][0-9]'";
+		
+				}
+				else if ($filters['view'] == 'new')
+				{
+					$view_clause = " fp.new_pulsar=1";
+		
+				}
+				else if ($filters['view'] == 'rfi')
+				{
+					$view_clause = " fp.rfi=1";
+				}
+				else if ($filters['view'] == 'noise')
+				{
+					$view_clause = " fp.rfi=0 AND (fp.known IS NULL OR NOT fp.knowng REGEXP '[bBjJ][0-9]')";
+				}
+				else
+				{
+					return false;
+				}
+			}
+
+			foreach($finishedplot_field_lookup as $k => $v)
+			{
+				$fields[] = $v;
+			}
+		}
+		else if (isset($filters['member_id']) || isset($filters['team_id']))
 		{
 			$view_clause = '';
 
@@ -215,87 +301,129 @@ class DataTable
 					return false;
 				}
 			}
-			$search_fields = array();
-			
-			$fields = array();
 
-			foreach($plot_field_lookup as $k => $v)
-			{
-				$fields[] = $v;
-			}
 			foreach($viewedplot_field_lookup as $k => $v)
 			{
 				$fields[] = $v;
 			}
-
-			$select_clause = implode(', ',$fields);
-			$search_clause = implode(' OR ', $search_fields);
-			$order_clause = self::order($order,$columns);
-
-			if ($filters['member_id'])
-			{
-				$sql = "SELECT " . $select_clause . " FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.member_id=?";
-			}
-			else if ($filters['team_id']) {
-
-				$select_clause = ' CONCAT(m.firstname," ",m.lastname) AS member, vp.member_id AS member_id, ' . $select_clause;
-
-				$sql = "SELECT " . $select_clause . " FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.team_id=? JOIN psrsearch_members AS m ON vp.member_id=m.member_id";
-			}
-
-			$sql .= " WHERE 1 ";
-
-			if ($view_clause)
-			{
-				$sql .= ' AND ' . $view_clause;
-			}
-
-			if ($search_clause)
-			{
-				$sql .= " AND " . $search_clause;
-			}
-			$sql .= " ORDER BY " . (($order_clause) ? $order_clause : $order_clause_default);
-			$sql .= " LIMIT $start,$length";
-
-			if ($filters['member_id'])
-			{
-				$db->prepare($sql)->bind( array($filters['member_id']));
-			}
-			else if ($filters['team_id'])
-			{
-				$db->prepare($sql)->bind( array($filters['team_id']));
-			}
-			//$result['data'] = $db->loadRowList();
-			$result['data'] = $db->loadAssocList();
-
-			if ($filters['member_id'])
-			{
-				$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.member_id=?";
-			}
-			else if ($filters['team_id'])
-			{
-				$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.team_id=? JOIN psrsearch_members AS m ON vp.member_id=m.member_id";
-			}
-			$sql .= " WHERE 1 ";
-
-			if ($view_clause)
-			{
-				$sql .= ' AND ' . $view_clause;
-			}
-
-			if ($filters['member_id'])
-			{
-				$db->prepare($sql)->bind( array($filters['member_id']));
-			}
-			else if ($filters['team_id'])
-			{
-				$db->prepare($sql)->bind( array($filters['team_id']));
-			}
-			$result['recordsTotal'] = $db->loadResult();
-			$result['recordsFiltered'] = $result['recordsTotal'];
 		}
 
+		$search_fields = array();
+			
+		$filter_clause = '';
+		$select_clause = implode(', ',$fields);
+		$search_clause = implode(' OR ', $search_fields);
+		$order_clause = self::order($order,$columns);
+
+		if (isset($filters['member_id']))
+		{
+			$sql = "SELECT " . $select_clause . " FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.member_id=?";
+		}
+		else if (isset($filters['team_id'])) {
+
+			$select_clause = ' CONCAT(m.firstname," ",m.lastname) AS member, vp.member_id AS member_id, ' . $select_clause;
+
+			$sql = "SELECT " . $select_clause . " FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.team_id=? JOIN psrsearch_members AS m ON vp.member_id=m.member_id";
+		}
+		else if (isset($filters['viewed_plots']))
+		{
+			$sql = "SELECT " . $select_clause . " FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id ";
+		}
+		else if (isset($filters['finished_plots']))
+		{
+			$sql = "SELECT " .  $select_clause . " FROM psrsearch_plots AS p JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id ";
+		}
+		else
+		{
+			$sql = "SELECT " .  $select_clause . " FROM psrsearch_plots AS p";
+		}
+
+		$sql .= " WHERE 1 ";
+
+
+		if (isset($filters['survey_id']))
+		{
+			$filter_clause .= ' AND survey_id=' . $db->quote($filters['survey_id']);
+		}
+
+		if ($view_clause)
+		{
+			$sql .= ' AND ' . $view_clause;
+		}
+
+		if ($filter_clause)
+		{
+			$sql .=  $filter_clause;
+		}
+
+		if ($search_clause)
+		{
+			$sql .= " AND " . $search_clause;
+		}
+		$sql .= " ORDER BY " . (($order_clause) ? $order_clause : $order_clause_default);
+		$sql .= " LIMIT $start,$length";
+
+		if (isset($filters['member_id']))
+		{
+			$db->prepare($sql)->bind( array($filters['member_id']));
+		}
+		else if (isset($filters['team_id']))
+		{
+			$db->prepare($sql)->bind( array($filters['team_id']));
+		}
+		else
+		{
+			$db->prepare($sql);
+		}
+
+		//$result['data'] = $db->loadRowList();
+		$result['data'] = $db->loadAssocList();
+
+		if (isset($filters['member_id']))
+		{
+			$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.member_id=?";
+		}
+		else if (isset($filters['team_id']))
+		{
+			$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.team_id=? JOIN psrsearch_members AS m ON vp.member_id=m.member_id";
+		}
+		else if (isset($filters['viewed_plots']))
+		{
+			$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id ";
+		}
+		else if (isset($filters['finished_plots']))
+		{
+			$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id ";
+		}
+		else
+		{
+			$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p ";
+		}
+		$sql .= " WHERE 1 ";
+
+		if ($view_clause)
+		{
+			$sql .= ' AND ' . $view_clause;
+		}
+
+		if ($filter_clause)
+		{
+			$sql .= ' AND ' . $filter_clause;
+		}
+
+		if (isset($filters['member_id']))
+		{
+			$db->prepare($sql)->bind( array($filters['member_id']));
+		}
+		else if (isset($filters['team_id']))
+		{
+			$db->prepare($sql)->bind( array($filters['team_id']));
+		}
+		$result['recordsTotal'] = $db->loadResult();
+		$result['recordsFiltered'] = $result['recordsTotal'];
+
 		return $result;
+
 	}
 
 }
