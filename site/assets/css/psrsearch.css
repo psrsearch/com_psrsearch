@@ -1,17 +1,37 @@
+.trail {
+    font-size: 90%;
+    line-height: 1em;
+    color: #999;
+    background-color: rgb(243, 244, 248);
+    padding-top: 10px;
+    padding-bottom: 10px;
+    z-index: 0 !important;
+
+}
+
+#content-header-extra {
+    position: absolute;
+    top: 3rem;
+    right: 0;
+    padding: 0 112px 0 0;
+    margin: 0;
+}
+
 body {
     min-width: 280px;
 }
 
-.page-head > .inner > header {
+.apage-head > .inner > header {
     padding: 0.5rem 0 0.5rem;
 }
 #ppsrsearch-head > .inner > header {
     padding: 0.25rem 0 0.25rem;
 }
-#ppsrsearch-head > div > header > div > div > a > img {
+#appsrsearch-head > div > header > div > div > a > img {
     width: 30px;
     height: 25px;
 }
+
 .contentpane {
 	background: #F3F4F8;
 }
@@ -75,7 +95,7 @@ section.hidden {
 label {
     font-weight: bold;
     font-size: 0.8em;
-    amargin-right: 15px;
+    margin-right: 15px;
     display: block;
     color: black;
 }
@@ -123,7 +143,6 @@ div.title {
     margin-bottom: 15px;
 }
 
-
 div.contentpane div.content-header h2 {
     padding-top: 0.5em;
     padding-bottom: 0.5em;
@@ -138,11 +157,6 @@ div.contentpane div.content-header h2 {
     font-size: 100%;
     font-weight: bold;
 }
-/*
-@media (min-width: 512px) {
-    div.contentpane div.content-header h2 { font-size: 200%; }
-}
-*/
 
 ol {
     margin-left: 1em;
@@ -791,3 +805,137 @@ button#submit-mentor, button#submit-teacher { margin-top: 40px; }
 form#student-form label#birthday { width: inherit; margin-bottom: 0; padding-bottom: 0;}
 
 img.mfp-img { height: 90vh; object-fit: cover; }
+
+  nav.se {
+    abackground-color: rebeccapurple;
+    padding: 0 1rem;
+    position: sticky;
+    top: 0;
+    display: grid;
+    place-items: center;
+    z-index: 900;
+  }
+  nav.se > ul {
+    grid-auto-flow: column;
+  }
+  nav.se > ul > li {
+    margin: 0 0.5rem;
+  }
+  nav.se > ul > li a,
+  nav.se > ul > li .dropdown__title {
+    text-decoration: none;
+    text-align: center;
+    display: inline-block;
+    color: #fff;
+    font-size: 1.125rem;
+  }
+
+  nav.se > ul > li > button:after {
+    font-family: "Fontcons"; font-weight: 900; content: "\22ef";
+    padding-left: 0.5em;
+
+    
+}
+
+nav.se > ul > li a:focus,
+  nav.se > ul > li .dropdown__title:focus {
+    outline: none;
+  }
+  nav.se > ul > li > a,
+  nav.se > ul > li .dropdown__title {
+    padding: 1rem 0.5rem;
+    border-top: 3px solid transparent;
+    atransition: 280ms all 120ms ease-out;
+  }
+  nav.se > ul > li > a:hover, nav > ul > li > a:focus,
+  nav.se > ul > li .dropdown__title:hover,
+  nav.se > ul > li .dropdown__title:focus {
+    border-top-color: pink;
+    color: pink;
+  }
+  nav.se ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+  }
+  nav.se ul li {
+    padding: 0;
+  }
+  
+  .dropdown__title {
+    background-color: transparent;
+    border: none;
+    font-family: inherit;
+  }
+  
+  .dropdown {
+    position: relative;
+  }
+  .dropdown .dropdown__title {
+    display: inline-flex;
+    align-items: center;
+  }
+  .dropdown .dropdown__title:after {
+    content: "";
+    border: 0.35rem solid transparent;
+    border-top-color: rgba(255, 255, 255, 0.45);
+    margin-left: 0.25em;
+    transform: translateY(0.15em);
+  }
+  .dropdown .dropdown__menu {
+    position: absolute;
+    min-width: 15ch;
+    left: 50%;
+    top: calc(100% + 0.25rem);
+    atransition: 280ms all 120ms ease-out;
+    transform: rotateX(-90deg) translateX(-50%);
+    transform-origin: top center;
+    visibility: hidden;
+    aopacity: 0.6;
+    padding: 0.5em 0;
+    background-color: #eee;
+    border-radius: 10px;
+    box-shadow: 0 0.15em 0.25em rgba(0, 0, 0, 0.25);
+  }
+  .dropdown .dropdown__menu a {
+    color: #47246b;
+    display: block;
+    padding: 0.5em;
+    opacity: 0;
+    atransition: 280ms all 120ms ease-out;
+  }
+  .dropdown .dropdown__menu a:hover {
+    background-color: rgba(102, 51, 153, 0.15);
+  }
+  .dropdown .dropdown__menu a:focus {
+    outline: none;
+    background-color: rgba(102, 51, 153, 0.25);
+  }
+  .dropdown:after {
+    content: "";
+    border: 0.5rem solid transparent;
+    border-bottom-color: red;
+    position: absolute;
+    top: calc(100% - 1.25rem);
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    atransition: 280ms all 120ms ease-out;
+    opacity: 0;
+    will-change: opacity;
+  }
+  .dropdown:hover .dropdown__title, .dropdown:focus-within .dropdown__title {
+    border-top-color: pink;
+  }
+  .dropdown:hover .dropdown__menu, .dropdown:focus-within .dropdown__menu {
+    opacity: 1;
+    transform: rotateX(0) translateX(-50%);
+    visibility: visible;
+  }
+  .dropdown:hover .dropdown__menu a, .dropdown:focus-within .dropdown__menu a {
+    opacity: 1;
+  }
+  .dropdown:hover:after, .dropdown:focus-within:after {
+    opacity: 1;
+  }  
+  
