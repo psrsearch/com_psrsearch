@@ -487,7 +487,7 @@ class Plots
 		}
 		else
 		{
-			$team_id = null;
+			$team_id = 0;
 		}
 		
 		// Record grade
@@ -526,7 +526,7 @@ class Plots
 			{
 				// We limit the average to the first 5 grades, even if (for some reason) more got recorded.
 				$sql =	'INSERT INTO psrsearch_finished_plots ( plot_id, mjd, ra_hr, ra_min, dec_deg, dec_min, period, dm, chi2, profile, subints, subbands, dmcurve, score, known, rfi, filename, status, sub_date ) ' .
-				'    SELECT p.plot_id, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, p.period, p.dm, p.chi2, avg(vp.profile), avg(vp.subints), avg(vp.subbands), avg(vp.DM), avg(vp.profile)+avg(vp.subints)+avg(vp.subbands)+avg(vp.DM)), 0, sum(vp.rfi)>=3, p.filename, 0, vp.created ' . 
+				'    SELECT p.plot_id, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, p.period, p.dm, p.chi2, avg(vp.profile), avg(vp.subints), avg(vp.subbands), avg(vp.DM), avg(vp.profile)+avg(vp.subints)+avg(vp.subbands)+avg(vp.DM), 0, sum(vp.rfi)>=3, p.filename, 0, vp.created ' . 
 				'      FROM     psrsearch_viewed_plots AS vp, ' .
 				'               psrsearch_plots        AS p ' .
 				'      WHERE    vp.plot_id=p.plot_id ' .
