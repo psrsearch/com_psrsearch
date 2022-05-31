@@ -43,6 +43,12 @@ article {
     width: 100%;
 }
 
+section.flex > article {
+    background-color: white;
+    padding-left: 2vw;
+    padding-right: 2vw;
+}
+
 
 section.flex {
     display: flex;

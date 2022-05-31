@@ -127,7 +127,14 @@ class Router extends Base
 
 		$nsegments = count($segments);
 
-		if (isset($segments[0]) && $segments[0] == 'surveys')
+		if (isset($segments[0]) && $segments[0] == 'about')
+		{
+			$vars['controller'] = 'psrsearch';
+			$vars['task'] = 'about';
+
+			return $vars;
+		}
+		else if (isset($segments[0]) && $segments[0] == 'surveys')
 		{
 			$vars['controller'] = $segments[0];
 
