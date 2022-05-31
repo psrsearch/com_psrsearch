@@ -46,7 +46,7 @@ class Members
 		}
 		else
 		{
-			var_dump($member);die();
+			return 0;
 		}
 
 		$db = Models\Database::getPsrsearchDBO();
