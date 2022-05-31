@@ -46,6 +46,16 @@ class Search extends Base
 			$search->submit = Request::getCmd('submit', null);
 			$search->id = Request::getInt('id', null);
 
+			if ($search->upp_period)
+			{
+				$search->upp_period = $search->upp_period / 1000.0;
+			}
+
+			if ($search->low_period)
+			{
+				$search->low_period = $search->low_period / 1000.0;
+			}
+
 			list($fftdata, $spdata) = $search->search();
 
             $this->view
