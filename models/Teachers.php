@@ -43,7 +43,7 @@ class Teachers
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql="SELECT psrsearch_teachers.teacher_id, psrsearch_members.firstname, psrsearch_members.lastname FROM psrsearch_teachers, psrsearch_members WHERE psrsearch_members.member_id=psrsearch_teachers.member_id AND psrsearch_members.activated=0 ORDER BY psrsearch_members.lastname";
+		$sql="SELECT psrsearch_teachers.teacher_id, psrsearch_members.firstname, psrsearch_members.lastname, psrsearch_members.email, psrsearch_schools.schoolname FROM psrsearch_teachers, psrsearch_members,psrsearch_schools WHERE psrsearch_teachers.school_id=psrsearch_schools.school_id AND psrsearch_members.member_id=psrsearch_teachers.member_id AND psrsearch_members.activated=0 ORDER BY psrsearch_members.lastname";
 
 		$db->setQuery($sql);
 
@@ -54,7 +54,7 @@ class Teachers
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql="SELECT psrsearch_teachers.teacher_id, psrsearch_members.firstname, psrsearch_members.lastname FROM psrsearch_teachers, psrsearch_members WHERE psrsearch_members.member_id=psrsearch_teachers.member_id AND psrsearch_members.activated=1 ORDER BY psrsearch_members.lastname";
+		$sql="SELECT psrsearch_teachers.teacher_id, psrsearch_members.firstname, psrsearch_members.lastname, psrsearch_members.email, psrsearch_schools.schoolname FROM psrsearch_teachers, psrsearch_members, psrsearch_schools WHERE psrsearch_teachers.school_id=psrsearch_schools.school_id AND psrsearch_members.member_id=psrsearch_teachers.member_id AND psrsearch_members.activated=1 ORDER BY psrsearch_members.lastname";
 
 		$db->setQuery($sql);
 

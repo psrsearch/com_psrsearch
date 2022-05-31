@@ -28,10 +28,15 @@ $this->css();
 					<tr>
 						<th class="name">Name</th>
 						<th></th>
+						<th></th>
+						<th></th>
 					</tr>
 					<?php foreach($this->inactivated as $item): ?>
 					<tr>
 						<td><?= $item['firstname'] ?> <?= $item['lastname'] ?></td>
+						<td><?= $item['email'] ?> </td>
+						<td><?= $item['schoolname'] ?> </td>
+
 						<td><button name="id" value="<?= $item['teacher_id'] ?>">Activate</button></td>
 					</tr>
 					<?php endforeach ?>
@@ -53,10 +58,14 @@ $this->css();
 					<tr>
 						<th class="name">Name</th>
 						<th></th>
+						<th></th>
+						<th></th>
 					</tr>
 					<?php foreach($this->activated as $item): ?>
 					<tr>
 						<td><?= $item['firstname'] ?> <?= $item['lastname'] ?></td>
+						<td><?= $item['email'] ?> </td>
+						<td><?= $item['schoolname'] ?> </td>
 						<td><button name="id" value="<?= $item['teacher_id'] ?>">Deactivate</button></td>
 					</tr>
 					<?php endforeach ?>
