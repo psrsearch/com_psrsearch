@@ -9,7 +9,7 @@
 namespace Components\Psrsearch\Site\Controllers;
 
 include_once Component::path('com_forum') . DS . 'models' . DS . 'manager.php';
-
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'adapters' . DS . 'Psrsearch.php';
 use Hubzero\Utility\Str;
 use Hubzero\Component\SiteController;
 use Components\Forum\Models\Manager;
