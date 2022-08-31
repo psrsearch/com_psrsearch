@@ -12,16 +12,15 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('teams_v
 <div class="contentpane">
 
     <div class="content-header">
-		<h2>Plots (<?= $this->team_name ?>)</h2>
-		<?php Helpers\Html::team_navbar('plots','teacher'/*$this->member_type*/,$this->team_id) ?>
-		<?php Helpers\Html::team_activity_navbar($this->menuitem, $this->team_id) ?>
+		<h2>Team: <?= $this->team_name ?></h2>
+		<?php Helpers\Html::team_navbar('plots',$this->team_id) ?>
     </div>
 
     <div class="contentpaneopen">
 
-	    <section class="flex light column last">
+	    <section class="flex light column first last">
       	    <div class="row space-between">
-           		<h3><?= $this->title ?></h3>
+			   <h3><?php Helpers\Html::team_activity_navbar($this->menuitem, $this->team_id) ?></h3>
 	        </div>
 
 			<div class="divider"></div>
@@ -57,4 +56,5 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('teams_v
 
 <script type="application/json" id="filters"><?= json_encode($this->filters, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?></script>
 <script type="application/json" id="team_id"><?= json_encode($this->team_id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?></script>
+<script type="application/json" id="member_id"><?= json_encode($this->member_id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?></script>
 <script type="application/json" id="view"><?= json_encode($this->view, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?></script>
