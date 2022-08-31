@@ -10,8 +10,9 @@ namespace Components\Psrsearch\Models;
 use \Components\Psrsearch\Models;
 
 include_once __DIR__ . DS . 'Database.php';
+include_once dirname(__DIR__) . DS . 'models' . DS . 'Surveys.php';
 
-class PsrSearch
+class Search
 {
 	public $searchKind = '';
 	public $low_mjd = '';
@@ -84,7 +85,17 @@ class PsrSearch
 		if (substr($dec_deg, 0, 1) == '-')
 		{
 			$negative = 1;
-    		}
+    	}
+
+		if ($dec_range == "")
+		{
+			$dec_range = 1;
+		}
+		if ($ra_range == "")
+		{
+			$ra_range = 1;
+		}
+
 		$dec_range = $dec_range / 2;
 		$ra_range = $ra_range / 2;
 		$ra = $this->setter($ra_hr, $ra_min);		
@@ -108,6 +119,31 @@ class PsrSearch
 		return $result;
 	}
 
+	private function survey_cond($surveys, $member_id)
+	{
+		$survey_cond = "";
+		$allowed_surveys = array();
+
+		foreach($surveys as $survey_id)
+		{
+			if ( Models\Surveys::isAllowed($member_id, $survey_id, "read") )
+			{
+				$allowed_surveys[] = $survey_id;
+			}
+		}
+
+		if (count($allowed_surveys) > 0)
+		{
+			$survey_cond = "AND survey_id IN (" . implode(',', $allowed_surveys) . ") ";
+		}
+		else
+		{
+			$survey_cond = "AND 1=0 ";
+		}
+
+		return $survey_cond;
+	}
+
 	public function search($limit = 500)
 	{
 		$sp = 1;
@@ -123,8 +159,10 @@ class PsrSearch
 
 		if ($this->submit == 'plotid')
 		{
-			$sql = "SELECT fp.plot_id, fp.period, fp.dm, fp.chi2, fp.mjd, fp.ra_hr, fp.ra_min, fp.dec_deg, fp.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.dmcurve, fp.Known, fp.rfi FROM psrsearch_finished_plots AS fp, psrsearch_plots AS p WHERE p.plot_id=fp.plot_id AND survey_id=8 AND fp.plot_id=? LIMIT 1";
-            
+			$sql = 	"SELECT p.plot_id, p.period, p.dm, p.chi2, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.dmcurve, fp.Known, fp.rfi " .
+					"FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id " . 
+					"WHERE p.plot_id=?";
+
 			$db->prepare($sql)->bind( array($this->id));
 
 			$fftdata = $db->loadAssocList();
@@ -132,44 +170,54 @@ class PsrSearch
 			return array( $fftdata, array() );
 		}
 
+		if (!empty($this->surveys))
+		{
+			$survey_cond = self::survey_cond($this->surveys, $this->member_id);
+		}
+
+		if (!empty($this->ra_hr) || !empty($this->ra_min) || !empty($this->dec_deg) || !empty($this->deg_min))
+		{
+			$this->searchKind = 'complex';
+		}
+
 		if (!empty($this->low_mjd))
 		{
-			$mjd_cond = "and fp.mjd >= '$this->low_mjd'";
+			$mjd_cond = "and p.mjd >= '$this->low_mjd'";
 		}
 
 		if (!empty($this->upp_mjd))
 		{
-			$mjd_cond = $mjd_cond." and fp.mjd <= '$this->upp_mjd'";
+			$mjd_cond = $mjd_cond." and p.mjd <= '$this->upp_mjd'";
 		}
 
 		if (!empty($this->low_dm))
 		{
-			$dm_cond = "and fp.dm >= '$this->low_dm'";
+			$dm_cond = "and p.dm >= '$this->low_dm'";
 		}
 
 		if (!empty($this->upp_dm))
 		{
-			$dm_cond = $dm_cond." and fp.dm <= '$this->upp_dm'";
+			$dm_cond = $dm_cond." and p.dm <= '$this->upp_dm'";
 		}
 
 		if (!empty($this->low_period))
 		{
-			$period_cond = "and fp.period >= '$this->low_period'";
+			$period_cond = "and p.period >= '$this->low_period'";
 		}
 
 		if (!empty($this->upp_period))
 		{
-			$period_cond = $period_cond." and fp.period <= '$this->upp_period'";
+			$period_cond = $period_cond." and p.period <= '$this->upp_period'";
 		}
 
 		if (!empty($this->low_chi))
 		{
-			$chi_cond = "and fp.chi2 >= '$this->low_chi'";
+			$chi_cond = "and p.chi2 >= '$this->low_chi'";
 		}
 
 		if (!empty($this->upp_chi))
 		{
-			$chi_cond = $chi_cond." and fp.chi2 <= '$this->upp_chi'";
+			$chi_cond = $chi_cond." and p.chi2 <= '$this->upp_chi'";
 		}
 
 		if (!empty($this->start_date))
@@ -228,16 +276,16 @@ class PsrSearch
 				")";
 			}
 
-                	$sql = "SELECT p.plot_id FROM psrsearch_plots AS p WHERE survey_id=8 AND ((((RA_hr=$locationBounds[0] AND RA_min>=$locationBounds[1]) OR (RA_hr>$locationBounds[0])) AND ((RA_hr=$locationBounds[2] AND RA_min<=$locationBounds[3]) OR (RA_hr<$locationBounds[2]))) AND $dec_condition) LIMIT $limit";
-                	$db->setQuery($sql);
-			
+          	$sql = "SELECT p.plot_id FROM psrsearch_plots AS p WHERE survey_id=8 AND ((((RA_hr=$locationBounds[0] AND RA_min>=$locationBounds[1]) OR (RA_hr>$locationBounds[0])) AND ((RA_hr=$locationBounds[2] AND RA_min<=$locationBounds[3]) OR (RA_hr<$locationBounds[2]))) AND $dec_condition) LIMIT $limit";
+           	$db->setQuery($sql);
 			$plots = $db->loadRowList();
 
 			$fftdata = array();
 			foreach( $plots as $plot )
 			{
-				$sql = "SELECT fp.plot_id, fp.period, fp.dm, fp.chi2, fp.mjd, fp.ra_hr, fp.ra_min, fp.dec_deg, fp.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.dmcurve, fp.Known, fp.rfi FROM psrsearch_finished_plots AS fp " .
-					"WHERE fp.plot_id=$plot[0] $mjd_cond $dm_cond $period_cond $chi_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT $limit";
+				$sql = "SELECT p.plot_id, p.period, p.dm, p.chi2, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.dmcurve, fp.Known, fp.rfi " . 
+					" 	FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id " .
+					"	WHERE p.plot_id=$plot[0] $survey_cond $mjd_cond $dm_cond $period_cond $chi_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond ORDER BY score DESC LIMIT $limit";
 				$db->setQuery($sql);
 				$result = $db->loadAssocList();
 				$fftdata = array_merge($fftdata, $result);
@@ -245,13 +293,15 @@ class PsrSearch
 
 			if ($sp)
 			{
-				$sql = "SELECT p.plot_id FROM psrsearch_plots AS p WHERE survey_id=8 AND ((((RA_hr=$locationBounds[0] AND RA_min>=$locationBounds[1]) OR (RA_hr>$locationBounds[0])) AND ((RA_hr=$locationBounds[2] AND RA_min<=$locationBounds[3]) OR (RA_hr<$locationBounds[2]))) AND $dec_condition)";
+				$sql = "SELECT p.plot_id FROM psrsearch_plots AS p WHERE 1=1 $survey_cond AND ((((RA_hr=$locationBounds[0] AND RA_min>=$locationBounds[1]) OR (RA_hr>$locationBounds[0])) AND ((RA_hr=$locationBounds[2] AND RA_min<=$locationBounds[3]) OR (RA_hr<$locationBounds[2]))) AND $dec_condition)";
 				$db->setQuery($sql);
 				$plots = $db->loadRowList();
 				$spdata = array();
 				foreach( $plots as $plot )
 				{
-					$sql = "SELECT fp.plot_id, fp.mjd, fp.ra_hr, fp.ra_min, fp.dec_deg, fp.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.Known, fp.rfi FROM finished_spplots AS fp where fp.plot_id=$plot[0] $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT $limit";
+					$sql = "SELECT p.plot_id, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.Known, fp.rfi " . 
+						" FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_spplots AS fp on p.plot_id=fp.plot_id " . 
+						" WHERE p.plot_id=$plot[0] $survey_cond $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond ORDER BY score DESC LIMIT $limit";
 
 					$db->setQuery($sql);
 					$result = $db->loadAssocList();
@@ -262,12 +312,15 @@ class PsrSearch
 		}
 		else
 		{
-			$sql = "SELECT fp.plot_id, fp.period, fp.dm, fp.chi2, fp.mjd, fp.ra_hr, fp.ra_min, fp.dec_deg, fp.dec_min, fp.score, fp.profile, fp.subints,fp.subbands, fp.dmcurve, fp.Known, fp.rfi FROM psrsearch_finished_plots AS fp, psrsearch_plots AS p WHERE p.plot_id=fp.plot_id AND p.survey_id=8 $mjd_cond $dm_cond $period_cond $chi_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by fp.score desc LIMIT 500";
-			$db->setQuery($sql);
+			$sql = "SELECT p.plot_id, p.period, p.dm, p.chi2, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, fp.score, fp.profile, fp.subints,fp.subbands, fp.dmcurve, fp.Known, fp.rfi " . 
+				" FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp on p.plot_id=fp.plot_id WHERE 1=1 $survey_cond $mjd_cond $dm_cond $period_cond $chi_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond ORDER BY fp.score desc LIMIT 500";
+				$db->setQuery($sql);
 
 			$fftdata = $db->loadAssocList();
 
-			$sql = "SELECT fp.plot_id, fp.mjd, fp.ra_hr, fp.ra_min, fp.dec_deg, fp.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.Known, fp.rfi FROM finished_spplots AS fp, psrsearch_plots AS p WHERE p.plot_id=fp.plot_id AND p.survey_id=8 $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond order by score desc LIMIT 500";
+			$sql = "SELECT p.plot_id, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.Known, fp.rfi " .
+				" FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_spplots AS fp ON p.plot_id=fp.plot_id " . 
+				" WHERE 1=1 $survey_cond $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond ORDER BY score desc LIMIT 500";
                 	$db->setQuery($sql);
 			$spdata = $db->loadAssocList();
 		}
