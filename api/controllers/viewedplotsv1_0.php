@@ -1,0 +1,27 @@
+<?php
+namespace Components\Psrsearch\Api\Controllers;
+
+use \Components\Psrsearch\Models;
+
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'ViewedPlots.php';
+include_once 'base.php';
+
+class ViewedPlotsv1_0 extends Base
+{
+	public function totalsByMonthTask($team_id = null, $member_id = null, $start = null, $end = null)
+	{
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		$team_id = Request::getInt('team_id', null);
+		$member_id = Request::getInt('member_id', null);
+		$start = Request::getVar('start', null);
+		$end = Request::getVar('end', null);
+		
+		$data = Models\ViewedPlots::total_viewed_plots_by_month($team_id, $member_id, $start, $end);
+
+		$this->send($data);
+	}
+}
