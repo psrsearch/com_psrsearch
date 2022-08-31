@@ -1,23 +1,24 @@
 <?php
-
+use \Components\Psrsearch\Helpers;
 
 $this->css()->css('jquery.ui.css','system')->css('dataTables.jqueryui.min.css');
-$this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('surveys.js');
-     
+$this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('surveys.js'); 
 ?>
 
+<?php Helpers\Html::psrsearch_navbar('surveys'); ?>
+
 <div class="contentpane">
-
+   
      <header id="content-header">
-	<h2>Surveys</h2>
+          <h2>My Surveys</h2>
 
-			<div id="content-header-extra">
+		<div id="content-header-extra">
 			<p>
-				<a class="icon-add add btn" href="/psrsearch/surveys?task=create">
-					Create New Survey				</a>
+				<a class="icon-add add btn" href="/psrsearch/surveys/browse"><span>Browse All Surveys</span></a>
+				<a class="icon-add add btn" href="/psrsearch/surveys/?task=create"><span>Create Survey</span></a>
 			</p>
-		</div><!-- / #content-header-extra -->
-	</header>
+		</div>
+     </header>
 
      <div class="contentpaneopen">
 
@@ -29,21 +30,25 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('surveys
           </section>
           <?php endif ?>
 
-          <section>
+		<section class="flex light column <? if (!$this->getError()): ?> first <? endif ?>">
+
                <table id='survey_list'>
                     <thead>
                          <tr>
-                              <th>Name</th>
+                              <th></th>
+                              <th>Alias</th>
                          </tr>
                     </thead>
                     <tbody>
                          <?php foreach($this->surveys as $survey): ?>
                          <tr>
                               <td><a href="/psrsearch/surveys/<?=$survey['alias']?>"><?=$survey['title']?></a></td>
+                              <td><a href="/psrsearch/surveys/<?=$survey['alias']?>"><?=$survey['alias']?></a></td>
                          </tr>
                          <?php endforeach ?>
                     </tbody>
                </table>
+
           </section>
 
      </div>
