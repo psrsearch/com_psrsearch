@@ -13,19 +13,16 @@ use \Components\Psrsearch\Helpers;
 
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teams.php';
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Hubs.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Schools.php';
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teachers.php';
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Students.php';
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Astronomers.php';
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Mentors.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Usermap.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Requests.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'PsrsearchSession.php';
 include 'base.php';
 
+
 class Register extends Base
 {
-	static $email_debug = "";
+	static $email_debug = "nkissebe@gmail.com";
 
 	public function __construct()
     {
@@ -35,7 +32,7 @@ class Register extends Base
         parent::__construct();
     }
 
-	static function rmail($to, $subject, $message, $additional_headers = [], $additional_params = "")
+	static function rmail($to, $subject, $message, $replyto = null, $from = null, $fromName= null)
 	{
 		if (self::$email_debug != "")
 		{
@@ -44,7 +41,16 @@ class Register extends Base
 
         $msg = new \Hubzero\Mail\Message();
         $msg->setSubject($subject);
-        $msg->addFrom( App::get('config')->get('psrsearch_mailfrom'), 'Psrsearch Application');
+		if (!$from)
+		{
+			$from = App::get('config')->get('psrsearch_mailfrom');
+			$fromName = 'Psrsearch Application';
+		}
+        $msg->addFrom( $from, $fromName);
+		if ($replyto)
+		{
+			$msg->addReplyTo($replyto);
+		}
         $msg->addPart($message, 'text/plain');
 		$msg->setTo($to);
 		$msg->send();
@@ -92,8 +98,7 @@ class Register extends Base
 
 				if ($member['member_type_name'] == 'student')
 				{
-					$student_id = Models\Students::student_id($member['member_id']);
-					$teams = Models\Students::teams($student_id);
+					$teams = Models\Teams::teams($member['member_id']);
 					$member['teams'] = '';
 					foreach($teams as $team)
 					{
@@ -115,8 +120,7 @@ class Register extends Base
 				}
 				else if ($member['member_type_name'] == 'teacher')
 				{
-					$teacher_id = Models\Teachers::teacher_id($member['member_id']);
-					$teams = Models\Teachers::teams($teacher_id);
+					$teams = Models\Teams::teams($member['member_id']);
 					$member['teams'] = '';
 					foreach($teams as $team)
 					{
@@ -131,7 +135,7 @@ class Register extends Base
 						$member['status'] = 'certified';
 					}
 
-					$member['plotcount'] = Models\ViewedPlots::teacher_viewed_plots_total($teacher_id);
+					$member['plotcount'] = Models\ViewedPlots::member_viewed_plots_total($member['member_id']);
 
 				}
 				else if ($member['member_type_name'] == 'astronomer')
@@ -143,17 +147,9 @@ class Register extends Base
 				}
 				else if ($member['member_type_name'] == 'mentor')
 				{
-					$mentor_id = Models\Mentors::mentor_id($member['member_id']);
 					$member['teams'] = '';
-					$status = Models\Members::certification_status($member['member_id']);
-					$member['status'] = 'uncertified';
 
-					if ($status == 2)
-					{
-						$member['status'] = 'certified';
-					}
-
-					$member['plotcount'] = Models\ViewedPlots::mentor_viewed_plots_total($mentor_id);
+					$member['plotcount'] = Models\ViewedPlots::member_viewed_plots_total($member['member_id']);
 				}
 
 				$unlinked[] = $member;
@@ -166,37 +162,54 @@ class Register extends Base
 		}
 	}
 
-    public function registrationTask()
+    public function displayTask()
     {
-		if ($this->member_type != 'guest')
+		if ($this->member_id)
 		{
-			Session::set('psrsearch.error', 'You are already registered as a psrsearch member');
+			Notify::error("You are already registered to use PSRsearch");
 			App::redirect('/psrsearch/dashboard');
 		}
 
+		Document::set('showRegister',true);
+
 		if (Request::getMethod() == 'GET')
 		{
-			$required = Request::getCmd('required', 0);
+			$schools = Models\Schools::all_with_teams();
 
-			$user = User::getInstance();
+			Pathway::append("Register: " . User::get('givenName') . ' ' . User::get('surname') , 'index.php?option=com_psrsearch&controller=register');
 
+			/* this is an ugly hack to determine if there is a notification */
+			/* we peek if there is a <dl> element */
+			/* surely there is a better way. = */
+			
+			Document::set('showMessage',false);
 
-			$hubs = Models\Hubs::all();
-			$schools = Models\Schools::all();
+			$message = Document::getBuffer('message');
 
-			$this->view->set('hubs', $hubs);
-			$this->view->set('schools', $schools);
-			$this->view->required = $required;
-			$this->view->firstName = $user->get('givenName');
-			$this->view->lastName = $user->get('surname');
-			$this->view->email = $user->get('email');
-			$this->view->orcid = $user->get('orcid');
-			$this->view->username = $user->get('username');
-			$this->view->display();
+			if (!strpos($message,'dl'))
+			{
+				$message = '';
+			}
+
+			$this->view
+				->set('schools', $schools)
+				->set('firstName', User::get('givenName'))
+				->set('lastName', User::get('surname'))
+				->set('email', User::get('email'))
+				->set('orcid', User::get('orcid'))
+				->set('username', User::get('username'))
+				->set('message', $message)
+				->display();
 		}
 		else if (Request::getMethod() == 'POST')
 		{
 			$member_type = Request::getCmd('member_type', '');
+			$action = Request::getCmd('action', null);
+
+			if ($action == 'cancel')
+			{
+				App::redirect('/psrsearch/dashboard');
+			}
 
 			$fname = User::get('givenName');
 			$lname = User::get('surname');
@@ -210,19 +223,19 @@ class Register extends Base
 				$team_id = Request::getInt('team_id', 0);
 				$birthday = Request::getString('birthday', '');
 
-				$teacher_id = Models\Teams::teacher_id($team_id);
+				$owner_id = Models\Teams::owner($team_id);
 
-				if (!$teacher_id)
+				if (!$owner_id)
 				{
-					return $this->error_exit("Unable to determine who the team leader for the requested team is");
+					return $this->error_exit("Unable to determine who the team owner is for the requested team is");
 				}
 
-				$teacher = Models\Teachers::teacher($teacher_id);
-				$teacher_email = $teacher['email'];
+				$owner = Models\Members::member($owner_id);
+				$owner_email = $owner['email'];
 
-				if (!$teacher_email)
+				if (!$owner_email)
 				{
-					return $this->error_exit("Unable to determine how to email the team leader for the requested team");
+					return $this->error_exit("Unable to determine how to email the team owner for the requested team");
 				}
 
 				$member_id = Models\Members::create($username, $email, $lname, $fname, $member_type);
@@ -232,18 +245,16 @@ class Register extends Base
 					return $this->error_exit("Unable to create new Psrsearch member (already exists?)", "student_fail");
 				}
 
-				$student_id = Models\Students::create($member_id, $school_id, $rank);
+				Models\Requests::make_request('teams', 'member', $team_id, $member_id, 'Registration request');
 
-				if (!$student_id)
+				if (!$fname)
 				{
-					return $this->error_exit("Unable to create new Psrsearch student", "student_fail");
+					$fname = '(no-firstname)';
 				}
 
-				$studentteam_id = Models\Teams::add_student($team_id, $student_id);
-
-				if (!$studentteam_id)
+				if (!$lname)
 				{
-					return $this->error_exit("Unable to add student to team", "student_fail");
+					$lname = '(no-lastname)';
 				}
 
 				/* Email Notification to Maura */
@@ -256,7 +267,7 @@ class Register extends Base
 
 				$message2 = "Dear Team Leader,\r\n\r\nI have registered for the PSRSearch Application.  Could you please approve my account?\r\n\r\nThanks,\r\n$fname $lname ($email)";
         	    $message2 = wordwrap($message2, 70, "\r\n");
-				self::rmail($teacher_email, "Request to activate my account - PSRSearch Application site", $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
+				self::rmail($owner_email, "Request to activate my account - PSRSearch Application site", $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
 
                 $message3 = "$fname $lname, Thank you for registering on the PSRSearch Application. Your team leader can activate your account and give you access to begin pulsar training.";
 				$message3 = wordwrap($message3, 70, "\r\n");
@@ -271,124 +282,111 @@ class Register extends Base
 
 				Helpers\PsrsearchSession::set_certification_cookie();
 
-		        $this->view
-					->set('name', "$fname $lname")
-					->setLayout('student_success')
-					->display();
+				Notify::success('You have successfully registered as a PSRsearch team member. Your team leader has been notified of your request to join.');
+				App::redirect('/psrsearch/dashboard');
 			}
 			else if ($member_type == 'teacher')
 			{
 				$school_id = Request::getInt('sch_id', 0);
-				$newschool_name = Request::getVar('newschool_name', '');
-				$newschool_address = Request::getVar('newschool_address', '');
+				$newschool_name = trim(Request::getVar('newschool_name', ''));
+				$newschool_address = trim(Request::getVar('newschool_address', ''));
+				$over13  = trim(Request::getCmd('over13',''));
+
+				if (!$over13)
+				{
+					Notify::error('You must be 13 or older and indicate so in order to register.');
+					App::redirect(Request::getString("REQUEST_URI", "", "server"));
+				}
 
 				if (!$school_id)
 				{
+					if (!$newschool_name)
+					{
+						Notify::error('No organization was specified, unable to complete registration');
+						App::redirect(Request::getString("REQUEST_URI", "", "server"));
+					}
+					else if (!$newschool_address)
+					{
+						Notify::error('No organization address was specified, unable to complete registration');
+						App::redirect(Request::getString("REQUEST_URI", "", "server"));
+					}
+
 					$school_id = Models\Schools::create($newschool_name, $newschool_address);
 
 					if ($school_id === false)
 					{
-						return $this->error_exit("Unable to create the requested new school record", "teacher_fail");
+						Notify::error('Unable to create the requested new school record');
+						App::redirect(Request::getString("REQUEST_URI", "", "server"));
 					}
 				}
 
-				$member_id = Models\Members::create($username, $email, $lname, $fname, $member_type);
-
-				if ($member_id === false)
+				if (!$this->member_id)
 				{
-					return $this->error_exit("Unable to create new Psrsearch member (already exists?)", "teacher_fail");
+					$member_id = Models\Members::create($username, $email, $lname, $fname, $member_type);
+
+					if ($member_id === false)
+					{
+						Notify::error('Unable to create new Psrsearch member (already exists?)');
+						App::redirect(Request::getString("REQUEST_URI", "", "server"));
+					}
+
+					$this->member_id = $member_id;
 				}
 
-				$teacher_id = Models\Teachers::create($member_id, $school_id);
+				Models\Requests::make_request('role', 'team-creator', null, $this->member_id, 'Registration request');
 
-				if ($teacher_id === false)
+				if (!$fname)
 				{
-					return $this->error_exit("Unable to create a team leader record", "teacher_fail");
+					$fname = '(no-firstname)';
 				}
 
-               	$to = $email;
-				$subject="Welcome - PSRSearch Appplication";
-				$message = "Welcome to the PSC! Please follow these steps to get started in making pulsar discoveries.\n\nAs a requirement to be a full-fledged PSC member, all new members should attend a six week online workshop (1 hr per week) and then work through the pulsar certifications. Once that is done, members can start analyzing pulsar candidate plots (by logging in to the database) to search for pulsars. The PSC webpage has recorded videos online under the 'Workshop' tab. Members can watch the recorded videos online if you were not able to attend in person.\n\nWe also assign homework to members. Please complete the homework as you work through the tutorials and post the answers in your workshop's slack channel https://join.slack.com/t/pulsarsearchc-nuj2956/shared_invite/zt-yudyqapj-GK41FyTWOI4X90Gpk~4t7w. Once you pass the tests, you can start scoring the pulsar plots and making discoveries!\n\nThanks,\nPSC Team";
-				self::rmail($to, $subject, $message, "From: " . App::get('config')->get('psrsearch_mailfrom'));
-
-				$to = "listserv@listserv.wvu.edu";
-				$subject = "";
-				$message = "SUBSCRIBE PSCTEACHERS $fname $lname";
-				self::rmail($to,$subject,$message,"From: ".$email);
-
-				Models\Usermap::create( $member_id, User::get('id') );
-
-				Helpers\PsrsearchSession::set_certification_cookie();
-
-		        $this->view
-					->set('name', "$fname $lname")
-					->setLayout('teacher_success')
-					->display();
-			}
-			else if ($member_type == 'mentor')
-			{
-				$hub_id = Request::getInt('hub_id', 0);
-
-				$member_id = Models\Members::create($username, $email, $lname, $fname, $member_type);
-
-				if ($member_id === false)
+				if (!$lname)
 				{
-					return $this->error_exit("Unable to create new Psrsearch member (already exists?)", "mentor_fail");
+					$lname = '(no-lastname)';
 				}
 
-				$mentor_id = Models\Mentors::create($member_id, $hub_id);
-
-				if ($mentor_id === false)
-				{
-					return $this->error_exit("Unable to create new mentor record)", "mentor_fail");
-				}
-
-				$to = "maura.mclaughlin@mail.wvu.edu, sheather@nrao.edu";
-				$subject = "New Mentor Registration - PSRSearch Application";
-				$message = "$fname $lname has registered at pulsars.nanograv.org.";
+				/* Email Notification to Maura */
+				$to="maura.mclaughlin@mail.wvu.edu";
+				$subject="New team leader registration - PSRSearch Application";
+				$message = "$fname $lname ($email) has registered at pulsars.nanograv.org to be a team leader.\n" . 
+					"\n" .
+					"Please review request at your earliest convienence.";
 				$message = wordwrap($message, 70, "\r\n");
-				self::rmail($to, $subject ,$message, "From: " .  App::get('config')->get('psrsearch_mailfrom') );
+                self::rmail($to, $subject, $message);
 
+				/* Email the user */
+				$subject="Welcome - PSRSearch Appplication";
+				$message = "Welcome to the PSC! Please follow these steps to get started in making pulsar discoveries.\n" . 
+					"\n" .
+					"As a requirement to be a full-fledged PSC member, all new members should attend a six week online workshop " . 
+					"(1 hr per week) and then complete pulsar search certification. Once that is done, members can start analyzing " . 
+					"pulsar candidate plots (by logging in to the database) to search for pulsars. The PSC webpage has recorded " . 
+					"videos online under the 'Workshop' tab. Members can watch the recorded videos online if you were not able " . 
+					"to attend in person.\n\nWe also assign homework to members. Please complete the homework as you work through " . 
+					"the tutorials and post the answers in your workshop's slack channel " . 
+					"https://join.slack.com/t/pulsarsearchc-nuj2956/shared_invite/zt-yudyqapj-GK41FyTWOI4X90Gpk~4t7w. " . 
+					"Once you pass the tests, you can start scoring the pulsar plots and making discoveries!\n" . 
+					"\n" . 
+					"Thanks,\n" . 
+					"\tPSC Team";
+				self::rmail($email, $subject, $message);
+
+				/* Email the listserv */
 				$to = "listserv@listserv.wvu.edu";
-				$subject = "";
-				$message = "SUBSCRIBE PSCMENTORS $fname $lname";
-				self::rmail($to, $subject, $message, "From: $email");
+				$subject = "PSCTEACHERS";
+				$message = "SUBSCRIBE PSCTEACHERS $fname $lname";
+				self::rmail($to,$subject,$message,$email,$email);
 
-				Models\Usermap::create( $member_id, User::get('id') );
+				Models\Usermap::remap( $this->member_id, User::get('id') );
+
 				Helpers\PsrsearchSession::set_certification_cookie();
 
-                $this->view
-					->set('name', "$fname $lname")
-					->setLayout('mentor_success')
-					->display();
-			}
-			else if ($member_type == 'astronomer')
-			{
-				$member_id = Models\Members::create($username, $email, $lname, $fname, $member_type);
-
-				if ($member_id === false)
-				{
-					return $this->error_exit("Unable to create new Psrsearch member (already exists?)", "astronomer_fail");
-				}
-
-				$astronomer_id = Models\Astronomers::create($member_id);
-
-				if ($astronomer_id === false)
-				{
-					return $this->error_exit("Unable to create new astronomer record", "astronomer_fail");
-				}
-
-				Models\Usermap::create( $member_id, User::get('id') );
-				Helpers\PsrsearchSession::set_certification_cookie();
-
-                $this->view
-					->set('name', "$fname $lname")
-					->setLayout('astronomer_success')
-					->display();
+				Notify::success('You have successfully registered for a team leader role, the PSRsearch administrators have been notified.');
+				App::redirect('/psrsearch/dashboard');
 			}
 			else
 			{
-				return $this->error_exit("Unable to create a new Psrsearch member of this type", "unknown_fail");
+				App::abort(404, "Not Found");
 			}
 		}
 	}

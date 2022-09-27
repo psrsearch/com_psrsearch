@@ -11,27 +11,59 @@ use Hubzero\Component\SiteController;
 use \Components\Psrsearch\Models;
 use \Components\Psrsearch\Helpers;
 
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teams.php';
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Students.php';
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teachers.php';
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'ViewedPlots.php';
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'EventLog.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models'  . DS . 'Teams.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models'  . DS . 'Surveys.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models'  . DS . 'Members.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models'  . DS . 'ViewedPlots.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models'  . DS . 'EventLog.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 include_once 'base.php';
 
 class Activity extends Base 
 {
-	public function execute()
+	public function isAllowed($member_id, $task)
 	{
-		parent::execute();
+		if (!in_array($task, array('summary','plots')))
+		{
+			return false;
+		}
+
+		if (User::authorize('core.admin',$this->_option))
+		{
+			return true;
+		}
+
+		if ($this->member_id == $member_id)
+		{
+			return true;
+		}
+
+		return false;
 	}
 
     public function summaryTask()
     {
-		$member_id = Request::getCmd('member_id', $this->member_id);
-	    $member_type = Models\Members::member_type($member_id);
+		$member_id = Request::getCmd('member_id', null);
+
+		if ($member_id == null)
+		{
+			App::redirect('/psrsearch/activity/' . $this->member_id);
+		}
+
 		$member = Models\Members::member($member_id);
+
+		if (!$member)
+		{
+			App::abort(404, "Not Found");
+		}
+
+		if (!self::isAllowed($member_id, 'summary'))
+		{
+			App::abort(403, "Not authorized");
+		}
+
+		Pathway::append('Activity', "/psrsearch/activity");
+		Pathway::append($member['firstname'] . ' ' . $member['lastname'], "/psrsearch/activity/" . $member_id);
 
 		$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($member_id);
 		$num_known = Models\ViewedPlots::member_viewed_plots_known_count($member_id);
@@ -40,17 +72,6 @@ class Activity extends Base
 		$num_new = Models\ViewedPlots::member_viewed_plots_newpulsar($member_id);
 
 		$activitydata = Models\EventLog::member_events($member_id);
-
-		if ($member)
-		{
-			$first_name = $member['firstname'];
-			$last_name = $member['lastname'];
-		}
-		else
-		{
-			$first_name = "Guest";
-			$last_name = '';
-		}
 
 		if ($activitydata == array())
 		{
@@ -63,10 +84,10 @@ class Activity extends Base
 
 		$this->view
 			->set('member_id', $member_id)
-			->set('member_type', $member_type)
+			->set('member_type', $member['member_type'])
 			->set('last_activity_date', $last_activity_date)
-			->set('first_name', $first_name)
-			->set('last_name', $last_name)
+			->set('first_name', $member['firstname'])
+			->set('last_name', $member['lastname'])
 			->set('num_plots_reviewed', $num_plots_reviewed)
 			->set('num_known', $num_known)
 			->set('num_rfi', $num_rfi)
@@ -77,59 +98,34 @@ class Activity extends Base
 			->display();
     }
 
-    public function plots($type)
+    public function plotsTask()
     {
-		if (!in_array($type,array('all','best','new','known','rfi','noise')))
-		{
-			return false;
-		}
-
 		$member_id = Request::getCmd('member_id', $this->member_id);
-	    	$member_type = Models\Members::member_type($member_id);
+		$filter = Request::getCmd('filter', 'all');
+
+		if (!$member_id)
+		{
+			App::abort(404, "Not Found");
+		}
+
+		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise')))
+		{
+			App::abort(404, "Not Found");
+		}
+
+		if (!self::isAllowed($member_id, 'plots'))
+		{
+			App::abort(403, "Not authorized");
+		}
+
 		$member = Models\Members::member($member_id);
 
-		if ($member_type == 'student')
-		{
-			$prefix = 'member';
-			$id = $member_id;
-		}
-		else if ($member_type == 'teacher')
-		{
-			$prefix = 'teacher';
-			$id = Models\Teachers::teacher_id($member_id);
-		}
-		else if ($member_type == 'mentor')
-		{
-			$prefix = 'mentor';
-			$id = Models\Mentors::mentor_id($member_id);
-		}
-		else if ($member_type == 'astronomer')
-		{
-			$prefix = 'member';
-			$id = $member_id;
-		}
-		else
-		{
-			$id = 0;
-		}
-		
-		$vpfunc = "${prefix}_${type}_viewed_plots";
-//		$plotdata = Models\ViewedPlots::$vpfunc($id);
+		Pathway::append('Activity', "/psrsearch/activity");
+		Pathway::append($member['firstname'] . ' ' . $member['lastname'], "/psrsearch/activity/" . $member_id);
+		Pathway::append('Plots - ' . ucfirst($filter), "/psrsearch/activity/" . $member_id . "/" . "plots/" . $filter);
 
-		$plotdata = Models\ViewedPlots::viewed_plots($type, $prefix, $id);
+		$plotdata = Models\ViewedPlots::viewed_plots($filter, $member_id);
 		
-		$member = Models\Members::member($member_id);
-
-		if ($member)
-		{
-			$first_name = $member['firstname'];
-			$last_name = $member['lastname'];
-		}
-		else
-		{
-			$first_name = 'Guest';
-			$last_name = '';
-		}
 
 		if ($plotdata == array())
 		{
@@ -141,17 +137,17 @@ class Activity extends Base
 		}
 
 		$this->view
+			->setLayout('plots')
 			->set('last_activity_date', $last_activity_date)
-			->set('member_type', $member_type)
+			->set('member_type', $member['member_type'])
 			->set('member_id', $member_id)
-			->set('first_name', $first_name)
-			->set('last_name', $last_name)
+			->set('first_name', $member['firstname'])
+			->set('last_name', $member['lastname'])
 			->set('plotdata', $plotdata)
 			->set('title','Plots')
-			->set('menuitem',$type)
+			->set('menuitem',$filter)
 			->set('filters',array())
-			->set('view', $type)
-			->setLayout('plots')
+			->set('view', $filter)
 			->display();
     }
 
@@ -191,4 +187,3 @@ class Activity extends Base
 	}
 
 }
-

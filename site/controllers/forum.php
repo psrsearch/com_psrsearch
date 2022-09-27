@@ -10,6 +10,8 @@ namespace Components\Psrsearch\Site\Controllers;
 
 include_once Component::path('com_forum') . DS . 'models' . DS . 'manager.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'adapters' . DS . 'Psrsearch.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Surveys.php';
+
 use Hubzero\Utility\Str;
 use Hubzero\Component\SiteController;
 use Components\Forum\Models\Manager;
@@ -63,16 +65,148 @@ class Forum extends SiteController
 	}
 
 
-		/**
+	private function initSections()
+	{
+		return;
+		$surveys = \Components\Psrsearch\Models\Surveys::all();
+
+		foreach($surveys as $survey)
+		{
+			$section_alias = 'survey-' . trim(strtolower($survey['alias']));
+
+			// Load the section
+			$section = Section::all()
+				->whereEquals('alias', $section_alias)
+				->whereEquals('scope', $this->forum->get('scope'))
+				->whereEquals('scope_id', $this->forum->get('scope_id'))
+				->where('state', '!=', Section::STATE_DELETED)
+				->row();
+
+			if (!$section->get('id'))
+			{
+				$fields = array();
+				$fields['id'] = '';
+				$fields['scope'] = $this->forum->get('scope');
+				$fields['scope_id'] = $this->forum->get('scope_id');
+				$fields['access'] = '1';
+				$fields['state'] = '1';
+				$fields['title'] = 'Survey: ' . $survey['title'];
+				$fields['alias'] = $section_alias;
+	
+				$fields = array_map('trim', $fields);
+
+				// Instantiate a new table row and bind the incoming data
+				$section = Section::oneOrNew($fields['id'])->set($fields);
+
+				// Check for alias duplicates
+				if (!$section->isUnique())
+				{
+					Notify::error(Lang::txt('COM_FORUM_ERROR_SECTION_ALREADY_EXISTS'));
+				}
+
+				// Store new content
+				if (!$section->save())
+				{
+					Notify::error($section->getError());
+				}
+
+				// Log activity
+				Event::trigger('system.logActivity', [
+					'activity' => [
+						'action'      => ($fields['id'] ? 'updated' : 'created'),
+						'scope'       => 'forum.section',
+						'scope_id'    => $section->get('id'),
+						'description' => Lang::txt('COM_FORUM_ACTIVITY_SECTION_' . ($fields['id'] ? 'UPDATED' : 'CREATED'), '<a href="' . Route::url('index.php?option=' . $this->_option . "&controller=forum") . '">' . $section->get('title') . '</a>'),
+						'details'     => array(
+							'title' => $section->get('title'),
+							'url'   => Route::url('index.php?option=' . $this->_option . "&controller=forum")
+						)
+					],
+					'recipients' => array(
+						['forum.site', 1],
+						['forum.section', $section->get('id')],
+						['user', $section->get('created_by')]
+					)
+				]);
+			}
+
+			// Get the category
+			$category = Category::all()
+				->whereEquals('alias', 'plots')
+				->whereEquals('scope', $this->forum->get('scope'))
+				->whereEquals('scope_id', $this->forum->get('scope_id'))
+				->whereEquals('section_id', $section->get('id'))
+				->where('state', '!=', Category::STATE_DELETED)
+				->row();
+
+			if (!$category->get('id'))
+			{
+				$fields = array();
+				$fields['id'] = '';
+				$fields['state'] = 1;
+				$fields['scope'] = $this->forum->get('scope');
+				$fields['scope_id'] = $this->forum->get('scope_id');
+				$fields['alias'] = 'plots';
+				$fields['title'] = 'Plots Discussion';
+				$fields['section_id'] = $section->get('id');
+				$fields['description'] = 'Discuss individual survey plots';
+
+				$fields = array_map('trim', $fields);
+
+				// Instantiate a category
+				$category = Category::oneOrNew($fields['id'])->set($fields);
+
+				// Check for alias duplicates
+				if (!$category->isUnique())
+				{
+					Notify::error(Lang::txt('COM_FORUM_ERROR_CATEGORY_ALREADY_EXISTS'));
+				}
+
+				// Store new content
+				if (!$category->save())
+				{
+					Notify::error($category->getError());
+				}
+
+				// Log activity
+				Event::trigger('system.logActivity', [
+					'activity' => [
+						'action'      => ($fields['id'] ? 'updated' : 'created'),
+						'scope'       => 'forum.category',
+						'scope_id'    => $category->get('id'),
+						'description' => Lang::txt('COM_FORUM_ACTIVITY_CATEGORY_' . ($fields['id'] ? 'UPDATED' : 'CREATED'), '<a href="' . Route::url('index.php?option=' . $this->_option . "&controller=forum") . '">' . $category->get('title') . '</a>'),
+						'details'     => array(
+							'title' => $category->get('title'),
+							'url'   => Route::url('index.php?option=' . $this->_option . "&controller=forum")
+						)
+					],
+					'recipients' => array(
+						['forum.site', 1],
+						['forum.section', $category->get('section_id')],
+						['user', $category->get('created_by')]
+					)
+				]);
+
+			}
+		}
+	}
+
+
+
+	/**
 	 * Display a list of sections and their categories
 	 *
 	 * @return  void
 	 */
 	public function sectionsTask($action = NULL)
 	{
+		$section = Request::getCmd('section', null);
+
 		// Get authorization
 		$this->_authorize('section');
 		$this->_authorize('category');
+
+		self::initSections();
 
 		// Filters
 		$filters = array(
@@ -120,6 +254,7 @@ class Forum extends SiteController
 			->set('config', $this->config)
 			->set('forum', $this->forum)
 			->set('sections', $sections)
+			->set('section', $section)
 			->set('edit', $edit)
 			->display();
 	}
@@ -988,6 +1123,7 @@ class Forum extends SiteController
 			->whereEquals('alias', $category)
 			->whereEquals('scope', $this->forum->get('scope'))
 			->whereEquals('scope_id', $this->forum->get('scope_id'))
+			->whereEquals('section_id', $section->get('id'))
 			->where('state', '!=', Category::STATE_DELETED)
 			->row();
 		if (!$category->get('id'))

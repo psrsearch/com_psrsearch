@@ -11,16 +11,17 @@ use Hubzero\Component\SiteController;
 use \Components\Psrsearch\Models;
 
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'PsrSearch.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Search.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Plots.php';
 include "base.php";
 
 class Search extends Base
 {
-	public function searchTask()
+	public function displayTask()
     {
 		if (Request::getMethod() == 'POST')
 		{
-			$search = new Models\PsrSearch;
+			$search = new Models\Search;
 
 			$search->searchKind = Request::getCmd('searchKind', '');
 			$search->low_mjd = Request::getCmd('low_mjd', '');
@@ -42,10 +43,23 @@ class Search extends Base
 			$search->dec_deg = Request::getCmd('dec_deg', '');
 			$search->dec_min = Request::getCmd('dec_min', '');
 			$search->dec_range = Request::getCmd('Decrange', '');
-
+			$search->surveys = array(8);
+			$search->member_id = $this->member_id;
 			$search->submit = Request::getCmd('submit', null);
 			$search->id = Request::getInt('id', null);
-
+			$search->low_ubc_ai = Request::getCmd('ubc_ai_min', null);
+			$search->upp_ubc_ai = Request::getCmd('ubc_ai_max', null);
+			$search->low_ubc_ai_v2 = Request::getCmd('ubc_ai_v2_min', null);
+			$search->upp_ubc_ai_v2 = Request::getCmd('ubc_ai_v2_max', null);
+			$search->low_phase_wiggle_time = Request::getCmd('phase_wiggle_time_min', null);
+			$search->upp_phase_wiggle_time = Request::getCmd('phase_wiggle_time_max', null);
+			$search->low_phase_wiggle_freq = Request::getCmd('phase_wiggle_freq_min', null);
+			$search->upp_phase_wiggle_freq = Request::getCmd('phase_wiggle_freq_max', null);
+			$search->low_dm0_chisqr_comparison = Request::getCmd('dm0_chisqr_comparison_min', null);
+			$search->upp_dm0_chisqr_comparison = Request::getCmd('dm0_chisqr_comparison_max', null);
+			$search->low_known_rfi_freq_diff = Request::getCmd('known_rfi_freq_diff_min', null);
+			$search->upp_known_rfi_freq_diff = Request::getCmd('known_rfi_freq_diff_max', null);
+			
 			if ($search->upp_period)
 			{
 				$search->upp_period = $search->upp_period / 1000.0;
@@ -58,6 +72,23 @@ class Search extends Base
 
 			list($fftdata, $spdata) = $search->search();
 
+			$tranche = Models\Plots::plots_tranche_new();
+
+            foreach($fftdata as $f)
+			{
+				$tranche->data[] = $f["plot_id"];
+			}
+
+			if ($tranche->data != array())
+			{
+				$tranche->current = 0;
+			}
+
+			Models\Plots::plots_tranche_save($tranche, $this->member_id, 0);
+
+			Pathway::append('Candidate Search', "/psrsearch/search/");
+			Pathway::append('Results', "/psrsearch/search/");
+
             $this->view
 				->set('fftdata', $fftdata)
 				->set('spdata', $spdata)
@@ -67,8 +98,10 @@ class Search extends Base
 			return;
 		}
 
+		Pathway::append('Candidate Search', "/psrsearch/search/");
+
 		$this->view
-           	->setLayout('search')
+           	->setLayout('display')
             ->display();
 	}
 }

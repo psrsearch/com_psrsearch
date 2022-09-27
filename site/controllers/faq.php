@@ -24,10 +24,12 @@ class Faq extends Base
                 parent::__construct();
         }
 
-        public function faqTask()
+        public function displayTask()
         {
+                Pathway::append('Frequently Ask Questions', '/psrsearch/faq');
+
 		$this->view
-                        ->setLayout('faq')
+                        ->setLayout('display')
 			->display();
         }
 }

@@ -14,8 +14,9 @@ use \Components\Psrsearch\Helpers;
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teams.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'ViewedPlots.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Students.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Schools.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Surveys.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Roles.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Certifications.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 include_once 'base.php';
@@ -68,27 +69,28 @@ class Admin extends Base
 			->display();
 	}
 
-        public function membersTask()
-        {
-		$filters = array();
+    public function impersonateTask()
+	{
+		$member_id = Request::getInt('member_id', null);
 
-                $filters['search'] = Request::getString('q', '');
-                $filters['sortby'] = strtolower(Request::getWord('sortby', 'title'));
-                $filters['limit']  = Request::getInt('limit', Config::get('list_limit'));
-                $filters['limit']  = ($filters['limit']) ? $filters['limit'] : 'all';
-                $filters['offset'] = Request::getInt('limitstart', 0);
-                $filters['index'] = '/testindex';
+		if ($member_id)
+		{
+			Session::set('impersonate', $member_id);
+		}
 
-		$total = Models\Members::count();
-		$members = Models\Members::all($filters);
+		App::redirect("/psrsearch/admin/members");
+	}
+
+	public function membersTask()
+	{
+		
+		$members = Models\Members::all(array());
 
 		$this->view
-			->set('total', $total)
 			->set('members', $members)
-			->set('filters', $filters)
 			->setLayout('members')
 			->display();
-        }
+	}
 
        /**
          * Find a user id by orcid
@@ -159,41 +161,77 @@ class Admin extends Base
 			->display();
         }
 
-        public function members_detailsTask()
-        {
+    public function profileTask()
+    {
 		$id = Request::getInt('id', null);
 
 		$member = Models\Members::member($id);
+		$roles = Models\Roles::roles($id);
+
 		$member_type = $member['member_type'];
 		$isactivated = $member['activated'];
 
 		if ( Request::getMethod() == 'POST' )
 		{
-			$admin = Request::getCmd('admin', null);
+			$admin_role = Request::getCmd('admin-role', null);
+			$psc_certified_role = Request::getCmd('psc-certified-role', null);
+			$team_creator_role = Request::getCmd('team-creator-role', null);
+			$survey_creator_role = Request::getCmd('survey-creator-role', null);
+			$member_role = Request::getCmd('member-role', null);
+			$astronomer_role = Request::getCmd('astronomer-role', null);
 
-			if (($admin === null) || ($admin == 'on' && $member_type == 'admin') || ($admin === "" && $member_type != 'admin'))
+			if ($admin_role)
 			{
-				// do nothing
+				Models\Roles::add_to_role($id, 'admin');
 			}
 			else
 			{
-				Models\Members::set_membertype($id, $admin ? 'admin' : 'guest');
-				$member = Models\Members::member($id);
-				$member_type = $member['member_type'];
+				Models\Roles::remove_from_role($id, 'admin');
 			}
 
-			$activated = Request::getCmd('activated', null);
-
-			if (($activated === null) || ($activated == 'on' && $isactivated) || ($activated === "" && !$isactivated))
+			if ($psc_certified_role)
 			{
-				// do nothing
+				Models\Roles::add_to_role($id, 'psc-certified');
 			}
 			else
 			{
-				Models\Members::set_activated($id, $activated);
-				$member = Models\Members::member($id);
-				$member_type = $member['member_type'];
-				$isactivated = $member['activated'];
+				Models\Roles::remove_from_role($id, 'psc-certified');
+			}
+
+			if ($team_creator_role)
+			{
+				Models\Roles::add_to_role($id, 'team-creator');
+			}
+			else
+			{
+				Models\Roles::remove_from_role($id, 'team-creator');
+			}
+
+			if ($survey_creator_role)
+			{
+				Models\Roles::add_to_role($id, 'survey-creator');
+			}
+			else
+			{
+				Models\Roles::remove_from_role($id, 'survey-creator');
+			}
+
+			if ($member_role)
+			{
+				Models\Roles::add_to_role($id, 'member');
+			}
+			else
+			{
+				Models\Roles::remove_from_role($id, 'member');
+			}
+
+			if ($astronomer_role)
+			{
+				Models\Roles::add_to_role($id, 'astronomer');
+			}
+			else
+			{
+				Models\Roles::remove_from_role($id, 'astronomer');
 			}
 
 			App::redirect(Request::current());
@@ -202,8 +240,9 @@ class Admin extends Base
 		}
 
 		$this->view
-			->setLayout('members_details')
+			->setLayout('profile')
 			->set('member', $member)
+			->set('roles', $roles)
 			->set('member_type', $member_type)
 			->set('activated', $isactivated)
 			->display();
@@ -211,98 +250,73 @@ class Admin extends Base
 
 
 
-        public function teachersTask()
-        {
-		if ( Request::getMethod() == 'POST' )
-		{
-			$state = Request::getCmd('state', null);
-			$id = Request::getCmd('id', null);
-
-			if ($state == 'active' || $state == '1')
-			{
-				Models\Teachers::activate($id);
-			}
-			else if ($state == 'inactive' || $state == '0')
-			{
-				Models\Teachers::inactivate($id);
-			}
-			else
-			{
-				App::abort(404, "Not Found");
-			}
-		}
-
-		$activated = Models\Teachers::activated();
-		$inactivated = Models\Teachers::inactivated();
-
-		$this->view
-			->set('activated', $activated)
-			->set('inactivated', $inactivated)
-			->setLayout('teachers')
-			->display();
-        }
-
-	public function mentorsTask()
+	public function requestsTask()
 	{
 		if ( Request::getMethod() == 'POST' )
 		{
-			$state = Request::getCmd('state', null);
-			$id = Request::getCmd('id', null);
+			$action = Request::getCmd('action', null);
+			$request = Request::getCmd('request', null);
+	
+			list($action, $member_id) = explode('-',$action, 2);
 
-			if ($state == 'active' || $state == '1')
-			{
-				Models\Mentors::activate($id);
-			}
-			else if ($state == 'inactive' || $state == '0')
-			{
-				Models\Mentors::inactivate($id);
-			}
-			else
+			if ($request != 'survey-creator' && $request != 'team-creator')
 			{
 				App::abort(404, "Not Found");
 			}
-		}
 
-		$activated = Models\Mentors::activated();
-		$inactivated = Models\Mentors::inactivated();
-
-		$this->view
-			->set('activated', $activated)
-			->set('inactivated', $inactivated)
-			->setLayout('mentors')
-			->display();
-	}
-
-	public function astronomersTask()
-	{
-		if ( Request::getMethod() == 'POST' )
-		{
-			$state = Request::getCmd('state', null);
-			$id = Request::getCmd('id', null);
-
-			if ($state == 'active' || $state == '1')
-			{
-				Models\Astronomers::activate($id);
-			}
-			else if ($state == 'inactive' || $state == '0')
-			{
-				Models\Astronomers::inactivate($id);
-			}
-			else
+			if ($action != 'reject' && $action != 'accept')
 			{
 				App::abort(404, "Not Found");
 			}
+
+			if (!ctype_digit($member_id))
+			{
+				App::abort(404, "Not Found");
+			}
+
+			if ($request == 'survey-creator')
+			{
+				if ($action == 'accept')
+				{
+					Models\Surveys::accept_surveycreator_request($member_id);
+					Models\Roles::add_to_role($member_id, 'survey-creator');
+				}
+				else if ($action == 'reject')
+				{
+					Models\Surveys::cancel_surveycreator_request($member_id);
+					Models\Roles::remove_from_role($member_id, 'survey-creator');				
+				}
+
+				App::redirect('/psrsearch/admin/requests');
+			}
+
+			if ($request == 'team-creator')
+			{
+				if ($action == 'accept')
+				{
+					Models\Teams::accept_teamcreator_request($member_id);
+					Models\Roles::add_to_role($member_id, 'team-creator');
+
+				}
+				else if ($action == 'reject')
+				{
+					Models\Teams::cancel_teamcreator_request($member_id);
+					Models\Roles::remove_from_role($member_id, 'team-creator');
+					
+				}
+			}
+
 		}
 
-		$activated = Models\Astronomers::activated();
-		$inactivated = Models\Astronomers::inactivated();
+		$pending_sc_requests = Models\Surveys::pending_surveycreator_requests();
+		$pending_tc_requests = Models\Teams::pending_teamcreator_requests();
 
 		$this->view
-			->set('activated', $activated)
-			->set('inactivated', $inactivated)
-			->setLayout('astronomers')
+			->set('pending_sc_requests', $pending_sc_requests)
+			->set('pending_tc_requests', $pending_tc_requests)
+			->setLayout('requests')
 			->display();
-	}
+    }
 
 	public function schoolsTask()
 	{
