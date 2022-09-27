@@ -18,19 +18,13 @@ class ViewedPlots
         $db = Models\Database::getPsrsearchDBO();
 
 		$sql = "REPLACE INTO `psrsearch_teams_yearly_rollup`
-			SELECT t.team_id, 
+			SELECT team_id, 
     	    	YEAR(p.created),
         		COUNT(p.plot_id),
 	        	SUM(p.known<>''), 
     	    	SUM(p.rfi<>0),
         		CURRENT_TIMESTAMP
-	        FROM psrsearch_viewed_plots AS p, 
-				psrsearch_students AS s, 
-    	        psrsearch_studentteams AS st,
-        	    psrsearch_teams AS t 
-	        WHERE s.student_id=st.student_id 
-			  AND p.member_id=s.member_id
-    	      AND st.team_id = t.team_id 
+	        FROM psrsearch_viewed_plots AS p
         	GROUP BY team_id, YEAR(p.created)";
 
 		$db->setQuery($sql);
@@ -43,20 +37,14 @@ class ViewedPlots
         $db = Models\Database::getPsrsearchDBO();
 
 		$sql = "REPLACE INTO `psrsearch_teams_monthly_rollup`
-  			SELECT  t.team_id, 
+  			SELECT  team_id, 
           		YEAR(p.created),
           		MONTH(p.created),
           		COUNT(p.plot_id),
           		SUM(p.known<>''), 
           		SUM(p.rfi<>0),
           		CURRENT_TIMESTAMP
-        	FROM  psrsearch_viewed_plots AS p, 
-            	psrsearch_studentteams AS st,
-				psrsearch_students AS s, 
-            	psrsearch_teams AS t 
-        	WHERE s.student_id=st.student_id 
-			 	AND p.member_id=s.member_id
-          		AND st.team_id = t.team_id 
+        	FROM  psrsearch_viewed_plots AS p
         	GROUP BY team_id, YEAR(p.created), MONTH(p.created)";
 
 		$db->setQuery($sql);
@@ -69,20 +57,14 @@ class ViewedPlots
         $db = Models\Database::getPsrsearchDBO();
 
 		$sql = "REPLACE INTO `psrsearch_teams_weekly_rollup`
-  			SELECT t.team_id, 
+  			SELECT team_id, 
         		YEAR(p.created),
         		WEEK(p.created),
         		COUNT(p.plot_id),
         		SUM(p.known<>''), 
         		SUM(p.rfi<>0),
         		CURRENT_TIMESTAMP
-        	FROM psrsearch_viewed_plots AS p, 
-            	psrsearch_studentteams AS st, 
-				psrsearch_students AS s, 
-            	psrsearch_teams AS t 
-        	WHERE s.student_id=st.student_id 
-				AND p.member_id=s.member_id
-          		AND st.team_id = t.team_id 
+        	FROM psrsearch_viewed_plots AS p
         	GROUP BY team_id, YEAR(p.created), WEEK(p.created)";
 
 		$db->setQuery($sql);
@@ -95,18 +77,12 @@ class ViewedPlots
         $db = Models\Database::getPsrsearchDBO();
 
 		$sql = "REPLACE INTO `psrsearch_teams_total_rollup`
-  			SELECT t.team_id, 
+  			SELECT team_id, 
           		COUNT(p.plot_id), 
           		SUM(p.known<>''), 
           		SUM(p.rfi<>0),
           		CURRENT_TIMESTAMP
-        	FROM psrsearch_viewed_plots AS p, 
-            	psrsearch_studentteams AS st, 
-				psrsearch_students AS s, 
-            	psrsearch_teams AS t 
-        	WHERE s.student_id=st.student_id 
-				AND p.member_id=s.member_id
-    	  		AND st.team_id = t.team_id 
+        	FROM psrsearch_viewed_plots AS p
         	GROUP BY team_id";
 
 		$db->setQuery($sql);
@@ -114,13 +90,11 @@ class ViewedPlots
 		return $db->execute();
 	}
 
-
-
 	static function team_summaries($year, $month, $week)
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT t.team_name AS team, w.plot_count week, m.plot_count as month, a.plot_count AS total
+		$sql = 'SELECT t.team_id AS team_id, t.team_name AS team, w.plot_count week, m.plot_count as month, a.plot_count AS total
         	FROM psrsearch_teams AS t 
 				LEFT JOIN psrsearch_teams_total_rollup AS a ON t.team_id = a.team_id
 				LEFT JOIN psrsearch_teams_weekly_rollup AS w ON t.team_id = w.team_id AND w.year = ? AND w.week = ?
@@ -138,7 +112,7 @@ class ViewedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st WHERE  v.member_id=st.member_id AND YEAR(created) = YEAR(curdate()) and team_id=?';
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE YEAR(created) = YEAR(curdate()) and team_id=?';
 
 		$db->prepare($sql)->bind( array($team_id));
 
@@ -149,7 +123,7 @@ class ViewedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st WHERE v.member_id=st.member_id AND MONTH(created) = MONTH(curdate()) and YEAR(created) = YEAR(curdate()) and team_id=?';
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE MONTH(created) = MONTH(curdate()) and YEAR(created) = YEAR(curdate()) and team_id=?';
 
 		$db->prepare($sql)->bind( array($team_id));
 
@@ -160,33 +134,52 @@ class ViewedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st WHERE v.member_id=st.member_id AND created >= CURDATE()- INTERVAL (DAYOFWEEK(CURDATE())-1) DAY AND team_id = ?';        
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE created >= CURDATE()- INTERVAL (DAYOFWEEK(CURDATE())-1) DAY AND team_id = ?';        
 
 		$db->prepare($sql)->bind( array($team_id));
 
 		return $db->loadResult();
 	}
 
-	static function team_viewed_plots_total($team_id)
+	static function total_viewed_plots_by_month($team_id = null, $member_id = null, $start = null, $end = null)
 	{
-        $db = Models\Database::getPsrsearchDBO();
+		$db = Models\Database::getPsrsearchDBO();
+		
+		$where_clause = "WHERE 1";
+		$binds = array();
 
-		if (is_numeric($team_id))
+		if ($team_id !== null)
 		{
-			$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE  v.member_id=s.member_id AND s.student_id = st.student_id AND team_id=?';
+			$where_clause .= " AND team_id=?";
+			$binds[] = $team_id;
 		}
-		else
+
+		if ($member_id !== null)
 		{
-			$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s, psrsearch_teams AS t  WHERE t.team_name=? AND v.member_id=s.member_id AND s.student_id = st.student_id AND st.team_id=t.team_id';
+			$where_clause .= " AND member_id=?";
+			$binds[] = $member_id;
 		}
 
-		$db->prepare($sql)->bind( array($team_id));
+		if ($start !== null)
+		{
+			$where_clause .= " AND created >= ?";
+			$binds[] = $start;
+		}
 
-		$result = $db->loadResult();
+		if ($end !== null)
+		{
+			$where_clause .= " AND created <= ?";
+			$binds[] = $end;
+		}
 
-		return ($result);
+		$sql = "SELECT DATE_FORMAT(created, '%m/%Y') AS month, COUNT(plot_id) AS count FROM psrsearch_viewed_plots $where_clause GROUP BY YEAR(created),month(created);";
+
+		$db->prepare($sql)->bind( $binds );
+		$result = $db->loadAssocList();
+
+		return $result;
 	}
-
+	
 	static function member_viewed_plots_total($member_id)
 	{
       	$db = Models\Database::getPsrsearchDBO();
@@ -207,28 +200,6 @@ class ViewedPlots
 		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v WHERE v.member_id=? AND rfi=1';
 
 		$db->prepare($sql)->bind( array($member_id));
-
-		return $db->loadResult();
-	}
-
-	static function teacher_viewed_plots_rfi($teacher_id)
-	{
-  		$db = Models\Database::getPsrsearchDBO();
-
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_teacher_viewed_plots AS v WHERE v.teacher_id=? AND rfi=1';
-
-		$db->prepare($sql)->bind( array($teacher_id));
-
-		return $db->loadResult();
-	}
-
-	static function mentor_viewed_plots_rfi($mentor_id)
-	{
-  		$db = Models\Database::getPsrsearchDBO();
-
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_mentor_viewed_plots AS v WHERE v.mentor_id=? AND rfi=1';
-
-		$db->prepare($sql)->bind( array($mentor_id));
 
 		return $db->loadResult();
 	}
@@ -255,37 +226,109 @@ class ViewedPlots
 		return $db->loadResult();
 	}
 
-	static function team_viewed_plots_rfi($team_id)
+	static function team_viewed_plots_total($team_id, $member_id = null)
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND rfi=1';
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE team_id=?';
 
-		$db->prepare($sql)->bind( array($team_id));
+		$binds[] = $team_id;
 
-		return $db->loadResult();
+		if ($member_id)
+		{
+			$sql .= ' AND member_id=?';
+			$binds[] = $member_id;
+		}
+
+		$db->prepare($sql)->bind( $binds );
+
+		$result = $db->loadResult();
+
+		return ($result);
 	}
 
-	static function team_viewed_plots_noise($team_id)
+	static function team_viewed_plots_rfi($team_id, $member_id = null)
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND NOT rfi AND ( (known IS NULL ) OR (known NOT REGEXP '[bBjJ][0-9]')) AND NOT new_pulsar";
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE team_id=? AND rfi=1';
 
-		$db->prepare($sql)->bind( array($team_id));
+		$binds[] = $team_id;
 
-		return $db->loadResult();
+		if ($member_id)
+		{
+			$sql .= ' AND member_id=?';
+			$binds[] = $member_id;
+		}
+
+		$db->prepare($sql)->bind( $binds );
+
+		$result = $db->loadResult();
+
+		return ($result);
 	}
 
-	static function team_viewed_plots_newpulsar($team_id)
+	static function team_viewed_plots_noise($team_id, $member_id = null)
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND new_pulsar";
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE team_id=? AND NOT rfi AND ( (known IS NULL ) OR (known NOT REGEXP '[bBjJ][0-9]')) AND NOT new_pulsar";
 
-		$db->prepare($sql)->bind( array($team_id));
+		$binds[] = $team_id;
 
-		return $db->loadResult();
+		if ($member_id)
+		{
+			$sql .= ' AND member_id=?';
+			$binds[] = $member_id;
+		}
+
+		$db->prepare($sql)->bind( $binds );
+
+		$result = $db->loadResult();
+
+		return ($result);
+	}
+
+	static function team_viewed_plots_newpulsar($team_id, $member_id = null)
+	{
+        $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE team_id=? AND new_pulsar";
+
+		$binds[] = $team_id;
+
+		if ($member_id)
+		{
+			$sql .= ' AND member_id=?';
+			$binds[] = $member_id;
+		}
+
+		$db->prepare($sql)->bind( $binds );
+
+		$result = $db->loadResult();
+
+		return ($result);
+	}
+
+	static function team_viewed_plots_known_count($team_id, $member_id = null)
+	{
+        $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE team_id=? AND known REGEXP '[bBjJ][0-9]'";
+
+		$binds[] = $team_id;
+
+		if ($member_id)
+		{
+			$sql .= ' AND member_id=?';
+			$binds[] = $member_id;
+		}
+
+		$db->prepare($sql)->bind( $binds );
+
+		$result = $db->loadResult();
+
+		return ($result);
 	}
 
 	static function member_viewed_plots_known_count($member_id)
@@ -295,24 +338,6 @@ class ViewedPlots
 		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v WHERE v.member_id=? AND known REGEXP '[bBjJ][0-9]'";
 
 		$db->prepare($sql)->bind( array($member_id));
-
-		return $db->loadResult();
-	}
-
-	static function team_viewed_plots_known_count($team_id)
-	{
-        $db = Models\Database::getPsrsearchDBO();
-
-		if (is_numeric($team_id))
-		{
-			$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s  WHERE  v.member_id=s.member_id AND s.student_id=st.student_id AND team_id=? AND known REGEXP '[bBjJ][0-9]'";
-		}
-		else
-		{
-			$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v, psrsearch_studentteams AS st, psrsearch_students AS s, psrsearch_teams AS t  WHERE t.team_name=? AND v.member_id=s.member_id AND s.student_id=st.student_id AND st.team_id=t.team_id AND known REGEXP '[bBjJ][0-9]'";
-		}
-
-		$db->prepare($sql)->bind( array($team_id));
 
 		return $db->loadResult();
 	}
@@ -328,50 +353,6 @@ class ViewedPlots
 		$result = array( 'total' => $total, 'known' => $known, 'rfi' => $rfi, 'noise' => $noise, 'newpulsar' => $newpulsar );
 
 		return $result;
-	}
-
-	static function teacher_viewed_plots_total($teacher_id)
-	{
-        $db = Models\Database::getPsrsearchDBO();
-
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_teacher_viewed_plots WHERE teacher_id=?';
-
-		$db->prepare($sql)->bind( array($teacher_id));
-
-		return $db->loadResult();
-	}
-
-	static function mentor_viewed_plots_total($mentor_id)
-	{
-        $db = Models\Database::getPsrsearchDBO();
-
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_mentor_viewed_plots WHERE mentor_id=?';
-
-		$db->prepare($sql)->bind( array($mentor_id));
-
-		return $db->loadResult();
-	}
-
-	static function teacher_viewed_plots_known_count($teacher_id)
-	{
-        $db = Models\Database::getPsrsearchDBO();
-
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_teacher_viewed_plots WHERE teacher_id=? AND known REGEXP '[bBjJ][0-9]'";
-
-		$db->prepare($sql)->bind( array($teacher_id));
-
-		return $db->loadResult();
-	}
-
-	static function mentor_viewed_plots_known_count($mentor_id)
-	{
-        $db = Models\Database::getPsrsearchDBO();
-
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_mentor_viewed_plots WHERE mentor_id=? AND known REGEXP '[bBjJ][0-9]'";
-
-		$db->prepare($sql)->bind( array($mentor_id));
-
-		return $db->loadResult();
 	}
 
 	static function viewed_plots($filter, $member_id)
@@ -397,11 +378,11 @@ class ViewedPlots
 		{
 			$filter_clause = " AND (known IS NULL OR NOT known REGEXP '[bBjJ][0-9]') ORDER BY (profile+subints+subbands+v.DM) DESC limit 0, 1000";
 		}
-		else if ($filter == 'known')
+		else if ($filter == 'known' || $filter == 'knownpulsars')
 		{
 			$filter_clause = " AND known REGEXP '[bBjJ][0-9]'";
 		}
-		else if ($filter == 'new')
+		else if ($filter == 'new' || $filter == 'newpulsars')
 		{
 			$filter_clause = " AND new_pulsar=1";
 		}
@@ -431,6 +412,167 @@ class ViewedPlots
 		}
 		
 		return $db->loadRowList();
+	}
+
+	static function viewed_plot_get_grade($plot_id, $member_id)
+	{
+	    $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT vp.*, p.plot_type FROM psrsearch_viewed_plots AS vp, psrsearch_plots AS p WHERE p.plot_id=vp.plot_id and vp.plot_id=? AND member_id=?";
+
+		$db->prepare($sql)->bind( array($plot_id, $member_id));
+		
+		$result = $db->loadObject();
+
+		$grade = new \stdClass();
+		$grade->plot1 = 0;
+		$grade->plot2 = 0;
+		$grade->plot3 = 0;
+		$grade->plot4 = 0;
+		$grade->comment = '';
+		$grade->known = '';
+		$grade->plotType = 0;
+
+		if ($result)
+		{
+			$grade->plot1 = $result->profile;
+			$grade->plot2 = $result->subints;
+			$grade->plot3 = $result->subbands;
+			$grade->plot4 = $result->DM;
+	
+			if ($result->new_pulsar)
+			{
+				$grade->plotType = 4;
+			}
+			else if ($result->known)
+			{
+				$grade->plotType = 3;
+			}
+			else if ($result->rfi)
+			{
+				$grade->plotType = 2;
+			}
+			else if ($result->maybe)
+			{
+				$grade->plotType = 5;
+			}
+			else
+			{
+				$grade->plotType = 1;
+			}
+		}
+
+		return $grade;
+	}
+
+	static function viewed_plots_record_grade($plot_id, $member_id, $grade)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		if ($grade === null)
+		{
+			$sql =	'DELETE FROM psrsearch_viewed_plots WHERE plot_id=? AND member_id=?';
+			$db->prepare($sql)->bind( array($plot_id, $member_id) );
+			$db->execute();
+
+			return null;
+		}
+
+		if (!isset($grade->plot1) or !in_array($grade->plot1, array(null,1,2,3)))
+		{
+			return false;
+		}
+
+		if (!isset($grade->plot2) or !in_array($grade->plot2, array(null,1,2,3)))
+		{
+			return false;
+		}
+
+		if (!isset($grade->plot3) or !in_array($grade->plot3, array(null,1,2,3)))
+		{
+			return false;
+		}
+
+		if (!isset($grade->plot4) or !in_array($grade->plot4, array(null,1,2,3)))
+		{
+			return false;
+		}
+
+		if (!isset($grade->plotType) or !in_array($grade->plotType, array(1,2,3,4,5)))
+		{
+			return false;
+		}
+
+		if (!isset($grade->comment))
+		{
+			$grade->comment = null;
+		}
+
+		if (!isset($grade->known))
+		{
+			$grade->known = null;
+		}
+
+		if ($grade->plotType == 1)
+		{
+			$grade->noise = 1;
+			$grade->rfi = 0;
+			$grade->maybe = 0;
+			$grade->known = null;
+			$grade->new_pulsar = false;
+		}
+		else if ($grade->plotType == 2)
+		{
+			$grade->noise = 0;
+			$grade->rfi = 1;
+			$grade->maybe = 0;
+			$grade->known = null;
+			$grade->new_pulsar = false;
+		}
+		else if ($grade->plotType == 3)
+		{
+			$grade->noise = 0;
+			$grade->rfi = 0;
+			$grade->maybe = 0;
+			$grade->known = null;
+			$grade->new_pulsar = 1;
+		}
+		else if ($grade->plotType == 4)
+		{
+			$grade->noise = 0;
+			$grade->rfi = 0;
+			$grade->maybe = 0;
+
+			if ($grade->known == null)
+			{
+				$grade->known = '';
+			}
+
+			$grade->new_pulsar = false;
+		}
+		else if ($grade->plotType == 5)
+		{
+			$grade->noise = 0;
+			$grade->rfi = 0;
+			$grade->known = null;
+			$grade->new_pulsar = 0;
+			$grade->maybe = 1;
+		}
+
+		$team_id = Models\Teams::team_id($member_id);
+		$survey_id = Models\Plots::survey_id($plot_id);
+
+		$sql =	'INSERT INTO psrsearch_viewed_plots ' .
+			'	(viewed_plot_id, plot_id, survey_id, profile, subints, subbands, dm, rfi, maybe, known, member_id, team_id, comment, new_pulsar, created, modified	) ' .
+			'VALUE	(NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(),NOW()) ON DUPLICATE KEY UPDATE survey_id=?,profile=?,subints=?,subbands=?,dm=?,rfi=?,maybe=?,known=?,team_id=?,comment=?,new_pulsar=?,modified=NOW()';
+
+		$db->prepare($sql)->bind( array($plot_id, $survey_id, $grade->plot1, $grade->plot2, $grade->plot3, $grade->plot4, $grade->rfi, $grade->maybe, $grade->known, $member_id, $team_id, $grade->comment, $grade->new_pulsar,
+		$survey_id, $grade->plot1, $grade->plot2, $grade->plot3, $grade->plot4, $grade->rfi, $grade->maybe, $grade->known, $team_id,$grade->comment,$grade->new_pulsar) );
+		$db->execute();
+
+		$viewed_plot_id = $db->insertid();
+
+		return $viewed_plot_id;
 	}
 
 }

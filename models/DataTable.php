@@ -234,12 +234,12 @@ class DataTable
 					$view_clause = " (fp.known IS NULL OR NOT fp.known REGEXP '[bBjJ][0-9]') ";
 					$order_clause_default = "(fp.profile+fp.subints+fp.subbands+fp.DMcurve) DESC";
 				}
-				else if ($filters['view'] == 'known')
+				else if ($filters['view'] == 'known' || $filters['view'] == 'knownpulsars' )
 				{
 					$view_clause = " fp.known REGEXP '[bBjJ][0-9]'";
 		
 				}
-				else if ($filters['view'] == 'new')
+				else if ($filters['view'] == 'new' || $filters['view'] == 'newpulsars')
 				{
 					$view_clause = " fp.new_pulsar=1";
 		
@@ -278,12 +278,12 @@ class DataTable
 					$view_clause = " (known IS NULL OR NOT known REGEXP '[bBjJ][0-9]') ";
 					$order_clause_default = "(profile+subints+subbands+DMcurve) DESC";
 				}
-				else if ($filters['view'] == 'known')
+				else if ($filters['view'] == 'known' || $filters['view'] == 'knownpulsars')
 				{
 					$view_clause = " known REGEXP '[bBjJ][0-9]'";
 		
 				}
-				else if ($filters['view'] == 'new')
+				else if ($filters['view'] == 'new' || $filters['view'] == 'newpulsars')
 				{
 					$view_clause = " new_pulsar=1";
 		

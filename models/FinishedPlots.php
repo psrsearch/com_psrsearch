@@ -18,7 +18,7 @@ class FinishedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(p.plot_id) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots fp ON p.plot_id=fp.plot_id WHERE survey_id=? AND known=1";
+		$sql = "SELECT COUNT(p.plot_id) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots fp ON p.plot_id=fp.plot_id WHERE p.survey_id=? AND known=1";
 
 		$db->prepare($sql)->bind( array($survey_id));
 
@@ -29,7 +29,7 @@ class FinishedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(p.plot_id) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots fp ON p.plot_id=fp.plot_id WHERE survey_id=? AND rfi=1";
+		$sql = "SELECT COUNT(p.plot_id) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots fp ON p.plot_id=fp.plot_id WHERE p.survey_id=? AND rfi=1";
 
 		$db->prepare($sql)->bind( array($survey_id));
 
@@ -40,7 +40,7 @@ class FinishedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(p.plot_id) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots fp ON p.plot_id=fp.plot_id WHERE survey_id=? AND rfi=0 AND known=0 AND new_pulsar=0";
+		$sql = "SELECT COUNT(p.plot_id) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots fp ON p.plot_id=fp.plot_id WHERE p.survey_id=? AND rfi=0 AND known=0 AND new_pulsar=0";
 
 		$db->prepare($sql)->bind( array($survey_id));
 
@@ -51,7 +51,7 @@ class FinishedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(p.plot_id) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots fp ON p.plot_id=fp.plot_id WHERE survey_id=? AND new_pulsar=1";
+		$sql = "SELECT COUNT(p.plot_id) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots fp ON p.plot_id=fp.plot_id WHERE p.survey_id=? AND new_pulsar=1";
 
 		$db->prepare($sql)->bind( array($survey_id));
 
@@ -62,11 +62,79 @@ class FinishedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(p.plot_id) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots fp ON p.plot_id=fp.plot_id WHERE survey_id=?";
+		$sql = "SELECT COUNT(p.plot_id) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots fp ON p.plot_id=fp.plot_id WHERE p.survey_id=?";
 
 		$db->prepare($sql)->bind( array($survey_id));
 
 		return $db->loadResult();
+	}
+
+	/*
+		finish_plots_update($plot_id)
+
+		Update the aggregate grades in table 'psrsearch_finished_plots' for plot 'plot_id'
+
+		This function should probably only be called from within a transaction because
+		of the TOCTOU-like race condition between computing the aggregate score and saving 
+		them. The consequence of such a race is likely minor. We call this from 
+		Plots::grade_plot which is transactioned.
+
+		@TODO: In the future we may put the entire request into a transaction starting from
+		the base controller. 
+	*/
+
+	static function finished_plots_viewed_plots_sync($plot_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		/* Calculate aggregate grade from individual grades of this plot */
+
+		$sql = 'SELECT 	p.plot_id, p.plot_type, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, p.period, p.dm, p.chi2, avg(vp.profile) AS profile, avg(vp.subints) AS subints, avg(vp.subbands) AS subbands, 
+						avg(vp.DM) AS dmcurve, avg(vp.profile)+avg(vp.subints)+avg(vp.subbands)+avg(vp.DM) AS score, 0 AS known, sum(vp.rfi)>=3 AS rfi, p.filename, 0 AS status, max(vp.created) AS sub_date ' . 
+		'      FROM     psrsearch_viewed_plots AS vp, ' .
+		'               psrsearch_plots        AS p ' .
+		'      WHERE    vp.plot_id=p.plot_id ' .
+		'      AND      vp.plot_id=? ' .
+		'      GROUP BY vp.plot_id';
+
+		$db->prepare($sql)->bind( array($plot_id));
+		$result = $db->loadAssoc();
+
+		/* If there are no aggregate score then this plot_id has not been graded by anyone and there is nothing to update */
+
+		if (!$result)
+		{
+			return false;
+		}
+
+		/* Attempt to update existing psrsearch_finished_plots record */
+
+		$sets = array();
+		$keys = array( 'profile', 'subints', 'subbands', 'dmcurve', 'score', 'known', 'rfi' );
+
+		foreach($keys as $k)
+		{
+			$sets[] = "$k=?";
+			$binds[] = $result[$k];
+		}
+
+		$binds[] = $plot_id;
+
+		$sql = 'UPDATE psrsearch_finished_plots SET ' . implode(',',$sets) . ',sub_date=NOW() WHERE plot_id=?';
+		$db->prepare($sql)->bind( $binds  );
+		$db->execute();
+
+		/* The record did not exist in psrsearch_finished_plots, so create a new record */
+
+		if ($db->getAffectedRows() == 0)
+		{
+			array_pop($binds);
+			array_unshift($binds,$plot_id);
+			$sql =	'INSERT INTO psrsearch_finished_plots ( plot_id, profile, subints, subbands, dmcurve, score, known, rfi) ' .
+			'	VALUE (?,?,?,?,?,?,?,?)';
+			$db->prepare($sql)->bind( $binds  );
+			$db->execute();
+		}
 	}
 
 }

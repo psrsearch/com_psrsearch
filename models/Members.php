@@ -9,7 +9,6 @@ namespace Components\Psrsearch\Models;
 
 use \Components\Psrsearch\Models;
 
-include_once __DIR__ . DS . 'Admins.php';
 include_once __DIR__ . DS . 'Database.php';
 
 class Members
@@ -18,45 +17,14 @@ class Members
 	{
 		$member = self::member($member_id);
 
-		if ($member['member_type'] == 'admin') // admin
-		{
-			$table = 'psrsearch_admins';
-			return 2;
-		}
-		else if ($member['member_type'] == 'astronomer') // astronomer
-		{
-			$prefix = 'astro';
-			$table = 'psrsearch_astronomers';
-			return 2;
-		}
-		else if ($member['member_type'] == 'student') // students
-		{
-			$table = 'psrsearch_students';
-			$prefix = 'stu';
-		}
-		else if ($member['member_type'] == 'teacher') // teacher
-		{
-			$table = 'psrsearch_teachers';
-			$prefix = 'teacher';
-		}
-		else if ($member['member_type'] == 'mentor') // mentors
-		{
-			$table = 'psrsearch_mentors';
-			$prefix = 'mentor';
-		}
-		else
-		{
-			return 0;
-		}
-
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT ${prefix}_status FROM " . $table . ' WHERE member_id=?';
+		$sql = "SELECT status FROM psrsearch_members WHERE member_id=?";
 
         $db->prepare($sql)->bind( array($member_id));
 
         $result = $db->loadResult();
-//var_dump($sql);var_dump($result);var_dump($member_id);die();
+		
 		return $result;
 	}
 
@@ -189,44 +157,34 @@ class Members
 
 		if ($new_member_type == 'admin')
 		{
-			Models\Admins::add_member($member_id);
 		}
 		else if ($new_member_type == 'student')
 		{
-			Models\Students::add_member($member_id);
 		}
 		else if ($new_member_type == 'mentor')
 		{
-			Models\Mentors::add_member($member_id);
 		}
 		else if ($new_member_type == 'astronomer')
 		{
-			Models\Astronomers::add_member($member_id);
 		}
 		else if ($new_member_type == 'teacher')
 		{
-			Models\Teachers::add_member($member_id);
 		}
 
 		if ($old_member_type == 'admin')
 		{
-			Models\Admins::remove_member($member_id);
 		}
 		else if ($old_member_type == 'student')
 		{
-			Models\Students::remove_member($member_id);
 		}
 		else if ($old_member_type == 'mentor')
 		{
-			Models\Mentors::remove_member($member_id);
 		}
 		else if ($old_member_type == 'astronomer')
 		{
-			Models\Astronomers::remove_member($member_id);
 		}
 		else if ($new_member_type == 'teacher')
 		{
-			Models\Teachers::remove_member($member_id);
 		}
 
 
@@ -251,15 +209,11 @@ class Members
 
 		$limit = self::_optionInt($options, 'limit');
 		$offset = self::_optionInt($options, 'offset');
-		$search = $options['search'];
+		$search =(isset($options['search'])) ? $options['search'] : null;
 
 		if ($limit < 0)
 		{
 			$limit = 0;
-		}
-		if ($limit === null)
-		{
-			$limit = 18446744073709551615;
 		}
 		if ($offset < 0)
 		{
@@ -270,7 +224,9 @@ class Members
 			$offset = 0;
 		}
 
-                $sql = "SELECT m.member_id, user_name, password, email, member_type, lastname, firstname, activated, login, logout, u.user_id FROM psrsearch_members AS m LEFT JOIN  psrsearch_usermap AS u ON u.member_id = m.member_id ";
+        //$sql = "SELECT m.*, u.user_id, GROUP_CONCAT(mr.role) AS roles FROM psrsearch_members AS m LEFT JOIN  psrsearch_usermap AS u ON u.member_id = m.member_id JOIN psrsearch_members_roles AS mr GROUP BY mr.member_id";
+
+		$sql = "SELECT m.*, u.user_id, GROUP_CONCAT(mr.role) AS roles FROM psrsearch_members AS m, psrsearch_members_roles AS mr LEFT JOIN  psrsearch_usermap AS u ON u.member_id = mr.member_id WHERE  m.member_id=mr.member_id GROUP BY mr.member_id";
 
 		if ($search)
 		{
@@ -279,15 +235,56 @@ class Members
 			$sql .= "WHERE CONCAT_WS(' ', firstname, lastname) LIKE '%" . $search . "%' ";
 		}
 
-		$sql .= " LIMIT ?,?";
+		if ($limit)
+		{
+			$sql .= " LIMIT ?,?";
+	        $db->prepare($sql)->bind( array($offset,$limit));
+		}
+		else
+		{
+	        $db->prepare($sql)->bind( array());
+		}
 
-                $db->prepare($sql)->bind( array($offset,$limit));
-
-                $result = $db->loadAssocList();
+        $result = $db->loadAssocList();
 
  		return $result;
 	}
 
+
+	static function roles($member_id)
+	{
+		if (!$member_id)
+		{
+			return false;
+		}
+
+		$db = Models\Database::getPsrsearchDBO();
+
+        $sql = "SELECT role FROM psrsearch_members_roles WHERE member_id=?";
+
+        $db->prepare($sql)->bind( array($member_id));
+
+        $result = $db->loadColumn();
+var_dump($result);die();
+ 		return $result;
+	}
+
+	static function in_role($member_id, $role)
+	{
+		$roles = self::roles($member_id);
+		
+		if (!$roles)
+		{
+			return false;
+		}
+
+		if (!isset($roles[$role]))
+		{
+			return false;
+		}
+
+		return $roles[$role] == 1;
+	}
 
 	static function member($member_id)
 	{
@@ -303,6 +300,11 @@ class Members
         $db->prepare($sql)->bind( array($member_id));
 
         $result = $db->loadAssoc();
+
+		if (!$result)
+		{
+			return false;
+		}
 
 		$result['member_type_id'] = $result['member_type'];
  		$result['member_type'] = self::to_member_type( $result['member_type_id'] );
@@ -326,17 +328,6 @@ class Members
         $result = $db->loadAssocList();
 
  		return $result;
-	}
-
-	static function member_id($student_id)
-	{
-		$db = Models\Database::getPsrsearchDBO();
-
-        $sql = "SELECT m.member_id FROM psrsearch_members AS m, psrsearch_students AS s WHERE m.member_id = s.member_id AND s.student_id=? LIMIT 1";
-
-        $db->prepare($sql)->bind( array($student_id));
-
-        return $db->loadResult();
 	}
 
 	static function member_type($member_id)
@@ -452,18 +443,95 @@ class Members
 		return($id);
 	}
 
-
-	function team($member_id)
+	static function cancel_request($role, $member_id)
 	{
-		$teacher_id = Models\Teachers::teacher_id($member_id);
+		if (!in_array($role, array('participant','team_leader', 'survey_manager', 'admin', 'astronomer', 'mentor')))
+			return false;
 
-		if ($teacher_id)
-		{
+		$db = Models\Database::getPsrsearchDBO();
 
-		}
-		$student_id = Models\Students::student_id($member_id);
+		$sql = "UPDATE psrsearch_members_roles_requests set modified=NOW(),modified_by=0, state=0, action='cancelled' WHERE role=? AND member_id=? AND state=1";
+		$db->prepare($sql)->bind( array($role, $member_id) );
+		$db->execute();
+	}
 
+	static function accept_request($role, $member_id)
+	{
+		if (!in_array($role, array('participant','team_leader', 'survey_manager', 'admin', 'astronomer', 'mentor')))
+			return false;
+
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "UPDATE psrsearch_members_roles_requests set modified=NOW(),modified_by=0, state=0, action='accepted' WHERE role=? AND member_id=? AND state=1";
+		$db->prepare($sql)->bind( array($role, $member_id) );
+		$db->execute();
 
 	}
+	
+	static function make_request($role, $member_id, $comment)
+	{
+		if (!in_array($role, array('participant','team_leader', 'survey_manager', 'admin', 'astronomer', 'mentor')))
+			return false;
+
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "INSERT INTO psrsearch_members_roles_requests (id, role, member_id, comment, created, created_by, modified, modified_by, state, action) VALUES (NULL, ?, ?, ?, NOW(), ?, NOW(), ?, 1, NULL)";
+
+		$db->prepare($sql)->bind( array($role, $member_id, $comment, $member_id, $member_id) );
+
+		$db->execute();
+
+		$id = $db->insertid();
+
+		if ($id < 1)
+		{
+			return false;
+		}
+
+		return $id;
+	}
+
+	static function pending_requests($role = null, $member_id = null)
+	{
+		return self::requests($role,$member_id,1);
+	}
+
+	static function requests($role = null, $member_id = null, $state = null)
+	{
+		if (!in_array($role, array(null, 'participant','team_leader', 'survey_manager', 'admin', 'astronomer', 'mentor')))
+			return false;
+
+			$db = Models\Database::getPsrsearchDBO();
+
+		$binds = array();
+
+		$sql = "SELECT * FROM psrsearch_members_roles_requests WHERE 1 ";
+		
+		if ($role !== null)
+		{
+			$sql .= "AND role=? ";
+			$binds[] = $role;
+		}
+		
+		if ($member_id !== null)
+		{
+			$sql .= "AND member_id=? ";
+			$binds[] = $member_id;
+		}
+
+		if ($state !== null)
+		{
+			$sql .= "AND state=? ";
+			$binds[] = $state;
+		}
+
+	    $db->prepare($sql)->bind( $binds );
+
+		$result = $db->loadAssocList();
+
+		return $result;
+	}
+
+   
 
 }

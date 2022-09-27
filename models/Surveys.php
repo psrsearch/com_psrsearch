@@ -30,13 +30,24 @@ class Surveys
         return $db->loadAssocList();
 	}
 
+	static function surveys($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+        $sql = "SELECT * FROM psrsearch_surveys_members WHERE member_id=? AND member=1;";
+
+		$db->prepare($sql)->bind( array( intval($member_id) ) );
+
+        return $db->loadAssocList();
+	}
+
 	static function survey($survey)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
     	if (is_int($survey) || ctype_digit(strval($survey)))
 		{
-			$sql = "SELECT * FROM psrsearch_surveys WHERE id = ?;";
+			$sql = "SELECT * FROM psrsearch_surveys WHERE survey_id = ?;";
 
 			$db->prepare($sql)->bind( array( intval($survey) ) );
 		}
@@ -47,7 +58,14 @@ class Surveys
 			$db->prepare($sql)->bind( array( strval($survey) ) );
 		}
 
-        return $db->loadAssocList()[0];
+        $result = $db->loadAssocList();
+
+		if (!$result)
+		{
+			return false;
+		}
+
+		return $result[0];
 	}
 
 
@@ -73,7 +91,7 @@ class Surveys
 		return false;
 	}
 
-	static function acl($survey_id, $member_id = null)
+	static function acl($survey_id = null, $member_id = null)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
@@ -192,76 +210,7 @@ class Surveys
 		$db->execute();
 		}
 
-	static function cancel_request($survey_id, $member_id)
-		{
-		$db = Models\Database::getPsrsearchDBO();
-
-		$sql = "UPDATE psrsearch_surveys_requests set modified=NOW(),modified_by=0, state=0, action='cancelled' WHERE survey_id=? AND member_id=? AND state=1";
-		$db->prepare($sql)->bind( array($req_id) );
-		$db->execute();
-		}
-
-	static function accept_request($survey_id, $member_id)
-	{
-		$db = Models\Database::getPsrsearchDBO();
-
-		$sql = "UPDATE psrsearch_surveys_requests set modified=NOW(),modified_by=0, state=0, action='accepted' WHERE survey_id=? AND member_id=? AND state=1";
-		$db->prepare($sql)->bind( array($survey_id, $member_id) );
-		$db->execute();
-
-	}
 	
-	static function make_request($survey_id, $member_id, $comment)
-	{
-		$db = Models\Database::getPsrsearchDBO();
-
-		$sql = "INSERT INTO psrsearch_surveys_requests (id, survey_id, member_id, comment, created, created_by, modified, modified_by, state, action) VALUES (NULL, ?, ?, ?, NOW(), ?, NOW(), ?, 1, NULL)";
-
-		$db->prepare($sql)->bind( array($survey_id, $member_id, $comment, $member_id, $member_id) );
-
-		$db->execute();
-
-		$id = $db->insertid();
-
-		if ($id < 1)
-		{
-			return false;
-		}
-
-		return $id;
-	}
-
-	static function get_pending_request($survey_id, $member_id)
-	{
-		$db = Models\Database::getPsrsearchDBO();
-
-		$sql = "SELECT * FROM psrsearch_surveys_requests WHERE survey_id = ? AND member_id = ? AND state != 0";
-		$db->prepare($sql)->bind( array($survey_id, $member_id));
-		$result = $db->loadAssocList();
-
-		if (is_array($result) && count($result) > 0)
-		{
-			$result = $result[0];
-		}
-		else
-		{
-			$result = false;
-	}
-
-        return $result;
-	}
-
-	static function get_pending_requests($survey_id)
-	{
-		$db = Models\Database::getPsrsearchDBO();
-
-		$sql = "SELECT * FROM psrsearch_surveys_requests WHERE survey_id = ? AND state != 0";
-	    $db->prepare($sql)->bind( array($survey_id) );
-		$result = $db->loadAssocList();
-
-		return $result;
-	}
-
 	static function create_survey($alias, $name, $description)
 	{
 		if ($alias != strtolower($alias))
@@ -287,11 +236,21 @@ class Surveys
 
 		$db->execute();
 
-		return true;
+		return $db->insertid();
 	}
 
 	static function update($survey_id, $survey)
 	{
+		/*
+			Discoverability:
+				0 = public (visible)
+				1 = private (hidden)
+			Join Policy
+				0 = open
+				1 = restricted
+				2 = invite only
+				3 = closed
+		*/			
 		$db = Models\Database::getPsrsearchDBO();
 
 		$set_clause = '';
@@ -314,22 +273,16 @@ class Surveys
 			$prepared_values[] = $survey['description'];
 		}
 
-		if (isset($survey['public']))
+		if (isset($survey['discoverability']))
 		{
-			$set_clause .= ',public=?';
-			$prepared_values[] = ($survey['public'] == 1);
+			$set_clause .= ',discoverability=?';
+			$prepared_values[] = ($survey['discoverability']);
 		}
 
-		if (isset($survey['hidden']))
+		if (isset($survey['join_policy']))
 		{
-			$set_clause .= ',hidden=?';
-			$prepared_values[] = ($survey['hidden'] == 1);
-	}
-
-		if (isset($survey['archived']))
-	{
-			$set_clause .= ',archived=?';
-			$prepared_values[] = ($survey['archived'] == 1);
+			$set_clause .= ',join_policy=?';
+			$prepared_values[] = ($survey['join_policy']);
 		}
 
 		if (isset($survey['cert_required']))
@@ -403,5 +356,207 @@ class Surveys
 
 		return true;
 	}
+
+    static function cancel_surveycreator_request($member_id)
+	{
+		return Models\Requests::cancel_request('role', 'survey-creator', null, $member_id);
+	}
+
+    static function accept_surveycreator_request($member_id)
+	{
+		return Models\Requests::accept_request('role', 'survey-creator', null, $member_id);
+	}
+
+	static function pending_surveycreator_requests()
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT r.member_id, r.comment, m.firstname, m.lastname, m.email FROM psrsearch_requests AS r, psrsearch_members AS m WHERE r.member_id=m.member_id AND type='survey-creator' AND state=1";
+		$db->prepare($sql)->bind( array() );
+		$result = $db->loadAssocList();
+		return $result;
+	}
+
+    static function cancel_surveymember_request($survey_id, $member_id)
+	{
+		return Models\Requests::cancel_request('survey', 'member', $survey_id, $member_id);
+	}
+
+    static function accept_surveymember_request($survey_id, $member_id)
+	{
+		return Models\Requests::accept_request('survey', 'member', $survey_id, $member_id);
+	}
+
+	static function pending_surveymember_requests($survey_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT r.*, m.*, s.* FROM psrsearch_requests AS r, psrsearch_members AS m, psrsearch_surveys AS s WHERE r.target_id=s.survey_id AND m.member_id=r.member_id AND s.survey_id=?";
+
+		$db->prepare($sql)->bind( array($survey_id) );
+		$result = $db->loadAssocList();
+
+		return $result;
+	}
+
+	static function survey_members_viewed_plots($survey_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		//update sm.experience=s.exp_numplots_grants  if exp_numplots_grants > sm.experience and plots_graded > s.exp_numplots
+
+
+		$sql = "SELECT * FROM psrsearch_surveys_members AS sm, psrsearch_viewed_plots WHERE sm.survey_id=?";
+
+		$db->prepare($sql)->bind( array($survey_id) );
+		
+		$result = $db->loadColumn();
+
+		return $result;
+
+	}
+	
+	static function survey_member($survey_id, $member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT sm.*, m.email, m.firstname, m.lastname FROM psrsearch_surveys_members AS sm, psrsearch_members AS m WHERE sm.member_id=m.member_id AND sm.survey_id=? AND sm.member_id=? LIMIT 1";
+
+		$db->prepare($sql)->bind( array($survey_id, $member_id) );
+		$result = $db->loadAssoc();
+
+		if ($result)
+		{
+			$created_by = Models\Members::member($result['created_by']);
+			$modified_by = Models\Members::member($result['modified_by']);
+
+			$result['created_by_name'] = ($created_by) ? $created_by['firstname'] . ' ' . $created_by['lastname'] : 'N/A';
+			$result['modified_by_name'] = ($modified_by) ? $modified_by['firstname'] . ' ' . $modified_by['lastname'] : 'N/A';
+		}
+		return $result;
+
+	}
+
+	static function survey_member_update($survey_id, $member_id, $survey_member, $modified_by = 0)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$set = array();
+		$binds = array();
+
+		if (isset($survey_member['member']))
+		{
+			$set[] .= 'member=?';
+			$binds[] = $survey_member['member'];
+		}
+
+		if (isset($survey_member['manager']))
+		{
+			$set[] = 'manager=?';
+			$binds[] = $survey_member['manager'];
+		}
+
+		if (isset($survey_member['experience']))
+		{
+			$set[] = 'experience=?';
+			$binds[] = $survey_member['experience'];
+		}
+
+		if ($set)
+		{
+			$set = implode(',', $set);
+
+			$sql = "UPDATE psrsearch_surveys_members SET $set, modified=NOW(), modified_by=? WHERE survey_id=? AND member_id=? LIMIT 1";
+
+			$binds[] = $modified_by;
+			$binds[] = $survey_id;
+			$binds[] = $member_id;
+		}
+
+		$db->prepare($sql)->bind( $binds );
+		$db->execute();
+
+		return true;
+	}
+
+	static function survey_members_experience_update($survey_id, $member_id = 0)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$survey = Models\Surveys::survey($survey_id);
+
+		if (!$survey)
+		{
+			return false;
+		}
+
+		/*  
+			Update Default Experience 
+		
+			Apply exp_default to all survey members with NULL experience
+		*/
+
+		$sql = 'UPDATE psrsearch_surveys_members AS sm, psrsearch_surveys AS s ' . 
+				'SET sm.experience=s.exp_default ' .
+				'WHERE sm.survey_id=s.survey_id ' . 
+					'AND sm.experience IS NULL ' . 
+					'AND s.survey_id=? ' . 
+					'AND sm.member_id';
+
+		$sql .= ($member_id == 0) ? '>?' : '=?';
+
+		$db->prepare($sql)->bind( array($survey_id, $member_id) );
+		$db->execute();
+
+		/* 	
+			Update experience for being in certified role 
+		
+			If survey member has psc-certified role then grant them experience level exp_cert_grants if it is greater than their current experience level
+		*/
+
+		$sql = 'UPDATE psrsearch_surveys_members AS sm, psrsearch_surveys AS s, psrsearch_members_roles AS mr ' . 
+				'SET sm.experience=s.exp_cert_grants ' .
+				'WHERE sm.survey_id=s.survey_id ' . 
+					'AND mr.member_id=sm.member_id ' . 
+					'AND mr.role="psc-certified" ' . 
+					'AND s.exp_cert_grants>sm.experience ' . 
+					'AND s.survey_id=? ' .
+					'AND sm.member_id';
+
+		$sql .= ($member_id == 0) ? '>?' : '=?';
+
+		$db->prepare($sql)->bind( array($survey_id, $member_id) );
+		$db->execute();
+				
+		/* 	
+			Update experience for having plotted exp_numplots plots
+		
+			If survey member has graded exp_numplots plots then grant them experience level exp_numplots_grants if it is greater than their current experience level
+		*/
+
+		$cond = ($member_id == 0) ? '>?' : '=?';
+
+		$sql = 'UPDATE psrsearch_surveys_members AS sm, psrsearch_surveys AS s ' . 
+				'SET sm.experience=s.exp_numplots_grants ' . 
+				'WHERE s.exp_numplots_grants>sm.experience ' . 
+					'AND s.survey_id=? ' . 
+					'AND sm.member_id IN ( ' .
+						'SELECT member_id ' . 
+							'FROM ' . 
+								'(SELECT vp.member_id, s.exp_numplots ' . 
+									'FROM psrsearch_surveys_members AS sm, psrsearch_viewed_plots AS vp,  psrsearch_surveys AS s ' . 
+										'WHERE sm.member_id' . $cond . ' ' . 
+											'AND s.survey_id=? ' . 
+											'AND vp.survey_id=s.survey_id ' . 
+											'AND vp.member_id=sm.member_id ' .
+											'GROUP BY vp.member_id ' . 
+											'HAVING count(vp.plot_id)>=s.exp_numplots) AS m' .
+								')';
+		//die($sql);
+		$db->prepare($sql)->bind( array($survey_id, $member_id, $survey_id) );
+		$db->execute();
+	}
+
+
 }
 

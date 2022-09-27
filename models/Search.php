@@ -35,6 +35,19 @@ class Search
 	public $dec_min = '';
 	public $dec_range = '';
 
+	public $low_ubc_ai = '';
+	public $upp_ubc_ai = '';
+	public $low_ubc_ai_v2 = '';
+	public $upp_ubc_ai_v2 = '';
+	public $low_phase_wiggle_freq = '';
+	public $upp_phase_wiggle_freq = '';
+	public $low_phase_wiggle_time = '';
+	public $upp_phase_wiggle_time = '';
+	public $low_dm0_chisqr_comparison = '';
+	public $upp_dm0_chisqr_comparison = '';
+	public $low_known_rfi_freq_diff = '';
+	public $upp_known_rfi_freq_diff = '';
+	
 	private function setter($high, $low)
 	{
 		$high_sign = 0;
@@ -134,7 +147,7 @@ class Search
 
 		if (count($allowed_surveys) > 0)
 		{
-			$survey_cond = "AND survey_id IN (" . implode(',', $allowed_surveys) . ") ";
+			$survey_cond = "AND p.survey_id IN (" . implode(',', $allowed_surveys) . ") ";
 		}
 		else
 		{
@@ -155,13 +168,22 @@ class Search
 		$exclude_rfi_cond="";
 		$exclude_pulsar_cond="";
 		$score_cond="";
+		$ubc_ai_cond="";
+		$ubc_ai_v2_cond="";
+		$phase_wiggle_time_cond="";
+		$phase_wiggle_freq_cond="";
+		$dm0_chisqr_comparison_cond="";
+		$known_rfi_freq_diff_cond="";
+		
 		$db = Models\Database::getPsrsearchDBO();
 
 		if ($this->submit == 'plotid')
 		{
-			$sql = 	"SELECT p.plot_id, p.period, p.dm, p.chi2, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.dmcurve, fp.Known, fp.rfi " .
-					"FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id " . 
-					"WHERE p.plot_id=?";
+			$sql = 	"SELECT p.*, fp.profile, fp.subints, fp.subbands, fp.dmcurve, fp.score, fp.known, fp.rfi, fp.new_pulsar, fp.sub_date " .
+					"FROM psrsearch_plots AS p " . 
+					"	LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id " . 
+					"WHERE p.plot_id=? " . 
+					"LIMIT 1";
 
 			$db->prepare($sql)->bind( array($this->id));
 
@@ -220,6 +242,66 @@ class Search
 			$chi_cond = $chi_cond." and p.chi2 <= '$this->upp_chi'";
 		}
 
+		if (!empty($this->low_ubc_ai))
+		{
+			$ubc_ai_cond = "and p.ubc_ai >= '$this->low_ubc_ai'";
+		}
+
+		if (!empty($this->upp_ubc_ai))
+		{
+			$ubc_ai_cond = $ubc_ai_cond." and p.ubc_ai <= '$this->upp_ubc_ai'";
+		}
+
+		if (!empty($this->low_ubc_ai_v2))
+		{
+			$ubc_ai_v2_cond = "and p.ubc_ai_v2 >= '$this->low_ubc_ai_v2'";
+		}
+
+		if (!empty($this->upp_ubc_ai_v2))
+		{
+			$ubc_ai_v2_cond = $ubc_ai_v2_cond." and p.ubc_ai_v2 <= '$this->upp_ubc_ai_v2'";
+		}
+
+		if (!empty($this->low_phase_wiggle_time))
+		{
+			$phase_wiggle_time_cond = "and p.phase_wiggle_time >= '$this->low_phase_wiggle_time'";
+		}
+
+		if (!empty($this->upp_phase_wiggle_time))
+		{
+			$phase_wiggle_time_cond = $phase_wiggle_time_cond." and p.phase_wiggle_time <= '$this->upp_phase_wiggle_time'";
+		}
+
+		if (!empty($this->low_phase_wiggle_freq))
+		{
+			$phase_wiggle_freq_cond = "and p.phase_wiggle_freq >= '$this->low_phase_wiggle_freq'";
+		}
+
+		if (!empty($this->upp_phase_wiggle_freq))
+		{
+			$phase_wiggle_freq_cond = $phase_wiggle_freq_cond." and p.phase_wiggle_freq <= '$this->upp_phase_wiggle_freq'";
+		}
+
+		if (!empty($this->low_dm0_chisqr_comparison))
+		{
+			$dm0_chisqr_comparison_cond = "and p.dm0_chisqr_comparison >= '$this->low_dm0_chisqr_comparison'";
+		}
+
+		if (!empty($this->upp_dm0_chisqr_comparison))
+		{
+			$dm0_chisqr_comparison_cond = $dm0_chisqr_comparison_cond." and p.dm0_chisqr_comparison <= '$this->upp_dm0_chisqr_comparison'";
+		}
+
+		if (!empty($this->low_known_rfi_freq_diff))
+		{
+			$known_rfi_freq_diff_cond = "and p.known_rfi_freq_diff >= '$this->low_known_rfi_freq_diff'";
+		}
+
+		if (!empty($this->upp_known_rfi_freq_diff))
+		{
+			$known_rfi_freq_diff_cond = $known_rfi_freq_diff_cond." and p.known_rfi_freq_diff <= '$this->upp_known_rfi_freq_diff'";
+		}
+
 		if (!empty($this->start_date))
 		{
 			$date_cond = "and sub_date >= '$this->start_date'";
@@ -249,6 +331,8 @@ class Search
 		{
 			$sp = 0;
 		}
+
+		$min_max_conds = " $dm0_chisqr_comparison_cond $known_rfi_freq_diff_cond $phase_wiggle_time_cond $phase_wiggle_freq_cond $ubc_ai_cond $ubc_ai_v2_cond ";
 
 		if ($this->searchKind == "complex")
 		{
@@ -285,7 +369,7 @@ class Search
 			{
 				$sql = "SELECT p.plot_id, p.period, p.dm, p.chi2, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.dmcurve, fp.Known, fp.rfi " . 
 					" 	FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id " .
-					"	WHERE p.plot_id=$plot[0] $survey_cond $mjd_cond $dm_cond $period_cond $chi_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond ORDER BY score DESC LIMIT $limit";
+					"	WHERE p.plot_id=$plot[0] $survey_cond $mjd_cond $dm_cond $period_cond $chi_cond $min_max_conds $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond ORDER BY score DESC LIMIT $limit";
 				$db->setQuery($sql);
 				$result = $db->loadAssocList();
 				$fftdata = array_merge($fftdata, $result);
@@ -300,8 +384,8 @@ class Search
 				foreach( $plots as $plot )
 				{
 					$sql = "SELECT p.plot_id, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.Known, fp.rfi " . 
-						" FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_spplots AS fp on p.plot_id=fp.plot_id " . 
-						" WHERE p.plot_id=$plot[0] $survey_cond $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond ORDER BY score DESC LIMIT $limit";
+						" FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp on p.plot_id=fp.plot_id " . 
+						" WHERE p.plot_type=2 AND p.plot_id=$plot[0] $survey_cond $mjd_cond $date_cond $min_max_conds $score_cond $exclude_rfi_cond $exclude_pulsar_cond ORDER BY score DESC LIMIT $limit";
 
 					$db->setQuery($sql);
 					$result = $db->loadAssocList();
@@ -313,14 +397,13 @@ class Search
 		else
 		{
 			$sql = "SELECT p.plot_id, p.period, p.dm, p.chi2, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, fp.score, fp.profile, fp.subints,fp.subbands, fp.dmcurve, fp.Known, fp.rfi " . 
-				" FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp on p.plot_id=fp.plot_id WHERE 1=1 $survey_cond $mjd_cond $dm_cond $period_cond $chi_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond ORDER BY fp.score desc LIMIT 500";
-				$db->setQuery($sql);
-
+				" FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp on p.plot_id=fp.plot_id WHERE 1=1 $survey_cond $mjd_cond $dm_cond $period_cond $chi_cond $min_max_conds $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond ORDER BY fp.score desc LIMIT 500";
+			$db->setQuery($sql);
 			$fftdata = $db->loadAssocList();
 
 			$sql = "SELECT p.plot_id, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, fp.score, fp.profile, fp.subints, fp.subbands, fp.Known, fp.rfi " .
-				" FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_spplots AS fp ON p.plot_id=fp.plot_id " . 
-				" WHERE 1=1 $survey_cond $mjd_cond $date_cond $score_cond $exclude_rfi_cond $exclude_pulsar_cond ORDER BY score desc LIMIT 500";
+				" FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id " . 
+				" WHERE p.plot_type=2 $survey_cond $mjd_cond $date_cond $score_cond $min_max_conds $exclude_rfi_cond $exclude_pulsar_cond ORDER BY score desc LIMIT 500";
                 	$db->setQuery($sql);
 			$spdata = $db->loadAssocList();
 		}

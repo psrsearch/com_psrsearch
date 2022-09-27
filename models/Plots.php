@@ -4,6 +4,7 @@
  * @copyright  Copyright (c) 2005-2021 The Regents of the University of California.
  * @license    http://opensource.org/licenses/MIT MIT
  */
+
 namespace Components\Psrsearch\Models;
 
 use \Components\Psrsearch\Models;
@@ -11,52 +12,306 @@ use \Components\Psrsearch\Helpers;
 
 include_once __DIR__ . DS . 'Database.php';
 include_once dirname(__DIR__) . DS . 'helpers' . DS . 'Log.php';
+include_once dirname(__DIR__) . DS . 'models' . DS . 'FinishedPlots.php';
+include_once dirname(__DIR__) . DS . 'models' . DS . 'ViewedPlots.php';
+include_once dirname(__DIR__) . DS . 'models' . DS . 'UnfinishedPlots.php';
+
+
+ /*
+	This is an improper model class.
+
+	It is instead just a collection of static functions interacting with plots tables.
+*/
 
 class Plots
 {
-	static function previous_plot_id($survey_id, $member_id)
+	static function plots_tranche_new()
 	{
-		if ($member_id <= 0)
-		{
-			return null;
-		}
+		Log::debug("Psrsearch\Models\Plots::plot_tranche_new()");
 
-		$db = Models\Database::getPsrsearchDBO();
+		$tranche = new \stdClass();
 
-                /* most recent plot recorded in viewed_plots */
+		$tranche->data = array();
+		$tranche->current = -1;
 
-		$sql ='SELECT plot_id FROM psrsearch_viewed_plots WHERE survey_id = ? AND member_id = ? ORDER BY created DESC LIMIT 1';
-
-		$db->prepare($sql)->bind( array($survey_id, $member_id) );
-
-		$id = $db->loadResult();
-
+		return $tranche;
 	}
 
-	static function next_plot_id($survey_id, $member_id, $team_id)
+	static function plots_tranche_gc()
 	{
-		// state = 0, placeholder for unfinished plot (member_id = 0)
-		// state = 1, current plot for given user
-		// state = 2, plot has been skipped for a given user
-		// state = 3, plot has been graded for a given user
+		Log::debug("Psrsearch\Models\Plots::plot_tranche_gc()");
+		$db = Models\Database::getPsrsearchDBO();
 
+		$sql = 'DELETE FROM psrsearch_plots_tranche WHERE modified < DATE_SUB(CURDATE(), INTERVAL 6 MONTH)';
 
-		if ($member_id <= 0)
+		$db->prepare($sql);
+		$db->execute();
+
+		$affectedRows = $db->getAffectedRows();
+
+		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plots:plots_tranche_gc(): deleted [$affectedRows] tranches over 6 months old");
+	}
+
+	static function plots_tranche_fetch($member_id, $survey_id = 0)
+	{
+		Log::debug("Psrsearch\Models\Plots::plot_tranche_fetch($member_id,$survey_id)");
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = 'SELECT * FROM psrsearch_plots_tranche WHERE member_id=? AND survey_id=?';
+
+		$db->prepare($sql)->bind( array($member_id,$survey_id) );
+
+		$result = $db->loadObject();
+
+		if (!$result)
 		{
-			return null;
+			return false;
+		}
+
+		$result->tranche = json_decode($result->tranche);
+
+		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plots:plots_tranche_fetch(): retrieved " . (!!$result) ? $result->tranche_id : 'NULL');
+
+		return $result->tranche;
+	}
+
+	static function plots_tranche_save(&$tranche, $member_id, $survey_id = 0)
+	{
+		Log::debug("Psrsearch\Models\Plots::plot_tranche_save($member_id,$survey_id)");
+
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = 'UPDATE psrsearch_plots_tranche SET tranche=?, modified=NOW() WHERE member_id=? AND survey_id=? LIMIT 1';
+		$jsondata = json_encode($tranche);
+
+		$db->prepare($sql)->bind( array($jsondata,$member_id,$survey_id) );
+		$db->execute();
+		$affectedRows = $db->getAffectedRows();
+
+		if ($affectedRows == 0)
+		{
+			$sql = 'INSERT INTO psrsearch_plots_tranche (tranche_id, member_id, survey_id, created, modified, tranche) VALUE (NULL, ?, ?, NOW(), NOW(), ?)';
+			$db->prepare($sql)->bind( array($member_id, $survey_id, $jsondata) );
+			$db->execute();
+
+			$id = $db->insertid();
+
+			if (!$id)
+			{
+				Helpers\PsrsearchLog::debug("Psrsearch\Models\Plots:plots_tranche_save(): inserted tranche_id " . ($id) ? $id : 'FAILED');
+				return false;
+			}
+		}
+		else
+		{
+			Helpers\PsrsearchLog::debug("Psrsearch\Models\Plots:plots_tranche_save(): updated $affectedRows rows");
+		}
+	
+		return true;
+	}
+
+	static function plots_tranche_next_plot_id(&$tranche)
+	{
+		Log::debug("Psrsearch\Models\Plots::plot_tranche_next_plot()");
+
+		$length = count( $tranche->data );
+		$current = $tranche->current + 1;
+
+		if ($current >= $length)
+		{
+			return false;
+		}
+
+		$tranche->current = $current;
+
+		return( $tranche->data[$tranche->current] );
+	}
+
+	static function plots_tranche_current_plot_id(&$tranche)
+	{
+		Log::debug("Psrsearch\Models\Plots::plot_tranche_previous_plot()");
+	
+		if ($tranche->current < 0 || $tranche->current > count( $tranche->data ))
+		{
+			return false;
+		}
+
+		return $tranche->data[$tranche->current];
+	}
+	
+
+	static function plots_tranche_previous_plot_id(&$tranche)
+	{
+		Log::debug("Psrsearch\Models\Plots::plot_tranche_previous_plot()");
+
+		$length = count( $tranche->data );
+
+		$current = $tranche->current - 1;
+
+		if ($current < 0)
+		{
+			return false;
+		}
+
+		$tranche->current = $current;
+
+		return( $tranche->data[$tranche->current] );
+	}
+
+	static function plots_tranche_remove_plot(&$tranche, $plot_id)
+	{
+		Log::debug("Psrsearch\Models\Plots::plot_tranche_remove_plot($plot_id)");
+
+		$length = count( $tranche->data );
+		$shift = 0;
+
+		for($i = 0; $i < $length; $i++)
+		{
+			if ($tranche->data[$i] == $plot_id)
+			{
+					unset($tranche->data[$i]);
+
+					if ($tranche->current >= $i)
+					{
+						$shift++;
+					}
+			}
+		}
+
+		$tranche->data = array_values($tranche->data);
+		$tranche->curent -= $shift;
+
+		return $count;
+	}
+
+	static function plots_tranche_push(&$tranche, $plot_id)
+	{
+		Log::debug("Psrsearch\Models\Plots::plot_tranche_push($plot_id)");
+		array_push($tranche->data, $plot_id);
+	}
+
+	static function plots_tranche_shift(&$tranche, $count)
+	{
+		Log::debug("Psrsearch\Models\Plots::plot_tranche_shift($count)");
+		array_shift($tranche->data, $count);
+	}
+
+	static function plot($plot_id)
+	{
+		Log::debug("Psrsearch\Models\Plots::plot($plot_id)");
+
+		if (!\Hubzero\Utility\Validate::nonNegativeInteger($plot_id))
+		{
+			return false;
 		}
 
 		$db = Models\Database::getPsrsearchDBO();
 
-                // state = 1 = current plot
-		$sql = 'SELECT plot_id FROM psrsearch_unfinished_plots WHERE survey_id = ? AND member_id = ? AND state = 1 LIMIT 1';
+		$sql = "SELECT * FROM psrsearch_plots where plot_id = ? LIMIT 1";
 
-		$db->prepare($sql)->bind( array($survey_id, $member_id) );
+		$db->prepare($sql)->bind( array($plot_id) );
 
-		$id = $db->loadResult();
+		$result =  $db->loadObject();
+	
+		return $result;
+	}
 
-		if ($id == null)
+	static function previous_psc_plot_id($survey_id, $member_id, $team_id)
+	{
+		Log::debug("Psrsearch\Models\Plots::previous_plot_id($survey_id, $member_id, $team_id)");
+
+		$tranche = self::plots_tranche_fetch($member_id, $survey_id);
+
+		if ($tranche === false)
 		{
+			$tranche = self::plots_tranche_new($member_id, $survey_id);
+		}
+
+		$plot_id = self::plots_tranche_previous_plot_id($tranche);
+
+		self::plots_tranche_save($tranche, $member_id, $survey_id);
+
+		return $plot_id;
+	}
+
+	static function previous_sr_plot_id($member_id)
+	{
+		Log::debug("Psrsearch\Models\Plots::previous_sr_plot_id($member_id)");
+
+		$tranche = self::plots_tranche_fetch($member_id, 0);
+
+		if ($tranche === false)
+		{
+			$tranche = self::plots_tranche_new($member_id, 0);
+		}
+
+		$plot_id = self::plots_tranche_previous_plot_id($tranche);
+
+		self::plots_tranche_save($tranche, $member_id, 0);
+
+		return $plot_id;
+	}
+
+	static function next_sr_plot_id($member_id)
+	{
+		Log::debug("Psrsearch\Models\Plots::next_sr_plot_id($member_id)");
+
+		$tranche = self::plots_tranche_fetch($member_id, 0);
+
+		if ($tranche === false)
+		{
+			$tranche = self::plots_tranche_new($member_id, 0);
+		}
+
+		$plot_id  = self::plots_tranche_next_plot_id($tranche);
+		
+		self::plots_tranche_save($tranche, $member_id, 0);
+
+		return $plot_id;
+	}
+
+	static function next_psc_plot_id($survey_id, $member_id, $team_id)
+	{
+		Log::debug("Psrsearch\Models\Plots::next_psc_plot_id($member_id, $survey_id, $team_id)");
+
+		$tranche = self::plots_tranche_fetch($member_id, $survey_id);
+
+		if ($tranche === false)
+		{
+			$tranche = self::plots_tranche_new($member_id, $survey_id);
+		}
+
+		while(1)
+		{
+			$plot_id = self::plots_tranche_next_plot_id($tranche);	
+
+			// Check if plot is still eligible under psc/survey conditions
+			// (eg. 1 grade per team, 5 grades total, etc)
+
+			if (1 || self::plots_psc_eligible($plot_id, $member_id, $survey_id))
+			{
+				break;
+			}
+		}
+		
+		// We have reached the end of the tranche without finding an eligible plot
+		// so select a new  plot from unfinished_plots table
+
+		if ($plot_id === false)
+		{
+			// state = 0, placeholder for unfinished plot (member_id = 0)
+			// state = 1, current plot for given user
+			// state = 2, plot has been skipped for a given user
+			// state = 3, plot has been graded for a given user
+
+			$db = Models\Database::getPsrsearchDBO();
+
+			// Mark all our current unfinished plot as skipped
+			$sql = 'UPDATE psrsearch_unfinished_plots SET state=2 WHERE survey_id = ? AND member_id = ? AND state = 1';
+			$db->prepare($sql)->bind( array($survey_id, $member_id) );
+			$db->execute();
+
+			// Select an eligible plot and mark it as current
 			$sql =	'INSERT INTO psrsearch_unfinished_plots  (id, plot_id, survey_id, member_id, team_id, state, modified, created) ' .
 				'SELECT NULL, plot_id, ?, ?, ?, 1, NOW(), NOW() ' .
 				'FROM psrsearch_unfinished_plots ' .
@@ -65,33 +320,157 @@ class Plots
 				
 			if ($team_id)
 			{
-				// $sql .=	'HAVING SUM(CASE WHEN member_id=0 THEN 0 WHEN team_id=? THEN 100000 WHEN member_id!=? THEN 1 ELSE 1000000 END) < 5 ' .
-				//	'LIMIT 1';
-
 				$sql .=  " HAVING SUM(team_id=?) <= 2 AND SUM(member_id=?)=0 AND SUM(team_id<>0) < 5 LIMIT 1";
 				$db->prepare($sql)->bind( array($survey_id, $member_id, $team_id, $survey_id, $team_id, $member_id) );
 			}
 			else
 			{
-				$sql .=	'HAVING SUM(CASE WHEN member_id=0 THEN 0 WHEN member_id!=? THEN 1 ELSE 1000000 END) < 5 ' .
-					'LIMIT 1';
+				$sql .=	'HAVING SUM(CASE WHEN member_id=0 THEN 0 WHEN member_id!=? THEN 1 ELSE 1000000 END) < 5 LIMIT 1';
 				$db->prepare($sql)->bind( array($survey_id, $member_id, $team_id, $survey_id, $member_id) );
 			}
 	
 			$db->execute();
-
 			$id = $db->insertid();
 
+			// Read back what plot we marked as current
+
 			$sql = 'SELECT plot_id FROM psrsearch_unfinished_plots WHERE survey_id = ? AND member_id = ? AND state = 1 LIMIT 1';
-
 			$db->prepare($sql)->bind( array($survey_id, $member_id) );
+			$plot_id = $db->loadResult();
 
-			$id = $db->loadResult();
+			// Add it to the tranche and return it
+
+			if ($plot_id)
+			{
+				self::plots_tranche_push($tranche, $plot_id);
+
+				$plot_id = self::plots_tranche_next_plot_id($tranche);
+			}
+
 		}
+
+		self::plots_tranche_save($tranche, $member_id, $survey_id);
+
+		return $plot_id;
+	}
+
+	static function current_psc_plot_id($survey_id = 0, $member_id)
+	{
+		Log::debug("Psrsearch\Models\Plots::current_plot_id($member_id, $survey_id)");
+
+		$tranche = self::plots_tranche_fetch($member_id, $survey_id);
+
+		if ($tranche === false)
+		{
+			$tranche = self::plots_tranche_new($member_id, $survey_id);
+		}
+
+		self::plots_tranche_save($tranche, $member_id, $survey_id);
+
+		if ($tranche->current < 0)
+		{
+			return false;
+		}
+
+		$result = $tranche->data[$tranche->current];
+
+		Log::debug("Psrsearch\Models\Plots::current_plot_id($member_id, $survey_id): $result");
+
+		return $result;
+
+	}
+
+	static function current_sr_plot_id($member_id)
+	{
+		Log::debug("Psrsearch\Models\Plots::current_sr_plot_id($member_id)");
+
+		$tranche = self::plots_tranche_fetch($member_id, 0);
+
+		if ($tranche === false)
+		{
+			$tranche = self::plots_tranche_new($member_id, 0);
+		}
+
+		self::plots_tranche_save($tranche, $member_id, 0);
+
+		if ($tranche->current < 0)
+		{
+			return false;
+		}
+
+		$result = $tranche->data[$tranche->current];
+
+		Log::debug("Psrsearch\Models\Plots::current_sr_plot_id($member_id): $result");
+
+		return $result;
+	}
+
+
+	static function skip_psc_plot_id($plot_id, $member_id)
+	{
+		Log::debug("Psrsearch\Models\Plots::skip_plot($plot_id, $member_id)");
+
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = 'UPDATE psrsearch_unfinished_plots SET state=2, modified=NOW() WHERE plot_id=? AND member_id=? AND state=1';
+
+		$db->prepare($sql)->bind( array($plot_id, $member_id) );
+
+		$db->execute();
+
+		return true;
+	}
+
+	static function _current_psc_plot_id($survey_id, $member_id, $team_id)
+	{
+		// state = 0, placeholder for unfinished plot (member_id = 0)
+		// state = 1, current plot for given user
+		// state = 2, plot has been skipped for a given user
+		// state = 3, plot has been graded for a given user
+
+		if ($member_id <= 0)
+		{
+			return null;
+		}
+
+		$db = Models\Database::getPsrsearchDBO();
+
+        // state = 1 = current plot
+		$sql = 'SELECT plot_id FROM psrsearch_unfinished_plots WHERE survey_id = ? AND member_id = ? AND state = 1 LIMIT 1';
+
+		$db->prepare($sql)->bind( array($survey_id, $member_id) );
+
+		$id = $db->loadResult();
 
 		return $id;
 	}
 
+
+	function plot_psc_eligible($plot_id, $member_id, $team_id)
+	{
+		$sql =	'SELECT plot_id ' .
+					'FROM psrsearch_unfinished_plots ' .
+					'WHERE survey_id=? ' .
+					'AND plot_id=?' .
+					'GROUP by plot_id ';
+				
+		if ($team_id)
+		{
+			$sql .=  " HAVING SUM(team_id=?) <= 2 AND SUM(member_id=?)=0 AND SUM(team_id<>0) < 5 LIMIT 1";
+			$db->prepare($sql)->bind( array($survey_id, $plot_id, $team_id, $member_id) );
+		}
+		else
+		{
+			$sql .=	'HAVING SUM(CASE WHEN member_id=0 THEN 0 WHEN member_id!=? THEN 1 ELSE 1000000 END) < 5 LIMIT 1';
+			$db->prepare($sql)->bind( array($survey_id, $plot_id, $member_id) );
+		}
+	
+		$db->execute();
+
+		$id = $db->fetchResult();
+
+		return $plot_id == $id;
+	}
 
 	/* 
 		Determining next available plot to grade is a database bottleneck.
@@ -351,235 +730,75 @@ class Plots
 		return true;
 	}
 
-	static function skip_plot($plot_id, $member_id)
+	static function plots_mark_done($plot_id)
 	{
-		Log::debug("Psrsearch\Models\Plots::skip_plot($plot_id, $member_id)");
-
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'UPDATE psrsearch_unfinished_plots SET state=2, modified=NOW() WHERE plot_id=? AND member_id=? AND state=1';
+		// Mark plot as having been graded by PSC (data_type=3) which will prevent
+		// it from being loaded into the unfinished plots table and categorize
+		// it for searches and other purposes.
 
-		$db->prepare($sql)->bind( array($plot_id, $member_id) );
+		$sql = 'UPDATE psrsearch_plots SET data_type=3, modfied=NOW() WHERE plot_id=?';
+		$db->prepare($sql)->bind( array($plot_id) );
+		$db->execute();
+		$affectedRows = $db->getAffectedRows();
+		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plotsgrade_plot($plot_id, $member_id): mark plots record as done [affectedRows=$affectedRows]");
+	}
+	
 
+	static function plots_viewed_plots_sync($plot_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		// Get list of viewed_plots entries for $plot_id
+
+		$sql = 'SELECT member_id FROM psrsearch_viewed_plots WHERE plot_id=?';
+		$db->prepare($sql)->bind( array($plot_id) );
+		$vp_list = $db->loadtRowList();
+
+		$data_type = ($vp_list && count($vp_list)) >= 5 ? 3 : 1;
+
+		// Update data_type state in plots table to match state of viewed_plots
+				
+		$sql = 'UPDATE psrsearch_plots SET data_type=? WHERE plot_id=? AND data_type!=? AND data_type IN (3,1)';
+		$db->prepare($sql)->bind( array($data_type, $plot_id, $data_type) );
 		$db->execute();
 
 		return true;
 	}
 
+	static function survey_id($plot_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$sql = 'SELECT survey_id FROM psrsearch_plots WHERE plot_id=?';
+		$db->prepare($sql)->bind( array($plot_id) );
+		$result = $db->loadResult();
+
+		return $result;
+	}
+
 	static function grade_plot($plot_id, $member_id, $grade)
 	{
-		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plotsgrade_plot($plot_id, $member_id): start");
-
-		if (!\Hubzero\Utility\Validate::nonNegativeInteger($plot_id))
-		{
-			die('1');
-			return false;
-		}
-
-		if (!\Hubzero\Utility\Validate::nonNegativeInteger($member_id))
-		{
-			die('2');
-			return false;
-		}
-
-		if (!isset($grade->profile) or !in_array($grade->profile, array(1,2,3)))
-		{
-			die('4');
-			return false;
-		}
-
-		if (!isset($grade->subints) or !in_array($grade->subints, array(1,2,3)))
-		{
-			die('5');
-			return false;
-		}
-
-		if (!isset($grade->subbands) or !in_array($grade->subbands, array(1,2,3)))
-		{
-			die('6');
-			return false;
-		}
-
-		if (!isset($grade->DM) or !in_array($grade->DM, array(1,2,3)))
-		{
-			die('7');
-			return false;
-		}
-
-		if (!isset($grade->plotType) or !in_array($grade->plotType, array(1,2,3,4)))
-		{
-			die('8');
-			return false;
-		}
-
-		$plot = Models\Plot\plot($plot_id);
-
-		if ($plot == false)
-		{
-			die('9');
-			return false;
-		}
-
-		if ($plot->plot_type != 1 && $plot->plot_type != 2)
-		{
-			die('10');
-			return false;
-		}
-
-		if (!isset($grade->comment))
-		{
-			$grade->comment = null;
-		}
-
-		if (!isset($grade->known))
-		{
-			$grade->known = null;
-		}
-
-		if ($grade->plotType == 1)
-		{
-			$grade->noise = 1;
-			$grade->rfi = 0;
-			$grade->known = null;
-			$grade->new_pulsar = false;
-		}
-		else if ($grade->plotType == 2)
-		{
-			$grade->noise = 0;
-			$grade->rfi = 1;
-			$grade->known = null;
-			$grade->new_pulsar = false;
-		}
-		else if ($grade->plotType == 3)
-		{
-			$grade->noise = 0;
-			$grade->rfi = 0;
-			$grade->known = null;
-			$grade->new_pulsar = 1;
-		}
-		else if ($grade->plotType == 4)
-		{
-			$grade->noise = 0;
-			$grade->rfi = 0;
-
-			if ($grade->known == null)
-			{
-				$grade->known = '';
-			}
-
-			$grade->new_pulsar = false;
-		}
-
-		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plotsgrade_plot($plot_id, $member_id): passed input verification");
+		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plots::plots_grade_plot($plot_id, $member_id): start");
 
 		$db = Models\Database::getPsrsearchDBO();
 
-		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plotsgrade_plot($plot_id, $member_id): TRANSACTION STARTING");
-		// All of the below has to complete or we need to rollback
 		$db->transactionStart();
 
-		$student_id = Models\Students::student_id($member_id);
+		$id = Models\ViewedPlots::viewed_plots_record_grade($plot_id, $member_id, $grade);
 
-		if ($student_id)
+		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plots::plots_grade_plot($plot_id, $member_id): psrsearch_viewed_plot recorded at viewed_plot_id $id");
+
+		if ($id)
 		{
-			$team_info = Models\Teams::student_team($student_id);
-			$team_id = $team_info[0]['team_id'];
-		}
-		else
-		{
-			$team_id = 0;
-		}
-		
-		// Record grade
-		$sql =	'INSERT INTO psrsearch_viewed_plots ' .
-			'	(viewed_plot_id, plot_id, profile, subints, subbands, dm, rfi, known, member_id, team_id, comment, new_pulsar, created	) ' .
-			'VALUE	(NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW()) ';
-        $db->prepare($sql)->bind( array($plot_id, $grade->profile, $grade->subints, $grade->subbands, $grade->DM, $grade->rfi, $grade->known, $member_id, $team_id, $grade->comment, $grade->new_pulsar) );
-		$db->execute();
-		$viewed_plot_id = $db->insertid();
-		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plotsgrade_plot($plot_id, $member_id): made viewed_plots entry [$viewed_plot_id]");
-
-		// Mark unfinished grade as finished
-		$sql = 	'UPDATE psrsearch_unfinished_plots ' .
-			'SET    state = 3, ' .
-			'       modified = NOW() ' .
-			'WHERE  plot_id = ? ' .
-			'       AND member_id = ? ' .
-			'	AND state = 1 ';
-        $db->prepare($sql)->bind( array($plot_id, $member_id) );
-		$db->execute();
-		$affectedRows = $db->getAffectedRows();
-		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plotsgrade_plot($plot_id, $member_id): marked [$affectedRows] unfinished_plots as done");
-
-		// Count how many grades are being tracked as submitted in psrsearch_unfinished_plots
-		$sql =	'SELECT COUNT(*) FROM psrsearch_unfinished_plots WHERE plot_id = ? AND state = 3';
-		$db->prepare($sql)->bind( array($plot_id) );
-		$count = $db->loadResult();
-		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plotsgrade_plot($plot_id, $member_id): this plot has now been graded [$count] times");
-
-        $target_count = 5; // @TODO this should be 5
-		
-		// If there are 5 completed grades tracked in psrsearch_viewed_plots for the plot then we finish the plot
-		if ($count >= $target_count)
-		{
-			if ($plot->plot_type == 1)
-			{
-				// We limit the average to the first 5 grades, even if (for some reason) more got recorded.
-				$sql =	'INSERT INTO psrsearch_finished_plots ( plot_id, mjd, ra_hr, ra_min, dec_deg, dec_min, period, dm, chi2, profile, subints, subbands, dmcurve, score, known, rfi, filename, status, sub_date ) ' .
-				'    SELECT p.plot_id, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, p.period, p.dm, p.chi2, avg(vp.profile), avg(vp.subints), avg(vp.subbands), avg(vp.DM), avg(vp.profile)+avg(vp.subints)+avg(vp.subbands)+avg(vp.DM), 0, sum(vp.rfi)>=3, p.filename, 0, vp.created ' . 
-				'      FROM     psrsearch_viewed_plots AS vp, ' .
-				'               psrsearch_plots        AS p ' .
-				'      WHERE    vp.plot_id=p.plot_id ' .
-				'      AND      vp.plot_id=? ' .
-				'      GROUP BY vp.plot_id ORDER BY vp.created ASC limit ' . $target_count;
-			}
-			else if ($plot->plot_type == 2)
-			{
-				// We limit the average to the first 5 grades, even if (for some reason) more got recorded.
-				$sql =	'INSERT INTO psrsearch_finished_spplots ( plot_id, mjd, ra_hr, ra_min, dec_deg, dec_min, profile, subints, subbands, dmcurve, score, known, rfi, filename, status, sub_date ) ' .
-				'    SELECT p.plot_id, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, avg(vp.profile), avg(vp.subints), avg(vp.subbands), avg(vp.DM), avg(vp.profile)+avg(vp.subints)+avg(vp.subbands)+avg(vp.DM)), 0, sum(vp.rfi)>=3, p.filename, 0, vp.created ' . 
-				'      FROM     psrsearch_viewed_plots AS vp, ' .
-				'               psrsearch_plots        AS p ' .
-				'      WHERE    vp.plot_id=p.plot_id ' .
-				'      AND      vp.plot_id=? ' .
-				'      GROUP BY vp.plot_id ORDER BY vp.created ASC limit ' . $target_count;
-
-			}
-			else
-			{
-				App::abort(400, "Invalid plot");
-				return false;
-			}
-
-			$db->prepare($sql)->bind( array($plot_id) );
-			$db->execute();
-			$affectedRows = $db->getAffectedRows();
-			Helpers\PsrsearchLog::debug("Psrsearch\Models\Plotsgrade_plot($plot_id, $member_id): record plot in finished_plots [affectedRows=$affectedRows]");
-
-			// Mark plot as having been graded (data_type=3) which will prevent
-			// it from being loaded into the unfinished plots table and categorize
-			// it for searches and other purposes.
-			$sql = 'UPDATE psrsearch_plots SET data_type=3 WHERE plot_id=?';
-			$db->prepare($sql)->bind( array($plot_id) );
-			$db->execute();
-			$affectedRows = $db->getAffectedRows();
-			Helpers\PsrsearchLog::debug("Psrsearch\Models\Plotsgrade_plot($plot_id, $member_id): mark plots record as done [affectedRows=$affectedRows]");
-
-			// This concludes the grading of this plot. Remove all records of this plot
-			// from the unfinished table. If for some reason there was still a pending
-			// grade for this plot even though it was fully graded it will be discarded
-			// and cause a grading failure if it gets submitted. This shouldn't happen
-			// but is ok if it does and should be handled seemlessly.
-
-			$sql = 'DELETE FROM psrsearch_unfinished_plots WHERE plot_id=?';
-			$db->prepare($sql)->bind( array($plot_id) );
-			$db->execute();
-			$affectedRows = $db->getAffectedRows();
-			Helpers\PsrsearchLog::debug("Psrsearch\Models\Plotsgrade_plot($plot_id, $member_id): remove [$affectedRows] affected grading records from unfinished_plots");
+			Models\FinishedPlots::finished_plots_viewed_plots_sync($plot_id);
+			Models\UnfinishedPlots::unfinished_plots_viewed_plots_sync($plot_id);
+			self::plots_viewed_plots_sync($plot_id);
 		}
 
 		// All of the above has to complete or we need to rollback
 		$db->transactionCommit();
+
 		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plotsgrade_plot($plot_id, $member_id): TRANSACTION COMMITTED");
 
 		return true;
@@ -587,38 +806,45 @@ class Plots
 
 	static function plot_prepfold_exists($id)
 	{
-                $plot = self::plot($id);
+		$plot = self::plot($id);
 
-                $path_parts = pathinfo($plot->filename);
+		$path_parts = pathinfo($plot->filename);
 
-                $filename = $path_parts['filename'];
+		$filename = $path_parts['filename'];
 
-                $imgfilename = $plot->directory . '/' . $filename . ".ps.gz";
+		$imgfilename = $plot->directory . '/' . $filename . ".ps.gz";
 
-                if (!file_exists($imgfilename))
-                {
-			return false;
-                }
-
-		return true;
-	}
-
-	static function plot($plot_id)
-	{
-		if (!\Hubzero\Utility\Validate::nonNegativeInteger($plot_id))
+		if (file_exists($imgfilename))
 		{
-			return false;
+			return true;
 		}
 
-		$db = Models\Database::getPsrsearchDBO();
+		$imgfilename = $plot->directory . '/' . $filename . ".ps";
 
-		$sql = "SELECT * FROM psrsearch_plots where plot_id = ? LIMIT 1";
+		if (file_exists($imgfilename))
+		{
+			return true;
+		}
 
-		$db->prepare($sql)->bind( array($plot_id) );
+		return false;
+	}
 
-		$result =  $db->loadObject();
-	
-		return $result;
+	static function plot_json_exists($id)
+	{
+		$plot = self::plot($id);
+
+		$path_parts = pathinfo($plot->filename);
+
+		$filename = $path_parts['filename'];
+
+		$filename = $plot->directory . '/' . $filename . ".json";
+
+		if (file_exists($filename))
+		{
+			return true;
+		}
+
+		return false;
 	}
 
 	static function plot_data($plot_id)
@@ -688,5 +914,17 @@ class Plots
 
 		return $obj;
 	}
+
+	static function set_post($plot_id, $post_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "UPDATE psrsearch_plots SET post=? WHERE plot_id=?";
+		
+		$db->prepare($sql)->bind( array($post_id, $plot_id) );
+		$db->execute();
+
+	}
+
 }
 

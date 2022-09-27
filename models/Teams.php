@@ -9,30 +9,143 @@ namespace Components\Psrsearch\Models;
 
 use \Components\Psrsearch\Models;
 
+include_once dirname(__DIR__) . DS . 'models' . DS . 'Requests.php';
 include_once __DIR__ . DS . 'Database.php';
 
 class Teams
 {
-	static function create($team_name, $teacher_id)
+	static function team_id($member_id)
 	{
-		$team_name = trim($team_name);
+		$db = Models\Database::getPsrsearchDBO();
 
-		if ($team_name == '' || $teacher_id == '')
+		$sql = "SELECT team_id FROM psrsearch_teams_members WHERE member_id=? AND member=1 LIMIT 1";
+
+		$db->prepare($sql)->bind( array($member_id) );
+
+		$teams = $db->loadResult();
+
+		return $teams;
+	}
+
+	static function create($team)
+	{
+		if ( !isset($team['team_name']) || !isset($team['alias']) )
 		{
 			return false;
 		}
 
+		if ($team['team_name'] == '' || $team['alias'] == '') 
+		{
+			return false;
+		}
+
+		if (!isset($team['description']) || !$team['description'])
+		{
+			$team['description'] = '';
+		}
+
+		if (!isset($team['school_id']) || !$team['school_id'])
+		{
+			$team['school_id'] = 0;
+		}
+
+		if (!isset($team['member_id']) || !$team['member_id'])
+		{
+			$team['member_id'] = 0;
+		}
+
+		if (!isset($team['join_policy']) || !$team['join_policy'])
+		{
+			$team['join_policy'] = 0;
+		}
+
+		if (!isset($team['discoverability']) || !$team['discoverability'])
+		{
+			$team['discoverability'] = 0;
+		}
+
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "INSERT INTO psrsearch_teams (team_name, teacher_id) VALUE (?,?)";
+		$sql = "INSERT INTO psrsearch_teams (team_id, school_id, member_id, alias, team_name, description, join_policy, discoverability) VALUE (?,?,?,?,?,?,?,?)";
         
-		$db->prepare($sql)->bind( array($team_name, $teacher_id) );
+		$db->prepare($sql)->bind( array(null,$team['school_id'], $team['member_id'], $team['alias'], $team['team_name'], $team['description'], $team['join_policy'], $team['discoverability']) );
 
 		$db->execute();
 
 		$id = $db->insertid();
 
 		return $id;
+	}
+
+	static function update($team)
+	{
+		if ( !isset($team['team_name']) || !isset($team['alias']) || !isset($team['team_id']))
+		{
+			return false;
+		}
+
+		$team_original = self::teamFindByTeamId($team['team_id']);
+
+		if (!isset($team['team_name']) || !$team['team_name'])
+		{
+			$team['team_name'] = $team_original['team_name'];
+		}
+
+		if (!isset($team['alias']) || !$team['alias'])
+		{
+			$team['alias'] = $team_original['alias'];
+		}
+
+		if ($team['team_name'] == '' || $team['alias'] == '') 
+		{
+			return false;
+		}
+
+		if (!isset($team['description']) || !$team['description'])
+		{
+			$team['description'] = $team_original['description'];
+		}
+
+		if (!isset($team['school_id']) || !$team['school_id'])
+		{
+			$team['school_id'] = $team_original['school_id'];
+		}
+
+		if (!isset($team['member_id']) || !$team['member_id'])
+		{
+			$team['member_id'] = $team_original['member_id'];
+		}
+
+		if (!isset($team['join_policy']) || !$team['join_policy'])
+		{
+			$team['join_policy'] = $team_original['join_policy'];
+		}
+
+		if (!isset($team['discoverability']) || !$team['discoverability'])
+		{
+			$team['discoverability'] = $team_original['join_policy'];
+		}
+
+		$db = Models\Database::getPsrsearchDBO();
+
+		$alias = self::teamFindByTeamAlias($team['alias']);
+
+		$sql = "SELECT team_id FROM psrsearch_teams WHERE alias=? AND team_id<>?";
+		$db->prepare($sql)->bind( array($team['alias'],$team['team_id']));
+		$alias_check = $db->loadResult();
+
+		if ($alias_check)
+		{
+			return false;
+		}
+
+		$sql = "UPDATE psrsearch_teams SET school_id=?, member_id=?, alias=?, team_name=?, description=?, join_policy=?, discoverability=? WHERE team_id=?";
+        
+		$db->prepare($sql)->bind( array($team['school_id'], $team['member_id'], $team['alias'], $team['team_name'], $team['description'], $team['join_policy'], $team['discoverability'], $team['team_id']) );
+
+		$db->execute();
+
+		return true;
 	}
 
 	static function all()
@@ -46,28 +159,6 @@ class Teams
         return $db->loadAssocList();
 	}
 
-	static function student_team_id($student_id)
-	{
-		$db = Models\Database::getPsrsearchDBO();
-
-		$sql = "SELECT team_id FROM psrsearch_studentteams WHERE student_id=?";
-
-                $db->prepare($sql)->bind( array($student_id));
-
-                return $db->loadResult();
-        }
-
-	static function student_team($student_id)
-	{
-		$db = Models\Database::getPsrsearchDBO();
-	
-		$sql = "SELECT t.team_id, t.team_name FROM psrsearch_studentteams AS st, psrsearch_teams AS t WHERE t.team_id=st.team_id AND student_id=?";
-
-		$db->prepare($sql)->bind( array($student_id));
-	
-		return $db->loadAssocList();
-	}
-
 	static function team_name($team_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
@@ -79,58 +170,217 @@ class Teams
         return $db->loadResult();
 	}
 
-	static function members($team_id)
+	static function teamFindByTeamId($team_id)
 	{
+		/*
+			Discoverability:
+				0 = public (visible)
+				1 = private (hidden)
+			Join Policy
+				0 = open
+				1 = restricted
+				2 = invite only
+				3 = closed
+		*/	
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT s.student_id, rank, m.member_id, user_name, email, lastname, firstname, sub_test1, sub_test2, stu_status, m.activated FROM psrsearch_studentteams AS st, psrsearch_students AS s, psrsearch_members AS m WHERE m.member_id = s.member_id AND st.student_id = s.student_id AND st.team_id=?";
+        $sql = "SELECT *, m.email, m.firstname, m.lastname, s.schoolname FROM psrsearch_teams AS t, psrsearch_members AS m, psrsearch_schools AS s WHERE s.school_id=t.school_id AND m.member_id=t.member_id AND team_id=?;";
 
-                $db->prepare($sql)->bind( array($team_id));
+        $db->prepare($sql)->bind( array($team_id));
 
-                return $db->loadAssocList();
+        return $db->loadAssoc();
 	}
 
-	static function teams_teacher_of($teacher_id)
+	static function teamFindByTeamAlias($alias)
 	{
+		/*
+			Discoverability:
+				0 = public (visible)
+				1 = private (hidden)
+			Join Policy
+				0 = open
+				1 = restricted
+				2 = invite only
+				3 = closed
+		*/	
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT team_id, team_name FROM psrsearch_teams WHERE teacher_id = ? ORDER BY team_id";
-	
-                $db->prepare($sql)->bind( array($teacher_id));
+        $sql = "SELECT t.*, m.email, m.firstname, m.lastname, s.schoolname FROM psrsearch_teams AS t, psrsearch_members AS m, psrsearch_schools AS s WHERE s.school_id=t.school_id AND m.member_id=t.member_id AND alias=?;";
 
-                $result = $db->loadAssocList();
+        $db->prepare($sql)->bind( array($alias));
 
-		return $result;
-
+        return $db->loadAssoc();
 	}
 
-	static function teacher_default_team($teacher_id)
+	static function isAllowed($member_id, $team_id, $action)
 	{
-		$db = Models\Database::getPsrsearchDBO();
+		if (User::authorise('core.admin', 'com_psrsearch'))
+		{
+			return true;
+		}
 
-                $sql = "SELECT team_id, team_name FROM psrsearch_teams WHERE teacher_id = ? ORDER BY team_id LIMIT 1";
-	
-                $db->prepare($sql)->bind( array($teacher_id));
+		$acl = self::acl($team_id, $member_id);
 
-                $result = $db->loadAssocList();
-
-		if ($result == array())
+		if (!$acl)
 		{
 			return false;
 		}
 
-		return $result[0];
+		if ($action == 'manage' && $acl['leader'])
+		{
+			return true;
+		}
+
+		if ($action = 'read' && ($acl['member'] || $acl['leader']) )
+		{
+			return true;
+		}
+
+		if (in_array($action, array('create','update','delete')) && $acl['leader'])
+		{
+			return true;
+		}
+
+		return false;
 	}
 
-	static function teacher_id($team_id)
+	static function acl($team_id, $member_id = null)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT teacher_id FROM psrsearch_teams WHERE team_id = ?";
+		if (($team_id === null) && ($member_id === null))
+		{
+			$sql = "SELECT st.leader, st.member, t.team_name, t.team_id, m.member_id, m.firstname, m.lastname, m.email FROM psrsearch_teams_members AS st, psrsearch_members AS m, psrsearch_teams AS t WHERE st.member_id=m.member_id AND st.team_id=t.team_id";
+	        $db->prepare($sql);
+			$result = $db->loadAssocList();
+		}
+		else if ($member_id === null)
+		{
+			$sql = "SELECT st.leader, st.member, t.team_name, t.team_id, m.member_id, m.firstname, m.lastname, m.email FROM psrsearch_teams_members AS st, psrsearch_members AS m, psrsearch_teams AS t WHERE st.member_id=m.member_id AND st.team_id=t.team_id AND t.team_id=?";
+	        $db->prepare($sql)->bind( array($team_id) );
+			$result = $db->loadAssocList();
+		}
+		else if ($team_id === null)
+		{
+			$sql = "SELECT st.leader, st.member, t.team_name, t.team_id, m.member_id, m.firstname, m.lastname, m.email FROM psrsearch_teams_members AS st, psrsearch_members AS m, psrsearch_teams AS t WHERE st.member_id=m.member_id AND st.team_id=t.team_id AND m.member_id=?";
+	        $db->prepare($sql)->bind( array($member_id) );
+			$result = $db->loadAssocList();
 
-                $db->prepare($sql)->bind( array($team_id) );
+		}
+		else if (($team_id == 0) || ($member_id == 0))
+		{
+			return false;
+		}
+		else
+		{
+			$sql = "SELECT st.leader, st.member, t.team_name, t.team_id, m.member_id, m.firstname, m.lastname, m.email FROM psrsearch_teams_members AS st, psrsearch_members AS m, psrsearch_teams AS t WHERE st.member_id=m.member_id AND st.team_id=t.team_id AND st.team_id=? AND m.member_id=?";
+	       	$db->prepare($sql)->bind( array($team_id, $member_id) );
+			$result = $db->loadAssocList();
 
-                $result = $db->loadResult();
+
+			if (is_array($result) && count($result) > 0)
+			{
+				return $result[0];
+			}
+			else
+			{
+				return false;
+			}
+		}
+
+		if (is_array($result))
+		{
+			$d = array();
+			
+			foreach($result as $r)
+			{
+				$d[$r['member_id']] = $r;
+			}
+
+			return $d;
+		}
+
+        return $result;
+	}
+
+	static function revoke_leader_access($team_id, $member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "UPDATE psrsearch_teams_members SET leader=0 WHERE team_id=? AND member_id=?";
+
+		$db->prepare($sql)->bind( array($team_id, $member_id));
+
+		$db->execute();
+
+		$sql = "DELETE FROM psrsearch_teams_members WHERE team_id=? AND member_id=? AND member=0 AND leader=0";
+
+		$db->prepare($sql)->bind( array($team_id, $member_id));
+
+		$db->execute();
+	}
+
+	static function revoke_member_access($team_id, $member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "UPDATE psrsearch_teams_members SET member=0 WHERE team_id=? AND member_id=?";
+
+		$db->prepare($sql)->bind( array($team_id, $member_id));
+			
+		$db->execute();
+
+		$sql = "DELETE FROM psrsearch_teams_members WHERE team_id=? AND member_id=? AND member=0 AND leader=0";
+
+		$db->prepare($sql)->bind( array($team_id, $member_id));
+
+		$db->execute();
+	}
+
+	static function grant_member_access($team_id, $member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+	
+		$sql = "INSERT INTO psrsearch_teams_members (id, member_id, team_id, leader, member) VALUE (NULL,?,?,0,1) " . 
+					"ON DUPLICATE KEY UPDATE member=1";
+	
+		$db->prepare($sql)->bind( array($member_id, $team_id));
+	
+		$db->execute();
+	}
+
+	static function grant_leader_access($team_id, $member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+	
+		$sql = "INSERT INTO psrsearch_teams_members (id, member_id, team_id, leader, member) VALUE (NULL,?,?,1,0) " . 
+					"ON DUPLICATE KEY UPDATE leader=1";
+	
+		$db->prepare($sql)->bind( array($member_id, $team_id));
+
+		$db->execute();
+	}
+
+	static function members($team_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+        $sql = "SELECT  m.member_id, user_name, email, lastname, firstname, sub_test1, sub_test2, status, m.activated FROM psrsearch_teams_members AS st, psrsearch_members AS m WHERE m.member_id = st.member_id AND st.team_id=?";
+
+        $db->prepare($sql)->bind( array($team_id));
+
+        return $db->loadAssocList();
+	}
+
+	static function owner($team_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT member_id FROM psrsearch_teams WHERE team_id = ?";
+
+        $db->prepare($sql)->bind( array($team_id) );
+
+        $result = $db->loadResult();
 
 		return $result;
 	}
@@ -139,7 +389,7 @@ class Teams
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-   		$sql = "SELECT COUNT(*) FROM psrsearch_studentteams AS st, psrsearch_students AS s, psrsearch_members AS m WHERE st.student_id=s.student_id AND s.member_id=m.member_id AND st.team_id = ? AND m.activated = 0";
+   		$sql = "SELECT COUNT(*) FROM psrsearch_teams_members AS st, psrsearch_members AS m WHERE st.member_id=m.member_id AND st.team_id = ? AND m.activated = 0";
 
         	$db->prepare($sql)->bind( array($team_id) );
         	$result = $db->loadResult();
@@ -151,7 +401,7 @@ class Teams
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-   		$sql = "SELECT COUNT(*) FROM psrsearch_studentteams AS st, psrsearch_students AS s, psrsearch_members AS m WHERE st.student_id=s.student_id AND s.member_id=m.member_id AND st.team_id = ? AND m.activated = 1";
+   		$sql = "SELECT COUNT(*) FROM psrsearch_teams_members AS st, psrsearch_members AS m WHERE st.member_id=m.member_id AND st.team_id = ? AND m.activated = 1";
 
         	$db->prepare($sql)->bind( array($team_id) );
         	$result = $db->loadResult();
@@ -163,39 +413,284 @@ class Teams
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT team_id, team_name FROM psrsearch_teams, psrsearch_schools, psrsearch_teachers WHERE psrsearch_schools.school_id=psrsearch_teachers.school_id AND psrsearch_schools.school_id = ? AND psrsearch_teachers.teacher_id=psrsearch_teams.teacher_id";
+		$sql = "SELECT team_id, team_name FROM psrsearch_teams, psrsearch_schools WHERE psrsearch_schools.school_id=psrsearch_teams.school_id AND psrsearch_schools.school_id = ?";
 
-                $db->prepare($sql)->bind( array($school_id));
+        $db->prepare($sql)->bind( array($school_id));
 
-                $result = $db->loadAssocList();
+        $result = $db->loadAssocList();
 
 		return $result;
 	}
 
-	static function add_student($team_id, $student_id)
+	static function teams($member_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "INSERT INTO psrsearch_studentteams (studentteam_id, student_id, team_id, leader) VALUES (NULL, ?, ?, 0)";
+		$sql = "SELECT t.team_id, t.team_name, s.schoolname, st.member, st.mentor, st.leader FROM psrsearch_teams AS t, psrsearch_schools AS s, psrsearch_teams_members AS st WHERE t.school_id=s.school_id AND st.team_id=t.team_id AND st.member_id=?";
+		$db->prepare($sql)->bind( array($member_id) );
+		$result = $db->loadAssocList();
 
-        $db->prepare($sql)->bind( array($student_id, $team_id));
+		$teams = array();
 
-		$db->execute();
+		foreach($result as $r) {
+			  $teams[(int)$r['team_id']] = $r;
+		}
 
-		$id = $db->insertid();
-
-		return $id;
+		return $teams;
 	}
 
-	static function remove_student($team_id, $student_id)
+    static function cancel_team_request($team_id, $member_id, $role)
+	{
+		return Models\Requests::cancel_request('team', $role, $team_id, $member_id);
+	}
+
+	static function pending_teamcreator_requests()
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "DELETE FROM psrsearch_studentteams WHERE team_id=? AND student_id=?";
-
-                $db->prepare($sql)->bind( array($team_id, $student_id));
-
-		$db->execute();
-
+		$sql = "SELECT r.*, m.firstname, m.lastname, m.email FROM psrsearch_requests AS r, psrsearch_members AS m WHERE r.member_id=m.member_id AND type='team-creator' AND state=1";
+		$db->prepare($sql)->bind( array() );
+		$result = $db->loadAssocList();
+		return $result;
 	}
+
+	static function cancel_teamcreator_request($member_id)
+	{
+		return Models\Requests::cancel_request('role', 'team-creator', null, $member_id);
+	}
+
+    static function accept_teamcreator_request($member_id)
+	{
+		return Models\Requests::accept_request('role', 'team-creator', null, $member_id);
+	}
+
+
+	static function pending_team_requests($member_id)
+	{
+		$reqs = Models\Requests::requests('team', null, null, $member_id, 1);
+
+		if ($reqs)
+		{
+			$ps = '';
+			$binds = array();
+
+			for($i = 0; $i < count($reqs); $i++)
+			{
+				$ps .= "?,";
+				$binds[] = $reqs[$i]['target_id'];
+			}
+
+			$ps = "team_id IN (" . trim($ps,',') . ")";
+
+			$db = Models\Database::getPsrsearchDBO();
+
+			$sql = "SELECT team_id, team_name, schoolname FROM psrsearch_teams AS t, psrsearch_schools AS s WHERE t.school_id=s.school_id AND " . $ps;
+			$db->prepare($sql)->bind( $binds );
+			$result = $db->loadAssocList();
+
+			$teams = array();
+
+			foreach($result as $r) {
+				  $teams[(int)$r['team_id']] = $r;
+			}
+
+			for($i = 0; $i < count($reqs); $i++)
+			{
+				$reqs[$i]['team_name'] = $teams[$reqs[$i]['target_id']]['team_name'];
+				$reqs[$i]['schoolname'] = $teams[$reqs[$i]['target_id']]['schoolname'];
+			}
+
+			return $reqs;
+		}
+
+		return array();
+	}
+
+	static function pending_teammember_requests($team_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT r.*, m.*, t.* FROM psrsearch_requests AS r, psrsearch_members AS m, psrsearch_teams AS t WHERE r.target_id=t.team_id AND m.member_id=r.member_id AND t.team_id=? AND state=1";
+
+		$db->prepare($sql)->bind( array($team_id) );
+		$result = $db->loadAssocList();
+
+		return $result;
+	}
+
+	static function teams_acl($member_id)
+	{
+		$myteams = array();
+
+		if (!$member_id)
+		{
+			return $myteams;
+		}
+
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT t.team_id, st.member_id, t.team_name, s.school_id, s.schoolname, st.member, st.mentor, st.leader FROM psrsearch_teams AS t LEFT JOIN psrsearch_teams_members AS st ON st.team_id=t.team_id AND st.member_id=?, psrsearch_schools AS s WHERE t.school_id=s.school_id AND st.team_id=t.team_id";
+		$db->prepare($sql)->bind( array($member_id) );
+		$result = $db->loadAssocList();
+
+		foreach($result AS $r)
+		{
+			$team_id = $r['team_id'];
+
+			$myteams[$team_id]['team_id'] = $team_id;
+			$myteams[$team_id]['team_name'] = $r['team_name'];
+			$myteams[$team_id]['school_id'] = $r['school_id'];
+			$myteams[$team_id]['schoolname'] = $r['schoolname'];
+			$myteams[$team_id]['member'] = intval($r['member']);
+			$myteams[$team_id]['mentor'] = intval($r['mentor']);
+			$myteams[$team_id]['leader'] = intval($r['leader']);
+			$myteams[$team_id]['member_req'] = 0;
+			$myteams[$team_id]['mentor_req'] = 0;
+			$myteams[$team_id]['leader_req'] = 0;
+		}
+
+		$sql = "SELECT t.team_id, t.team_name, s.school_id, s.schoolname, r.type FROM psrsearch_teams AS t, psrsearch_requests AS r, psrsearch_schools AS s WHERE t.school_id=s.school_id AND r.target_id=t.team_id AND r.state=1 AND r.member_id=?";
+		$db->prepare($sql)->bind( array($member_id) );
+		$result = $db->loadAssocList();
+
+		foreach($result as $r)
+		{
+			$team_id = $r['team_id'];
+			$myteams[$team_id]['team_id'] = $team_id;
+			$myteams[$team_id]['team_name'] = $r['team_name'];
+			$myteams[$team_id]['school_id'] = $r['school_id'];
+			$myteams[$team_id]['schoolname'] = $r['schoolname'];
+			$myteams[$team_id]['member'] = isset($myteams[$team_id]['member']) ? $myteams[$team_id]['member'] : 0;
+			$myteams[$team_id]['leader'] = isset($myteams[$team_id]['leader']) ? $myteams[$team_id]['leader'] : 0;
+			$myteams[$team_id]['mentor'] = isset($myteams[$team_id]['mentor']) ? $myteams[$team_id]['mentor'] : 0;
+			$myteams[$team_id]['member_req'] = intval($r['type'] == 'member');
+			$myteams[$team_id]['leader_req'] = intval($r['type'] == 'leader');
+			$myteams[$team_id]['mentor_req'] = intval($r['type'] == 'mentor');
+		}
+
+		return $myteams;
+	}
+
+	static function team_acl($team_id, $member_id)
+	{
+		$myteams = array();
+
+		if (!$team_id)
+		{
+			return $myteams;
+		}
+
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT t.team_id, st.member_id, t.team_name, s.school_id, s.schoolname, st.member, st.mentor, st.leader FROM psrsearch_teams AS t LEFT JOIN psrsearch_teams_members AS st ON st.team_id=t.team_id AND st.member_id=?,  psrsearch_schools AS s WHERE t.school_id=s.school_id AND t.team_id=?";
+		$db->prepare($sql)->bind( array($member_id, $team_id) );
+		$result = $db->loadAssocList();
+
+		if ($result)
+		{
+			foreach($result AS $r)
+			{
+				$team_id = $r['team_id'];
+
+				$myteams[$team_id]['team_id'] = intval($team_id);
+				$myteams[$team_id]['member_id'] = intval($member_id);
+				$myteams[$team_id]['team_name'] = $r['team_name'];
+				$myteams[$team_id]['school_id'] = intval($r['school_id']);
+				$myteams[$team_id]['schoolname'] = $r['schoolname'];
+				$myteams[$team_id]['member'] = intval($r['member']);
+				$myteams[$team_id]['mentor'] = intval($r['mentor']);
+				$myteams[$team_id]['leader'] = intval($r['leader']);
+				$myteams[$team_id]['member_req'] = 0;
+				$myteams[$team_id]['mentor_req'] = 0;
+				$myteams[$team_id]['leader_req'] = 0;
+			}
+		}
+
+		$sql = "SELECT t.team_id, r.member_id, t.team_name, s.school_id, s.schoolname, r.type FROM psrsearch_teams AS t, psrsearch_requests AS r, psrsearch_schools AS s WHERE t.school_id=s.school_id AND r.target_id=t.team_id AND r.state=1 AND r.member_id=? AND t.team_id=?";
+		$db->prepare($sql)->bind( array($member_id, $team_id) );
+		$result = $db->loadAssocList();
+
+		if ($result)
+		{
+			foreach($result as $r)
+			{
+				$team_id = $r['team_id'];
+
+				$myteams[$team_id]['team_id'] = intval($team_id);
+				$myteams[$team_id]['member_id'] = intval($member_id);
+				$myteams[$team_id]['team_name'] = $r['team_name'];
+				$myteams[$team_id]['school_id'] = $r['school_id'];
+				$myteams[$team_id]['schoolname'] = $r['schoolname'];
+				$myteams[$team_id]['member'] = isset($myteams[$team_id]) ? $myteams[$team_id]['member'] : 0;
+				$myteams[$team_id]['leader'] = isset($myteams[$team_id]) ? $myteams[$team_id]['leader'] : 0;
+				$myteams[$team_id]['mentor'] = isset($myteams[$team_id]) ? $myteams[$team_id]['mentor'] : 0;
+				$myteams[$team_id]['member_req'] = intval($r['type'] == 'member');
+				$myteams[$team_id]['leader_req'] = intval($r['type'] == 'leader');
+				$myteams[$team_id]['mentor_req'] = intval($r['type'] == 'mentor');
+			}
+		}
+
+		return $myteams;
+	}
+
+	static function team_member_acls($team_id)
+	{
+		$myteams = array();
+
+		if (!$team_id)
+		{
+			return $myteams;
+		}
+
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT st.member_id, m.firstname, m.lastname, t.team_id, t.team_name, s.school_id, s.schoolname, st.member, st.mentor, st.leader FROM psrsearch_teams AS t, psrsearch_teams_members AS st,  psrsearch_schools AS s, psrsearch_members AS m WHERE t.school_id=s.school_id AND st.team_id=t.team_id AND t.team_id=? AND m.member_id=st.member_id";
+
+		$db->prepare($sql)->bind( array($team_id) );
+		$result = $db->loadAssocList();
+
+		foreach($result AS $r)
+		{
+			$member_id = $r['member_id'];
+
+			$myteams[$member_id]['member_id'] = $member_id;
+			$myteams[$member_id]['firstname'] = $r['firstname'];
+			$myteams[$member_id]['lastname'] = $r['lastname'];
+			$myteams[$member_id]['team_id'] = $r['team_id'];
+			$myteams[$member_id]['team_name'] = $r['team_name'];
+			$myteams[$member_id]['school_id'] = $r['school_id'];
+			$myteams[$member_id]['schoolname'] = $r['schoolname'];
+			$myteams[$member_id]['member'] = intval($r['member']);
+			$myteams[$member_id]['mentor'] = intval($r['mentor']);
+			$myteams[$member_id]['leader'] = intval($r['leader']);
+			$myteams[$member_id]['member_req'] = 0;
+			$myteams[$member_id]['mentor_req'] = 0;
+			$myteams[$member_id]['leader_req'] = 0;
+		}
+
+		$sql = "SELECT r.member_id, t.team_id, t.team_name, s.school_id, s.schoolname, r.type FROM psrsearch_teams AS t, psrsearch_requests AS r, psrsearch_schools AS s WHERE t.school_id=s.school_id AND r.target_id=t.team_id AND r.state=1 AND t.team_id=?";
+		$db->prepare($sql)->bind( array($team_id) );
+		$result = $db->loadAssocList();
+
+		foreach($result as $r)
+		{
+			$member_id = $r['member_id'];
+
+			$myteams[$member_id]['member_id'] = $member_id;
+			$myteams[$member_id]['team_id'] = $r['team_id'];
+			$myteams[$member_id]['team_name'] = $r['team_name'];
+			$myteams[$member_id]['school_id'] = $r['school_id'];
+			$myteams[$member_id]['schoolname'] = $r['schoolname'];
+			$myteams[$member_id]['member'] = isset($myteams[$member_id]['member']) ? $myteams[$member_id]['member'] : 0;
+			$myteams[$member_id]['leader'] = isset($myteams[$member_id]['leader']) ? $myteams[$member_id]['leader'] : 0;
+			$myteams[$member_id]['mentor'] = isset($myteams[$member_id]['mentor']) ? $myteams[$member_id]['mentor'] : 0;
+			$myteams[$member_id]['member_req'] = intval($r['type'] == 'member');
+			$myteams[$member_id]['leader_req'] = intval($r['type'] == 'leader');
+			$myteams[$member_id]['mentor_req'] = intval($r['type'] == 'mentor');
+		}
+
+		return $myteams;
+	}
+
+
 }

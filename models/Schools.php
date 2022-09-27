@@ -17,11 +17,24 @@ class Schools
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT * FROM psrsearch_schools ORDER BY schoolname;";
+        $sql = "SELECT * FROM psrsearch_schools ORDER BY schoolname;";
 
-                $db->setQuery($sql);
+        $db->setQuery($sql);
 
-                return $db->loadAssocList();
+        return $db->loadAssocList();
+	}
+
+	static function all_with_teams()
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+        $sql = "SELECT s.* FROM psrsearch_schools AS s, psrsearch_teams AS t WHERE t.school_id=s.school_id GROUP BY s.school_id ORDER BY schoolname;";
+
+        $db->setQuery($sql);
+
+        $result = $db->loadAssocList();
+//var_dump($result);die();
+		return $result;
 	}
 
 	static function create($schoolname, $address)
@@ -54,8 +67,8 @@ class Schools
 		$db = Models\Database::getPsrsearchDBO();
 
 		$sql = 	"SELECT s.school_id,s.schoolname,s.address " .
-					"FROM psrsearch_schools AS s, psrsearch_teachers AS t, psrsearch_teams AS m " .
-					"WHERE s.school_id=t.school_id AND m.teacher_id=t.teacher_id AND m.team_id=? LIMIT 1";
+					"FROM psrsearch_schools AS s, psrsearch_teams AS t " .
+					"WHERE s.school_id=t.school_id AND m.team_id=? LIMIT 1";
 
 		$db->prepare($sql)->bind( array($team_id) );
 

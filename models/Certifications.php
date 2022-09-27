@@ -35,8 +35,67 @@ class Certifications
 			WHERE psrsearch_completed_certifications.member_id = psrsearch_members.member_id
 			GROUP BY member_id";
 
-                $db->setQuery($sql);
+        $db->setQuery($sql);
+        return $db->loadAssocList();
+    }
 
-                return $db->loadAssocList();
-        }
+	static function neoteric_certification_level($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT cert_id FROM psrsearch_completed_certifications WHERE score >= 80 AND member_id=? ORDER BY cert_id DESC LIMIT 1";
+
+		$db->prepare($sql)->bind( array($member_id));
+
+		$result = $db->loadResult();
+
+		return $result;
+	}
+
+	static function legacy_certification_level($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$member = Models\Members::member($member_id);
+
+		$sql = "SELECT status AS status, sub_test1, sub_test2 FROM psrsearch_members AS m WHERE m.member_id=?";
+
+		$db->prepare($sql)->bind( array($member_id));
+
+		$result = $db->loadAssoc();
+
+		if (($result['sub_test1'] == 0) && ($result['sub_test2'] == 0))
+		{
+			return null;
+		}
+
+		if ($result['status'] == 2 && $result['sub_test2'])
+		{
+			$level = 2;
+		}
+		else if ($result['status'] == 1 && $result['sub_test1'])
+		{
+			$level = 1;
+		}
+		else
+		{
+			$level = 0;
+		}
+
+		return $level;
+	}
+
+	static function is_certified($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$member = Models\Members::member($member_id);
+
+		$sql = "SELECT status AS status FROM psrsearch_smembers AS m WHERE where m.member_id=?";
+		$db->prepare($sql, array($member_id));
+
+		$result = $db->loadResult();
+
+		return $result == 2;
+	}
 }
