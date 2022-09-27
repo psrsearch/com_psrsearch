@@ -15,7 +15,7 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('surveys
 		<div id="content-header-extra">
 			<p>
 				<a class="icon-add add btn" href="/psrsearch/surveys/browse"><span>Browse All Surveys</span></a>
-				<a class="icon-add add btn" href="/psrsearch/surveys/?task=create"><span>Create Survey</span></a>
+				<a class="icon-add add btn" href="/psrsearch/surveys/?task=create"><span>Create New Survey</span></a>
 			</p>
 		</div>
      </header>

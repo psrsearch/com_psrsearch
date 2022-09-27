@@ -46,7 +46,7 @@ $this->css();
 						<td><?= $member['member_type_name'] ?></td>
 						<td><?= $member['teams'] ?></td>
 						<td><?= $member['activated'] ?></td>
-						<td><?= $member['status'] ?></td>
+						<td><?php /* $member['status'] */ ?></td>
 						<td><?= $member['plotcount'] ?></td>
 					</tr>
 				<?php endforeach ?>

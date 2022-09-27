@@ -104,7 +104,7 @@ else
 									if ($categories->count() > 0) { ?>
 										<optgroup label="<?php echo $this->escape(stripslashes($section->get('title'))); ?>">
 											<?php foreach ($categories as $category) { ?>
-												<option value="<?php echo $category->get('id'); ?>"<?php if ($this->category->get('alias') == $category->get('alias')) { echo ' selected="selected"'; } ?>><?php echo $this->escape(stripslashes($category->get('title'))); ?></option>
+												<option value="<?php echo $category->get('id'); ?>"<?php if (($this->category->get('alias') == $category->get('alias')) && ($this->category->get('section_id') == $category->get('section_id'))) { echo ' selected="selected"'; } ?>><?php echo $this->escape(stripslashes($category->get('title'))); ?></option>
 											<?php } ?>
 										</optgroup>
 									<?php } ?>

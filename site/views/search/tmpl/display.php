@@ -10,7 +10,7 @@ $this->js('search_view');
 
 <div class="contentpane">               
         <div class="content-header">    
-                <h2 class="light">Search</h2>
+                <h2 class="light">Pulsar Candidate Search</h2>
         </div>                          
         <div class="contentpaneopen">   
 		<section class="flex light column">
@@ -71,6 +71,42 @@ $this->js('search_view');
 							<label for="chi2-min">Min Chi Square:</label>
 							<textarea name="low_chi" id="chi2-min" rows="1" cols="30" placeholder="Min Chi Square (in pc/cc)"></textarea>
 		        			</div>
+						<?php /* Adding UI element for DM0_ChiSqr_Comparison min */ ?>
+						<div class="row align-center">
+							<label for="dm0_chisqr_comparison_min">Min DM0 ChiSqr Comparison:</label>
+							<input type="text" id="dm0_chisqr_comparison_min" name="dm0_chisqr_comparison_min">
+					    </div>
+						<?php /* End UI element for DM0_ChiSqr_Comparison min */ ?>
+						<?php /* Adding UI element for Known_RFI_freq_diff min */ ?>
+						<div class="row align-center">
+							<label for="known_rfi_freq_diff_min">Min Known RFI freq diff:</label>
+							<input type="text" id="known_rfi_freq_diff_min" name="known_rfi_freq_diff_min">
+					    </div>
+						<?php /* End UI element for Known_RFI_freq_diff min */ ?> 
+						<?php /* Adding UI element for phase_wiggle_time min */ ?>
+						<div class="row align-center">
+							<label for="phase_wiggle_time_min">Min phase_wiggle_time:</label>
+							<input type="text" id="phase_wiggle_time_min" name="phase_wiggle_time_min">
+					    </div>
+						<?php /* End UI element for phase_wiggle_time min */ ?> 
+						<?php /* Adding UI element for phase_wiggle_freq min */ ?>
+						<div class="row align-center">
+							<label for="phase_wiggle_freq_min">Min phase_wiggle_freq:</label>
+							<input type="text" id="phase_wiggle_freq_min" name="phase_wiggle_freq_min">
+					    </div>
+						<?php /* End UI element for phase_wiggle_time min */ ?> 
+						<?php /* Adding UI element for UBC_AI min */ ?>
+						<div class="row align-center">
+							<label for="ubc_ai_min">Min UBC AI:</label>
+							<input type="text" id="ubc_ai_min" name="ubc_ai_min">
+					    </div>
+						<?php /* End UI element for UBC_AI min */ ?> 
+						<?php /* Adding UI element for UBC_AI_V2 min */ ?>
+						<div class="row align-center">
+							<label for="ubc_ai_v2_min">Min UBC AI V2:</label>
+							<input type="text" id="ubc_ai_v2_min" name="ubc_ai_v2_min">
+					    </div>
+						<?php /* End UI element for UBC_AI_V2 min */ ?> 
 						<div class="row align-center">
 							<label for="startDate">Start Date:</label>
 							<input type="text" id="startDate" name="start_date">
@@ -115,10 +151,47 @@ $this->js('search_view');
 							<label for="chi2-max">Max Chi Square:</label>
 							<textarea name="upp_chi" id="chi2-max" rows="1" cols="30" placeholder="Max Chi Square (in pc/cc)"></textarea>
 					        </div>
+						<?php /* Adding UI element for DM0_ChiSqr_Comparison max */ ?>
+						<div class="row align-center">
+							<label for="dm0_chisqr_comparison_max">Max DM0 ChiSqr Comparison:</label>
+							<input type="text" id="dm0_chisqr_comparison_max" name="dm0_chisqr_comparison_max">
+					    </div>
+						<?php /* End UI element for DM0_ChiSqr_Comparison max */ ?>
+						<?php /* Adding UI element for Known_RFI_freq_diff max */ ?>
+						<div class="row align-center">
+							<label for="known_rfi_freq_diff_max">Max Known RFI freq diff:</label>
+							<input type="text" id="known_rfi_freq_diff_max" name="known_rfi_freq_diff_max">
+					    </div>
+						<?php /* End UI element for Known_RFI_freq_diff max */ ?> 
+						<?php /* Adding UI element for phase_wiggle_time min */ ?>
+						<div class="row align-center">
+							<label for="phase_wiggle_time_max">Max phase_wiggle_time:</label>
+							<input type="text" id="phase_wiggle_time_max" name="phase_wiggle_time_max">
+					    </div>
+						<?php /* End UI element for phase_wiggle_time max */ ?> 
+						<?php /* Adding UI element for phase_wiggle_freq max */ ?>
+						<div class="row align-center">
+							<label for="phase_wiggle_freq_max">Max phase_wiggle_freq:</label>
+							<input type="text" id="phase_wiggle_freq_max" name="phase_wiggle_freq_max">
+					    </div>
+						<?php /* End UI element for phase_wiggle_freq max */ ?> 
+						<?php /* Adding UI element for UBC_AI max */ ?>
+						<div class="row align-center">
+							<label for="ubc_ai_max">Max UBC AI:</label>
+							<input type="text" id="ubc_ai_max" name="ubc_ai_max">
+					    </div>
+						<?php /* End UI element for UBC_AI max */ ?> 
+						<?php /* Adding UI element for UBC_AI_V2 max */ ?>
+						<div class="row align-center">
+							<label for="ubc_ai_v2_max">Max UBC AI V2:</label>
+							<input type="text" id="ubc_ai_v2_max" name="ubc_ai_v2_max">
+					    </div>
+						<?php /* End UI element for UBC_AI_V2 max */ ?> 
 						<div class="row align-center">
 							<label for="endDate">End Date:</label>
 							<input type="text" id="endDate" name="start-date">
-					        </div>
+					    </div>
+
 						<div class="row checkboxes align-center">
 							<input name="exclude_rfi" type="checkbox" id="exclude-rfi" unchecked>
 							<label class="left" for="exclude-rfi">Exclude RFI</label>

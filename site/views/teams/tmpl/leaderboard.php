@@ -8,15 +8,19 @@ $this->css();
 <?php Helpers\Html::psrsearch_navbar('teams'); ?>
 
 <div class="contentpane">
-        <div class="content-header">
-                <h2 class="light">Team Summary (Leaderboard)</h2>
-                <?php if ($this->team_id):
-			Helpers\Html::team_navbar('overview',$this->member_type,$this->team_id);
-		endif;
-		?>
+	<header id="content-header">
+	        <h2>Leaderboard</h2>
 
-        </div>
-        <div class="contentpaneopen">
+			<div id="content-header-extra">
+        		<p>
+                    <a class="icon-add add btn" href="/psrsearch/teams/browse">Browse Teams</a>
+	        		<a class="icon-add add btn" href="/psrsearch/teams">My Teams</a>
+				</p>
+			</div>
+	</header>
+
+    <div class="contentpaneopen">
+
 		<section class="flex light column first">
 			<div class="row space-between">
 				<h3>Leaderboard</h3>
@@ -31,7 +35,7 @@ $this->css();
 				</tr>
 				<?php foreach($this->teamdata as $item): ?>
 	                        <tr>
-					<td><?= $item['team'] ?></td>
+					<td><a href="/psrsearch/teams/<?=$item['team_id']?>"><?= $item['team'] ?></a></td>
 	        	                <td><?= $item['week'] ?></td>
         	        	        <td><?= $item['month'] ?></td>
                 	        	<td><?= $item['total'] ?></td>

@@ -2,7 +2,9 @@
 
 use \Components\Psrsearch\Helpers;
 
-$this->css();
+$this->css()->css('jquery.ui.css','system')->css('dataTables.jqueryui.min.css');
+$this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('admin.js');
+
 ?>
 
 <?php Helpers\Html::psrsearch_navbar('admin'); ?>
@@ -45,19 +47,23 @@ $this->css();
 
 			<div class="divider"></div>
 
-			<table class="admin">
-				<tr>
-					<th>ID</th>
-					<th class="name">Name</th>
-					<th>Address</th>
-				</tr>
-				<?php foreach($this->schools as $item): ?>
-				<tr>
-					<td><?= $item['school_id'] ?></td>
-					<td><?= $item['schoolname'] ?></td>
-					<td><?= $item['address'] ?></td>
-				</tr>
-				<?php endforeach ?>
+			<table id='school_list' class="admin">
+				<thead>
+					<tr>
+						<th>ID</th>
+						<th class="name">Name</th>
+						<th>Address</th>
+					</tr>
+				</thead>
+				<tbody>
+					<?php foreach($this->schools as $item): ?>
+					<tr>
+						<td><?= $item['school_id'] ?></td>
+						<td><?= $item['schoolname'] ?></td>
+						<td><?= $item['address'] ?></td>
+					</tr>
+					<?php endforeach ?>
+				</tbody>
 			</table>
 		</section>
 

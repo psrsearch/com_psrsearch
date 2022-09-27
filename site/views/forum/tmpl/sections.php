@@ -1,26 +1,38 @@
 <?php
-/**
- * @package    hubzero-cms
- * @copyright  Copyright (c) 2005-2020 The Regents of the University of California.
- * @license    http://opensource.org/licenses/MIT MIT
- */
 
-defined('_HZEXEC_') or die();
+$this->css('forum.css');
+$this->js('forum.js');
 
-$this->css('forum.css')
-     ->js('forum.js');
 ?>
-<header id="content-header">
-	<h2><?php echo Lang::txt('COM_FORUM'); ?></h2>
 
-	<div id="content-header-extra">
-		<p>
-			<a class="icon-info btn popup" href="<?php echo Route::url('index.php?option=com_help&component=' . substr($this->option, 4) . '&page=index'); ?>">
-				<span><?php echo Lang::txt('COM_FORUM_GETTING_STARTED'); ?></span>
-			</a>
-		</p>
-	</div>
-</header>
+<div class="contentpane">
+
+	<header id="content-header">
+	
+		<?php if ($this->section): ?>
+		<h2><?php echo Lang::txt('COM_FORUM'); ?>: <?= $this->section ?></h2>
+		<?php else: ?>
+		<h2><?php echo Lang::txt('COM_FORUM'); ?></h2>
+		<?php endif ?>
+
+		<div id="content-header-extra">
+			<?php if ($this->section): ?>
+				<p>
+				<a class="icon-add add btn" title="All survey forums" href="/psrsearch/forum/">Browse All Forums</a>
+				</a>
+			</p>
+			<?php else: ?>
+				<p>
+				<a class="icon-info btn popup" href="<?php echo Route::url('index.php?option=com_help&component=' . substr($this->option, 4) . '&page=index'); ?>">
+					<span><?php echo Lang::txt('COM_FORUM_GETTING_STARTED'); ?></span>
+				</a>
+			</p>
+			<?php endif ?>
+		</div>
+	</header>
+
+    <div class="contentpaneopen">
+
 
 <section class="main section">
 <?php if ($this->sections->count()) { ?>
@@ -42,6 +54,11 @@ $this->css('forum.css')
 			<?php
 			foreach ($this->sections as $section)
 			{
+				if ($this->section && $section->alias != $this->section)
+				{
+					continue;
+				}
+				
 				$categories = $section
 					->categories()
 					->whereEquals('state', $this->filters['state'])
@@ -310,3 +327,6 @@ $this->css('forum.css')
 	</div>
 <?php } ?>
 </section><!-- /.main -->
+
+		</div>
+		</div>

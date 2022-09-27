@@ -1,85 +1,27 @@
 <?php
 
-
 $this->css()->css('jquery.ui.css','system')->css('dataTables.jqueryui.min.css')->css('jquery.sweet-dropdown.min.css');
 $this->js('jquery-ui.js')->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('jquery.sweet-dropdown.min.js')->js('surveys.js');
 
 $this->last_activity_date = 'unkown';
 ?>
-<style>
-     .page-search {
-		position: relative;
-	}
-	.page-search-form {
-		position: absolute;
-		right: 9999px;
-		top: 99%;
-		margin: 0;
-		width: 220px;
-		padding: 5px 0 0 0;
-		z-index: 666;
-	}
-
-	.page-search:hover .page-search-form {
-		right: -120px;
-	}
-</style>
-
-<header class="content-header">
-     <h2>Survey: <?= $this->survey['title'] ?></h2>
-
-     <!--
-     <div id="acontent-header-extra" data-dropdown="#dropdown-standard">
-          <a class="icon-add add btn">Joined</a>
-     </div>
-     <div id="acontent-header-extra" data-dropdown="#dropdown-manage">
-          <a class="icon-add add btn">Manage</a>
-     </div>
-     <div class="dropdown-menu dropdown-anchor-top-left dropdown-has-anchor" id="dropdown-standard">
-    <ul>
-               <li><a href="#">Item 1</a></li>
-               <li><a href="#">Item 2</a></li>
-               <li class="divider"></li>
-               <li><a href="#">Item 3</a></li>
-        </ul>
-     </div>     
-     <div class="dropdown-menu dropdown-anchor-top-left dropdown-has-anchor" id="dropdown-manage">
-          <ul>
-               <li><a href="#">Item 1</a></li>
-               <li><a href="#">Item 2</a></li>
-               <li class="divider"></li>
-               <li><a href="#">Item 3</a></li>
-          </ul>
-     </div>     -->
-
-</header>
-
-<div id="content-header-extra">
-	<ul>
-          <li class="page-search">		     
-               <a class="icon-list-ul index btn" title="Joined" href="#">Joined</a>
-               <ul class="page-search-form">
-                    <li>
-     	     	     <a class="icon-list-ul  index btn" href="#" title="Leave">Leave Survey</a>
-      </li>
-    </ul>
-          </li>
-          <li class="page-search">		     
-               <a class="icon-list-ul index btn" title="Manage" href="#">Manage</a>
-               <ul class="page-search-form">
-                    <li>
-     	     	     <a class="icon-list-ul index btn" title="Manage Members" href="/psrsearch/surveys/<?= $this->survey['alias']?>/manage" >Manage Members</a>
-                    </li>
-                    <li>
-	     	     	<a class="icon-add add btn" title="Edit Survey" href="/psrsearch/surveys/<?= $this->survey['alias']?>/edit">Edit Survey</a>
-     	     	</li>
-               </ul>
-          </li>
-	</ul>
-</div><!-- / #content-header-extra -->
-
 
 <div class="contentpane">
+
+     <header class="content-header">
+          <h2>Survey: <u><?= $this->survey['title'] ?></u></h2>
+
+          <div id="content-header-extra">
+               <p>
+                         <a class="icon-add add btn" href="/psrsearch/surveys/">My Surveys</a>
+                         <?php if ($this->admin || (isset($this->team_member_acls[$this->member_id]) && $this->team_member_acls[$this->member_id]['leader'])): ?>
+                  		<a class="icon-add add btn" title="Manage Members" href="/psrsearch/surveys/<?= $this->survey['survey_id'] ?>/manage" >Manage Members</a>
+        	          	<a class="icon-add add btn" title="Edit Survey" href="/psrsearch/surveys/<?= $this->survey['survey_id'] ?>/edit">Edit Survey</a>
+				     <?php endif ?>
+
+               </p>
+          </div>
+     </header>
 
      <div class="contentpaneopen">
 
@@ -111,7 +53,7 @@ $this->last_activity_date = 'unkown';
         	     </div>
                <?php endif ?>
 
-               <?php if ($this->myrequest && $this->myrequest['state'] == 1): ?>
+               <?php if ($this->myrequest): ?>
                <div class="flex row space-between align-center">
                     <div>
                          <p>Your request to join this survey is still pending</p>
@@ -131,11 +73,37 @@ $this->last_activity_date = 'unkown';
                     </div>
      	          <div class="flex row space-around align-center">
                          <div class="button" id="d-join-survey">
-                              <a href="/psrsearch/plots/grade/<?= $this->survey['alias']?>">Grade next available plot</a>
+                              <a href="/psrsearch/plots/grade-psc/<?= $this->survey['alias']?>">Grade next available plot</a>
                          </div>
 		          </div>
         	     </div>
                <?php endif ?>
+
+               <div class="flex row space-between align-center">
+                    <div>
+                         <p>Go to survey forum</p>
+                    </div>
+     	          <div class="flex row space-around align-center">
+                         <div class="button" id="d-join-survey">
+                              <a href="/psrsearch/forum/survey-<?= $this->survey['alias']?>/plots">Forum</a>
+                         </div>
+		          </div>
+        	     </div>
+
+
+               <?php if ($this->admin): ?>
+               <div class="flex row space-between align-center">
+                    <div>
+                         <p>Reload PSC unfinished plots cache</p>
+                    </div>
+     	          <div class="flex row space-around align-center">
+                         <div class="button" id="d-join-survey">
+                              <a href="/psrsearch/surveys/<?= $this->survey['alias']?>/reload">Reload</a>
+                         </div>
+		          </div>
+        	     </div>
+               <?php endif ?>
+
 
           </section>
 

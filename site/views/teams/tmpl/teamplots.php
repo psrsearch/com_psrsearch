@@ -11,21 +11,26 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('teams_v
 
 <div class="contentpane">
 
-    <div class="content-header">
-		<h2>Team: <?= $this->team_name ?></h2>
-		<?php Helpers\Html::team_navbar('plots',$this->team_id) ?>
-    </div>
+	<header id="content-header">
+		<h2>Team: <u><?= $this->team_name ?></u></h2>
+
+		<div id="content-header-extra">
+				<p>
+						<a class="icon-add add btn" title="View Team" href="/psrsearch/teams/<?= $this->team_id ?>">View Team</a>
+				</p>
+		</div>
+	</header>
 
     <div class="contentpaneopen">
 
 	    <section class="flex light column first last">
       	    <div class="row space-between">
-			   <h3><?php Helpers\Html::team_activity_navbar($this->menuitem, $this->team_id) ?></h3>
+			   <?php Helpers\Html::team_activity_navbar($this->menuitem, $this->team_id) ?>
 	        </div>
 
 			<div class="divider"></div>
 
-			<table id='plot_list' class="display">
+			<table id='member_plot_list' class="display">
 				<thead>
 					<tr>
 						<th>ID</th>
@@ -34,13 +39,13 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('teams_v
 						<th>RA</th>
 						<th>DEC</th>
 						<th>MJD</th>
-						<th>Period (ms)</th>
-						<th>DM (pcc)</th>
+						<th title="Period (ms)">Period</th>
+						<th title="Dispersion Measure (pcc)">DM</th>
 						<th>X<sup>2</sup></th>
-						<th>Profile</th>
-						<th>Subints</th>
-						<th>Subbands</th>
-						<th>DMcurve</th>
+						<th>P1</th>
+						<th>P2</th>
+						<th>P3</th>
+						<th>P4</th>
 						<th>RFI</th>
 						<th>Known</th>
 						<th>Comment</th>

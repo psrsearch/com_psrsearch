@@ -3,97 +3,236 @@
 use \Components\Psrsearch\Helpers;
 
 $this->css();
-$this->js('teams');
+$this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('jquery-confirm.js')->js('teams.js');
 
-/*
-        team_name    Team name member belongs to
-        school_name  School name team_name belongs to
-        activated    Is member account activated (only active if accepted by a team leader)
+$this->myteam_memberships = array();
+$this->myteam_requests = array();
 
-        We could be a member of a team.
-        "You are already a member of the team   Organization/Team"
-        <Return to Team Page><Return to Dashboard>
+foreach($this->myteams_acl as $team)
+{
+        if ($team['member_req'] || $team['mentor_req'] || $team['leader_req'])
+        {
+                $this->myteam_requests[$team['team_id']] = $team;
+        }
+        else
+        {
+                $this->myteam_memberships[$team['team_id']] = $team;
+        }
+}
 
-        We could be a member of a team but not activated.
-        "You are already have a team membership request pending with Organization/Team"
-        <Cancel Request> <Return to Dashboard>
-
-        We could be unassigned
-        "Select an Organization and Team to join"
-*/
 ?>
 
 <?php Helpers\Html::psrsearch_navbar('teams'); ?>
 
 <div class="contentpane">
-        <div class="content-header">
-			<h2>Join a team (<?= $this->first_name ?> <?= $this->last_name ?>)<?php Helpers\Html::member_type_badge($this->member_type);?></h2>
-        </div>
+
+        <header id="content-header">
+
+                <?php if ($this->team_id): ?>
+                <h2>Join team: <u><?= $this->team_acl[$this->team_id]['team_name'] ?></u></h2>
+                <?php else: ?>
+                <h2>Join a team</h2>
+                <?php endif ?>
+
+		<div id="content-header-extra">
+                        <p>
+                                <?php if ($this->team_id): ?>
+                                <a class="icon-add add btn" title="View Team" href="/psrsearch/teams/<?= $this->team_id ?>">View Team</a>
+                                <?php else:?>
+                                <a class="icon-add add btn" title="My Teams" href="/psrsearch/teams/">My Teams</a>
+                                <?php endif ?>
+                        </p>
+		</div>
+
+	</header>
+
         <div class="contentpaneopen">
 
-                <?php if ($this->team_name != "" && $this->member_activated): ?>
-		<section class="flex light column first">
+        <section class="flex light column">
                         <div class="row space-between">
-                                <h2>Teams</h2>
+                                <h2>PSRsearch Teams</h2>
                         </div>
 
                         <div class="divider"></div>
 
-                        <p>You are already a member of team: <?= $this->school_name ?>/<?= $this->team_name ?></p>
+                        <div class="flex column">
 
-                        <div class="button"><a href='/psrsearch/dashboard'>Go to dashboard</a></div><div class="button"><a href='/psrsearch/teams'>Go to team</a></div>
+                                <p>All users of PSRsearch must join a team before they can start grading candidate plots.  This will ensure that each user obtains the
+                                training and support that is needed to effectively grade pulsar candidate plots.  PSRsearch is used both in high school/undergraduate 
+                                citizen science projects and by researchers. The team structure supports both of types of users.</p>
+
+                                <?php if (!$this->team_id): ?>
+                                <p>Your teacher, team leader, or Psrsearch sponsor should be able to provide instructions on which organization and team you should select here. 
+                                If there are any questions you can contact Maura McLaughlin at <a href="mailto:maura.mclaughlin@mail.wvu.edu">maura.mclaughlin@mail.wvu.edu</a>.
+                                The team leader will need to approve your request to join before your membership will be active</p>
+                                <?php endif ?>
+
+                                <p>You may be a pulsar candidate grader for only one team. However you may request to be a leader or mentor for additional 
+                                teams. Please discuss with the team leader before making the request to join these roles here. They will have to approve
+                                the request before you will be granted the requested roles for that team</p>
+
+                                <?php if (!$this->team_id): ?>
+                                <p>If you would like to create your own team (for research or a citizen science group project) contact Maura McLaughlin at 
+                                <a href="mailto:maura.mclaughlin@mail.wvu.edu">maura.mclaughlin@mail.wvu.edu</a>. to discuss what you would like to do then 
+                                click <a href="/psrsearch/teams/create">CREATE TEAM</a> to create your team which will then get approved by Maura.</p>
+                                <?php endif ?>
+
+                        </div>
 	        </section>
+
+                <?php if ($this->myteam_memberships): ?>
+                <section class="flex light column">
+                        <div class="row space-between">
+                                <h2>Your Team Memberships</h2>
+                        </div>
+
+                        <div class="divider"></div>
+
+                        <div class="flex column">
+                                <table id="myteams">
+                                        <thead>
+                                                <tr>
+                                                        <th>Team Name</th>
+                                                        <th>Organization</th>
+                                                        <th>Team Role</th>
+                                                </tr>
+                                        </thead>
+                                        <tbody>
+                                                <?php foreach($this->myteam_memberships as $t): ?>
+                                                <tr>
+                                                        <td><a href="/psrsearch/teams/<?=$t['team_id']?>"><?= $t['team_name'] ?></a></td>
+                                                        <td><?= $t['schoolname'] ?></td>
+                                                        <td>
+                                                                <?php if ($t['mentor']) { echo ' mentor '; } ?>
+                                                                <?php if ($t['member']) { echo ' member '; } ?>
+                                                                <?php if ($t['leader']) { echo ' leader '; } ?>
+                                                        </td>
+                                                </tr>
+                                                <?php endforeach ?>
+                                        </tbody>
+                                </table>
+                                <p>If you would like to leave a team click on the team dashboard link above where you will be given an
+                                option to leave your team.</p>
+                        </div>
+                </section>
                 <?php endif ?>
 
-                <?php if ($this->team_name != "" && !$this->member_activated): ?>
-		<section class="flex light column first">
+                <?php if ($this->myteam_requests): ?>
+                <section class="flex light column">
                         <div class="row space-between">
-                                <h2>Teams</h2>
+                                <h2>Your Pending Membership Requests</h2>
                         </div>
 
                         <div class="divider"></div>
 
-                        <p>You are have a team membership request pending with <?= $this->school_name ?>/<?= $this->team_name ?></p>
+                        <div class="flex column">
 
-                        <div class="button"><a href='/psrsearch/teams/join?action=cancel'>Cancel Membership Request</a></div><div class="button"><a href='/psrsearch/dashboard'>Go to dashboard</a></div>
-	        </section>
+                                <table id="myrequests">
+                                        <thead>
+                                                <tr>
+                                                        <th>Team Name</th>
+                                                        <th>School Name</th>
+                                                        <th>Team Role</th>
+                                                </tr>
+                                        </thead>
+                                        <tbody>
+                                                <?php foreach($this->myteam_requests as $r): ?>
+                                                <tr>
+                                                        <td><a href="/psrsearch/teams/<?=$r['team_id']?>"><?= $r['team_name'] ?></a></td>
+                                                        <td><?= $r['schoolname'] ?></td>
+                                                        <td><?= $r['member_req'] ? 'member' : ''?><?= $r['mentor_req'] ? 'mentor' : ''?><?= $r['leader_req'] ? 'leader' : ''?></td>
+                                                </tr>
+                                                <?php endforeach ?>
+                                        </tbody>
+                                </table>
+
+                                <p>If you would like to cancel a membership request click on the team dashboard link above where you will be given an
+                                option to cancel your pending request.</p>
+                        </div>
+                </section>
                 <?php endif ?>
 
 
-                <?php if ($this->team_name == ''): ?>
-                <section class="flex light column first">
+                <section class="flex light column">
                         <div class="row space-between">
-                                <h2>Teams</h2>
+                                <h2>Join Team</h2>
                         </div>
 
                         <div class="divider"></div>
 
-                        <form method="POST" id="student-form">
+                        <form method="POST" id="join-team">
+
                                 <div class="flex column">
-				<div class="flex row nomargin">
-				        <label for="school-select-student">Organization Name</label>
-				        <select required name="sch_id" id="school-select-student" oninput="student_input(event)">
-					        <option value="" selected>--Please choose an option--</option>
-					        <?php foreach ($this->schools as $item): ?>
-				                <option value="<?= $item['school_id'] ?>"><?= $item['schoolname'] ?></option>
-				                <?php endforeach; ?>
-					</select>
-				</div>
-				<div class="flex row nomargin">
-					<p id="noteams" hidden><strong>This organization has not created any teams. Please contact your sponsor/teacher.</strong></p>
-				</div>
-				<div class="flex row nomargin" id='teams'>
-					<label for="school-team">Team</label>
-					<select required disabled name="team_id" id="school-team" oninput="student_input(event)">
-						<option value="" disabled selected>--Please choose an option--</option>
-					</select>
-				</div>
-                                
-				<button id="submit-student" name="member_type" value="student" hidden>Join Team</button>
+
+                                        <?php if (!$this->team_id): ?>
+                                        <div class="flex row nomargin">
+                                                <label for="school-select-student">Organization Name</label>
+                                                <select required name="sch_id" id="school-select-student" oninput="student_input(event)">
+                                                        <option value="" selected>--Please choose an option--</option>
+                                                        <?php foreach ($this->schools as $item): ?>
+                                                        <option value="<?= $item['school_id'] ?>"><?= $item['schoolname'] ?></option>
+                                                        <?php endforeach; ?>
+                                                </select>
+                                        </div>
+
+                                        <div class="flex row nomargin">
+                                                <p id="noteams" hidden><strong>This organization has not created any teams.</strong></p>
+                                        </div>
+
+                                        <div class="flex row nomargin s-teams" id="teams">
+                                                <label for="school-team">Team</label>
+                                                <select required disabled name="team_id" id="school-team" oninput="student_input(event)">
+                                                        <option value="" disabled selected>--Please choose an option--</option>
+                                                </select>
+                                        </div>
+                                        <?php endif ?>
+
+                                        <?php if ($this->team_id): ?>
+                                        <div class="flex column nomargin" id="teams" data-team_id="<?= $this->team_id?>" data-teams='<?php echo json_encode($this->team_acl)?>'>
+                                                <div class="row nomargin" id="team">
+                                                        <div class="label">Team</div>
+                                                        <div class="value"><?= $this->team_acl[$this->team_id]['team_name'] ?></div>
+                                                 </div>
+                                        </div>
+                                        <?php endif ?>
+
+                                        <div class="flex column nomargin">
+                                                <div id="role-requested">
+                                                        <p>You already have a membership request pending for this team</p>
+                                                </div>
+                                                <div class="row nomargin" id="roles">
+                                                        <div class="label">Role</div>
+                                                        <div id="role-radio">
+                                                                <div id="role-member">
+                                                                        <input type="radio" name="role" value="member" required>
+                                                                        <label for="role-member">Member (Grade pulsar candidate plots)</label>
+                                                                </div>
+                                                                <div id="role-teacher">
+                                                                        <input type="radio" name="role" value="teacher" required>
+                                                                        <label for="role-teacher">Team Leader (Help lead this team)</label>
+                                                                </div>
+                                                                <div id="role-mentor">
+                                                                        <input type="radio" name="role" value="mentor" required>
+                                                                        <label for="role-mentor">Mentor (Help team members)</label>
+                                                                </div>
+                                                        </div>
+                                                </div>
+                                        </div>
+
+                                        <div class="flex row nomargin" id="reason">
+                                                <label for="team-request-comment">Reason/Comment</label>
+                                                <textarea name="comment" id="team-request-comment" cols="40" rows="4"></textarea>
+                                        </div>
+                                        
+                                        <div class="flex row nomargin">
+                                                <div id="ph"></div>
+                                                <button type="submit" name="action" value="submit" id="submit">Join</button>
+                                                <button type="submit" name="action" value="cancel" id="cancel" formnovalidate>Cancel</button>
+                                        </div>
                                 </div>
 			</form>                
                 </section>
-                <?php endif ?>
+
         </div>
 </div>
 

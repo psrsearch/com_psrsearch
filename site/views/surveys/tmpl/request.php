@@ -13,7 +13,7 @@ $this->num_noise = 0;
 
 <div class="contentpane">
         <div class="content-header">
-			<h2>Request access to survey: <?= $this->survey['survey_name'] ?></h2>
+			<h2>Request access to survey: <?= $this->survey['title'] ?></h2>
         </div>
         <div class="contentpaneopen">
 
@@ -25,13 +25,13 @@ $this->num_noise = 0;
 
                         <div class="divider"></div>
 
-                        <p>You are already have access to survey <?= $this->survey['survey_name'] ?>
+                        <p>You are already have access to survey <?= $this->survey['title'] ?>
 
-                        <div class="button"><a href="/psrsearch/surveys/<?= $this->survey['survey_shortname']?>">Go to survey dashboard</a></div><div class="button"><a href='/psrsearch/surveys'>Go to survey list</a></div>
+                        <div class="button"><a href="/psrsearch/surveys/<?= $this->survey['alias']?>">Go to survey dashboard</a></div><div class="button"><a href='/psrsearch/surveys'>Go to survey list</a></div>
 	        </section>
                 <?php endif ?>
 
-                <?php if ($this->myrequest && $this->myrequest['state'] != 0): ?>
+                <?php if ($this->myrequest): ?>
 		<section class="flex light column first">
                         <div class="row space-between">
                                 <h2>Survey</h2>
@@ -39,7 +39,7 @@ $this->num_noise = 0;
 
                         <div class="divider"></div>
 
-                        <p>You are have an access request pending for survey <?= $this->survey['survey_name'] ?> 
+                        <p>You are have an access request pending for survey <?= $this->survey['title'] ?> 
 
                         <div class="button"><a href='/psrsearch/teams/join?action=cancel'>Cancel Membership Request</a></div><div class="button"><a href='/psrsearch/dashboard'>Go to dashboard</a></div>
 	        </section>

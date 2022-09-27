@@ -2,7 +2,9 @@
 
 use \Components\Psrsearch\Helpers;
 
-$this->css();
+$this->css()->css('jquery.ui.css','system')->css('dataTables.jqueryui.min.css');
+$this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('admin.js');
+
 ?>
 
 <?php Helpers\Html::psrsearch_navbar('admin'); ?>
@@ -13,7 +15,6 @@ $this->css();
 		<?php Helpers\Html::admin_navbar('teams') ?>
         </div>
 
-
         <div class="contentpaneopen">
 
 		<section class="flex light column last">
@@ -23,23 +24,27 @@ $this->css();
 
 			<div class="divider"></div>
 
-	               <table>
-        	                <tr>
-                	                <th scope="col">Team</th>
-                        	        <th scope="col"><?= $this->week_name ?></th>
-                                	<th scope="col"><?= $this->month_name ?></th>
-	                                <th scope="col">Total</th>
-        	                </tr>
-
-                	        <?php foreach($this->teamdata as $item): ?>
-                        	<tr>
-                                	<td><?= $item['team'] ?></td>
-	                                <td><?= $item['week'] ?></td>
-        	                        <td><?= $item['month'] ?></td>
-                	                <td><?= $item['total'] ?></td>
-                       		</tr>
-                        	<?php endforeach ?>
-			</table>
+				<table id="team_list"  class="admin">
+					<thead>
+						<tr>
+								<th scope="col">Team</th>
+								<th scope="col"><?= $this->week_name ?></th>
+								<th scope="col"><?= $this->month_name ?></th>
+								<th scope="col">Total</th>
+						</tr>
+					</thead>
+					<tbody>
+						<?php foreach($this->teamdata as $item): ?>
+						<tr>
+								<td><?= $item['team'] ?></td>
+								<td><?= $item['week'] ?></td>
+								<td><?= $item['month'] ?></td>
+								<td><?= $item['total'] ?></td>
+						</tr>
+						<?php endforeach ?>
+					</tbody>
+				</table>
+			</div>
 
 		</section>
 

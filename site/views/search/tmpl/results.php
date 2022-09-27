@@ -8,9 +8,17 @@ $this->css();
 <?php Helpers\Html::psrsearch_navbar('search'); ?>
 
 <div class="contentpane">
-        <div class="content-header">
-                <h2 class="light">Search Results</h2>
-        </div>
+
+ 	<header id="content-header">
+		<h2>Pulsar Candidate Search Results</h2>
+
+		<div id="content-header-extra">
+				<p>
+						<a class="icon-add add btn" title="New Search" href="/psrsearch/search">New Search</a>
+				</p>
+		</div>
+	</header>
+
         <div class="contentpaneopen">
 	        <section class="flex light column">
         	        <div class="row space-between">

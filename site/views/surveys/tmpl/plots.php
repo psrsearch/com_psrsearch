@@ -10,7 +10,7 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('survey_
 <div class="contentpane">
 
     <div class="content-header">
-		<h2>Survey: <?= $this->survey['survey_name'] ?> (<?= $this->survey['survey_shortname']?>)</h2>
+		<h2>Survey: <?= $this->survey['alias'] ?> (<?= $this->survey['title']?>)</h2>
     </div>
 
     <div class="contentpaneopen">
@@ -48,4 +48,4 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('survey_
 </div>
 
 <script type="application/json" id="view"><?= json_encode($this->view, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?></script>
-<script type="application/json" id="survey_id"><?= json_encode($this->survey['id'], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?></script>
+<script type="application/json" id="survey_id"><?= json_encode($this->survey['survey_id'], JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?></script>

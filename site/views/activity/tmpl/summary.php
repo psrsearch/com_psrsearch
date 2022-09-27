@@ -8,10 +8,17 @@ $this->css();
 <?php Helpers\Html::psrsearch_navbar('activity'); ?>
 
 <div class="contentpane">
-        <div class="content-header">
-		<h2>Activity (<?= $this->first_name?> <?= $this->last_name ?>)<?php Helpers\Html::member_type_badge($this->member_type);?></h2>
-        	<?php Helpers\Html::activity_navbar('summary', $this->member_id) ?>
-        </div>
+
+
+	<header id="content-header">
+		<h2>Activity Summary: <u><?= $this->first_name?> <?= $this->last_name ?></u></h2>
+
+		<div id="content-header-extra">
+        	<p>
+	        	<a class="icon-add add btn" href="/psrsearch/activity/<?= $this->member_id?>/all">Detailed Activity</a>
+			</p>
+		</div>
+	</header>
 
         <div class="contentpaneopen">
 

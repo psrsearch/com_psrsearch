@@ -5,46 +5,6 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('surveys
 
 ?>
 
-<style>
-
-fieldset {
-    display: block;
-    margin-inline-start: 2px;
-    margin-inline-end: 2px;
-    border: groove 2px ThreeDFace;
-    padding-block-start: 0.35em;
-    padding-inline-end: 0.75em;
-    padding-block-end: 0.625em;
-    padding-inline-start: 0.75em;
-    min-inline-size: min-content;
-}
-
-legend {
-    padding-inline-start: 2px; padding-inline-end: 2px;
-}
-
-label {
-    display: inline;
-}
-
-section {
-    padding-bottom: 10px;
-}
-
-#survey-names {
-    padding-bottom: 2em;
-}
-
-#experience-fs > div  {
-    display: flex;
-    justify-content: space-between;
-}
-#exp_numplots {
-    line-height: .75em;
-    width: 5em;
-}
-</style>
-
 <div class="contentpane">
     <div class="content-header">
         <h2>Edit Survey: <u><?=$this->survey['title']?></u></h2>
@@ -56,7 +16,7 @@ section {
         <p class="error"><?php echo $this->getError() ?></p>
         <?php endif ?>
 
-        <form method="POST">
+        <form method="POST" id="survey">
 
             <section class="flex light column first last" id="survey-names">
 
@@ -83,31 +43,44 @@ section {
             <section class="flex light row  space-around">
 
                     <fieldset>
-                        <legend>Select a permission model</legend>
+                        <legend>Discoverability</legend>
 
                         <div>
-                            <input type="radio" id="public" name="mode" value="public" <?php if ($this->survey['public']): ?>checked<?php endif ?>>
+                            <input type="radio" id="public" name="discoverability" value="0" <?php if ($this->survey['discoverability'] == 0): ?>checked<?php endif ?>>
                             <label for="public">Public Survey</label>
                         </div>
 
                         <div>
-                            <input type="radio" id="private" name="mode" value="private" <?php if (!$this->survey['public']): ?>checked<?php endif ?>>
+                            <input type="radio" id="private" name="discoverability" value="1" <?php if ($this->survey['discoverability'] == 1): ?>checked<?php endif ?>>
                             <label for="private">Private Survey</label>
                         </div>
                     </fieldset>
 
                     <fieldset>
+                        <legend>Join Policy</legend>
+
+                        <div>
+                            <input type="radio" id="public" name="join_policy" value="0" <?php if ($this->survey['join_policy'] == 0): ?>checked<?php endif ?>>
+                            <label for="public">Open</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="public" name="join_policy" value="1" <?php if ($this->survey['join_policy'] == 1): ?>checked<?php endif ?>>
+                            <label for="public">Restricted</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="public" name="join_policy" value="2" <?php if ($this->survey['join_policy'] == 2): ?>checked<?php endif ?>>
+                            <label for="public">Invite Only</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="public" name="join_policy" value="3" <?php if ($this->survey['join_policy'] == 3): ?>checked<?php endif ?>>
+                            <label for="public">Closed</label>
+                        </div>
+
+                    </fieldset>
+
+                    <fieldset>
                         <legend>Options</legend>
 
-                        <div>
-                            <input type="checkbox" id="hidden" name="hidden" value="1" <?php if ($this->survey['hidden']): ?>checked<?php endif ?>>
-                            <label for="hidden">Hidden</label>
-                        </div>
-
-                        <div>
-                            <input type="checkbox" id="archived" name="archived" value="1" <?php if ($this->survey['archived']): ?>checked<?php endif ?>>
-                            <label for="archived">Archived</label>
-                        </div>
                         <div>
                             <input type="checkbox" id="cert_required" name="cert_required" value="1" <?php if ($this->survey['cert_required']): ?>checked<?php endif ?>>
                             <label for="cert_required">PSC Certification Required</label>

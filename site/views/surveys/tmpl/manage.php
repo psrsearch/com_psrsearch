@@ -4,9 +4,19 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('jquery-
 ?>
 
 <div class="contentpane">
-	<div class="content-header">
-          <h2>Survey Management</h2>
-	</div>
+
+	<header id="content-header">
+		<h2 class="light">Manage Survey: <u><?= $this->survey['title']?></u></h2>
+
+		<div id="content-header-extra">
+			<p>
+					<a class="icon-add add btn" title="Edit Survey" href="/psrsearch/surveys/<?= $this->survey['survey_id'] ?>/edit">Edit Survey</a>
+					<a class="icon-add add btn" title="View Survey" href="/psrsearch/surveys/<?= $this->survey['survey_id'] ?>">View Survey</a>
+			</p>
+		</div>
+
+	</header>
+
 
      <div class="contentpaneopen">
 
@@ -86,7 +96,7 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('jquery-
                               <tbody>
                       		<?php foreach($this->acl as $item): ?>
                              	     <tr>
-                                 	     <td><?= $item['firstname'] ?> <?= $item['lastname'] ?> </td>
+                                 	     <td><a href="/psrsearch/surveys/<?=$this->survey['alias']?>/manage/member/<?=$item['member_id']?>"><?= $item['firstname'] ?> <?= $item['lastname'] ?></a></td>
      	                              <td><?= $item['email'] ?></td>
                      	               <td>
 									<?php if ($item['member']): ?>
