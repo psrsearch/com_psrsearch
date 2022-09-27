@@ -84,11 +84,11 @@ class Router extends Base
 		{
 			$vars['task'] = isset($segments[1]) ? $segments[1] : null;
 		}
-		else if ($vars['controller'] == 'hubs')
+		else if ($vars['controller'] == 'pss')
 		{
 			$vars['task'] = isset($segments[1]) ? $segments[1] : null;
 		}
-		else if ($vars['controller'] == 'pss')
+		else if ($vars['controller'] == 'viewedplots')
 		{
 			$vars['task'] = isset($segments[1]) ? $segments[1] : null;
 		}
