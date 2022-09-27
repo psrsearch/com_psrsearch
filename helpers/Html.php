@@ -14,30 +14,48 @@ class Html
 		$summary = ($active == 'summary') ? " id ='nav-active'" : '';
 		$plots = ($active == 'all') ? " id ='nav-active'" : '';
 		$bestplots = ($active == 'best') ? " id ='nav-active'" : '';
-		$known = ($active == 'known') ? " id ='nav-active'" : '';
+		$knownpulsars = ($active == 'knownpulsars') ? " id ='nav-active'" : '';
 		$rfi = ($active == 'rfi') ? " id ='nav-active'" : '';
 		$noise = ($active == 'noise') ? " id ='nav-active'" : '';
-		$new = ($active == 'new') ? " id ='nav-active'" : '';
+		$newpulsars = ($active == 'newpulsars') ? " id ='nav-active'" : '';
 
 
 		if ($team_id == null)
 		{
-			$slug = '';
+			$slug = 'myteam';
 		}
 		else
 		{
 			$slug = "$team_id";
 		}
 
-		echo "	<nav class='activity'>
-				<div></div>
-				<div></div>
+		echo "<nav class='activity'>
 			<div$plots><a href='/psrsearch/teams/$slug/plots/all'>All Plots</a></div>
 			<div$bestplots><a href='/psrsearch/teams/$slug/plots/best'>Best Plots</a></div>
-			<div$known><a href='/psrsearch/teams/$slug/plots/knownpulsars'>Known Pulsars</a></div>
-			<div$new><a href='/psrsearch/teams/$slug/plots/newpulsars'>New Pulsars</a></div>
+			<div$knownpulsars><a href='/psrsearch/teams/$slug/plots/knownpulsars'>Known Pulsars</a></div>
+			<div$newpulsars><a href='/psrsearch/teams/$slug/plots/newpulsars'>New Pulsars</a></div>
 			<div$rfi><a href='/psrsearch/teams/$slug/plots/rfi'>RFI</a></div>
 			<div$noise><a href='/psrsearch/teams/$slug/plots/noise'>Noise</a></div>
+		</nav>";
+	}
+
+	static function teammember_activity_navbar($active, $team_id, $member_id)
+	{
+		$summary = ($active == 'summary') ? " id ='nav-active'" : '';
+		$plots = ($active == 'all') ? " id ='nav-active'" : '';
+		$bestplots = ($active == 'best') ? " id ='nav-active'" : '';
+		$knownpulsars = ($active == 'knownpulsars') ? " id ='nav-active'" : '';
+		$rfi = ($active == 'rfi') ? " id ='nav-active'" : '';
+		$noise = ($active == 'noise') ? " id ='nav-active'" : '';
+		$newpulsars = ($active == 'newpulsars') ? " id ='nav-active'" : '';
+
+		echo "<nav class='activity'>
+			<div$plots><a href='/psrsearch/teams/$team_id/$member_id/plots/all'>All Plots</a></div>
+			<div$bestplots><a href='/psrsearch/teams/$team_id/$member_id/plots/best'>Best Plots</a></div>
+			<div$knownpulsars><a href='/psrsearch/teams/$team_id/$member_id/plots/knownpulsars'>Known Pulsars</a></div>
+			<div$newpulsars><a href='/psrsearch/teams/$team_id/$member_id/plots/newpulsars'>New Pulsars</a></div>
+			<div$rfi><a href='/psrsearch/teams/$team_id/$member_id/plots/rfi'>RFI</a></div>
+			<div$noise><a href='/psrsearch/teams/$team_id/$member_id/plots/noise'>Noise</a></div>
 		</nav>";
 	}
 
@@ -62,13 +80,12 @@ class Html
 		}
 
 		echo "	<nav class='activity'>
-			<div$summary><a href='/psrsearch/activity/$slug'>Summary</a></div>
-			<div$plots><a href='/psrsearch/activity/plots/$slug'>Plots</a></div>
-			<div$bestplots><a href='/psrsearch/activity/best/$slug'>Best Plots</a></div>
-			<div$known><a href='/psrsearch/activity/knownpulsars/$slug'>Known Pulsars</a></div>
-			<div$new><a href='/psrsearch/activity/newpulsars/$slug'>New Pulsars</a></div>
-			<div$rfi><a href='/psrsearch/activity/rfi/$slug'>RFI</a></div>
-			<div$noise><a href='/psrsearch/activity/noise/$slug'>Noise</a></div>
+			<div$plots><a href='/psrsearch/activity/$slug/all'>All Plots</a></div>
+			<div$bestplots><a href='/psrsearch/activity/$slug/best'>Best Plots</a></div>
+			<div$known><a href='/psrsearch/activity/$slug/knownpulsars'>Known Pulsars</a></div>
+			<div$new><a href='/psrsearch/activity/$slug/newpulsars'>New Pulsars</a></div>
+			<div$rfi><a href='/psrsearch/activity/$slug/rfi'>RFI</a></div>
+			<div$noise><a href='/psrsearch/activity/$slug/noise'>Noise</a></div>
 		</nav>";
 	}
 
@@ -103,54 +120,37 @@ class Html
 	</nav>";
 	}
 
-	static function team_navbar($active, $role, $team_id)
+	static function team_navbar($active, $team_id, $manager=false)
 	{
-		if ($role == 'student')
-		{
-			$overview = ($active == 'overview') ? " id='nav-active'" : '';
-			$plots  = ($active == 'plots') ? " id='nav-active'" : '';
-			$summary = ($active == 'summary') ? " id='nav-active'" : '';
+		$summary = ($active == 'summary') ? " id='nav-active'" : '';
+		$plots  = ($active == 'plots') ? " id='nav-active'" : '';
+		$manage  = ($active == 'manage') ? " id='nav-active'" : '';
 
-			echo "		<nav class='teams'>
-				<div$overview><a href='/psrsearch/teams'>Overview</a></div>
-				<div$plots><a href='/psrsearch/teams/$team_id/plots'>Plots</a></div>
-				<div$summary><a href='/psrsearch/teams/summary'>Teams Summary</a></div>
-			</nav>";
+		echo "		<nav class='teams'>
+			<div$summary><a href='/psrsearch/teams/$team_id'>Summary</a></div>
+			<div$plots><a href='/psrsearch/teams/$team_id/plots'>Plots</a></div>";
+
+		if ($manage || $manager)
+		{
+			echo "	<div$manage><a href='/psrsearch/teams/$team_id/manage'>Manage</a></div>";
 		}
 
-		if ($role === 'teacher')
-		{
-			$view  = ($active == 'overview') ? " id='nav-active'" : '';
-			$plots  = ($active == 'plots') ? " id='nav-active'" : '';
-			$manage = ($active == 'manage') ? " id='nav-active'" : '';
-
-			echo "		<nav class='teams'>
-				<div$view><a href='/psrsearch/teams/$team_id'>Overview</a></div>
-				<div$plots><a href='/psrsearch/teams/$team_id/plots'>Plots</a></div>
-				<div$manage><a href='/psrsearch/teams/$team_id/manage'>Manage</a></div>
-			</nav>";
-		}
+		echo "</nav>";
 	}
 
 	static function admin_navbar($active)
 	{
-		$dashboard  = ($active == 'dashboard') ? " id='nav-active'" : '';
 		$teams = ($active == 'teams') ? " id='nav-active'" : '';
-		$teachers = ($active == 'teachers') ? " id='nav-active'" : '';
+		$teachers = ($active == 'roles') ? " id='nav-active'" : '';
 		$members = ($active == 'members') ? " id='nav-active'" : '';
-		$mentors = ($active == 'mentors') ? " id='nav-active'" : '';
-		$astronomers = ($active == 'astronomers') ? " id='nav-active'" : '';
 		$schools = ($active == 'schools') ? " id='nav-active'" : '';
 		$certifications = ($active == 'certifications') ? " id='nav-active'" : '';
 
 		echo "		<nav class='admin'>
-			<div$dashboard><a href='/psrsearch/admin/dashboard'>Dashboard</a></div>
 			<div$members><a href='/psrsearch/admin/members'>Members</a></div>
 			<div$teams><a href='/psrsearch/admin/teams'>Teams</a></div>
 			<div$certifications><a href='/psrsearch/admin/certifications'>Certifications</a></div>
-			<div$teachers><a href='/psrsearch/admin/teachers'>Teachers</a></div>
-			<div$mentors><a href='/psrsearch/admin/mentors'>Mentors</a></div>
-			<div$astronomers><a href='/psrsearch/admin/astronomers'>Astronomers</a></div>
+			<div$teachers><a href='/psrsearch/admin/requests'>Requests</a></div>
 			<div$schools><a href='/psrsearch/admin/schools'>Schools</a></div>
 		</nav>";
 	}
@@ -159,12 +159,12 @@ class Html
 
 	static function member_type_badge($member_type)
 	{
-		if ($member_type == 'student')
+		if (($member_type == 'student') || ($member_type == 'member'))
 		{
 			$class = 'chip student';
 			$text = 'Team Member';
 		}
-		else if ($member_type == 'teacher')
+		else if (($member_type == 'teacher') || ($member_type == 'leader'))
 		{
 			$class = 'chip teacher';
 			$text = 'Team Leader';
