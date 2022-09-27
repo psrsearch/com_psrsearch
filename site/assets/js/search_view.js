@@ -17,7 +17,7 @@ jQuery(document).ready(function(){
 
 	var searchFormObject = jQuery("form#compositeSearch");
 	var searchSubmit = searchFormObject.find("button[name='submit']");
-	var allOrNone = searchFormObject.find(".AON");
+	var allOrNone = false; // searchFormObject.find(".AON");
 
 	var searchKind=0;
 	searchSubmit.on("click", function(event){

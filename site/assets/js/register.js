@@ -1,55 +1,25 @@
 
-$( function() {
-    $( "#datepicker" ).datepicker({changeMonth: true, changeYear: true, yearRange: "-100:+0"}).change(function() { student_input() });
-  } );
-
-
-function hubselected() {
-    m_hub = document.getElementById('hub-select-mentor');
-
-    if (m_hub.value != "") {
-        document.getElementById('submit-mentor').hidden = false;
-    }
-    else {
-        document.getElementById('submit-mentor').hidden = true;
-    }
-}
-
-function newschool_input() {
-
-    s_name = document.getElementById('school-name');
-    s_address =  document.getElementById('school-address');
-
-    if ((s_name.value.length > 0) && (s_address.value.length > 0)) {
-         document.getElementById('submit-teacher').hidden = false;
-    }
-    else {
-         console.log("newschool_input() has not input");
-         document.getElementById('submit-teacher').hidden = true;
-    }
-}
-
 function student_input(evt) {
 
     s_school = document.getElementById('school-select-student');
     s_rank =  document.getElementById('school-rank');
     s_team =  document.getElementById('school-team');
-    s_birthday =  document.getElementById('datepicker');
+    s_birthday =  document.getElementById('age');
     s_submit = document.getElementById('submit-student');
 
     if (s_rank) { s_rank.disabled = (s_school.value == ""); }
     if (s_team && s_rank) { s_team.disabled = (s_rank.value == ""); }
 
-    if (s_school && s_rank && s_team && s_birthday) { s_submit.hidden = ((s_school.value == "") || (s_rank.value == "") || (s_team.value == "") || (s_birthday.value == "")); } 
+    if (s_school && s_rank && s_team && s_birthday) { s_submit.hidden = ((s_school.value == "") || (s_rank.value == "") || (s_team.value == "") || (!s_birthday.checked)); } 
 
     if (evt && evt.target && evt.target.id == 'school-select-student')
     {
-	console.log("fetching teams for " + evt.target.value);
+	    console.log("fetching teams for " + evt.target.value);
         fetch_schoolteams(evt.target.value);
     }
 }
 
-
+// onClick event for 'Add a new organization link'
 function newschool(evt) {
 
     document.getElementById('school-select').value = "other";
@@ -60,16 +30,15 @@ function newschool(evt) {
 }
 
 function selectschool(evt) {
-    school = document.getElementById('school-select').value;
 
-    if (school == 'other') {
+    if (document.getElementById('school-select').value == 'other') {
     	document.getElementById('schoolinfo').hidden = false;
         document.getElementById('school-name').required = true;
         document.getElementById('school-address').required = true;
     }
     else {
         document.getElementById('schoolinfo').hidden = true;
-        document.getElementById('submit-teacher').hidden = false;
+        //document.getElementById('submit-teacher').hidden = false;
         document.getElementById('school-name').required = false;
         document.getElementById('school-address').required = false;
     }
@@ -86,23 +55,19 @@ function registerAs() {
     for (i = 0; i < tablinks.length; i++) {
 	if (tablinks[i].checked) {
             memberType = tablinks[i].value;
-    	    document.getElementById('register-student').hidden = (tablinks[i].value != 'student');
-    	    document.getElementById('register-teacher').hidden = (tablinks[i].value != 'teacher');
-    	    document.getElementById('register-mentor').hidden = (tablinks[i].value != 'mentor');
-    	    document.getElementById('register-astronomer').hidden = (tablinks[i].value != 'astronomer');
-            document.getElementById('help-none').hidden = true;
-    	    document.getElementById('help-student').hidden = (tablinks[i].value != 'student');
-    	    document.getElementById('help-teacher').hidden = (tablinks[i].value != 'teacher');
-    	    document.getElementById('help-mentor').hidden = (tablinks[i].value != 'mentor');
-    	    document.getElementById('help-astronomer').hidden = (tablinks[i].value != 'astronomer');
+    	    document.getElementById('student-form').style.display  = (tablinks[i].value == 'student') ? 'inline' : 'none';
+    	    document.getElementById('teacher-form').style.display = (tablinks[i].value == 'teacher')  ? 'inline' : 'none';
+            
+            document.getElementById('help-none').style.display = (tablinks[i].value == 'none')  ? 'flex' : 'none';
+    	    document.getElementById('help-student').style.display = (tablinks[i].value == 'student') ? 'flex' : 'none';
+    	    document.getElementById('help-teacher').style.display = (tablinks[i].value == 'teacher') ? 'flex' : 'none';
             tablinks[i].parentElement.className = "register-member register-active";
         }
         else {
             tablinks[i].parentElement.className = "register-member";
         }
     }
- 
-    document.getElementById('help-none').hidden = (memberType != "None");
+
 }
 
 function fetch_schoolteams(school_id) {
@@ -137,6 +102,5 @@ function fetch_schoolteams(school_id) {
 }
 
 window.addEventListener("pageshow", () => {
-    console.log("pageshow");
     registerAs();
  });
