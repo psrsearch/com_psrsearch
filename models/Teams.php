@@ -66,9 +66,9 @@ class Teams
 
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "INSERT INTO psrsearch_teams (team_id, school_id, member_id, alias, team_name, description, join_policy, discoverability) VALUE (?,?,?,?,?,?,?,?)";
+		$sql = "INSERT INTO psrsearch_teams (team_id, school_id, owner, alias, team_name, description, join_policy, discoverability) VALUE (?,?,?,?,?,?,?,?)";
         
-		$db->prepare($sql)->bind( array(null,$team['school_id'], $team['member_id'], $team['alias'], $team['team_name'], $team['description'], $team['join_policy'], $team['discoverability']) );
+		$db->prepare($sql)->bind( array(null,$team['school_id'], $team['owner'], $team['alias'], $team['team_name'], $team['description'], $team['join_policy'], $team['discoverability']) );
 
 		$db->execute();
 
@@ -111,9 +111,9 @@ class Teams
 			$team['school_id'] = $team_original['school_id'];
 		}
 
-		if (!isset($team['member_id']) || !$team['member_id'])
+		if (!isset($team['owner']) || !$team['owner'])
 		{
-			$team['member_id'] = $team_original['member_id'];
+			$team['owner'] = $team_original['owner'];
 		}
 
 		if (!isset($team['join_policy']) || !$team['join_policy'])
@@ -139,9 +139,9 @@ class Teams
 			return false;
 		}
 
-		$sql = "UPDATE psrsearch_teams SET school_id=?, member_id=?, alias=?, team_name=?, description=?, join_policy=?, discoverability=? WHERE team_id=?";
+		$sql = "UPDATE psrsearch_teams SET school_id=?, owner=?, alias=?, team_name=?, description=?, join_policy=?, discoverability=? WHERE team_id=?";
         
-		$db->prepare($sql)->bind( array($team['school_id'], $team['member_id'], $team['alias'], $team['team_name'], $team['description'], $team['join_policy'], $team['discoverability'], $team['team_id']) );
+		$db->prepare($sql)->bind( array($team['school_id'], $team['owner'], $team['alias'], $team['team_name'], $team['description'], $team['join_policy'], $team['discoverability'], $team['team_id']) );
 
 		$db->execute();
 
@@ -184,7 +184,7 @@ class Teams
 		*/	
 		$db = Models\Database::getPsrsearchDBO();
 
-        $sql = "SELECT *, m.email, m.firstname, m.lastname, s.schoolname FROM psrsearch_teams AS t, psrsearch_members AS m, psrsearch_schools AS s WHERE s.school_id=t.school_id AND m.member_id=t.member_id AND team_id=?;";
+        $sql = "SELECT *, m.email, m.firstname, m.lastname, s.schoolname FROM psrsearch_teams AS t LEFT JOIN psrsearch_schools AS s ON s.school_id=t.school_id, psrsearch_members AS m  WHERE  m.member_id=t.owner AND team_id=?;";
 
         $db->prepare($sql)->bind( array($team_id));
 
@@ -205,11 +205,22 @@ class Teams
 		*/	
 		$db = Models\Database::getPsrsearchDBO();
 
-        $sql = "SELECT t.*, m.email, m.firstname, m.lastname, s.schoolname FROM psrsearch_teams AS t, psrsearch_members AS m, psrsearch_schools AS s WHERE s.school_id=t.school_id AND m.member_id=t.member_id AND alias=?;";
+        $sql = "SELECT t.*, m.email, m.firstname, m.lastname, s.schoolname FROM psrsearch_teams AS t, psrsearch_members AS m, psrsearch_schools AS s WHERE s.school_id=t.school_id AND m.member_id=t.owner AND alias=?;";
 
         $db->prepare($sql)->bind( array($alias));
 
         return $db->loadAssoc();
+	}
+
+	static function canViewMember($viewer, $target)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+        $sql = "SELECT t.team_id FROM psrsearch_teams_members m, psrsearch_teams_members t WHERE m.member_id=? AND t.member_id=? AND (m.mentor=1 OR m.leader=1) AND m.team_id=t.team_id";
+        $db->prepare($sql)->bind( array($viewer, $target));
+		$result = $db->loadColumns();
+
+		return !!$result;
 	}
 
 	static function isAllowed($member_id, $team_id, $action)
@@ -231,7 +242,7 @@ class Teams
 			return true;
 		}
 
-		if ($action = 'read' && ($acl['member'] || $acl['leader']) )
+		if (in_array($action, array('read','search')) && ($acl['leader'] || $acl['manager'] || $acl['member'] || $acl['owner']))
 		{
 			return true;
 		}
@@ -376,7 +387,7 @@ class Teams
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT member_id FROM psrsearch_teams WHERE team_id = ?";
+		$sql = "SELECT owner FROM psrsearch_teams WHERE team_id = ?";
 
         $db->prepare($sql)->bind( array($team_id) );
 
@@ -439,7 +450,18 @@ class Teams
 		return $teams;
 	}
 
-    static function cancel_team_request($team_id, $member_id, $role)
+	static function teams_list($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT t.team_id FROM psrsearch_teams AS t, psrsearch_schools AS s, psrsearch_teams_members AS st WHERE t.school_id=s.school_id AND st.team_id=t.team_id AND st.member_id=?";
+		$db->prepare($sql)->bind( array($member_id) );
+		$result = $db->loadColumn();
+
+		return $result;
+	}
+
+	static function cancel_team_request($team_id, $member_id, $role)
 	{
 		return Models\Requests::cancel_request('team', $role, $team_id, $member_id);
 	}
@@ -593,7 +615,7 @@ class Teams
 				$team_id = $r['team_id'];
 
 				$myteams[$team_id]['team_id'] = intval($team_id);
-				$myteams[$team_id]['member_id'] = intval($member_id);
+				$myteams[$team_id]['owner'] = intval($member_id);
 				$myteams[$team_id]['team_name'] = $r['team_name'];
 				$myteams[$team_id]['school_id'] = intval($r['school_id']);
 				$myteams[$team_id]['schoolname'] = $r['schoolname'];
@@ -617,7 +639,7 @@ class Teams
 				$team_id = $r['team_id'];
 
 				$myteams[$team_id]['team_id'] = intval($team_id);
-				$myteams[$team_id]['member_id'] = intval($member_id);
+				$myteams[$team_id]['owner'] = intval($member_id);
 				$myteams[$team_id]['team_name'] = $r['team_name'];
 				$myteams[$team_id]['school_id'] = $r['school_id'];
 				$myteams[$team_id]['schoolname'] = $r['schoolname'];

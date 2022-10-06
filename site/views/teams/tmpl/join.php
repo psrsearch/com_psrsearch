@@ -62,14 +62,14 @@ foreach($this->myteams_acl as $team)
                                 citizen science projects and by researchers. The team structure supports both of types of users.</p>
 
                                 <?php if (!$this->team_id): ?>
-                                <p>Your teacher, team leader, or Psrsearch sponsor should be able to provide instructions on which organization and team you should select here. 
+                                <p>Your teacher, team leader, or PSRsearch sponsor should be able to provide instructions on which organization and team you should select here. 
                                 If there are any questions you can contact Maura McLaughlin at <a href="mailto:maura.mclaughlin@mail.wvu.edu">maura.mclaughlin@mail.wvu.edu</a>.
-                                The team leader will need to approve your request to join before your membership will be active</p>
+                                The team leader will need to approve your request to join before your membership will be active.</p>
                                 <?php endif ?>
 
                                 <p>You may be a pulsar candidate grader for only one team. However you may request to be a leader or mentor for additional 
                                 teams. Please discuss with the team leader before making the request to join these roles here. They will have to approve
-                                the request before you will be granted the requested roles for that team</p>
+                                the request before you will be granted the requested roles for that team.</p>
 
                                 <?php if (!$this->team_id): ?>
                                 <p>If you would like to create your own team (for research or a citizen science group project) contact Maura McLaughlin at 
@@ -230,6 +230,8 @@ foreach($this->myteams_acl as $team)
                                                 <button type="submit" name="action" value="cancel" id="cancel" formnovalidate>Cancel</button>
                                         </div>
                                 </div>
+
+                                <?php echo Html::input('token'); ?>
 			</form>                
                 </section>
 

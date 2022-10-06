@@ -30,7 +30,7 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('teams_v
 
 			<div class="divider"></div>
 
-			<table id='plot_list' class="display">
+			<table id='member_plot_list' class="display">
 				<thead>
 					<tr>
 						<th>ID</th>

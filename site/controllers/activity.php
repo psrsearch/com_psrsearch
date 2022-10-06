@@ -21,31 +21,21 @@ include_once 'base.php';
 
 class Activity extends Base 
 {
-	public function isAllowed($member_id, $task)
-	{
-		if (!in_array($task, array('summary','plots')))
-		{
-			return false;
-		}
-
-		if (User::authorize('core.admin',$this->_option))
-		{
-			return true;
-		}
-
-		if ($this->member_id == $member_id)
-		{
-			return true;
-		}
-
-		return false;
-	}
-
     public function summaryTask()
     {
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
 		$member_id = Request::getCmd('member_id', null);
 
-		if ($member_id == null)
+		if (!$member_id)
 		{
 			App::redirect('/psrsearch/activity/' . $this->member_id);
 		}
@@ -57,9 +47,9 @@ class Activity extends Base
 			App::abort(404, "Not Found");
 		}
 
-		if (!self::isAllowed($member_id, 'summary'))
+		if (!$this->admin && $this->member_id != $member_id && !Models\Teams::canViewMember($this->member_id, $member_id) && !Models\Surveys::canViewMember($this->member_id, $member_id))
 		{
-			App::abort(403, "Not authorized");
+			App::abort(403, "Forbidden");
 		}
 
 		Pathway::append('Activity', "/psrsearch/activity");
@@ -83,8 +73,7 @@ class Activity extends Base
 		}
 
 		$this->view
-			->set('member_id', $member_id)
-			->set('member_type', $member['member_type'])
+			->set('member_id', $member['member_id'])
 			->set('last_activity_date', $last_activity_date)
 			->set('first_name', $member['firstname'])
 			->set('last_name', $member['lastname'])
@@ -100,25 +89,41 @@ class Activity extends Base
 
     public function plotsTask()
     {
-		$member_id = Request::getCmd('member_id', $this->member_id);
-		$filter = Request::getCmd('filter', 'all');
-
-		if (!$member_id)
+		if (Request::getMethod() != 'GET')
 		{
-			App::abort(404, "Not Found");
+			App::abort(404, 'Not Found');
 		}
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		$filter = Request::getCmd('filter', 'all');
 
 		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise')))
 		{
 			App::abort(404, "Not Found");
 		}
 
-		if (!self::isAllowed($member_id, 'plots'))
+		$member_id = Request::getCmd('member_id', null);
+
+		if (!$member_id)
 		{
-			App::abort(403, "Not authorized");
+			App::redirect('/psrsearch/activity/plots/' . $filter . '/' . $this->member_id);
 		}
 
 		$member = Models\Members::member($member_id);
+
+		if (!$member)
+		{
+			App::abort(404, "Not Found");
+		}
+
+		if (!$this->admin && $this->member_id != $member_id && !Models\Teams::canViewMember($this->member_id, $member_id) && !Models\Surveys::canViewMember($this->member_id, $member_id))
+		{
+			App::abort(403, "Forbidden");
+		}
 
 		Pathway::append('Activity', "/psrsearch/activity");
 		Pathway::append($member['firstname'] . ' ' . $member['lastname'], "/psrsearch/activity/" . $member_id);
@@ -126,7 +131,6 @@ class Activity extends Base
 
 		$plotdata = Models\ViewedPlots::viewed_plots($filter, $member_id);
 		
-
 		if ($plotdata == array())
 		{
 			$last_activity_date = "None";
@@ -140,7 +144,7 @@ class Activity extends Base
 			->setLayout('plots')
 			->set('last_activity_date', $last_activity_date)
 			->set('member_type', $member['member_type'])
-			->set('member_id', $member_id)
+			->set('member_id', $member['member_id'])
 			->set('first_name', $member['firstname'])
 			->set('last_name', $member['lastname'])
 			->set('plotdata', $plotdata)
@@ -150,40 +154,5 @@ class Activity extends Base
 			->set('view', $filter)
 			->display();
     }
-
-	public function allTask()
-    {
-		return self::plots('all');
-    }
-
-	public function plotsTask()
-    {
-		return self::plots('all');
-    }
-
-	public function bestTask()
-    {
-		return self::plots('best');
-    }
-
-    public function knownpulsarsTask()
-    {
-		return self::plots('known');
-	}
-
-    public function newpulsarsTask()
-    {
-		return self::plots('new');
-	}
-
-    public function noiseTask()
-    {
-		return self::plots('noise');
-	}
-
-	public function rfiTask()
-    {
-		return self::plots('rfi');
-	}
 
 }

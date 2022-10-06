@@ -11,6 +11,7 @@ namespace Components\Psrsearch\Site\Controllers;
 include_once Component::path('com_forum') . DS . 'models' . DS . 'manager.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'adapters' . DS . 'Psrsearch.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Surveys.php';
+include_once 'base.php';
 
 use Hubzero\Utility\Str;
 use Hubzero\Component\SiteController;
@@ -33,7 +34,7 @@ use App;
 /**
  * Controller class for forum sections
  */
-class Forum extends SiteController
+class Forum extends Base
 {
 	/**
 	 * Determine task and execute
@@ -61,13 +62,12 @@ class Forum extends SiteController
 	public function editSectionTask()
 	{
 		$this->_task = 'edit';
-		$this->sectionsTask();
-	}
 
+		return $this->sectionsTask();
+	}
 
 	private function initSections()
 	{
-		return;
 		$surveys = \Components\Psrsearch\Models\Surveys::all();
 
 		foreach($surveys as $survey)
@@ -191,8 +191,6 @@ class Forum extends SiteController
 		}
 	}
 
-
-
 	/**
 	 * Display a list of sections and their categories
 	 *
@@ -200,6 +198,16 @@ class Forum extends SiteController
 	 */
 	public function sectionsTask($action = NULL)
 	{
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
 		$section = Request::getCmd('section', null);
 
 		// Get authorization
@@ -218,7 +226,9 @@ class Forum extends SiteController
 		);
 
 		// Flag to indicate if a section is being put into edit mode
+
 		$edit = null;
+
 		if ($this->getTask() == 'edit' && $this->config->get('access-edit-section'))
 		{
 			$edit = Request::getString('section', '');
@@ -226,14 +236,13 @@ class Forum extends SiteController
 
 		$sections = $this->forum->sections($filters);
 
-		if (!$sections->count()
-		 && $this->config->get('access-create-section')
-		 && Request::getWord('action') == 'populate')
+		if (!$sections->count() && $this->config->get('access-create-section') && Request::getWord('action') == 'populate')
 		{
 			if (!$this->forum->setup())
 			{
 				$this->setError($this->forum->getError());
 			}
+
 			$sections = $this->forum->sections($filters);
 		}
 
@@ -243,10 +252,7 @@ class Forum extends SiteController
 		App::get('document')->setTitle(Lang::txt(strtoupper($this->_option)));
 
 		// Set the pathway
-		Pathway::append(
-			Lang::txt(strtoupper($this->_option)),
-			'index.php?option=' . $this->_option . "&controller=forum"
-		);
+		Pathway::append( Lang::txt(strtoupper($this->_option)), 'index.php?option=' . $this->_option . "&controller=forum" );
 
 		$this->view
 			->setLayout('sections')
@@ -266,14 +272,16 @@ class Forum extends SiteController
 	 */
 	public function saveSectionTask()
 	{
-		// Is the user logged in?
-		if (User::isGuest())
+		if (Request::getMethod() != 'POST')
 		{
-			App::redirect(
-				Route::url('index.php?option=com_users&view=login&return=' . base64_encode(Route::url('index.php?option=' . $this->_option . "&controller=forum", false, true))),
-				Lang::txt('COM_FORUM_LOGIN_NOTICE'),
-				'warning'
-			);
+			App::abort(404, 'Not Found');
+		}
+
+		Request::checkToken();
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
 		}
 
 		$this->_authorize('section');
@@ -287,9 +295,6 @@ class Forum extends SiteController
 				'error'
 			);
 		}
-
-		// Check for request forgeries
-		Request::checkToken();
 
 		// Incoming posted data
 		$fields = Request::getArray('fields', array(), 'post');
@@ -333,10 +338,7 @@ class Forum extends SiteController
 			)
 		]);
 
-		// Set the redirect
-		App::redirect(
-			Route::url('index.php?option=' . $this->_option . "&controller=forum")
-		);
+		App::redirect( Route::url('index.php?option=' . $this->_option . "&controller=forum") );
 	}
 
 	/**
@@ -346,15 +348,9 @@ class Forum extends SiteController
 	 */
 	public function deleteSectionTask()
 	{
-		// Is the user logged in?
-		if (User::isGuest())
+		if (!$this->member_id)
 		{
-			App::redirect(
-				Route::url('index.php?option=com_users&view=login&return=' . base64_encode(Route::url('index.php?option=' . $this->_option . "&controller=forum", false, true))),
-				Lang::txt('COM_FORUM_LOGIN_NOTICE'),
-				'warning'
-			);
-			return;
+			App::abort(403, 'Forbidden');
 		}
 
 		$this->_authorize('section');
@@ -423,9 +419,7 @@ class Forum extends SiteController
 		]);
 
 		// Redirect to main listing
-		App::redirect(
-			Route::url('index.php?option=' . $this->_option . "&controller=forum")
-		);
+		App::redirect( Route::url('index.php?option=' . $this->_option . "&controller=forum") );
 	}
 
 	/**
@@ -479,14 +473,17 @@ class Forum extends SiteController
 	protected function buildTitle($section=null, $category=null, $thread=null)
 	{
 		$this->_title = Lang::txt(strtoupper($this->_option));
+
 		if ($section)
 		{
 			$this->_title .= ': ' . Str::truncate(stripslashes($section->get('title')), 100, array('exact' => true));
 		}
+
 		if ($category)
 		{
 			$this->_title .= ': ' . Str::truncate(stripslashes($category->get('title')), 100, array('exact' => true));
 		}
+
 		if (isset($thread) && $thread->get('id'))
 		{
 			$this->_title .= ': #' . $thread->get('id') . ' - ' . Str::truncate(stripslashes($thread->get('title')), 100, array('exact' => true));
@@ -502,6 +499,16 @@ class Forum extends SiteController
 	 */
 	public function categoriesTask()
 	{
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
 		// Incoming
 		$filters = array(
 			'section'    => Request::getString('section', ''),
@@ -551,6 +558,7 @@ class Forum extends SiteController
 			->whereEquals('scope_id', $this->forum->get('scope_id'))
 			->where('state', '!=', Section::STATE_DELETED)
 			->row();
+
 		if (!$section->get('id'))
 		{
 			App::abort(404, Lang::txt('COM_FORUM_SECTION_NOT_FOUND'));
@@ -564,6 +572,7 @@ class Forum extends SiteController
 			->whereEquals('section_id', $section->get('id'))
 			->where('state', '!=', Category::STATE_DELETED)
 			->row();
+
 		if (!$category->get('id'))
 		{
 			App::abort(404, Lang::txt('COM_FORUM_CATEGORY_NOT_FOUND'));
@@ -615,6 +624,16 @@ class Forum extends SiteController
 	 */
 	public function searchTask()
 	{
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
 		// Incoming
 		$filters = array(
 			'scope'      => $this->forum->get('scope'),
@@ -695,12 +714,14 @@ class Forum extends SiteController
 	 */
 	public function editCategoryTask($category=null)
 	{
-		if (User::isGuest())
+		if (!$this->member_id)
 		{
-			$return = Route::url('index.php?option=' . $this->_option . "&controller=forum", false, true);
-			App::redirect(
-				Route::url('index.php?option=com_users&view=login&return=' . base64_encode($return))
-			);
+			App::abort(403, 'Forbidden');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
 		}
 
 		// Get the section
@@ -710,6 +731,7 @@ class Forum extends SiteController
 			->whereEquals('scope_id', $this->forum->get('scope_id'))
 			->where('state', '!=', Section::STATE_DELETED)
 			->row();
+
 		if (!$section->get('id'))
 		{
 			App::abort(404, Lang::txt('COM_FORUM_SECTION_NOT_FOUND'));
@@ -758,16 +780,18 @@ class Forum extends SiteController
 	 */
 	public function saveCategoryTask()
 	{
-		if (User::isGuest())
+		if (Request::getMethod() != 'POST')
 		{
-			$return = Route::url('index.php?option=' . $this->_option . "&controller=forum", false, true);
-			App::redirect(
-				Route::url('index.php?option=com_users&view=login&return=' . base64_encode($return))
-			);
+			App::abort(404, 'Not Found');
 		}
 
-		// Check for request forgeries
 		Request::checkToken();
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
 
 		$url = 'index.php?option=' . $this->_option . "&controller=forum";
 
@@ -824,9 +848,7 @@ class Forum extends SiteController
 		]);
 
 		// Set the redirect
-		App::redirect(
-			Route::url($url)
-		);
+		App::redirect( Route::url($url) );
 	}
 
 	/**
@@ -836,17 +858,17 @@ class Forum extends SiteController
 	 */
 	public function deleteCategoryTask()
 	{
-		$url = 'index.php?option=' . $this->_option . "&controller=forum";
-
-		// Is the user logged in?
-		if (User::isGuest())
+		if (Request::getMethod() != 'GET')
 		{
-			App::redirect(
-				Route::url('index.php?option=com_users&view=login&return=' . base64_encode(Route::url($url, false, true))),
-				Lang::txt('COM_FORUM_LOGIN_NOTICE'),
-				'warning'
-			);
+			App::abort(404, 'Not Found');
 		}
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		$url = 'index.php?option=' . $this->_option . "&controller=forum";
 
 		// Load the category
 		$category = Category::all()
@@ -871,11 +893,7 @@ class Forum extends SiteController
 
 		if (!$this->config->get('access-delete-category'))
 		{
-			App::redirect(
-				Route::url($url),
-				Lang::txt('COM_FORUM_NOT_AUTHORIZED'),
-				'warning'
-			);
+			App::redirect( Route::url($url), Lang::txt('COM_FORUM_NOT_AUTHORIZED'),	'warning' );
 		}
 
 		// Set the category to "deleted"
@@ -883,11 +901,7 @@ class Forum extends SiteController
 
 		if (!$category->save())
 		{
-			App::redirect(
-				Route::url($url),
-				$category->getError(),
-				'error'
-			);
+			App::redirect( Route::url($url), $category->getError(),	'error'	);
 		}
 
 		// Log activity
@@ -910,11 +924,7 @@ class Forum extends SiteController
 		]);
 
 		// Redirect to main listing
-		App::redirect(
-			Route::url($url),
-			Lang::txt('COM_FORUM_CATEGORY_DELETED'),
-			'message'
-		);
+		App::redirect( Route::url($url), Lang::txt('COM_FORUM_CATEGORY_DELETED'), 'message' );
 	}
 
 	/**
@@ -927,9 +937,11 @@ class Forum extends SiteController
 	protected function _authorize($assetType='component', $assetId=null)
 	{
 		$this->config->set('access-view-' . $assetType, true);
-		if (!User::isGuest())
+
+		if (!$this->member_id)
 		{
 			$asset  = $this->_option;
+
 			if ($assetId)
 			{
 				$asset .= ($assetType != 'component') ? '.' . $assetType : '';
@@ -937,6 +949,7 @@ class Forum extends SiteController
 			}
 
 			$at = '';
+
 			if ($assetType != 'component')
 			{
 				$at .= '.' . $assetType;
@@ -945,6 +958,7 @@ class Forum extends SiteController
 			// Admin
 			$this->config->set('access-admin-' . $assetType, User::authorise('core.admin', $asset));
 			$this->config->set('access-manage-' . $assetType, User::authorise('core.manage', $asset));
+			
 			// Permissions
 			if ($assetType == 'post' || $assetType == 'thread')
 			{
@@ -996,6 +1010,16 @@ class Forum extends SiteController
 	 */
 	public function threadsTask()
 	{
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
 		// Incoming
 		$filters = array(
 			'limit'    => Request::getInt('limit', 25),
@@ -1027,7 +1051,8 @@ class Forum extends SiteController
 			->whereEquals('scope_id', $this->forum->get('scope_id'))
 			->where('state', '!=', Category::STATE_DELETED)
 			->row();
-		if (!$category->get('id'))
+
+			if (!$category->get('id'))
 		{
 			App::abort(404, Lang::txt('COM_FORUM_CATEGORY_NOT_FOUND'));
 		}
@@ -1089,22 +1114,19 @@ class Forum extends SiteController
 	 */
 	public function editThreadTask($post=null)
 	{
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
 		$id       = Request::getInt('thread', 0);
 		$category = Request::getCmd('category', '');
 		$section  = Request::getCmd('section', '');
-
-		if (User::isGuest())
-		{
-			$return = Route::url('index.php?option=' . $this->_option . '&controller=forum&section=' . $section . '&category=' . $category . '&task=newThread');
-			if ($id)
-			{
-				$return = Route::url('index.php?option=' . $this->_option . '&controller=forum&section=' . $section . '&category=' . $category . '&thread=' . $id . '&task=editThread');
-			}
-			App::redirect(
-				Route::url('index.php?option=com_users&view=login&return=' . base64_encode($return)) . Lang::txt('COM_FORUM_LOGIN_NOTICE'),
-				'warning'
-			);
-		}
 
 		// Section
 		$section = Section::all()
@@ -1113,6 +1135,7 @@ class Forum extends SiteController
 			->whereEquals('scope_id', $this->forum->get('scope_id'))
 			->where('state', '!=', Section::STATE_DELETED)
 			->row();
+
 		if (!$section->get('id'))
 		{
 			App::abort(404, Lang::txt('COM_FORUM_SECTION_NOT_FOUND'));
@@ -1126,6 +1149,7 @@ class Forum extends SiteController
 			->whereEquals('section_id', $section->get('id'))
 			->where('state', '!=', Category::STATE_DELETED)
 			->row();
+
 		if (!$category->get('id'))
 		{
 			App::abort(404, Lang::txt('COM_FORUM_CATEGORY_NOT_FOUND'));
@@ -1177,16 +1201,18 @@ class Forum extends SiteController
 	 */
 	public function saveThreadTask()
 	{
-		if (User::isGuest())
+		if (Request::getMethod() != 'POST')
 		{
-			$return = Route::url('index.php?option=' . $this->_option . "&controller=forum", false, true);
-			App::redirect(
-				Route::url('index.php?option=com_users&view=login&return=' . base64_encode($return))
-			);
+			App::abort(404, 'Not Found');
 		}
 
-		// Check for request forgeries
 		Request::checkToken();
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
 
 		// Incoming
 		$section = Request::getString('section', '');
@@ -1217,12 +1243,9 @@ class Forum extends SiteController
 		// Authorization check
 		$this->_authorize($assetType, intval($fields['id']));
 
-		if (!$this->config->get('access-edit-' . $assetType)
-		 && !$this->config->get('access-create-' . $assetType))
+		if (!$this->config->get('access-edit-' . $assetType) && !$this->config->get('access-create-' . $assetType))
 		{
-			App::redirect(
-				Route::url('index.php?option=' . $this->_option . "&controller=forum")
-			);
+			App::redirect( Route::url('index.php?option=' . $this->_option . "&controller=forum") );
 		}
 
 		// Bind data
@@ -1230,6 +1253,7 @@ class Forum extends SiteController
 		{
 			$fields['id'] = null;
 		}
+
 		$post->set($fields);
 
 		// Make sure the thread exists and is accepting new posts
@@ -1337,11 +1361,7 @@ class Forum extends SiteController
 		]);
 
 		// Set the redirect
-		App::redirect(
-			Route::url($url),
-			$message,
-			'message'
-		);
+		App::redirect( Route::url($url), $message, 'message' );
 	}
 
 	/**
@@ -1351,18 +1371,18 @@ class Forum extends SiteController
 	 */
 	public function deleteThreadTask()
 	{
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
 		$section  = Request::getString('section', '');
 		$category = Request::getString('category', '');
-
-		// Is the user logged in?
-		if (User::isGuest())
-		{
-			App::redirect(
-				Route::url('index.php?option=' . $this->_option . '&controller=forum&section=' . $section . '&category=' . $category),
-				Lang::txt('COM_FORUM_LOGIN_NOTICE'),
-				'warning'
-			);
-		}
 
 		// Incoming
 		$id = Request::getInt('thread', 0);
@@ -1413,6 +1433,7 @@ class Forum extends SiteController
 			'COM_FORUM_ACTIVITY_' . strtoupper($type) . '_DELETED',
 			'<a href="' . Route::url($url) . '">' . $post->get('title') . '</a>'
 		);
+
 		if ($post->get('parent'))
 		{
 			$thread = Post::oneOrFail($post->get('thread'));
@@ -1457,6 +1478,16 @@ class Forum extends SiteController
 	 */
 	public function downloadTask()
 	{
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
 		// Incoming
 		$section   = Request::getString('section', '');
 		$category  = Request::getString('category', '');
@@ -1539,10 +1570,14 @@ class Forum extends SiteController
 	 */
 	public function uploadTask($thread_id, $post_id)
 	{
-		// Check if they are logged in
-		if (User::isGuest())
+		if (Request::getMethod() != 'POST')
 		{
-			return false;
+			App::abort(404, 'Not Found');
+		}
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
 		}
 
 		if (!$thread_id)
@@ -1556,6 +1591,7 @@ class Forum extends SiteController
 		$attachment->set('description', trim(Request::getString('description', '')));
 		$attachment->set('parent', $thread_id);
 		$attachment->set('post_id', $post_id);
+
 		if ($attachment->isNew())
 		{
 			$attachment->set('state', Attachment::STATE_PUBLISHED);
@@ -1563,6 +1599,7 @@ class Forum extends SiteController
 
 		// Incoming file
 		$file = Request::getArray('upload', array(), 'files');
+
 		if (!$file || !isset($file['name']) || !$file['name'])
 		{
 			if ($attachment->get('id'))

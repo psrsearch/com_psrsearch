@@ -16,7 +16,6 @@ include_once dirname(__DIR__) . DS . 'models' . DS . 'FinishedPlots.php';
 include_once dirname(__DIR__) . DS . 'models' . DS . 'ViewedPlots.php';
 include_once dirname(__DIR__) . DS . 'models' . DS . 'UnfinishedPlots.php';
 
-
  /*
 	This is an improper model class.
 
@@ -81,13 +80,15 @@ class Plots
 
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'UPDATE psrsearch_plots_tranche SET tranche=?, modified=NOW() WHERE member_id=? AND survey_id=? LIMIT 1';
 		$jsondata = json_encode($tranche);
+
+		/*
+		$sql = 'UPDATE psrsearch_plots_tranche SET tranche=?, modified=NOW() WHERE member_id=? AND survey_id=? LIMIT 1';
 
 		$db->prepare($sql)->bind( array($jsondata,$member_id,$survey_id) );
 		$db->execute();
 		$affectedRows = $db->getAffectedRows();
-
+var_dump($affectedRows);
 		if ($affectedRows == 0)
 		{
 			$sql = 'INSERT INTO psrsearch_plots_tranche (tranche_id, member_id, survey_id, created, modified, tranche) VALUE (NULL, ?, ?, NOW(), NOW(), ?)';
@@ -106,7 +107,14 @@ class Plots
 		{
 			Helpers\PsrsearchLog::debug("Psrsearch\Models\Plots:plots_tranche_save(): updated $affectedRows rows");
 		}
-	
+		*/
+
+		$sql = 'INSERT INTO psrsearch_plots_tranche (tranche_id, member_id, survey_id, created, modified, tranche) VALUE (NULL, ?, ?, NOW(), NOW(), ?) ' . 
+				'ON DUPLICATE KEY UPDATE tranche=?, modified=NOW()';
+		$db->prepare($sql)->bind( array($member_id, $survey_id, $jsondata, $jsondata) );
+		$db->execute();
+
+
 		return true;
 	}
 
@@ -350,7 +358,6 @@ class Plots
 		}
 
 		self::plots_tranche_save($tranche, $member_id, $survey_id);
-
 		return $plot_id;
 	}
 
@@ -673,14 +680,44 @@ class Plots
 			echo "Add $add_count[1] prepfold plots in plots table<br>";
 			echo "Add $add_count[2] single pulse plots in plots table<br>";
 
-
-			if ($add_count[1] > 0)
-			{
+			/*  
+				// old version
 				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
 					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW() " .
 					"FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id " .
 					"WHERE  p.survey_id = ? AND p.data_type = 1 AND p.plot_type=1 AND up.id IS NULL " .
 					"ORDER BY p.RA_hr ASC, p.RA_min ASC, p.RA_sec ASC, p.Dec_deg ASC, p.Dec_min ASC, p.Dec_sec ASC " .
+					"LIMIT  $add_count[1] " .
+					"ON DUPLICATE KEY UPDATE state=up.state";
+
+				// new version
+				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
+					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW() " .
+					"FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id " .
+					"LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id " .
+					"WHERE  p.survey_id = ? AND p.data_type = 1 AND p.plot_type=1 AND (fp.count<5 OR fp.count IS NULL) AND up.id IS NULL " .
+					"ORDER BY fp.count DESC, p.RA_hr ASC, p.RA_min ASC, p.RA_sec ASC, p.Dec_deg ASC, p.Dec_min ASC, p.Dec_sec ASC " .
+					"LIMIT  $add_count[1] " .
+					"ON DUPLICATE KEY UPDATE state=up.state";
+
+
+SELECT fp.count, p.plot_id, p.survey_id, 0, 0, NOW(), NOW() 
+FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id 
+LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id 
+WHERE  p.survey_id = 8 AND p.data_type = 1 AND p.plot_type=1 AND (fp.count<5 OR fp.count IS NULL) AND up.id IS NULL
+ORDER BY fp.count DESC, p.RA_hr ASC, p.RA_min ASC, p.RA_sec ASC, p.Dec_deg ASC, p.Dec_min ASC, p.Dec_sec ASC 
+LIMIT  10;
+
+
+			*/
+			if ($add_count[1] > 0)
+			{
+				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
+					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW() " .
+					"FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id " .
+					"LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id " .
+					"WHERE  p.survey_id = ? AND p.data_type = 1 AND p.plot_type=1 AND (fp.count<5 OR fp.count IS NULL) AND up.id IS NULL " .
+					"ORDER BY fp.count DESC, p.RA_hr ASC, p.RA_min ASC, p.RA_sec ASC, p.Dec_deg ASC, p.Dec_min ASC, p.Dec_sec ASC " .
 					"LIMIT  $add_count[1] " .
 					"ON DUPLICATE KEY UPDATE state=up.state";
 
@@ -691,11 +728,22 @@ class Plots
 
 			if ($add_count[2] > 0)
 			{
+				/*
 				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
 					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW() " .
 					"FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id " .
 					"WHERE  p.survey_id = ? AND p.data_type = 1 AND p.plot_type=2 AND up.id IS NULL AND p.filename NOT LIKE '%.png' " .
 					"ORDER BY p.RA_hr ASC, p.RA_min ASC, p.RA_sec ASC, p.Dec_deg ASC, p.Dec_min ASC, p.Dec_sec ASC " .
+					"LIMIT  $add_count[2] " .
+					"ON DUPLICATE KEY UPDATE state=up.state";
+				*/
+
+				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
+					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW() " .
+					"FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id " .
+					"LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id " .
+					"WHERE  p.survey_id = ? AND p.data_type = 1 AND p.plot_type=2 AND (fp.count<5 OR fp.count IS NULL) AND up.id IS NULL " .
+					"ORDER BY fp.count DESC, p.RA_hr ASC, p.RA_min ASC, p.RA_sec ASC, p.Dec_deg ASC, p.Dec_min ASC, p.Dec_sec ASC " .
 					"LIMIT  $add_count[2] " .
 					"ON DUPLICATE KEY UPDATE state=up.state";
 
@@ -710,11 +758,22 @@ class Plots
 		{
 			$add_total = $total - $unfinished_total;
 
+			/*
 			$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
 				"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW() " .
 				"FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id " .
 				"WHERE  p.survey_id = ? AND p.data_type = 1 AND up.id IS NULL " .
 				"ORDER  BY RA_hr ASC, RA_min ASC, RA_sec ASC, Dec_deg ASC, Dec_min ASC, Dec_sec ASC " .
+				"LIMIT  $add_total " .
+				"ON DUPLICATE KEY UPDATE state=up.state";
+			*/
+
+			$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
+				"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW() " .
+				"FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id " .
+				"LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id " .
+				"WHERE  p.survey_id = ? AND p.data_type = 1 AND (fp.count<5 OR fp.count IS NULL) AND up.id IS NULL " .
+				"ORDER BY fp.count DESC, RA_hr ASC, RA_min ASC, RA_sec ASC, Dec_deg ASC, Dec_min ASC, Dec_sec ASC " .
 				"LIMIT  $add_total " .
 				"ON DUPLICATE KEY UPDATE state=up.state";
 
@@ -754,9 +813,9 @@ class Plots
 
 		$sql = 'SELECT member_id FROM psrsearch_viewed_plots WHERE plot_id=?';
 		$db->prepare($sql)->bind( array($plot_id) );
-		$vp_list = $db->loadtRowList();
+		$vp_list = $db->loadRowList();
 
-		$data_type = ($vp_list && count($vp_list)) >= 5 ? 3 : 1;
+		$data_type = ($vp_list && count($vp_list) >= 5) ? 3 : 1;
 
 		// Update data_type state in plots table to match state of viewed_plots
 				
@@ -789,12 +848,9 @@ class Plots
 
 		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plots::plots_grade_plot($plot_id, $member_id): psrsearch_viewed_plot recorded at viewed_plot_id $id");
 
-		if ($id)
-		{
-			Models\FinishedPlots::finished_plots_viewed_plots_sync($plot_id);
-			Models\UnfinishedPlots::unfinished_plots_viewed_plots_sync($plot_id);
-			self::plots_viewed_plots_sync($plot_id);
-		}
+		Models\FinishedPlots::finished_plots_viewed_plots_sync($plot_id);
+		Models\UnfinishedPlots::unfinished_plots_viewed_plots_sync($plot_id);
+		self::plots_viewed_plots_sync($plot_id);
 
 		// All of the above has to complete or we need to rollback
 		$db->transactionCommit();
@@ -813,7 +869,6 @@ class Plots
 		$filename = $path_parts['filename'];
 
 		$imgfilename = $plot->directory . '/' . $filename . ".ps.gz";
-
 		if (file_exists($imgfilename))
 		{
 			return true;
@@ -885,11 +940,11 @@ class Plots
 
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT * FROM psrsearch_plots where plot_id = ?";
+        $sql = "SELECT * FROM psrsearch_plots where plot_id = ?";
 
-                $db->prepare($sql)->bind( array($plot_id) );
+        $db->prepare($sql)->bind( array($plot_id) );
 
-                $result = $db->loadObjectList();
+        $result = $db->loadObjectList();
 
 		if (!$result)
 		{
@@ -923,8 +978,5 @@ class Plots
 		
 		$db->prepare($sql)->bind( array($post_id, $plot_id) );
 		$db->execute();
-
 	}
-
 }
-

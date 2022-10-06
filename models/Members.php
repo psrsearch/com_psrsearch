@@ -117,9 +117,9 @@ class Members
 
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "UPDATE psrsearch_members SET activated = ? WHERE member_id = ?";
+        $sql = "UPDATE psrsearch_members SET activated = ? WHERE member_id = ?";
 
-                $db->prepare($sql)->bind( array($activated, $member_id));
+        $db->prepare($sql)->bind( array($activated, $member_id));
 
 		$db->execute();
 
@@ -194,11 +194,11 @@ class Members
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "SELECT COUNT(*) FROM psrsearch_members";
+        $sql = "SELECT COUNT(*) FROM psrsearch_members";
 
-                $db->prepare($sql)->bind( array());
+        $db->prepare($sql)->bind( array());
 
-                $result = $db->loadResult();
+        $result = $db->loadResult();
 
  		return $result;
 	}
@@ -265,8 +265,8 @@ class Members
         $db->prepare($sql)->bind( array($member_id));
 
         $result = $db->loadColumn();
-var_dump($result);die();
- 		return $result;
+
+		return $result;
 	}
 
 	static function in_role($member_id, $role)
@@ -349,7 +349,7 @@ var_dump($result);die();
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-        $sql = "UPDATE members SET login=1 WHERE member_id = ?;";
+        $sql = "UPDATE psrsearch_members SET login=1 WHERE member_id = ?;";
 
         $db->prepare($sql)->bind( array($member_id));
 
@@ -360,11 +360,11 @@ var_dump($result);die();
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-                $sql = "UPDATE members SET login=0 WHERE member_id = ?;";
+        $sql = "UPDATE psrsearch_members SET login=0 WHERE member_id = ?;";
 
-                $db->prepare($sql)->bind( array($member_id));
+        $db->prepare($sql)->bind( array($member_id));
 
-                return $db->loadResult();
+        return $db->loadResult();
 	}
 
 	static function create($user_name, $email, $lastname, $firstname, $member_type)
@@ -418,7 +418,7 @@ var_dump($result);die();
 
 		$sql = "SELECT member_id FROM psrsearch_members WHERE user_name = ?";
 
-                $db->prepare($sql)->bind( array($user_name) );
+        $db->prepare($sql)->bind( array($user_name) );
 
 		$member_id = $db->loadResult();
 
@@ -427,9 +427,9 @@ var_dump($result);die();
 			return false;
 		}
 
-                $sql = "INSERT INTO psrsearch_members (member_id, user_name, password, email, member_type, lastname, firstname, activated, login, logout) VALUES (NULL, ?, '*', ?, ?, ?, ?, 0, 0, 0)";
+        $sql = "INSERT INTO psrsearch_members (member_id, user_name, password, email, member_type, lastname, firstname, activated, login, logout) VALUES (NULL, ?, '*', ?, ?, ?, ?, 0, 0, 0)";
 
-                $db->prepare($sql)->bind( array($user_name, $email, $member_type, $lastname, $firstname));
+        $db->prepare($sql)->bind( array($user_name, $email, $member_type, $lastname, $firstname));
 
 		$db->execute();
 
@@ -446,7 +446,9 @@ var_dump($result);die();
 	static function cancel_request($role, $member_id)
 	{
 		if (!in_array($role, array('participant','team_leader', 'survey_manager', 'admin', 'astronomer', 'mentor')))
+		{
 			return false;
+		}
 
 		$db = Models\Database::getPsrsearchDBO();
 
@@ -458,7 +460,9 @@ var_dump($result);die();
 	static function accept_request($role, $member_id)
 	{
 		if (!in_array($role, array('participant','team_leader', 'survey_manager', 'admin', 'astronomer', 'mentor')))
+		{
 			return false;
+		}
 
 		$db = Models\Database::getPsrsearchDBO();
 
@@ -471,7 +475,9 @@ var_dump($result);die();
 	static function make_request($role, $member_id, $comment)
 	{
 		if (!in_array($role, array('participant','team_leader', 'survey_manager', 'admin', 'astronomer', 'mentor')))
+		{
 			return false;
+		}
 
 		$db = Models\Database::getPsrsearchDBO();
 
@@ -499,9 +505,11 @@ var_dump($result);die();
 	static function requests($role = null, $member_id = null, $state = null)
 	{
 		if (!in_array($role, array(null, 'participant','team_leader', 'survey_manager', 'admin', 'astronomer', 'mentor')))
+		{
 			return false;
+		}
 
-			$db = Models\Database::getPsrsearchDBO();
+		$db = Models\Database::getPsrsearchDBO();
 
 		$binds = array();
 
@@ -531,7 +539,4 @@ var_dump($result);die();
 
 		return $result;
 	}
-
-   
-
 }

@@ -13,6 +13,7 @@ include_once __DIR__ . DS . 'Database.php';
 
 class Usermap
 {
+
 	static function member_id($user_id)
 	{
 		if ($user_id == User::get('id'))
@@ -30,6 +31,17 @@ class Usermap
         $sql = "SELECT member_id FROM psrsearch_usermap WHERE user_id=? LIMIT 1";
 
         $db->prepare($sql)->bind( array($user_id));
+
+        return $db->loadResult();
+	}
+
+	static function user_id($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+        $sql = "SELECT user_id FROM psrsearch_usermap WHERE member_id=? LIMIT 1";
+
+        $db->prepare($sql)->bind( array($member_id));
 
         return $db->loadResult();
 	}

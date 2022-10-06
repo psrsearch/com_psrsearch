@@ -9,19 +9,12 @@ namespace Components\Psrsearch\Admin\Controllers;
 
 use Hubzero\Component\AdminController;
 
-/**
- * Activity controller class for entries
- */
 class Dashboard extends AdminController
 {
-	/**
-	 *
-	 * @return  void
-	 */
 	public function displayTask()
 	{
 		$this->view
-                        ->setLayout('dashboard')
+            ->setLayout('dashboard')
 			->display();
 	}
 }

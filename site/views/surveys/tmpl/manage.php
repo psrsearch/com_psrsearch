@@ -56,14 +56,17 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('jquery-
 					          }
 				               ?>
                              	     <tr>
-                                        <td><?= $item['member_id'] ?>  </td>
-                                        <td><?= $item['member_id'] ?>  </td>
-          	                         <td><?= $item['comment'] ?></td>
-                     	               <td><button name="approve" value="<?= $item['member_id'] ?>">Approve</button></td>
+                                        <td><?= $item['firstname'] ?> <?= $item['lastname'] ?></td>
+                                        <td><?= $item['email'] ?>  </td>
+          	                         	<td><?= $item['comment'] ?></td>
+										   <td><button name="approve" value="<?= $item['member_id'] ?>">Approve</button><button name="reject" value="<?= $item['member_id'] ?>">Reject</button></td>
+										   
                              	     </tr>
                 	     	<?php endforeach ?>
                         </tbody>
                      	</table>
+						
+						 <?php echo Html::input('token'); ?>
 	     		</form>
 			</div>
 			<?php else: ?>
@@ -99,11 +102,14 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('jquery-
                                  	     <td><a href="/psrsearch/surveys/<?=$this->survey['alias']?>/manage/member/<?=$item['member_id']?>"><?= $item['firstname'] ?> <?= $item['lastname'] ?></a></td>
      	                              <td><?= $item['email'] ?></td>
                      	               <td>
+									<?php if ($item['owner']): ?>
+   									<span class='chip admin'>Owner</span>
+									<?php endif ?>
 									<?php if ($item['member']): ?>
 									<span class='chip student'>Member</span>
 									<?php endif ?>
 									<?php if ($item['manager']): ?>
-									<span class='chip admin'>Manager</span>
+									<span class='chip teacher'>Manager</span>
 									<?php endif ?>
 								</td>
 								<td>
@@ -124,6 +130,8 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('jquery-
                      	     	<?php endforeach ?>
                               </tbody>
                      	</table>
+
+						 <?php echo Html::input('token'); ?>
 	     		</form>
           </div>
 			<?php else: ?>

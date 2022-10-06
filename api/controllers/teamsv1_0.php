@@ -17,6 +17,16 @@ class Teamsv1_0 extends Base
          */
         public function schoolteamsTask()
 	{
+                if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
 		$school_id = Request::getInt('school_id', null);
 
 		$list = Models\Teams::school_teams($school_id);
@@ -26,6 +36,16 @@ class Teamsv1_0 extends Base
 
         public function joinableteamsTask()
 	{
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
 		$school_id = Request::getInt('school_id', null);
                 $member_id = $this->member_id;
 
@@ -61,5 +81,4 @@ class Teamsv1_0 extends Base
 
 		$this->send($list);
 	}
-
 }

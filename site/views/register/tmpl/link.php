@@ -70,6 +70,8 @@ $this->css();
 			<div class="flex row"><p><button type="submit" name="action" value="register">Register</button></p></div>
 
 		</section>
+
+		<?php echo Html::input('token'); ?>
 		</form>
 	</div>
 </div>

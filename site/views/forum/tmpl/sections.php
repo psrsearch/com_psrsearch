@@ -81,6 +81,7 @@ $this->js('forum.js');
 									<input type="hidden" name="fields[state]" value="<?php echo $this->escape($section->get('state')); ?>" />
 									<input type="hidden" name="controller" value="forum" />
 									<input type="hidden" name="task" value="saveSection" />
+
 									<?php echo Html::input('token'); ?>
 								</form>
 							<?php } else { ?>
@@ -281,8 +282,9 @@ $this->js('forum.js');
 							<input type="hidden" name="fields[scope_id]" value="0" />
 							<input type="hidden" name="fields[access]" value="1" />
 							<input type="hidden" name="fields[state]" value="1" />
-							<?php echo Html::input('token'); ?>
 						</fieldset>
+
+						<?php echo Html::input('token'); ?>
 					</form>
 				</div>
 			<?php } ?>
@@ -316,9 +318,9 @@ $this->js('forum.js');
 						<input type="hidden" name="fields[scope_id]" value="0" />
 						<input type="hidden" name="fields[access]" value="1" />
 						<input type="hidden" name="fields[state]" value="1" />
-
-						<?php echo Html::input('token'); ?>
 					</fieldset>
+					
+					<?php echo Html::input('token'); ?>
 				</form>
 			</div><!-- / .container -->
 		<?php } else { ?>

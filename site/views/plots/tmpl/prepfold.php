@@ -8,7 +8,7 @@ $this->css('magnific-popup.css')->css();
 
 <?php Helpers\Html::psrsearch_navbar('plots'); ?>
 
-<div class="contentpane" id="grade-view">
+<div class="contentpane" id="prepfold-view">
         <div class="content-header sr-only">
                 <h2 class="sr-only">Plots</h2>
         </div>
@@ -17,6 +17,10 @@ $this->css('magnific-popup.css')->css();
 
 		<section id="meta" class="flex light first wrap space-around">
 			<div><table class="t-meta">
+				<tr>
+					<td title="Survey">Survey</td>
+					<td id="survey"><?=$this->survey?></td>
+				</tr>
 				<tr>
 					<td title="The telescope is the instrument used to to record data during an observation.">Telescope</td>
 					<td id="telescope"></td>
@@ -31,12 +35,9 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 					<td id="dec"></td>
 				</tr>	
 				<tr>
-				<td>Date</td>
-					<td id="odate"></td>
-				</tr>
 				<tr>
 					<td>Discuss</td>
-					<td id='discuss'><a href="/psrsearch/plots/post/<?=$this->survey?>/<?= $this->plot_id ?>" onClick="event.preventDefault(); event.stopPropagation(); window.open('/psrsearch/plots/post/<?=$this->survey?>/<?= $this->plot_id ?>','top','popup');">Post</a></td>
+					<td id='discuss'><a href="/psrsearch/plots/post/<?= $this->plot_id ?>" onClick="event.preventDefault(); event.stopPropagation(); window.open('/psrsearch/plots/post/<?= $this->plot_id ?>','top','popup');">Post</a></td>
                 </tr>
 
 			</table>
@@ -46,9 +47,8 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 					<td title="Modified Julian Day (MJD) is the day on which the data were observed, using a date convention commonly used by astronomers. The MJD is the number of days that have passed since midnight on November 17, 1858.">MJD</td>
 					<td id="mjd"></td>
 				</tr>
-				<tr>
-					<td>PEACE Score</td>
-					<td id="score"></td>
+				<td>Date</td>
+					<td id="odate"></td>
 				</tr>
 				<tr>
 					<td title="The Dispersion Measure (or DM) represents the integrated column density of free electrons between an object in space and the telescope. It is measured from the time delay between the lowest and highest frequency channels.">DM</td>
@@ -58,7 +58,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 					<td title="The period is the inverse of the candidate frequency detected in the spectral analysis. For a pulsar, it should correspond to the amount of time it takes for one full rotation.">Period</td>
 					<td id="period"></td>
 				</tr>
-				<?php if ($this->prepfold): ?>
+				<?php if ($this->json): ?>
 				<tr>
 					<td>Raw Data</td>
 					<td id='json'><a href="/psrsearch/plots/json/<?= $this->plot_id ?>" onClick="event.preventDefault(); event.stopPropagation(); window.open('/psrsearch/plots/json/<?= $this->plot_id ?>','top','popup');">JSON</a></td>
@@ -81,8 +81,8 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 					<td id="sigma"></td>
 				</tr>
 				<tr>
-				    <td>ID</td>
-					<td id='plotid'>PlotID</td>
+					<td>PEACE Score</td>
+					<td id="score"></td>
 				</tr>
                                 <?php if ($this->prepfold): ?>
                                 <tr>
@@ -241,7 +241,9 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 			</div>
 
 			<div class="chart column" id="plot4-plot">
-				<input type="checkbox" id="mode">
+				<?php if (0): ?>
+				<input type="checkbox" id="export-mode">
+				<?php endif ?>
 				<div id='chart4'></div>
 				<?php if ($this->task == 'grade'): ?>
 				<div class="flex grades row center" id="grade4">
@@ -387,6 +389,8 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 		<?php endif ?>
 		<input type="hidden" name="mode" value="<?=$this->mode?>">
 		<input type="hidden" name="plot_id" value="<?=$this->plot_id?>">
+
+		<?php echo Html::input('token'); ?>
 		</form>
 
 	</div>

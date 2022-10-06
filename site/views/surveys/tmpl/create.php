@@ -73,10 +73,12 @@ $this->survey['exp_expertview'] = 5;
                                                 <button type="submit" name="action" value="cancel" id="cancel" formnovalidate>No</button>
                                         </div>
                                 </div>
+
+                                <?php echo Html::input('token'); ?>
 			</form>                
                 </section>
 
-                <?php elseif (!$this->is_survey_manager): ?>
+                <?php elseif (!$this->survey_creator && !$this->admin): ?>
 		<section class="flex light column">
                         <div class="row space-between">
                                 <h2>PSRsearch Surveys</h2>
@@ -263,6 +265,8 @@ $this->survey['exp_expertview'] = 5;
                                         <button name="action" value="create">Submit</button>
                                         <button name="action" value="cancel" formnovalidate>Cancel</button>
 				</div>
+
+                                <?php echo Html::input('token'); ?>
                         </form>
                 </section>
                 <?php endif ?>

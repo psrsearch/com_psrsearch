@@ -22,6 +22,8 @@ class Requests
 		$db->prepare($sql)->bind( array($category,$type,$target_id,$member_id) );
 
 		$db->execute();
+
+		return $db->affectedRows();
 	}
 
 	static function accept_request($category, $type, $target_id, $member_id)

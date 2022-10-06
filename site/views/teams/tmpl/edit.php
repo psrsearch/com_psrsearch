@@ -140,6 +140,8 @@ $this->js('teams.js');
                                         <button name="action" value="edit">Submit</button>
                                         <button name="action" value="cancel" formnovalidate>Cancel</button>
 				</div>
+
+                                <?php echo Html::input('token'); ?>
                         </form>
                 </section>
         </div>

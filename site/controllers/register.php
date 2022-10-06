@@ -56,39 +56,71 @@ class Register extends Base
 		$msg->send();
 	}
 
-	function error_exit($msg, $layout)
-	{
-		$this->view
-			->set('message', $msg)
-			->setLayout($layout)
-			->display();
-	}
-
 	public function linkTask()
 	{
 		if (Request::getMethod() == 'POST')
 		{
+			Request::checkToken();
+
 			$action = Request::getCmd('action', null);
 
 			if ($action == 'register')
 			{
 				App::redirect('/psrsearch/register');
 			}
-
-			if ($action == 'link')
+			else if ($action == 'link')
 			{
 				$member_id = Request::getInt('member_id', null);
 
-				if ($member_id )
+				if (!$member_id)
 				{
-					Models\Usermap::create( $member_id, User::get('id') );
+					App::abort(404, 'Not Found');
+				}
+
+				$linked_member_id = Models\Usermap::member_id(User::get('id'));
+
+				if ($linked_member_id == $member_id)
+				{
+					Notify::error('Your account is already linked to that member record');
 					App::redirect('/psrsearch/dashboard');
 				}
+
+				if ($linked_member_id)
+				{
+					Notify::error('Your account is already linked another member record');
+					App::redirect('/psrsearch/dashboard');
+				}
+
+				$user_id = Models\Usermap::user_id($member_id);
+
+				if ($user_id)
+				{
+					Notify::error('The requested member record is already linked to another account');
+					App::redirect('/psrsearch/dashboard');
+				}
+
+				if ($member_id )
+				{
+					foreach($this->unlinked as $member)
+					{
+						if ($member['member_id'] == $member_id)
+						{
+							Notify::success('Your account is now linked to an existing PSRsearch member record');
+							Models\Usermap::create( $member_id, User::get('id') );
+							App::redirect('/psrsearch/dashboard');
+						}
+					}
+
+					Notify::error('This record does not match your account. Unable to link to the requested PSRsearch member record');
+					App::redirect('/psrsearch/dashboard');
+				}
+
+				App::abort(404, 'Not Found');
 			}
 
-			App::redirect('/psrsearch/register/link');
+			App::abort(404, 'Not Found');
 		}
-		else
+		else if (Request::getMethod() == 'GET')
 		{
 			$unlinked = array();
 
@@ -96,61 +128,24 @@ class Register extends Base
 			{
 				$member['member_type_name'] = Models\Members::to_member_type($member['member_type']);
 
-				if ($member['member_type_name'] == 'student')
+				$teams = Models\Teams::teams($member['member_id']);
+				$member['teams'] = '';
+				foreach($teams as $team)
 				{
-					$teams = Models\Teams::teams($member['member_id']);
-					$member['teams'] = '';
-					foreach($teams as $team)
-					{
-						$member['teams'] .= ' ' . $team['team_name'];
-					}
-					$member['teams'] = trim($member['teams']);
-
-					$status = Models\Members::certification_status($member['member_id']);
-
-					$member['status'] = 'uncertified';
-
-					if ($status == 2)
-					{
-						$member['status'] = 'certified';
-					}
-
-					$member['plotcount'] = Models\ViewedPlots::member_viewed_plots_total($member['member_id']);
-
+					$member['teams'] .= ' ' . $team['team_name'];
 				}
-				else if ($member['member_type_name'] == 'teacher')
+				$member['teams'] = trim($member['teams']);
+
+				$status = Models\Members::certification_status($member['member_id']);
+
+				$member['status'] = 'uncertified';
+
+				if ($status == 2)
 				{
-					$teams = Models\Teams::teams($member['member_id']);
-					$member['teams'] = '';
-					foreach($teams as $team)
-					{
-						$member['teams'] .= ' ' . $team['team_name'];
-					}
-					$member['teams'] = trim($member['teams']);
-					$status = Models\Members::certification_status($member['member_id']);
-					$member['status'] = 'uncertified';
-
-					if ($status == 2)
-					{
-						$member['status'] = 'certified';
-					}
-
-					$member['plotcount'] = Models\ViewedPlots::member_viewed_plots_total($member['member_id']);
-
+					$member['status'] = 'certified';
 				}
-				else if ($member['member_type_name'] == 'astronomer')
-				{
-					$member['teams'] = '';
 
-					$member['plotcount'] = Models\ViewedPlots::member_viewed_plots_total($member['member_id']);
-
-				}
-				else if ($member['member_type_name'] == 'mentor')
-				{
-					$member['teams'] = '';
-
-					$member['plotcount'] = Models\ViewedPlots::member_viewed_plots_total($member['member_id']);
-				}
+				$member['plotcount'] = Models\ViewedPlots::member_viewed_plots_total($member['member_id']);
 
 				$unlinked[] = $member;
 			}
@@ -159,7 +154,11 @@ class Register extends Base
 				->set('unlinked', $unlinked)
 				->setLayout('link')
 				->display();
+			
+			return;
 		}
+
+		App::abort(404, 'Not Found');
 	}
 
     public function displayTask()
@@ -170,10 +169,17 @@ class Register extends Base
 			App::redirect('/psrsearch/dashboard');
 		}
 
-		Document::set('showRegister',true);
-
 		if (Request::getMethod() == 'GET')
 		{
+			Document::set('showRegister',true);
+			Document::set('showDashboard',false);
+			Document::set('showActivity',false);
+			Document::set('showSurveys',false);
+			Document::set('showTeams',false);
+			Document::set('showSearch',false);
+			Document::set('showAdmin',false);
+			Document::set('showFaq',false);
+
 			$schools = Models\Schools::all_with_teams();
 
 			Pathway::append("Register: " . User::get('givenName') . ' ' . User::get('surname') , 'index.php?option=com_psrsearch&controller=register');
@@ -200,9 +206,13 @@ class Register extends Base
 				->set('username', User::get('username'))
 				->set('message', $message)
 				->display();
+
+			return;
 		}
 		else if (Request::getMethod() == 'POST')
 		{
+			Request::checkToken();
+
 			$member_type = Request::getCmd('member_type', '');
 			$action = Request::getCmd('action', null);
 
@@ -227,7 +237,8 @@ class Register extends Base
 
 				if (!$owner_id)
 				{
-					return $this->error_exit("Unable to determine who the team owner is for the requested team is");
+					Notify::error("Unable to determine who the team owner is for the requested team is");
+					App::redirect(Request::getString("REQUEST_URI", "", "server"));
 				}
 
 				$owner = Models\Members::member($owner_id);
@@ -235,14 +246,16 @@ class Register extends Base
 
 				if (!$owner_email)
 				{
-					return $this->error_exit("Unable to determine how to email the team owner for the requested team");
+					Notify::error("Unable to determine how to email the team owner for the requested team");
+					App::redirect(Request::getString("REQUEST_URI", "", "server"));
 				}
 
 				$member_id = Models\Members::create($username, $email, $lname, $fname, $member_type);
 
 				if ($member_id === false)
 				{
-					return $this->error_exit("Unable to create new Psrsearch member (already exists?)", "student_fail");
+					Notify::error("Unable to create new Psrsearch member (already exists?)", "student_fail");
+					App::redirect(Request::getString("REQUEST_URI", "", "server"));
 				}
 
 				Models\Requests::make_request('teams', 'member', $team_id, $member_id, 'Registration request');
@@ -272,11 +285,6 @@ class Register extends Base
                 $message3 = "$fname $lname, Thank you for registering on the PSRSearch Application. Your team leader can activate your account and give you access to begin pulsar training.";
 				$message3 = wordwrap($message3, 70, "\r\n");
 				self::rmail($email, "Welcome to the PSC", $message3, "From: " . App::get('config')->get('psrsearch_mailfrom') );
-
-        	    $to = "listserv@listserv.wvu.edu";
-				$subject = "";
-				$message = "SUBSCRIBE PSCSTUDENTS $fname $lname";
-                self::rmail($to, $subject, $message, "From: " . $email);
 
 				Models\Usermap::create( $member_id, User::get('id') );
 
@@ -371,12 +379,6 @@ class Register extends Base
 					"\tPSC Team";
 				self::rmail($email, $subject, $message);
 
-				/* Email the listserv */
-				$to = "listserv@listserv.wvu.edu";
-				$subject = "PSCTEACHERS";
-				$message = "SUBSCRIBE PSCTEACHERS $fname $lname";
-				self::rmail($to,$subject,$message,$email,$email);
-
 				Models\Usermap::remap( $this->member_id, User::get('id') );
 
 				Helpers\PsrsearchSession::set_certification_cookie();
@@ -384,10 +386,10 @@ class Register extends Base
 				Notify::success('You have successfully registered for a team leader role, the PSRsearch administrators have been notified.');
 				App::redirect('/psrsearch/dashboard');
 			}
-			else
-			{
-				App::abort(404, "Not Found");
-			}
+
+			App::abort(404, "Not Found");
 		}
+
+		App::abort(404, "Not Found");
 	}
 }

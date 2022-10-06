@@ -181,6 +181,7 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('surveys
                 <button type="submit">Submit</button>
             </section>
 
+            <?php echo Html::input('token'); ?>
         </form>
     </div>
 </div>

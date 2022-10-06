@@ -25,7 +25,6 @@ use Components\Forum\Models\Manager;
 use Components\Forum\Models\Section;
 use Components\Forum\Models\Category;
 
-
 class Surveys extends Base
 {
 	function execute()
@@ -37,6 +36,16 @@ class Surveys extends Base
 
 	function browseTask()
 	{
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
 		$surveys = Models\Surveys::all();
 
 		Pathway::append('Browse', "/psrsearch/surveys/browse");
@@ -49,24 +58,42 @@ class Surveys extends Base
 
 	function displayTask()
 	{
-		$member = Models\Members::member($this->member_id);
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
 
 		Pathway::append('My Surveys', "/psrsearch/surveys/");
 
-		$surveys = Models\Surveys::acl($survey_id = null, $member_id = $this->member_id);
+		$surveys = Models\Surveys::acl(null, $this->member_id);
 
 		$this->view
 			->setLayout('display')
-			->set('first_name', $member['lastname'])
-			->set('last_name', $member['lastname'])
-			->set('member_type', $member['member_type'])
+			->set('first_name', $this->member['lastname'])
+			->set('last_name', $this->member['lastname'])
+			->set('member_type', $this->member['member_type'])
 			->set('surveys', $surveys)
 			->display();
 	}
 
 	function editTask()
 	{
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
 		$alias = Request::getCmd('survey', null);
+
+		if (!$alias)
+		{
+			App::abort(404, 'Not Found');
+		}
 
 		$survey = Models\Surveys::survey($alias);
 
@@ -75,16 +102,18 @@ class Surveys extends Base
 			App::abort(404, 'Not Found');
 		}
 
-		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'update'))
+		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'manage') && !$this->admin)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, "Forbidden");
 		}
-
-		Pathway::append($survey['alias'], 'index.php?option=com_psrsearch&controller=surveys&survey=' . $survey['alias']);
-		Pathway::append("Edit", 'index.php?option=com_psrsearch&controller=surveys&alias=' . $survey['alias'] . '&task=edit');
 
 		if ( Request::getMethod() == 'POST')
 		{
+			Request::checkToken();
+
+			$forum = new Manager('psrsearch', 0);
+			$section_alias =  'survey-' . trim(strtolower($survey['alias'])); 
+
 			$alias = Request::getCmd('alias', null);
 			$title = Request::getVar('title', null);
 			$description = Request::getVar('description', null);
@@ -102,59 +131,73 @@ class Surveys extends Base
 
 			if ($alias === null || $alias == '')
 			{
-				$this->setError('Invaliad survey alias specified');
+				Notify::error('Invaliad survey alias specified');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 			else if ($title === null || $title == '')
 			{
-				$this->setError('Invaliad survey title specified');
+				Notify::error('Invaliad survey title specified');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 			else if ($description === null || $description == '')
 			{
-				$this->setError('Invaliad survey description specified');
+				Notify::error('Invaliad survey description specified');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 			else if (!in_array($discoverability, array(0,1)))
 			{
-				$this->setError('Invaliad discoverability specified');
+				Notify::error('Invaliad discoverability specified');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 			else if ( !in_array($join_policy, array(0,1,2,3,4)))
 			{
-				$this->setError('Invaliad join policy specified');
+				Notify::error('Invaliad join policy specified');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 			else if ( $cert_required != 1 and $cert_required != null)
 			{
-				$this->setError('Invaliad hidden option specified');
+				Notify::error('Invaliad hidden option specified');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 			else if ( !in_array($exp_default, array(0,1,2,3,4,5)))
 			{
-				$this->setError('Invaliad default experience level specified');
+				Notify::error('Invaliad default experience level specified');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 			else if ( !in_array($exp_cert_grants, array(0,1,2,3,4,5)))
 			{
-				$this->setError('Invaliad certification experience grant specified');
+				Notify::error('Invaliad certification experience grant specified');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 			else if ( $exp_numplots === null || $exp_numplots < 0 )
 			{
-				$this->setError('Invaliad experience grading count specified');
+				Notify::error('Invaliad experience grading count specified');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 			else if ( !in_array($exp_numplots_grants, array(0,1,2,3,4,5)))
 			{
-				$this->setError('Invaliad grading experience grant specified');
+				Notify::error('Invaliad grading experience grant specified');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 			else if ( !in_array($exp_teamleader_grants, array(0,1,2,3,4,5)))
 			{
-				$this->setError('Invaliad team leader grant limit specified');
+				Notify::error('Invaliad team leader grant limit specified');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 			else if ( !in_array($exp_periodicity, array(0,1,2,3,4,5)))
 			{
-				$this->setError('Invaliad periodicity experience requirement');
+				Notify::error('Invaliad periodicity experience requirement');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 			else if ( !in_array($exp_singlepulse, array(0,1,2,3,4,5)))
 			{
-				$this->setError('Invaliad single pulse experience requirement');
+				Notify::error('Invaliad single pulse experience requirement');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 			else if ( !in_array($exp_expertview, array(0,1,2,3,4,5)))
 			{
-				$this->setError('Invaliad expert view experience requirement');
+				Notify::error('Invaliad expert view experience requirement');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 			
 			$survey['alias'] = $alias;
@@ -174,37 +217,128 @@ class Surveys extends Base
 
 			$result = Models\Surveys::update($survey['survey_id'], $survey);
 
+			if ($result)
+			{
+				$fields = array();
+				$fields['title'] = 'Survey: ' . trim($title);
+				$fields['alias'] = 'survey-' . trim(strtolower($alias));
+		
+				$fields = array_map('trim', $fields);
+		
+				$section = Section::all()
+					->whereEquals('alias', $section_alias)
+					->whereEquals('scope', $forum->get('scope'))
+					->whereEquals('scope_id', $forum->get('scope_id'))
+					->where('state', '!=', Section::STATE_DELETED)
+					->row();
+
+				if (!$section->get('id'))
+				{
+					Notify::error('Survey updated, however we couldn\'t find the corresponding forum');
+				}
+				else
+				{
+					$section->set($fields);
+
+					if (!$section->save())
+					{
+						Notify::error('Survey updated, however we could\'t update the corresponding forum sections');
+					}
+					else
+					{
+						// Log activity
+						Event::trigger('system.logActivity', [
+							'activity' => [
+								'action'      => 'updated',
+								'scope'       => 'forum.section',
+								'scope_id'    => $section->get('id'),
+								'description' => Lang::txt('COM_FORUM_ACTIVITY_SECTION_UPDATED', '<a href="' . Route::url('index.php?option=' . $this->_option . "&controller=forum") . '">' . $section->get('title') . '</a>'),
+								'details'     => array(
+									'title' => $section->get('title'),
+									'url'   => Route::url('index.php?option=com_psrsearch&controller=forum')
+								)
+							],
+							'recipients' => array(
+								['forum.site', 1],
+								['forum.section', $section->get('id')],
+								['user', $section->get('modified_by')]
+							)
+						]);
+					}
+				}
+			}
+		
 			if (!$result)
 			{
-				$this->setError('Unable to save survey changes');
+				Notify::error('Unable to save survey changes');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
-			else
-			{
-				App::redirect("/psrsearch/surveys/" . $survey['alias']);
-			}
+
+			App::redirect("/psrsearch/surveys/" . $survey['alias']);
+		}
+		else if (Request::getMethod() == 'GET')
+		{
+			Pathway::append($survey['alias'], 'index.php?option=com_psrsearch&controller=surveys&survey=' . $survey['alias']);
+			Pathway::append("Edit", 'index.php?option=com_psrsearch&controller=surveys&alias=' . $survey['alias'] . '&task=edit');
+	
+			$this->view
+				->set('survey', $survey)
+				->setError($this->getError())
+				->setLayout('edit')
+				->display();
+			
+			return;
 		}
 
-		$this->view
-			->set('survey', $survey)
-			->setError($this->getError())
-			->setLayout('edit')
-			->display();
+		App::abort(404, 'Not Found');
 	}
 		
 	function manageTask()
 	{
-		$survey_alias = Request::getCmd('survey', null);
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
 
-		$survey = Models\Surveys::survey($survey_alias);
+		$alias = Request::getCmd('survey', null);
+
+		if (!$alias)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		$survey = Models\Surveys::survey($alias);
+
+		if (!$survey)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'manage') && !$this->admin)
+		{
+			App::abort(403, "Forbidden");
+		}
 
 		if (Request::getMethod() == 'POST')
 		{
+			Request::checkToken();
+
 			$approve = Request::getCmd('approve', null);
 
 			if ($approve)
 			{
 				Models\Surveys::grant_member_access($survey['survey_id'], $approve);
 				Models\Surveys::accept_surveymember_request($survey['survey_id'], $approve);
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
+			}
+
+			$reject = Request::getCmd('reject', null);
+
+			if ($reject)
+			{
+				Models\Surveys::revoke_member_access($survey['survey_id'], $reject);
+				Models\Surveys::cancel_surveymember_request($survey['survey_id'], $reject);
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 
 			$promote = Request::getCmd('promote', null);
@@ -212,6 +346,7 @@ class Surveys extends Base
 			if ($promote)
 			{
 				Models\Surveys::grant_manager_access($survey['survey_id'], $promote);
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 
 			$demote = Request::getCmd('demote', null);
@@ -219,6 +354,13 @@ class Surveys extends Base
 			if ($demote)
 			{
 				Models\Surveys::revoke_manager_access($survey['survey_id'], $demote);
+
+				if ($demote == $this->member_id)
+				{
+					App::redirect('/psrsearch/surveys/' . $survey['alias']);
+				}
+
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 
 			$remove = Request::getCmd('remove', null);
@@ -226,38 +368,60 @@ class Surveys extends Base
 			if ($remove)
 			{
 				Models\Surveys::revoke_member_access($survey['survey_id'], $remove);
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 
-			$delete = Request::getCmd('delete', null);
+			App::abort(404, 'Not Found');
+		}
+		else if (Request::getMethod() == 'GET')
+		{
+			Models\Surveys::survey_members_experience_update($survey['survey_id']);
 
-			if ($delete)
-			{
-				die('Delete action');
-			}
+			$acl = Models\Surveys::acl($survey['survey_id']);
+			$requests = Models\Surveys::pending_surveymember_requests($survey['survey_id']);
+
+			$this->view
+				->set('acl', $acl)
+				->set('requests', $requests)
+				->set('survey', $survey)
+				->setLayout('manage')
+				->display();
+
+			return;
 		}
 
-		Models\Surveys::survey_members_experience_update($survey['survey_id']);
-
-
-		$acl = Models\Surveys::acl($survey['survey_id']);
-		$requests = Models\Surveys::pending_surveymember_requests($survey['survey_id']);
-
-		$this->view
-			->set('acl', $acl)
-			->set('requests', $requests)
-			->set('survey', $survey)
-			->setLayout('manage')
-			->display();
+		App::abort(404, 'Not Found');
 	}
 
 	function manageMemberTask()
 	{
-		$survey_alias = Request::getCmd('survey', null);
-		$member_id = Request::getInt('member_id', null);
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
 
-		$survey = Models\Surveys::survey($survey_alias);
+		$alias = Request::getCmd('survey', null);
+
+		if (!$alias)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		$survey = Models\Surveys::survey($alias);
 
 		if (!$survey)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'manage') && !$this->admin)
+		{
+			App::abort(403, "Forbidden");
+		}
+
+		$member_id = Request::getInt('member_id', null);
+
+		if (!$member_id)
 		{
 			App::abort(404, 'Not Found');
 		}
@@ -271,6 +435,8 @@ class Surveys extends Base
 
 		if (Request::getMethod() == 'POST')
 		{
+			Request::checkToken();
+
 			$action = Request::getCmd('action', null);
 
 			if ($action == 'cancel')
@@ -306,45 +472,39 @@ class Surveys extends Base
 
 				App::redirect('/psrsearch/surveys/' . $survey_alias . '/manage');
 			}
-			else
-			{
-				App::abort(404, 'Not Found');
-			}
 
+			App::abort(404, 'Not Found');
+		}
+		else if (Request::getMethod() == 'GET')
+		{
+			Pathway::append($survey['alias'], 'index.php?option=com_psrsearch&controller=surveys&survey=' . $survey['alias']);
+			Pathway::append("Manage Members", 'index.php?option=com_psrsearch&controller=surveys&alias=' . $survey['alias'] . '&task=manage');
+			Pathway::append($survey_member['firstname'] . ' ' . $survey_member['lastname'], 'index.php?option=com_psrsearch&controller=surveys&alias=' . $survey['alias'] . '&task=manageMember');
 
+			$this->view
+				->set('survey', $survey)
+				->set('member', $survey_member)
+				->set('roles', array())
+				->setLayout('member')
+				->display();
+			
+			return;
 		}
 
-		Pathway::append($survey['alias'], 'index.php?option=com_psrsearch&controller=surveys&survey=' . $survey['alias']);
-		Pathway::append("Manage Members", 'index.php?option=com_psrsearch&controller=surveys&alias=' . $survey['alias'] . '&task=manage');
-		Pathway::append($survey_member['firstname'] . ' ' . $survey_member['lastname'], 'index.php?option=com_psrsearch&controller=surveys&alias=' . $survey['alias'] . '&task=manageMember');
-
-		$this->view
-			->set('survey', $survey)
-			->set('member', $survey_member)
-			->set('roles', array())
-			->setLayout('member')
-			->display();
-	}
-
-	function manageAccessTask()
-	{
-		/*
-			/psrsearch/surveys/manage/access/<survey_id>
-
-			List Pending Access Grant Requests
-				Accept / Reject [with note]
-
-			List Current Access Grants
-				Remove [with note]
-		*/
+		App::abort(404, 'Not Found');
 	}
 
 	function createTask()
 	{
-		$is_survey_manager = true;
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
 
 		if (Request::getMethod() == 'POST')
 		{
+			Request::checkToken();
+
 			$action = Request::getCmd('action',null);
 			$alias = Request::getCmd('alias', null);
 			$name = Request::getVar('title', null);
@@ -358,23 +518,27 @@ class Surveys extends Base
 			{
 				$comment = Request::getVar('comment', null);
 
-				Models\Requests::make_request('role','survey-creator',null,$this->member_id,$comment);
+				Models\Requests::make_request('role', 'survey-creator', null, $this->member_id, $comment);
 
 				App::redirect('/psrsearch/surveys');
-
 			}
 			else if ($action == 'cancel-request')
 			{
-				Models\Requests::cancel_request('role','survey-creator',null,$this->member_id);
+				Models\Requests::cancel_request('role', 'survey-creator', null, $this->member_id);
 
 				App::redirect('/psrsearch/surveys');
-
 			}
 			else if ($action == 'create')
 			{
+				if (!Models\Roles::in_role($this->member_id, 'survey-creator') && !$this->admin)
+				{
+					App::abort(403, "Forbidden");
+				}
+		
 				if ($alias == null || $name == null || $description == null)
 				{
-					$this->setError('You must enter something for every field');
+					Notify::error('You must enter something for every field');
+					App::redirect(Request::getString("REQUEST_URI", "", "server"));
 				}
 				else
 				{
@@ -382,10 +546,12 @@ class Surveys extends Base
 					
 					if (!$survey_id)
 					{
-						$this->setError('Unable to create specified survey');
+						Notify::error('Unable to create specified survey');
+						App::redirect(Request::getString("REQUEST_URI", "", "server"));
 					}
 					else
 					{
+						Models\Surveys::grant_owner_access($survey_id, $this->member_id);
 						Models\Surveys::grant_manager_access($survey_id, $this->member_id);
 						Models\Surveys::grant_member_access($survey_id, $this->member_id);
 
@@ -485,43 +651,64 @@ class Surveys extends Base
 						App::redirect('/psrsearch/surveys/' . $alias);
 					}
 				}
-	
-			}
-			else
-			{
-				App::redirect(404, 'Not Found');
 			}
 
+			App::redirect(404, 'Not Found');
+		}
+		else if (Request::getMethod() == 'GET')
+		{
+			Pathway::append("Create", 'index.php?option=com_psrsearch&controller=surveys&task=create');
+
+			$pending_sc_requests = Models\Requests::pending_requests('role','survey-creator',null,$this->member_id);
+
+			$this->view
+				->set('survey_creator', Models\Roles::in_role($this->member_id, 'survey-creator'))
+				->set('admin', $this->admin)
+				->set('pending_sc_requests', $pending_sc_requests)
+				->setError($this->getError())
+				->setLayout('create')
+				->display();
+
+			return;
 		}
 
-		Pathway::append("Create", 'index.php?option=com_psrsearch&controller=surveys&task=create');
-
-		$pending_sc_requests = Models\Requests::pending_requests('role','survey-creator',null,$this->member_id);
-
-		$this->view
-			->set('is_survey_manager', $is_survey_manager)
-			->set('pending_sc_requests', $pending_sc_requests)
-			->setError($this->getError())
-			->setLayout('create')
-			->display();
-
+		App::abort(404,'Not Found');
 	}
 
 	function requestTask()
 	{
-		$survey_alias = Request::getCmd('survey', NULL);
-		$survey = Models\Surveys::survey($survey_alias);
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		$alias = Request::getCmd('survey', null);
+
+		if (!$alias)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		$survey = Models\Surveys::survey($alias);
+
+		if (!$survey)
+		{
+			App::abort(404, 'Not Found');
+		}
 
 		if (Request::getMethod() == 'POST')
 		{
+			Request::checkToken();
+
 			$comment = Request::getVar('comment', null);
 
-			$req_id = Models\Requests::make_request('survey','member',$survey['survey_id'], $this->member_id, $comment);
+			$req_id = Models\Requests::make_request('survey', 'member', $survey['survey_id'], $this->member_id, $comment);
 
 			if ($survey['join_policy'] == 0) /* open survey */
 			{
 				Models\Requests::accept_request('survey','member',$survey['survey_id'],$this->member_id);
 				Models\Surveys::grant_member_access($survey['survey_id'],$this->member_id);
+				Notify::success('You have been granted access to survey ' . $survey['survey_id']);
 			}
 
 			App::redirect("/psrsearch/surveys/" . $survey['alias']);
@@ -537,59 +724,111 @@ class Surveys extends Base
 				->set('survey', $survey)
 				->setLayout('request')
 				->display();
+			
+			return;
 		}
+
+		App::abort(404, 'Not Found');
 	}
 
 	function cancelTask()
 	{
-		$survey_alias = Request::getCmd('survey', NULL);
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
 
-		$survey = Models\Surveys::survey($survey_alias);
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
 
-		Models\Requests::cancel_request('survey','member', $survey['survey_id'],  $this->member_id);
+		$alias = Request::getCmd('survey', null);
+
+		if (!$alias)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		$survey = Models\Surveys::survey($alias);
+
+		if (!$survey)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (Models\Requests::cancel_request('survey','member', $survey['survey_id'],  $this->member_id))
+		{
+			Notify::success('Your request to join survey ' . $survey['alias'] . ' has been cancelled.');
+		}
 
 		App::redirect("/psrsearch/surveys/" . $survey['alias']);
 	}
 
 	function leaveTask()
 	{
-		$survey_alias = Request::getCmd('survey', NULL);
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
 
-		$survey = Models\Surveys::survey($survey_alias);
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
 
-		Models\Surveys::leave($survey['survey_id'], $this->member_id);
+		$alias = Request::getCmd('survey', null);
+
+		if (!$alias)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		$survey = Models\Surveys::survey($alias);
+
+		if (!$survey)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (Models\Surveys::revoke_member_access($survey['survey_id'], $this->member_id))
+		{
+			Notify::success('You have dropped your membership role to survey ' . $survey['alias']);
+		}
 
 		App::redirect("/psrsearch/surveys/" . $survey['alias']);
 	}
 
 	function surveyTask()
 	{
-		/*
-			/psrsearch/surveys/dashboard/<survey_id>
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
 
-			If no access
-				<Request Access>  [ Optional reason ]
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
 
-			If access request pending
+		$alias = Request::getCmd('survey', null);
 
-				Access Request Pending since {date}     [Resend Request]
+		if (!$alias)
+		{
+			App::abort(404, 'Not Found');
+		}
 
+		$survey = Models\Surveys::survey($alias);
 
-			If have access
+		if (!$survey)
+		{
+			App::abort(404, 'Not Found');
+		}
 
-				Show standard plot summary
-				Link individual stat to plots listing
-
-				Link to drop access to survey?
-
-
-				Tab to show team leaderboard?
-				Tab to show individual leaderboard?
-		*/
-		$survey_alias = Request::getCmd('survey', NULL);
-
-		$survey = Models\Surveys::survey($survey_alias);
-		$admin = User::authorise('core.admin', 'com_psrsearch.component') || User::authorise('core.manage', 'com_psrsearch.component');
+		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'read') && !$this->admin)
+		{
+			App::abort(403, "Forbidden");
+		}
 
 		Pathway::append($survey['alias']);
 
@@ -602,8 +841,12 @@ class Surveys extends Base
 		$num_rfi = Models\FinishedPlots::finished_plots_rfi_count($survey['survey_id']);
 		$num_noise = Models\FinishedPlots::finished_plots_noise_count($survey['survey_id']);
 
+		$canManage = Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'manage') || $this->admin;
+		$canGrade = Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'grade') || $this->admin;
+
 		$this->view
-			->set('admin', $admin)
+			->set('canGrade', $canGrade)
+			->set('canManage', $canManage)
 			->set('member_id', $this->member_id)
 			->set('myacl', $myacl)
 			->set('myrequest', $myrequest)
@@ -617,90 +860,181 @@ class Surveys extends Base
 			->display();
 	}
 
+	public function gradeTask()
+	{
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
 
-	public function plots($type, $survey_id)
-    {
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		$survey_id = Request::getCmd('survey_id', null);
+
+		if (!$survey_id)
+		{
+			App::abort(404, 'Not Found');
+		}
+
 		$survey = Models\Surveys::survey($survey_id);
 
-		Pathway::append($survey['alias'], '/psrsearch/surveys/' . $survey['alias']);
-		Pathway::append('Plots (' . $type . ')');
+		if (!$survey)
+		{
+			App::abort(404, 'Not Found');
+		}
 
+		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'grade') && !$this->admin)
+		{
+			App::abort(403, "Forbidden");
+		}
+
+		$plot_id = Models\Plots::current_psc_plot_id($survey['survey_id'], $this->member_id, $this->team_id);
+	
+		if (!$plot_id)
+		{
+			$plot_id = Models\Plots::next_psc_plot_id($survey['survey_id'], $this->member_id, $this->team_id);
+		}
+
+		if ($plot_id)
+		{
+			App::redirect( Route::url('index.php?option=com_psrsearch&controller=plots&task=grade&mode=psc&plot_id=' . $plot_id) );
+		}
+	
+		App::abort(404, "Not Found");
+	}
+
+    public function surveyPlotsTask()
+    {
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		$alias = Request::getCmd('survey', null);
+
+		if (!$alias)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		$survey = Models\Surveys::survey($alias);
+
+		if (!$survey)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'read') && !$this->admin)
+		{
+			App::abort(403, "Forbidden");
+		}
+
+		$filter = Request::getCmd('filter','all');
+
+		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise')))
+		{
+			App::redirect(404, "Not Found");
+		}
+
+		$member_id = Request::getCmd('member_id', null);
+
+		$member = Models\Members::member($member_id);
+
+		/*
+			@TODO  We can't preload the entire match as it can be (and is) too big to
+		   	process. The DataTables javascript will load a paginated view. We could
+		   	restore this and the last_activity_date by loading the last 1000
+		   	entries, but we probably need to review passing options to viewed_plots().
+			*njk* 10/5/2022
+		*/
+
+		$plotsdata = array();
+
+		/*
+		$plotdata = Models\ViewedPlots::viewed_plots($filter, null, null, $survey_id);
+		*/
+
+		if ($plotdata == array())
+		{
+			$last_activity_date = "Unknown";
+		}
+		else
+		{
+			$last_activity_date = $plotdata[0][1];
+		}
+
+		Pathway::append($survey['alias'], 'index.php?option=com_psrsearch&controller=surveys&survey='.$survey['alias']);
+
+		if ($member)
+		{
+			Pathway::append('Plots - ' . ucfirst($filter) . ' - ' . $member['firstname'] . ' ' . $member['lastname']);
+		}
+		else
+		{
+			Pathway::append('Plots - ' . ucfirst($filter));
+		}
+		
 		$this->view
-			->set('survey',$survey)
-			->set('view', $type)
-			->setLayout('plots')
+			->setLayout('surveyplots')
+			->set('last_activity_date', $last_activity_date)
+			->set('member_id', $member_id)
+			->set('survey_id', $survey['survey_id'])
+			->set('survey_alias', $survey['alias'])
+			->set('first_name', $member['firstname'])
+			->set('last_name', $member['lastname'])
+			->set('plotdata', $plotdata)
+			->set('title','Plots')
+			->set('menuitem',$filter)
+			->set('filters',array())
+			->set('view', $filter)
 			->display();
-    }
-
-	public function plotsTask()
-    {
-		$survey_alias = Request::getCmd('survey', NULL);
-
-		$survey = Models\Surveys::survey($survey_alias);
-
-
-		return self::plots('all', $survey['survey_id']);
-    }
-
-	public function bestTask()
-    {
-		$survey_alias = Request::getCmd('survey', NULL);
-
-		$survey = Models\Surveys::survey($survey_alias);
-
-		return self::plots('best', $survey['survey_id']);
-    }
-
-    public function knownpulsarsTask()
-    {
-		$survey_alias = Request::getCmd('survey', NULL);
-
-		$survey = Models\Surveys::survey($survey_alias);
-
-		return self::plots('known', $survey['survey_id']);
-	}
-
-    public function newpulsarsTask()
-    {
-		$survey_alias = Request::getCmd('survey', NULL);
-
-		$survey = Models\Surveys::survey($survey_alias);
-
-		return self::plots('new', $survey['survey_id']);
-	}
-
-    public function noiseTask()
-    {
-		$survey_alias = Request::getCmd('survey', NULL);
-
-		$survey = Models\Surveys::survey($survey_alias);
-
-		return self::plots('noise', $survey['survey_id']);
-	}
-
-	public function rfiTask()
-    {
-		$survey_alias = Request::getCmd('survey', NULL);
-
-		Pathway::append($survey_alias, 'index.php?option=com_psrsearch&controller=surveys&survey='.$survey_alias);
-		Pathway::append('RFI', 'index.php?option=com_psrsearch&controller=surveys&survey='.$survey_alias.'&task=rfi');
-
-
-		$survey = Models\Surveys::survey($survey_alias);
-
-		return self::plots('rfi', $survey['survey_id']);
 	}
 
 	public function reloadTask()
 	{
-		$survey_alias = Request::getCmd('survey', NULL);
-		$survey = Models\Surveys::survey($survey_alias);
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
 
-		Pathway::append($survey_alias, 'index.php?option=com_psrsearch&controller=surveys&survey='.$survey_alias);
-		Pathway::append('Reload Cache', 'index.php?option=com_psrsearch&controller=surveys&survey='.$survey_alias.'&task=reload');
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		$alias = Request::getCmd('survey', null);
+
+		if (!$alias)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		$survey = Models\Surveys::survey($alias);
+
+		if (!$survey)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'read') && !$this->admin)
+		{
+			App::abort(403, "Forbidden");
+		}
+
+		Pathway::append($survey_alias, 'index.php?option=com_psrsearch&controller=surveys&survey='.$survey['alias']);
+		Pathway::append('Reload Cache', 'index.php?option=com_psrsearch&controller=surveys&survey='.$survey['alias'].'&task=reload');
 
 		Models\Plots::stage_unfinished_plots($survey['survey_id'],20000);
-		
+		Notify::success('Staged unfinished plots for survey ' . $survey['alias']);
+
 		App::redirect('/psrsearch/surveys/' . $survey_alias);
 	}
 

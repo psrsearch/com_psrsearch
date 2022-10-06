@@ -14,7 +14,7 @@ $this->last_activity_date = 'unkown';
           <div id="content-header-extra">
                <p>
                          <a class="icon-add add btn" href="/psrsearch/surveys/">My Surveys</a>
-                         <?php if ($this->admin || (isset($this->team_member_acls[$this->member_id]) && $this->team_member_acls[$this->member_id]['leader'])): ?>
+                         <?php if ($this->canManage): ?>
                   		<a class="icon-add add btn" title="Manage Members" href="/psrsearch/surveys/<?= $this->survey['survey_id'] ?>/manage" >Manage Members</a>
         	          	<a class="icon-add add btn" title="Edit Survey" href="/psrsearch/surveys/<?= $this->survey['survey_id'] ?>/edit">Edit Survey</a>
 				     <?php endif ?>
@@ -66,14 +66,14 @@ $this->last_activity_date = 'unkown';
         	     </div>
                <?php endif ?>
 
-               <?php if (!$this->myrequest && $this->myacl && $this->myacl['member']): ?>
+               <?php if ($this->canGrade): ?>
                <div class="flex row space-between align-center">
                     <div>
                          <p>Grade plot in this survey</p>
                     </div>
      	          <div class="flex row space-around align-center">
                          <div class="button" id="d-join-survey">
-                              <a href="/psrsearch/plots/grade-psc/<?= $this->survey['alias']?>">Grade next available plot</a>
+                              <a href="/psrsearch/surveys/<?= $this->survey['alias']?>/grade">Grade next available plot</a>
                          </div>
 		          </div>
         	     </div>
@@ -91,7 +91,7 @@ $this->last_activity_date = 'unkown';
         	     </div>
 
 
-               <?php if ($this->admin): ?>
+               <?php if ($this->canManage): ?>
                <div class="flex row space-between align-center">
                     <div>
                          <p>Reload PSC unfinished plots cache</p>

@@ -52,6 +52,8 @@ td.nowrap { white-space: nowrap; }
                                                         <input type="hidden" name="role" value="leader">
                                                         <button type="submit" name="action" value="cancel_request">Cancel Request</button>
                                                 </div>
+
+                                                <?php echo Html::input('token'); ?>
                                                 </form>
                                         </div>
                                 <?php endif ?>
@@ -65,6 +67,8 @@ td.nowrap { white-space: nowrap; }
                                                         <input type="hidden" name="role" value="mentor">
                                                         <button type="submit" name="action" value="cancel_request">Cancel Request</button>
                                                 </div>
+
+                                                <?php echo Html::input('token'); ?>
                                                 </form>
                                         </div>
                                 <?php endif ?>
@@ -80,6 +84,8 @@ td.nowrap { white-space: nowrap; }
                                                         <input type="hidden" name="role" value="member">
                                                         <button type="submit" name="action" value="cancel_request">Cancel Request</button>
                                                 </div>
+
+                                                <?php echo Html::input('token'); ?>
                                                 </form>
                                         </div>
                                 <?php endif ?>
@@ -109,9 +115,9 @@ td.nowrap { white-space: nowrap; }
                                 <?php if (count($this->surveys) > 0): ?>
                                         <?php foreach($this->surveys as $survey): ?>
                                                 <div class="flex row space-between align-center">
-                                                        <div><p>You are ready to grade your next plot in survey [<strong><?= $survey['title']?></strong>].</p></div>
+                                                        <div><p>You are ready to grade your next plot in survey [<a href="/psrsearch/surveys/<?=$survey['alias']?>"><?= $survey['title']?></a>].</p></div>
                                                         <div class="flex row space-around align-center">
-                                                                <div class="button" id="d-next"><a href='/psrsearch/plots/grade-psc/<?= $survey['alias']?>'>Grade next available plot</a></div>
+                                                                <div class="button" id="d-next"><a href="/psrsearch/surveys/<?=$survey['alias']?>/grade">Grade next available plot</a></div>
                                                         </div>
                                                 </div>
                                         <?php endforeach ?>

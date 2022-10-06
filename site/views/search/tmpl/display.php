@@ -29,6 +29,8 @@ $this->js('search_view');
 					</div>
 				</div>
 				<button id="simplesearch" name="submit" value="plotid">Search Plots</button>
+
+				<?php echo Html::input('token'); ?>
 			</form>
 		</section>
 		<section class="flex light column last">
@@ -200,6 +202,8 @@ $this->js('search_view');
 				</div>
 				<input type="hidden" name="searchKind" value="simple" ?>
 				<button id="complexsearch" name="submit" value="plotsearch">Search Plots</button>
+
+				<?php echo Html::input('token'); ?>
 			</form>
 		</section>
 	</div>

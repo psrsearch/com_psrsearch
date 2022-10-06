@@ -34,11 +34,24 @@ class Surveys
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-        $sql = "SELECT * FROM psrsearch_surveys_members WHERE member_id=? AND member=1;";
+        $sql = "SELECT *, s.* FROM psrsearch_surveys_members AS m, psrsearch_surveys AS s WHERE m.survey_id=s.survey_id AND member_id=? AND member=1;";
 
 		$db->prepare($sql)->bind( array( intval($member_id) ) );
 
         return $db->loadAssocList();
+	}
+
+	static function surveys_list($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+        $sql = "SELECT s.survey_id FROM psrsearch_surveys_members AS m, psrsearch_surveys AS s WHERE m.survey_id=s.survey_id AND member_id=? AND (owner=1 OR member=1 OR manager=1);";
+
+		$db->prepare($sql)->bind( array( intval($member_id) ) );
+
+        $result = $db->loadColumn();
+
+		return $result;
 	}
 
 	static function survey($survey)
@@ -68,9 +81,25 @@ class Surveys
 		return $result[0];
 	}
 
+	static function canViewMember($viewer, $target)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+        $sql = "SELECT t.survey_id FROM psrsearch_surveys_members m, psrsearch_surveys_members t WHERE m.member_id=? AND t.member_id=? AND (m.owner=1 OR m.manager=1) AND m.survey_id=t.survey_id";
+        $db->prepare($sql)->bind( array($viewer, $target));
+		$result = $db->loadColumns();
+
+		return !!$result;
+	}
+
 
 	static function isAllowed($member_id, $survey_id, $action)
 	{
+		if ( !(is_int($member_id) || ctype_digit($member_id)) || !(is_int($survey_id) || ctype_digit($survey_id)) )
+		{
+			return false;
+		}
+		
 		$acl = self::acl($survey_id, $member_id);
 		
 		if (!$acl)
@@ -78,12 +107,20 @@ class Surveys
 			return false;
 		}
 
-		if ($action = 'read' && ($acl['member'] || $acl['manager']))
+		if ($acl['owner'])
 		{
 			return true;
 		}
 
-		if (in_array($action, array('create','update','delete')) && $acl['manager'])
+		if (in_array($action, array('read','search','grade')) && ($acl['member'] || $acl['manager'] || $acl['owner']))
+		{
+			if ($acl['member'] && !$acl['manager'] && !$acl['owner'])
+			{
+			}
+			return true;
+		}
+
+		if (in_array($action, array('create','update','delete','manage')) && ($acl['manager'] || $acl['owner']))
 		{
 			return true;
 		}
@@ -112,7 +149,6 @@ class Surveys
         	$sql = "SELECT sm.*,m.firstname,m.lastname,m.email,s.alias,s.title FROM psrsearch_surveys_members AS sm, psrsearch_members AS m, psrsearch_surveys AS s where sm.member_id=m.member_id AND sm.member_id=? AND sm.survey_id=s.survey_id";
 	        $db->prepare($sql)->bind( array($member_id) );
 			$result = $db->loadAssocList();
-
 		}
 		else if (($survey_id == 0) || ($member_id == 0))
 		{
@@ -120,9 +156,15 @@ class Surveys
 		}
 		else
 		{
-        	$sql = "SELECT sm.*,m.firstname,m.lastname,m.email,s.alias FROM psrsearch_surveys_members AS sm, psrsearch_members AS m, psrsearch_surveys AS s where sm.survey_id=?  AND sm.member_id=? AND sm.survey_id=s.survey_id";
+			$survey = self::survey($survey_id);
 
-	        	$db->prepare($sql)->bind( array($survey_id, $member_id) );
+			if (!$survey)
+			{
+				return false;
+			}
+        	$sql = "SELECT sm.member, sm.manager, sm.owner, sm.experience, m.member_id, m.firstname,m.lastname,m.email,s.alias FROM psrsearch_surveys_members AS sm, psrsearch_members AS m, psrsearch_surveys AS s where sm.survey_id=?  AND sm.member_id=? AND sm.survey_id=s.survey_id AND m.member_id=sm.member_id";
+
+	        $db->prepare($sql)->bind( array($survey_id, $member_id) );
 
 			$result = $db->loadAssocList();
 
@@ -164,8 +206,37 @@ class Surveys
 		$db->execute();
 			}
 
+	static function grant_owner_access($survey_id, $member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "INSERT INTO psrsearch_surveys_members (id, survey_id, member_id, owner, manager, member, experience, created, created_by, modified, modified_by) VALUE (NULL,?,?,1,0,0,0,NOW(),0,NOW(),0) " . 
+			"ON DUPLICATE KEY UPDATE owner=1, modified=NOW()";
+
+		$db->prepare($sql)->bind( array($survey_id, $member_id) );
+
+		$db->execute();
+	}
+
+	static function revoke_owner_access($survey_id, $member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "UPDATE psrsearch_surveys_members SET owner=0 WHERE survey_id=? AND member_id=?";
+
+		$db->prepare($sql)->bind( array($survey_id, $member_id));
+
+		$db->execute();
+
+		$sql = "DELETE FROM psrsearch_surveys_members WHERE survey_id=? AND member_id=? AND member=0 AND manager=0 AND owner=0";
+
+		$db->prepare($sql)->bind( array($survey_id, $member_id));
+
+		$db->execute();
+	}
+
 	static function revoke_manager_access($survey_id, $member_id)
-			{
+	{
 		$db = Models\Database::getPsrsearchDBO();
 
 		$sql = "UPDATE psrsearch_surveys_members SET manager=0 WHERE survey_id=? AND member_id=?";
@@ -174,7 +245,7 @@ class Surveys
 
 		$db->execute();
 
-		$sql = "DELETE FROM psrsearch_surveys_members WHERE survey_id=? AND member_id=? AND member=0 AND manager=0";
+		$sql = "DELETE FROM psrsearch_surveys_members WHERE survey_id=? AND member_id=? AND member=0 AND manager=0 AND owner=0";
 
 		$db->prepare($sql)->bind( array($survey_id, $member_id));
 
@@ -191,11 +262,15 @@ class Surveys
 					
 		$db->execute();
 
-		$sql = "DELETE FROM psrsearch_surveys_members WHERE survey_id=? AND member_id=? AND member=0 AND manager=0";
+		$result = $db->affectedRows();
+
+		$sql = "DELETE FROM psrsearch_surveys_members WHERE survey_id=? AND member_id=? AND member=0 AND manager=0 AND owner=0";
 
 		$db->prepare($sql)->bind( array($survey_id, $member_id));
 
 		$db->execute();
+
+		return $result;
 	}
 
 	static function grant_member_access($survey_id, $member_id)
@@ -556,7 +631,4 @@ class Surveys
 		$db->prepare($sql)->bind( array($survey_id, $member_id, $survey_id) );
 		$db->execute();
 	}
-
-
 }
-

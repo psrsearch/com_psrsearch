@@ -63,6 +63,8 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('admin.j
 							<?php endforeach ?>
 							</tbody>
 					</table>
+
+					<?php echo Html::input('token'); ?>
 				</form>
 			</div>
 		</section>

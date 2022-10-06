@@ -608,7 +608,7 @@ div#atnf-link { margin-top: 1%; display: flex; flex-shrink: 1; flex-grow: 0;}
 #atnf-link > a { font-size: min(.75vw,1em); line-height: 1vw; vertical-align: top; flex-shrink: 1; flex-grow: 0;}
 
 div#ispulsar { margin-right: 10%; }
-div#knownpulsar { visibility:hidden; }
+div#aknownpulsar { visibility:hidden; }
 input#exclude-pulsars { margin-left: 110px;}
 input#exclude-rfi { margin-left: 110px;}
 
@@ -635,24 +635,23 @@ input[type=checkbox]:checked + label>div>div>svg .st0 { stroke: #FFCB00; opacity
 
 #plots {  margin-top: .25vh; padding: 0 0 0 0; justify-content: space-around; }
 div.chart { margin: 0 0 0 0; justify-content: space-evenly; align-items: center; }
-
-#snr_histo-plot { width: 16.67%; }
-#dm_histo-plot  { width: 16.67%; }
-#snr_dm-plot  { width: 16.67%; }
-#dm_time-plot   { width: 50%; margin-right: 3vw; margin-left: 3vw; }
-
 div.grades.row.center  { padding-top: min(1vh,1vw); abackground-color: #DBEDFF; }
 
-#plot1-plot   div.grades.row.center  { width: 85%; margin: 0 0 0 5%; }
-#plot2-plot   div.grades.row.center  { width: 85%; margin: 0 0 0 15%; }
-#plot3-plot  div.grades.row.center  { width: 85%; margin: 0 0 0 0; }
-#plot4-plot        div.grades.row.center  { width: 85%; margin: 0 0 0 15%; }
+div#singlepulse-view #plot1-plot { width: 16.67%; }
+div#singlepulse-view #plot2-plot  { width: 16.67%; }
+div#singlepulse-view #plot3-plot  { width: 16.67%; }
+div#singlepulse-view #plot4-plot   { width: 50%; margin-right: 3vw; margin-left: 3vw; }
+div#singlepulse-view #chart4 { width: 100%}
 
-#snr_histo-plot div.grades.row.center  { width: 85%; margin: 0 0 0 15%; }
-#dm_histo-plot  div.grades.row.center  { width: 85%; margin: 0 0 0 15%; }
-#snr_dm-plot  div.grades.row.center  { width: 85%; margin: 0 0 0 15%; }
-#dm_time-plot   div.grades.row.center  { width: 42.5%; margin: 0 0 0 3%; }
-#chart8 { width: 100%}
+div#prepfold-view #plot1-plot div.grades.row.center  { width: 85%; margin: 0 0 0 5%; }
+div#prepfold-view #plot2-plot div.grades.row.center  { width: 85%; margin: 0 0 0 15%; }
+div#prepfold-view #plot3-plot div.grades.row.center  { width: 85%; margin: 0 0 0 0; }
+div#prepfold-view #plot4-plot div.grades.row.center  { width: 85%; margin: 0 0 0 15%; }
+
+div#singlepulse-view #plot1-plot div.grades.row.center  { width: 85%; margin: 0 0 0 15%; }
+div#singlepulse-view #plot2-plot div.grades.row.center  { width: 85%; margin: 0 0 0 15%; }
+div#singlepulse-view #plot3-plot div.grades.row.center  { width: 85%; margin: 0 0 0 15%; }
+div#singlepulse-view #plot4-plot div.grades.row.center  { width: 42.5%; margin: 0 0 0 3%; }
 
 div.grades.row.bottom-border.center { margin-left: 15%; margin-right: 0%; justify-content: center;} 
 

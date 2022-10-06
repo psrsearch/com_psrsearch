@@ -65,6 +65,8 @@ $this->num_noise = 0;
                                 
 				<button id="submit-survey-request">Request Access</button>
                                 </div>
+
+                                <?php echo Html::input('token'); ?>
 			</form>                
                 </section>
                 <?php endif ?>

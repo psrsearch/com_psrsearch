@@ -33,7 +33,7 @@ class Schools
         $db->setQuery($sql);
 
         $result = $db->loadAssocList();
-//var_dump($result);die();
+
 		return $result;
 	}
 
@@ -48,9 +48,9 @@ class Schools
 
 		$sql = "INSERT INTO psrsearch_schools (school_id, schoolname, address) VALUE (NULL, ?, ?)";
 
-                $db->prepare($sql)->bind( array($schoolname, $address) );
+        $db->prepare($sql)->bind( array($schoolname, $address) );
 
-                $db->execute();
+        $db->execute();
 
 		$id = $db->insertid();
 

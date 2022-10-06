@@ -10,23 +10,19 @@ class Plotsv1_0 extends Base
 {
 	public function plotsPreviosIdTask()
 	{
+		$survey_id = Request::getInt('survey_id', null);
+
 		if (Request::getMethod() != 'GET')
 		{
 			App::abort(404, 'Not Found');
 		}
 
-		if ($this->member_id == 0)
+		if (!Models\Surveys::isAllowed($this->member_id, $survey_id, 'read'))
 		{
-			App::abort(401, 'Forbidden');
+			App::abort(403, 'Forbidden');
 		}
 
-
-		if ($this->member_id == 0)
-		{
-			App::abort(401, 'Forbidden');
-		}
-
-		$plot_id = Models\Plots::prev_plot_id(8,$this->member_id);
+		$plot_id = Models\Plots::prev_plot_id($survey_id, $this->member_id);
 
 		$this->send($plot_id);
 	}
@@ -40,17 +36,19 @@ class Plotsv1_0 extends Base
 
 	public function plotsNextIdTask()
 	{
+		$survey_id = Request::getInt('survey_id', null);
+
 		if (Request::getMethod() != 'GET')
 		{
 			App::abort(404, 'Not Found');
 		}
 
-		if ($this->member_id == 0)
+		if (!Models\Surveys::isAllowed($this->member_id, $survey_id, 'read'))
 		{
-			App::abort(401, 'Forbidden');
+			App::abort(403, 'Forbidden');
 		}
 
-		$plot_id = Models\Plots::next_plot_id(8,$this->member_id,$this->team_id);
+		$plot_id = Models\Plots::next_plot_id($survey_id, $this->member_id, $this->team_id);
 
 		$this->send($plot_id);
 	}
@@ -64,12 +62,20 @@ class Plotsv1_0 extends Base
 
 	public function plotsNextDataTask()
 	{
+		$survey_id = Request::getInt('survey_id', null);
+
 		if (Request::getMethod() != 'GET')
 		{
 			App::abort(404, 'Not Found');
 		}
 
-		$id = Models\Plots::next_plot_id(8,$this->member_id,$this->team_id);
+		if (!Models\Surveys::isAllowed($this->member_id, $survey_id, 'read'))
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		$id = Models\Plots::next_plot_id($survey_id, $this->member_id, $this->team_id);
+
 		$data = Models\Plots::plot_data($id, false);
 
 		$this->send($data);
@@ -84,12 +90,17 @@ class Plotsv1_0 extends Base
 
 	public function plotsDataTask()
 	{
-		$id = Request::getCmd('id', null);
+		if (!$this->member_id)
+		{
+				App::abort(403, 'Forbidden');
+		}
 
 		if (Request::getMethod() != 'GET')
 		{
-			App::abort(404, 'Not Found');
+				App::abort(404, 'Not Found');
 		}
+
+		$id = Request::getCmd('id', null);
 
 		try
 		{
@@ -115,7 +126,17 @@ class Plotsv1_0 extends Base
 
 	public function plotsGradeTask()
 	{
-                $id = Request::getCmd('id', null);
+		if (!$this->member_id)
+		{
+				App::abort(403, 'Forbidden');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+				App::abort(404, 'Not Found');
+		}
+
+		$id = Request::getCmd('id', null);
 
 		$grade = new stdClass();
 
@@ -127,36 +148,35 @@ class Plotsv1_0 extends Base
 		$grade->known = Request::getVar('known',null);			// text
 		$grade->comment = Request::getVar('comment',null);		// text
 		$grade->new_pulsar = Request::getInt('new_pulsar', null);	// 1=new pulsar
-
-		if ((Request::getMethod() != 'POST') && (Request::getMethod() != 'GET'))
-		{
-			App::abort(404, 'Not Found');
-		}
-
+		
 		$result = Models\Plots::plots_grade($id, $grade);
 
 		$this->send( $result == true );
 	}
 
-        /**
-         * Skip plot
-         *
-         * @apiMethod POST
-         * @apiUri    /plots/:id/skip
-         */
+	/**
+	 * Skip plot
+	 *
+	 * @apiMethod POST
+	 * @apiUri    /plots/:id/skip
+	 */
 
 	public function plotsSkipTask()
 	{
-                $id = Request::getCmd('id', null);
-
-		if ((Request::getMethod() != 'POST') && (Request::getMethod() != 'GET'))
+		if (!$this->member_id)
 		{
-			App::abort(401, 'Not Found 2');
+				App::abort(403, 'Forbidden');
 		}
+
+		if (Request::getMethod() != 'GET')
+		{
+				App::abort(404, 'Not Found');
+		}
+
+        $id = Request::getCmd('id', null);
 
 		Models\Plots::skip_plot($id, $this->member_id);
 
 		$this->send(true);
 	}
-
 }

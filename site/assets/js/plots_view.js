@@ -44,10 +44,10 @@ function update_page(data) {
     }
     else
     {
-        psr_snr_histo('#chart5', data['spp'])
-        psr_dm_histo('#chart6', data['spp'])
-        psr_sigma_vs_dm('#chart7', data['spp'])
-        psr_dm_vs_time('#chart8', data['spp'])       
+        psr_snr_histo('#chart1', data['spp'])
+        psr_dm_histo('#chart2', data['spp'])
+        psr_sigma_vs_dm('#chart3', data['spp'])
+        psr_dm_vs_time('#chart4', data['spp'])       
     }
 
     /* 'grade' element controls whether we display grading controls on this page */
@@ -174,10 +174,10 @@ function update_page(data) {
 	    Mousetrap.bind('3', function() { focus_grade('plot3');});
 	    Mousetrap.bind('4', function() { focus_grade('plot4');});
     } else {
-        Mousetrap.bind('1', function() { focus_grade('snr_histo');});
-	    Mousetrap.bind('2', function() { focus_grade('dm_histo');});
-	    Mousetrap.bind('3', function() { focus_grade('snr_dm');});
-	    Mousetrap.bind('4', function() { focus_grade('dm_time');});
+        Mousetrap.bind('1', function() { focus_grade('plot1');});
+	    Mousetrap.bind('2', function() { focus_grade('plot2');});
+	    Mousetrap.bind('3', function() { focus_grade('plot3');});
+	    Mousetrap.bind('4', function() { focus_grade('plot4');});
     }
 
 	Mousetrap.bind('5', function() { focus_grade('plotType');});
@@ -194,22 +194,22 @@ function update_page(data) {
 	Mousetrap.bind('enter', function() { document.getElementById("grade").click(); return false; });
 	Mousetrap.bind('f', function() { document.getElementById("grade").click(); return false; });
     Mousetrap.bind('x', function() { document.getElementById("ungrade").click() });
+    
+
+    update_form_elements();
 
     /* focus starts on profile plot */
 
     if (!('spp' in data)) {
         focus_grade('plot1');
     } else {
-        focus_grade('snr_histo')
+        focus_grade('plot1')
     }
 }
 
 /* z,r,w,k,n,m,p */
 
 function set_grade(grade) {
-
-    console.log('set_grade(' + grade + ')');
-    console.log(document.activeElement)
 
     if (grade == 'known') {        
         document.getElementById('r-knownpulsar').click()
@@ -253,7 +253,7 @@ function set_grade(grade) {
         return;
     }
 
-    snr_histo = document.getElementById('snr_histo-plot');
+    snr_histo = document.getElementById('plot1-plot');
 
     if (snr_histo && snr_histo.contains(document.activeElement)) {
 
@@ -265,7 +265,7 @@ function set_grade(grade) {
             document.getElementById('r-isapulsar1').click()
         }
 
-        focus_grade('dm_histo');
+        focus_grade('plot2');
         
         return;
     }
@@ -286,7 +286,7 @@ function set_grade(grade) {
         return;
     }
 
-    dm_histo = document.getElementById('dm_histo-plot');
+    dm_histo = document.getElementById('plot2-plot');
 
     if (dm_histo && dm_histo.contains(document.activeElement)) {
 
@@ -298,7 +298,7 @@ function set_grade(grade) {
             document.getElementById('r-isapulsar2').click()
         }
 
-        focus_grade('snr_dm');     
+        focus_grade('plot3');     
 
         return;
     }
@@ -319,7 +319,7 @@ function set_grade(grade) {
         return;
     }
     
-    snr_dm = document.getElementById('snr_dm-plot');
+    snr_dm = document.getElementById('plot3-plot');
 
     if (snr_dm && snr_dm.contains(document.activeElement)) {
 
@@ -331,7 +331,7 @@ function set_grade(grade) {
             document.getElementById('r-isapulsar3').click()
         }
 
-        focus_grade('dm_time');     
+        focus_grade('plot4');     
 
         return;
     }
@@ -352,7 +352,7 @@ function set_grade(grade) {
         return;
     }
 
-    dm_time = document.getElementById('dm_time-plot');
+    dm_time = document.getElementById('plot4-plot');
 
     if (dm_time && dm_time.contains(document.activeElement)) {
 
@@ -379,7 +379,7 @@ function set_grade(grade) {
 
 
 function update_plottype(name) {
-
+    console.log('update_plottype');
     eles =  document.getElementsByName(name);
 
     for (var i =0; i < eles.length; i++) {
@@ -405,8 +405,6 @@ function update_plottype(name) {
 
 function onclick_grade(event)
 {
-    console.log('onclick_grade(' + event.target.name + ')')
-
     eles =  document.getElementsByName(event.target.name);
 
     for (var i =0; i < eles.length; i++) {
@@ -435,8 +433,6 @@ function onclick_grade(event)
 
 function onfocus_grade(event) {
 
-    console.log("onfocus_grade " + this.name)
-
     /* 
         When a grading element gets focus we either change the background color
         of a child element or change the color of the border around the element itself
@@ -456,17 +452,17 @@ function onfocus_grade(event) {
     else if (this.name == "plot4") {
         bgelement = document.querySelector('#plot4-plot div.grades')
     }
-    else if (this.name == "snr_histo") {
-        bgelement = document.querySelector('#snr_histo-plot div.grades')
+    else if (this.name == "plot1") {
+        bgelement = document.querySelector('#plot1-plot div.grades')
     }
-    else if (this.name == "dm_histo") {
-        bgelement = document.querySelector('#dm_histo-plot div.grades')
+    else if (this.name == "plot2") {
+        bgelement = document.querySelector('#plot2-plot div.grades')
     }
-    else if (this.name == "snr_dm") {
-        bgelement = document.querySelector('#snr_dm-plot div.grades')
+    else if (this.name == "plot3") {
+        bgelement = document.querySelector('#plot3-plot div.grades')
     }
-    else if (this.name == "dm_time") {
-        bgelement = document.querySelector('#dm_time-plot div.grades')
+    else if (this.name == "plot4") {
+        bgelement = document.querySelector('#plot4-plot div.grades')
     }
     else if (this.name == "plotType") {
         bgelement = document.querySelector('#your-grade div.grades')
@@ -504,8 +500,6 @@ function onfocus_grade(event) {
 
 function onblur_grade(event) {
 
-    console.log("onblur " + this.name)
-
     /* 
         When a grading element looses focus we either change the background color
         of a child element or change the color of the border around the element itself
@@ -526,17 +520,17 @@ function onblur_grade(event) {
     else if (this.name == "plot4") {
         bgelement = document.querySelector('#plot4-plot div.grades')
     }
-    else if (this.name == "snr_histo") {
-        bgelement = document.querySelector('#snr_histo-plot div.grades')
+    else if (this.name == "plot1") {
+        bgelement = document.querySelector('#plot1-plot div.grades')
     }
-    else if (this.name == "dm_histo") {
-        bgelement = document.querySelector('#dm_histo-plot div.grades')
+    else if (this.name == "plot2") {
+        bgelement = document.querySelector('#plot2-plot div.grades')
     }
-    else if (this.name == "snr_dm") {
-        bgelement = document.querySelector('#snr_dm-plot div.grades')
+    else if (this.name == "plot3") {
+        bgelement = document.querySelector('#plot3-plot div.grades')
     }
-    else if (this.name == "dm_time") {
-        bgelement = document.querySelector('#dm_time-plot div.grades')
+    else if (this.name == "plot4") {
+        bgelement = document.querySelector('#plot4-plot div.grades')
     }
     else if (this.name == "plotType") {
         bgelement = document.querySelector('#your-grade div.grades')
@@ -571,33 +565,27 @@ function onblur_grade(event) {
 
 function focus_grade(name) {
 
-    console.log("focus_grade: " + name)
-
     focus = false;
     eles =  document.getElementsByName(name);
 
     if (eles.length == 0) {
-        console.log('no elements: ' + name)
         return
     }
 
     for (var i =0; i < eles.length; i++) {
 
         if (eles[i].checked) {
-            console.log('element focus')
             eles[i].focus();
             focus = true;
 	    }
     }
 
     if (!focus) {
-        console.log('no element focus')
         eles[0].focus();
     }
 }
 
 function focus_block(name) {
-    console.log("focus " + name)
 
     document.getElementById(name).focus();
 
@@ -702,7 +690,6 @@ function nice_output_2(val, err) {
     /* 2 digit error value: */
 
     errval = Math.floor( Math.abs(err) * Math.pow(10.0, (-errexp + 1)) + 1e-14 + 0.5);
-
     if (errval == 100) {
         errval = 10;
         errexp++;
@@ -741,7 +728,7 @@ function nice_output_2(val, err) {
                 temp = ((outmant<0) ? '' : ' ') + (outmant / 10).toFixed(1) + '(' + (errval / 10) + '.' + (errval % 10) + ')x10<sup>' + (outexp + 1) + '</sup>'
             } else {
                 //sprintf(temp, "% .1f(%d.%d)x10^%d", outmant, errval / 10, errval % 10, outexp);
-                temp = ((outmant<0) ? '' : ' ') + (outmant).toFixed(1) + '(' + (errval / 10) + '.' + (errval % 10) + ')x10<sup>' + (outexp) + '</sup>'
+                temp = ((outmant<0) ? '' : ' ') + (outmant).toFixed(1) + '(' + parseInt(errval / 10) + '.' + (errval % 10) + ')x10<sup>' + (outexp) + '</sup>'
             }
         } else {
             // sprintf(temp, "% .*f(%.2d)x10^%d", tmp, outmant, errval, outexp);
@@ -763,7 +750,7 @@ function nice_output_2(val, err) {
         }        
         if (Math.abs(rndval) <= 1e-14 && errexp < -4) {
             //sprintf(temp, "0.0(%d.%d)x10^%d", errval / 10, errval % 10, errexp);
-            temp = '0.0(' + (errval / 10) + '.' + (errval % 10) + ')x10<sup>' + errexp + '</sup>F'
+            temp = '0.0(' + parseInt(errval / 10) + '.' + (errval % 10) + ')x10<sup>' + errexp + '</sup>'
         } else {
             //sprintf(temp, "% .*f(%.2d)", -errexp + 1, rndval, errval);
             temp = ((rndval<0) ? '' : ' ') + rndval.toFixed(-errexp + 1) + '(' + errval.toPrecision(2) + ')'
@@ -798,6 +785,9 @@ function nice_output_2(val, err) {
 function psr_meta(element, meta, id) {
 
     [year, month, day, hour, minute, secondsf] = mjd_to_datetime(meta['MJD']);
+    if ('survey' in meta) {
+        if (e = document.getElementById('survey')) { e.innerHTML = meta['survey']; }
+    }
 
     if ('telescope' in meta) {
         document.getElementById('telescope').innerHTML = meta['telescope'];
@@ -832,13 +822,11 @@ function psr_meta(element, meta, id) {
     }
 
     if ('period' in meta) {
-        console.log('Period = ' + meta['period']);
         [Pcoefficient,Pexponent] = meta['period'].toExponential(20).split('e').map(Number);
-        console.log('Pcoef = ' + Pcoefficient + ' Pexp ' + Pexponent)
 
         if ('perioderr' in meta) {
-            [PEcoefficient,PEexponent] = meta['perioderr'].toExponential(20).split('e').map(Number);
-            console.log('PEcoef = ' + PEcoefficient + ' PEexp ' + PEexponent)
+            console.log(meta['perioderr']);
+            [PEcoefficient,PEexponent] = parseFloat(meta['perioderr']).toExponential(20).split('e').map(Number);
             perr = Math.round(PEcoefficient*10.0)
         }
 
@@ -848,15 +836,10 @@ function psr_meta(element, meta, id) {
     if ('pdot' in meta) {
         nice_output_2(meta['pdot'], meta['pdoterr'])
         pdot = meta['pdot'] ;//* 1000;
-        console.log('Pdot = ' + pdot);
-        console.log('Pdot.fixed = ' + pdot.toFixed(20));
         [Pcoefficient,Pexponent] = pdot.toExponential(20).split('e').map(Number);
-        console.log('Pdot_coef = ' + Pcoefficient + ' Pdot_exp ' + Pexponent)
 
         if ('pdoterr' in meta) {
-            [PEcoefficient,PEexponent] = meta['pdoterr'].toExponential(20).split('e').map(Number);
-
-            console.log('PdotErr_coef = ' + PEcoefficient + ' PdotErr_exp ' + PEexponent)
+            [PEcoefficient,PEexponent] = parseFloat(meta['pdoterr']).toExponential(20).split('e').map(Number);
 
             if (PEexponent>=Pexponent) {
                 perr = PEcoefficient.toPrecision(2)
@@ -902,7 +885,7 @@ function psr_meta(element, meta, id) {
         document.getElementById('cfreq').innerHTML = meta['cfreq']; // .toPrecision(4);
     }
 
-    document.getElementById('plotid').innerHTML = id;
+    if (e = document.getElementById('plotid')) { e.innerHTML = id; }
 
     if ('peace_score' in meta) {
         document.getElementById('score').innerHTML = meta['peace_score'].toPrecision(4);

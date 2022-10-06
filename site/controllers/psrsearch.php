@@ -25,6 +25,11 @@ class Psrsearch extends Base
 
     public function aboutTask()
     {
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
 		Pathway::append('About');
 
 		$this->view
@@ -34,7 +39,12 @@ class Psrsearch extends Base
 	
     public function displayTask()
     {
-		if ($this->juser->isGuest())
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if ($this->user_id == 0)
 		{
 			Pathway::append('Home');
 
@@ -46,7 +56,9 @@ class Psrsearch extends Base
 		}
 
 		$redirect = Route::url('index.php?option=com_psrsearch&view=dashboard');
+
 		App::redirect($redirect);
+		
 		return;
     }
 }

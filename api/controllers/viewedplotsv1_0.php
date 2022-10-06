@@ -10,9 +10,14 @@ class ViewedPlotsv1_0 extends Base
 {
 	public function totalsByMonthTask($team_id = null, $member_id = null, $start = null, $end = null)
 	{
+		if (!$this->member_id)
+		{
+				App::abort(403, 'Forbidden');
+		}
+
 		if (Request::getMethod() != 'GET')
 		{
-			App::abort(404, 'Not Found');
+				App::abort(404, 'Not Found');
 		}
 
 		$team_id = Request::getInt('team_id', null);

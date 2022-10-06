@@ -25,44 +25,22 @@ class Dashboard extends Base
 {
 	public function __construct()
 	{
-			$this->redirect_notactivated = false;
+		$this->redirect_notactivated = false;
 
-			parent::__construct();
-	}
-
-	public function isAllowed($member_id, $task)
-	{
-		if (!in_array($task, array('dashboard')))
-		{
-			return false;
-		}
-
-		/*
-			If you let anyone other than the user see their dashboard
-			page it will show incorrect actions as some of them are
-			based on who the current logged in user is.
-
-			Use /psrsearch/activity/:member_id if you want to view
-			information about a user's activity.
-		*/
-
-		if ($this->member_id == $member_id)
-		{
-			return true;
-		}
-
-		return false;
+		parent::__construct();
 	}
 
 	public function dashboardTask()
 	{
-
-		if (!self::isAllowed($this->member_id, 'dashboard'))
+		if (!$this->member_id)
 		{
-			App::abort(403, "Not authorized");
+			App::abort(403, 'Forbidden');
 		}
 
-		$member = Models\Members::member($this->member_id);
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
 
 		Pathway::append('Dashboard', "/psrsearch/dashboard");
 
@@ -104,7 +82,7 @@ class Dashboard extends Base
 		$myteam_requests = Models\Teams::pending_team_requests($this->member_id);
 		$myteams_acl = Models\Teams::teams_acl($this->member_id);
 
-		if ($member)
+		if ($this->member)
 		{
 			$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($this->member_id);
 			$num_known = Models\ViewedPlots::member_viewed_plots_known_count($this->member_id);
@@ -120,7 +98,7 @@ class Dashboard extends Base
 			->setLayout('dashboard')
 			->set('team_data', $team_data)
 			->set('last_activity_date', $last_activity_date)
-			->set('member', $member)
+			->set('member', $this->member)
 			->set('num_plots_reviewed', $num_plots_reviewed)
 			->set('num_known', $num_known)
 			->set('num_rfi', $num_rfi)

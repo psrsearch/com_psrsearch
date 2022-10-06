@@ -355,8 +355,9 @@ class ViewedPlots
 		return $result;
 	}
 
-	static function viewed_plots($filter, $member_id)
+	static function viewed_plots($filter, $member_id = null, $team_id = null, $survey_id = null)
 	{
+		$binds = array();
 	    $db = Models\Database::getPsrsearchDBO();
 
 		$select_values = 'v.plot_id, created, RA_hr, RA_min, RA_sec, Dec_deg, Dec_min, Dec_sec, mjd, period, p.DM, chi2, profile, subints, subbands, v.DM, rfi, known, comment';
@@ -364,10 +365,31 @@ class ViewedPlots
 		if ($member_id)
 		{
 			$id_clause = "AND v.member_id=?";
+			$binds[] = $member_id;
 		}
 		else
 		{
 			$id_clause = "";
+		}
+
+		if ($team_id)
+		{
+			$team_id_clause = "AND v.team_id=?";
+			$binds[] = $team_id;
+		}
+		else
+		{
+			$team_id_clause = "";
+		}
+
+		if ($survey_id)
+		{
+			$survey_id_clause = "AND v.survey_id=?";
+			$binds[] = $survey_id;
+		}
+		else
+		{
+			$survey_id_clause = "";
 		}
 
 		if ($filter == 'all')
@@ -404,14 +426,10 @@ class ViewedPlots
 			return array();
 		}
 
-		$sql = "SELECT ${select_values} FROM psrsearch_viewed_plots AS v, psrsearch_plots AS p WHERE p.plot_id = v.plot_id ${id_clause} ${filter_clause}";
-
-		if ($member_id)
-		{
-			$db->prepare($sql)->bind( array($member_id));
-		}
-		
-		return $db->loadRowList();
+		$sql = "SELECT ${select_values} FROM psrsearch_viewed_plots AS v, psrsearch_plots AS p WHERE p.plot_id = v.plot_id ${id_clause} ${team_id_clause} ${survey_id_clause} ${filter_clause}";
+		$db->prepare($sql)->bind( $binds );
+		$result = $db->loadRowList();
+		return $result;
 	}
 
 	static function viewed_plot_get_grade($plot_id, $member_id)
@@ -439,14 +457,16 @@ class ViewedPlots
 			$grade->plot2 = $result->subints;
 			$grade->plot3 = $result->subbands;
 			$grade->plot4 = $result->DM;
+			$grade->comment = $result->comment;
 	
 			if ($result->new_pulsar)
 			{
-				$grade->plotType = 4;
+				$grade->plotType = 3;
 			}
 			else if ($result->known)
 			{
-				$grade->plotType = 3;
+				$grade->plotType = 4;
+				$grade->known = $result->known;
 			}
 			else if ($result->rfi)
 			{
@@ -503,7 +523,7 @@ class ViewedPlots
 			return false;
 		}
 
-		if (!isset($grade->comment))
+		if (!isset($grade->comment) || $grade->comment == '')
 		{
 			$grade->comment = null;
 		}
@@ -519,7 +539,7 @@ class ViewedPlots
 			$grade->rfi = 0;
 			$grade->maybe = 0;
 			$grade->known = null;
-			$grade->new_pulsar = false;
+			$grade->new_pulsar = 0;
 		}
 		else if ($grade->plotType == 2)
 		{
@@ -527,7 +547,7 @@ class ViewedPlots
 			$grade->rfi = 1;
 			$grade->maybe = 0;
 			$grade->known = null;
-			$grade->new_pulsar = false;
+			$grade->new_pulsar = 0;
 		}
 		else if ($grade->plotType == 3)
 		{
@@ -543,12 +563,12 @@ class ViewedPlots
 			$grade->rfi = 0;
 			$grade->maybe = 0;
 
-			if ($grade->known == null)
+			if ($grade->known == '')
 			{
-				$grade->known = '';
+				$grade->known = null;
 			}
 
-			$grade->new_pulsar = false;
+			$grade->new_pulsar = 0;
 		}
 		else if ($grade->plotType == 5)
 		{
@@ -563,17 +583,15 @@ class ViewedPlots
 		$survey_id = Models\Plots::survey_id($plot_id);
 
 		$sql =	'INSERT INTO psrsearch_viewed_plots ' .
-			'	(viewed_plot_id, plot_id, survey_id, profile, subints, subbands, dm, rfi, maybe, known, member_id, team_id, comment, new_pulsar, created, modified	) ' .
-			'VALUE	(NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(),NOW()) ON DUPLICATE KEY UPDATE survey_id=?,profile=?,subints=?,subbands=?,dm=?,rfi=?,maybe=?,known=?,team_id=?,comment=?,new_pulsar=?,modified=NOW()';
+			'	(viewed_plot_id, plot_id, survey_id, profile, subints, subbands, dm, noise, rfi, maybe, known, member_id, team_id, comment, new_pulsar, created, modified	) ' .
+			'VALUE	(NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(),NOW()) ON DUPLICATE KEY UPDATE survey_id=?,profile=?,subints=?,subbands=?,dm=?,noise=?, rfi=?,maybe=?,known=?,team_id=?,comment=?,new_pulsar=?,modified=NOW()';
 
-		$db->prepare($sql)->bind( array($plot_id, $survey_id, $grade->plot1, $grade->plot2, $grade->plot3, $grade->plot4, $grade->rfi, $grade->maybe, $grade->known, $member_id, $team_id, $grade->comment, $grade->new_pulsar,
-		$survey_id, $grade->plot1, $grade->plot2, $grade->plot3, $grade->plot4, $grade->rfi, $grade->maybe, $grade->known, $team_id,$grade->comment,$grade->new_pulsar) );
+		$db->prepare($sql)->bind( array($plot_id, $survey_id, $grade->plot1, $grade->plot2, $grade->plot3, $grade->plot4, $grade->noise,  $grade->rfi, $grade->maybe, $grade->known, $member_id, $team_id, $grade->comment, $grade->new_pulsar,
+		$survey_id, $grade->plot1, $grade->plot2, $grade->plot3, $grade->plot4, $grade->noise, $grade->rfi, $grade->maybe, $grade->known, $team_id,$grade->comment,$grade->new_pulsar) );
 		$db->execute();
 
 		$viewed_plot_id = $db->insertid();
 
 		return $viewed_plot_id;
 	}
-
 }
-

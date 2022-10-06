@@ -60,6 +60,8 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('teams.j
                                         </div>
 
                                         <input type="hidden" name="member_type" value="teacher" />
+                                        
+                                        <?php echo Html::input('token'); ?>
                                 </form>
 
                                 <div>

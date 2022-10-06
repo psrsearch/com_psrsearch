@@ -73,6 +73,8 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
 									<input type="hidden" name="role" value="leader">
 									<button type="submit" name="action" value="cancel_request">Cancel Request</button>
 							</div>
+
+							<?php echo Html::input('token'); ?>
 							</form>
 					</div>
 			<?php endif ?>
@@ -86,6 +88,8 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
 									<input type="hidden" name="role" value="mentor">
 									<button type="submit" name="action" value="cancel_request">Cancel Request</button>
 							</div>
+
+							<?php echo Html::input('token'); ?>
 							</form>
 					</div>
 			<?php endif ?>
@@ -99,6 +103,8 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
 									<input type="hidden" name="role" value="member">
 									<button type="submit" name="action" value="cancel">Cancel Request</button>
 							</div>
+
+							<?php echo Html::input('token'); ?>
 							</form>
 					</div>
 			<?php endif ?>
@@ -129,7 +135,7 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
 			</table>
 		</section>
 		
-		<?php if (isset($this->team_member_acls[$this->member_id]) && $this->team_member_acls[$this->member_id]['member']): ?>
+		<?php if (isset($this->team_member_acls[$this->member_id]) && $this->team_member_acls[$this->member_id]['member'] || $this->admin): ?>
 		<section class="flex light column">
 			<div class="row space-between">
 				<h3>My Contribution</h3>
@@ -166,7 +172,7 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
 	    </section>
 		<?php endif?>
 
-		<?php if (isset($this->team_member_acls[$this->member_id]) && ($this->team_member_acls[$this->member_id]['member'] || $this->team_member_acls[$this->member_id]['mentor'] || $this->team_member_acls[$this->member_id]['leader'])): ?>
+		<?php if (isset($this->team_member_acls[$this->member_id]) && ($this->team_member_acls[$this->member_id]['member'] || $this->team_member_acls[$this->member_id]['mentor'] || $this->team_member_acls[$this->member_id]['leader']) || $this->admin): ?>
 		<section class="flex light column last">
 			<div class="row space-between">
 				<h3>Team Member Summary</h3>

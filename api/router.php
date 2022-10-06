@@ -171,63 +171,6 @@ class Router extends Base
 			$vars['id'] = isset($segments[1]) ? $segments[1] : null;
 			$vars['task'] = 'plotdata';
 		}
-		else if ($vars['controller'] == 'survey')
-		{
-			$vars['survey'] = isset($segments[1]) ? $segments[1] : null;
-			$vars['mjd'] = isset($segments[2]) ? $segments[2] : null;
-			$vars['coord'] = isset($segments[3]) ? $segments[3] : null;
-			$vars['candidate'] = isset($segments[4]) ? $segments[4] : null;
-			$vars['key'] = isset($segments[5]) ? $segments[5] : null;
-
-			if ($method == 'GET')
-			{
-				if ($vars['survey'] == null)
-				{
-					$vars['task'] = 'listSurveys';
-				}
-				else if ($vars['mjd'] == null)
-				{
-					$vars['task'] = 'listMJDs';
-				}
-				else if ($vars['coord'] == null)
-				{
-					$vars['task'] = 'listCoords';
-				}
-				else if ($vars['candidate'] == null)
-				{
-					$vars['task'] = 'listCandidates';
-				} 
-				else if ($vars['key'] == null)
-				{
-					$vars['task'] = 'listKeys';
-				}
-				else
-				{
-					$vars['task'] = 'readKeyValue';
-				}
-			}
-			else if ($method == 'POST')
-			{
-				if ($vars['key'] != null)
-				{
-					$vars['task'] = 'createKeyValue';
-				}
-			}
-			else if ($method == 'DELETE')
-			{
-				if ($vars['key'] != null)
-				{
-					$vars['task'] = 'deleteKeyValue';
-				}
-			}
-			else if ($method == 'PUT')
-			{
-				if ($vars['key'] != null)
-				{
-					$vars['task'] = 'updateKeyValue';
-				}
-			}
-		}
 		else
 		{
 			$vars['task'] = 'badRequest';

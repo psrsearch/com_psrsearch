@@ -17,5 +17,7 @@ if (User::authorise('core.admin', $this->option))
 ?>
 
 <section>
-    <p>All administrative functions for this component are provided through the front-end.</p>
+    <div>
+        <p>All administrative functions for this component are provided through the front-end.</p>
+    </div>
 </section>

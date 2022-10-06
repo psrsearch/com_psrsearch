@@ -25,19 +25,39 @@ class Admin extends Base
 {
 	public function __construct()
 	{
-                $this->redirect_notregistered = false;
-                $this->redirect_notactivated = false;
+		$this->redirect_notregistered = false;
+		$this->redirect_notactivated = false;
 
-                parent::__construct();
+		parent::__construct();
 	}
 
 	public function dashboardTask()
 	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
 		$this->view->setLayout('dashboard')->display();
 	}
 
 	public function teamsTask()
 	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
 		$month_name = date("F");
 		$WeekDayNumber = date('w');
  		$WeekBegin = date("m/d",time() - ($WeekDayNumber)*60*60*24);
@@ -51,16 +71,26 @@ class Admin extends Base
 
 		$teamdata = Models\ViewedPlots::team_summaries(date("o"), date("n"), date("W"));
 
-                $this->view
-                        ->set('week_name', $week_name)
-                        ->set('month_name', $month_name)
-                        ->set('teamdata', $teamdata)
-                        ->setLayout('teams')
-                        ->display();
+		$this->view
+			->set('week_name', $week_name)
+			->set('month_name', $month_name)
+			->set('teamdata', $teamdata)
+			->setLayout('teams')
+			->display();
 	}
 
 	public function certificationsTask()
 	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
 		$summaries = Models\Certifications::member_summaries();
 
 		$this->view
@@ -71,6 +101,16 @@ class Admin extends Base
 
     public function impersonateTask()
 	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
 		$member_id = Request::getInt('member_id', null);
 
 		if ($member_id)
@@ -83,6 +123,15 @@ class Admin extends Base
 
 	public function membersTask()
 	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
 		
 		$members = Models\Members::all(array());
 
@@ -92,77 +141,13 @@ class Admin extends Base
 			->display();
 	}
 
-       /**
-         * Find a user id by orcid
-         *
-         * @param   string  $orcid  ORCiD to look up
-         * @return  mixed   False if not found, string if found
-         */
-        public static function find_by_orcid($orcid)
-        {
-                if (empty($orcid))
-                {
-                        return false;
-                }
-
-                $db = \App::get('db');
-                $db->setQuery("SELECT uidNumber FROM `#__xprofiles` WHERE `orcid`=" . $db->quote($orcid));
-
-                $result = $db->loadResult();
-
-                if (empty($result))
-                {
-                        return false;
-                }
-
-                return $result;
-        }
-
-        public function members_createTask()
-        {
-		if ( Request::getMethod() == 'POST' )
-		{
-
-			$orcid = Request::getCmd('orcid', null);
-			$userid = self::find_by_orcid($orcid);
-
-			if (!$userid)
-			{
-				$this->view
-					->setLayout('members_notcreated')
-					->display();
-
-				return;
-			}
-
-			$profile = \Hubzero\User\Profile::getInstance($userid);
-
-			$id = Models\Members::create($profile->get('username'), $profile->get('email'), $profile->get('surname'), $profile->get('givenName'), 0);
-
-
-			Models\Usermap::create($id, $userid);
-
-			if (!$id)
-			{
-				$this->view
-					->setLayout('members_notcreated')
-					->display();
-
-				return;
-			}
-
-			App::redirect( Route::url('index.php?option=com_psrsearch&controller=admin&view=members&id=' . $id) );
-
-			return;
-		}
-
-		$this->view
-			->setLayout('members_create')
-			->display();
-        }
-
     public function profileTask()
     {
+		if (!$this->admin)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
 		$id = Request::getInt('id', null);
 
 		$member = Models\Members::member($id);
@@ -173,6 +158,8 @@ class Admin extends Base
 
 		if ( Request::getMethod() == 'POST' )
 		{
+			Request::checkToken();
+
 			$admin_role = Request::getCmd('admin-role', null);
 			$psc_certified_role = Request::getCmd('psc-certified-role', null);
 			$team_creator_role = Request::getCmd('team-creator-role', null);
@@ -235,25 +222,34 @@ class Admin extends Base
 			}
 
 			App::redirect(Request::current());
-
-
 		}
+		else if (Request::getMethod() == 'GET')
+		{
+			$this->view
+				->setLayout('profile')
+				->set('member', $member)
+				->set('roles', $roles)
+				->set('member_type', $member_type)
+				->set('activated', $isactivated)
+				->display();
 
-		$this->view
-			->setLayout('profile')
-			->set('member', $member)
-			->set('roles', $roles)
-			->set('member_type', $member_type)
-			->set('activated', $isactivated)
-			->display();
+			return;
         }
 
-
+		App::abort(404, "Not Found");
+	}
 
 	public function requestsTask()
 	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
 		if ( Request::getMethod() == 'POST' )
 		{
+			Request::checkToken();
+
 			$action = Request::getCmd('action', null);
 			$request = Request::getCmd('request', null);
 	
@@ -301,25 +297,43 @@ class Admin extends Base
 				else if ($action == 'reject')
 				{
 					Models\Teams::cancel_teamcreator_request($member_id);
-					Models\Roles::remove_from_role($member_id, 'team-creator');
-					
+					Models\Roles::remove_from_role($member_id, 'team-creator');					
 				}
+
+				App::redirect('/psrsearch/admin/requests');
 			}
 
+			App::abort(404, 'Not Found');
+		}
+		else if (Request::getMethod() == 'GET')
+		{
+			$pending_sc_requests = Models\Surveys::pending_surveycreator_requests();
+			$pending_tc_requests = Models\Teams::pending_teamcreator_requests();
+
+			$this->view
+				->set('pending_sc_requests', $pending_sc_requests)
+				->set('pending_tc_requests', $pending_tc_requests)
+				->setLayout('requests')
+				->display();
+
+			return;
 		}
 
-		$pending_sc_requests = Models\Surveys::pending_surveycreator_requests();
-		$pending_tc_requests = Models\Teams::pending_teamcreator_requests();
-
-		$this->view
-			->set('pending_sc_requests', $pending_sc_requests)
-			->set('pending_tc_requests', $pending_tc_requests)
-			->setLayout('requests')
-			->display();
+		App::abort(404, 'Not Found');
     }
 
 	public function schoolsTask()
 	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
 		$schools = Models\Schools::all();
 
 		$this->view

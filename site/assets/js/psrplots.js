@@ -1171,11 +1171,12 @@ function psr_dmcurve_plot(element, lowdm, highdm, rawdata)
 
   console.log(xTickValues);
   var bottomAxisGenerator = fc.axisBottom(x)
-    .ticks(25)
+    .ticks(5)
+    //.ticks(25)
     //.tickValues(xTickValues)
     .tickSizeOuter(0)
     .tickSizeInner(-2)
-    .tickFormat( function(x,i) {  if (!mxTicks.includes(i)) { return }  if (x.toFixed(5).endsWith(".00000")) { return parseInt(x) } return x.toFixed(1)})
+    //.tickFormat( function(x,i) {  if (!mxTicks.includes(i)) { return }  if (x.toFixed(5).endsWith(".00000")) { return parseInt(x) } return x.toFixed(1)})
     .tickPadding(5)
   
   var bottomAxis = svg.append('g')
@@ -1196,7 +1197,8 @@ function psr_dmcurve_plot(element, lowdm, highdm, rawdata)
     .text("DM (pc/cm³)");
   
   var topAxisGenerator = fc.axisTop(x)
-    .ticks(25)
+    .ticks(5)
+    //.ticks(25)
     //.tickValues(xTickValues)
     .tickSizeOuter(0)
     .tickSizeInner(-2)
@@ -1234,13 +1236,14 @@ function psr_dmcurve_plot(element, lowdm, highdm, rawdata)
   }
 
   var leftAxisGenerator = fc.axisLeft(y)
-      .ticks(16)
+      .ticks(3)
+      //.ticks(16)
       //.tickValues(yTickValues)
       .tickSizeOuter(0)
       .tickSizeInner(-2)
       //.tickFormat("")
       //.tickFormat( function(x,i) { if ([0,20,40,60,80,100].includes(yTickValues[i])) { return x.toFixed(0) } } )
-      .tickFormat( function(x,i) { if ([0,8,16].includes(i)) { return x.toFixed(0) } } )
+      //.tickFormat( function(x,i) { if ([0,8,16].includes(i)) { return x.toFixed(0) } } )
       .tickPadding(5)
   
   var leftAxis = svg.append('g')
@@ -1255,10 +1258,10 @@ function psr_dmcurve_plot(element, lowdm, highdm, rawdata)
   const yofs = [ 0, -1.5, -3.5, -5.5, -7.5, -9.5, -11.5 ];
 
   // rotate/translate all labels on left axis 
-  leftAxis.selectAll("text").each(function(d,i) {  ofs = yofs[parseInt(yTickValues[i]).toFixed(0).length]; d3.select(this).attr('transform', 'translate(-5,'+ofs+') rotate(-90)') })
+  //leftAxis.selectAll("text").each(function(d,i) {  ofs = yofs[parseInt(yTickValues[i]).toFixed(0).length]; d3.select(this).attr('transform', 'translate(-5,'+ofs+') rotate(-90)') })
   // shorten minor ticks on right axis
   //leftAxis.selectAll('.tick path').each(function(d,i){ if ([1,3,5,7,9,11].includes(i)) { d3.select(this).attr('d','M0,0L1,0') } })
-  leftAxis.selectAll('.tick path').each(function(d,i){ if (![0,8,16].includes(i)) { d3.select(this).attr('d','M0,0L1,0') } })
+  //leftAxis.selectAll('.tick path').each(function(d,i){ if (![0,8,16].includes(i)) { d3.select(this).attr('d','M0,0L1,0') } })
 
   svg.append("text")
     .style('font-family', 'sans-serif')
@@ -1270,7 +1273,8 @@ function psr_dmcurve_plot(element, lowdm, highdm, rawdata)
     .text("Reduced χ²");
 
   var rightAxisGenerator = fc.axisRight(y)
-    .ticks(15)
+    .ticks(3)
+    //.ticks(15)
     //.tickValues(yTickValues)
     .tickSizeOuter(0)
     .tickSizeInner(-2)
@@ -1370,10 +1374,13 @@ function fetch_gdm(ra, dec, dm, dmmodel) {
 	  if (xhr.readyState === 4) {
       if (xhr.responseText != "") {
 			  data = JSON.parse(xhr.responseText);
- 			  distance = data.computed_d.value;
-			  maxdm = data.max_dm.value.toFixed(0);
-			  gdm = "max DM = " + maxdm + " pc/cm<sup>3</sup>";
-    	  document.getElementById('gdm').innerHTML = gdm;
+        if (data.code != 404)
+        {
+          distance = data.computed_d.value;
+          maxdm = data.max_dm.value.toFixed(0);
+          gdm = "max DM = " + maxdm + " pc/cm<sup>3</sup>";
+          document.getElementById('gdm').innerHTML = gdm;
+        }
       }
     }
   }

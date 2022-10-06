@@ -10,7 +10,6 @@ namespace Components\Psrsearch\Models;
 use \Components\Psrsearch\Models;
 
 include_once __DIR__ . DS . 'Database.php';
-include_once __DIR__ . DS . 'SSP.php';
 
 /*
 https://dev.psc.aws.hubzero.org/api/psrsearch/datatable/plots?member_id=4703&draw=1
@@ -37,30 +36,13 @@ https://dev.psc.aws.hubzero.org/api/psrsearch/datatable/plots?member_id=4703&dra
 */
 class DataTable
 {
-	public static function plotsSSP($params = array(), $filters = array())
-	{
-		$db = Models\Database::getPsrsearchDBO();
-
-		$columns = array(
-			array( 'db' => 'plot_id', 	'dt' => 0 ),
-			array( 'db' => 'ra',  		'dt' => 1 ),
-			array( 'db' => 'dec',   	'dt' => 2 ),
-			array( 'db' => 'mjd', 		'dt' => 3,),
-			array( 'db' => 'period',	'dt' => 4,),
-			array( 'db' => 'DM',		'dt' => 5,),
-			array( 'db' => 'chi2',		'dt' => 6,)
-		);
-
-		return SSP::request($db, $params, 'psrsearch_plots', 'plot_id', $columns, $whereResult=null, $whereAll=null );
-	}
-
-	public static function order($order, $columns)
+	public static function order($db, $order, $columns)
 	{
 		$parts = array();
 
 		foreach($order as $def)
 		{
-			$field = "`" . $columns[ $def['column'] ]['data'] . "`";
+			$field = $db->quoteName( $columns[ $def['column'] ]['data'] );
 			$dir = $def['dir'];
 			$parts[] = $field . " " . $dir;
 		}
@@ -91,6 +73,7 @@ class DataTable
 		);
 
 		$viewedplot_field_lookup = array(
+			'member_id' => "vp.member_id AS member_id",
 			'created' => "vp.created AS 'created'",
 			'profile' => 'vp.profile AS profile',
 			'subints' => 'vp.subints AS subints',
@@ -109,54 +92,6 @@ class DataTable
 			'scoreavg' => 'fp.score AS scoreavg',
 			'rfiavg' => 'fp.rfi AS rfiavg',
 			'knownavg' => 'fp.known AS knownavg',
-		);
-
-		$column_globalsearch_lookup = array(
-			"plot_id" => "`plot_id` LIKE '%$search%'",
-			'created' => "`created` LIKE '%$search%'",
-			'ra' => "`ra` LIKE '%$search%'",
-			'dec' => "`dec` LIKE '%$search%'",
-			'mjd' => "`mjd` LIKE '%$search%'",
-			'period' => "`period` LIKE '%$search%'",
-			'DM' => "`DM` LIKE '%$search%'",
-			'chi2' => "`chi2` LIKE '%$search%'",
-			'profile' => "`profile` LIKE '%$search%'",
-			'subints' => "`subints` LIKE '%$search%'",
-			'subbands' => "`subbands` LIKE '%$search%'",
-			'DMcurve' => "`DMcurve` LIKE '%$search%'",
-			'rfi' => "`rfi` LIKE '%$search%'",
-			'known' => "`known` LIKE '%$search%'",
-			'comment' => "`comment` LIKE '%$search%'",
-			'profileavg' => "`profileavg` LIKE '%$search%'",
-			'subintsavg' => "`subintsavg` LIKE '%$search%'",
-			'subbandsavg' => "`subbandsavg` LIKE '%$search%'",
-			'DMcurveavg' => "`DMcurveavg` LIKE '%$search%'",
-			'rfiavg' => "`rfiavg` LIKE '%$search%'",
-			'knownavg' => "`knownavg` LIKE '%$search%'",
-		);
-
-		$column_columnsearch_lookup = array(
-			"plot_id" => "`plot_id` LIKE '%{SEARCH}%'",
-			'created' => "`created` LIKE '%{SEARCH}%'",
-			'ra' => "`ra` LIKE '%{SEARCH}%'",
-			'dec' => "`dec` LIKE '%{SEARCH}%'",
-			'mjd' => "`mjd` LIKE '%{SEARCH}%'",
-			'period' => "`period` LIKE '%{SEARCH}%'",
-			'DM' => "`DM` LIKE '%{SEARCH}%'",
-			'chi2' => "`chi2` LIKE '%{SEARCH}%'",
-			'profile' => "`profile` LIKE '%{SEARCH}%'",
-			'subints' => "`subints` LIKE '%{SEARCH}%'",
-			'subbands' => "`subbands` LIKE '%{SEARCH}%'",
-			'DMcurve' => "`DMcurve` LIKE '%{SEARCH}%'",
-			'rfi' => "`rfi` LIKE '%{SEARCH}%'",
-			'known' => "`known` LIKE '%{SEARCH}%'",
-			'comment' => "`comment` LIKE '%{SEARCH}%'",
-			'profileavg' => "`profileavg` LIKE '%$search%'",
-			'subintsavg' => "`subintsavg` LIKE '%$search%'",
-			'subbandsavg' => "`subbandsavg` LIKE '%$search%'",
-			'DMcurveavg' => "`DMcurveavg` LIKE '%$search%'",
-			'rfiavg' => "`rfiavg` LIKE '%$search%'",
-			'knownavg' => "`knownavg` LIKE '%$search%'",
 		);
 
 		/*
@@ -263,7 +198,7 @@ class DataTable
 				$fields[] = $v;
 			}
 		}
-		else if (isset($filters['member_id']) || isset($filters['team_id']))
+		else if (isset($filters['member_id']) || isset($filters['team_id']) || isset($filters['viewed_plots']))
 		{
 			$view_clause = '';
 
@@ -313,11 +248,13 @@ class DataTable
 		$filter_clause = '';
 		$select_clause = implode(', ',$fields);
 		$search_clause = implode(' OR ', $search_fields);
-		$order_clause = self::order($order,$columns);
+		$order_clause = self::order($db, $order,$columns);
 
 		if (isset($filters['member_id']))
 		{
-			$sql = "SELECT " . $select_clause . " FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.member_id=?";
+			$select_clause = ' CONCAT(m.firstname," ",m.lastname) AS member, vp.member_id AS member_id, ' . $select_clause;
+
+			$sql = "SELECT " . $select_clause . " FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id AND vp.member_id=? JOIN psrsearch_members AS m ON vp.member_id=m.member_id";
 		}
 		else if (isset($filters['team_id'])) {
 
@@ -327,7 +264,8 @@ class DataTable
 		}
 		else if (isset($filters['viewed_plots']))
 		{
-			$sql = "SELECT " . $select_clause . " FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id ";
+			$select_clause = ' CONCAT(m.firstname," ",m.lastname) AS member, vp.member_id AS member_id, ' . $select_clause;
+			$sql = "SELECT " . $select_clause . " FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id JOIN psrsearch_members AS m ON vp.member_id=m.member_id";
 		}
 		else if (isset($filters['finished_plots']))
 		{
@@ -340,10 +278,28 @@ class DataTable
 
 		$sql .= " WHERE 1 ";
 
-
 		if (isset($filters['survey_id']))
 		{
-			$filter_clause .= ' AND survey_id=' . $db->quote($filters['survey_id']);
+			if (!is_array($filters['survey_id']))
+			{
+				$filters['survey_id'] = array($filters['survey_id']);
+			}
+
+			$surveys = array();
+
+			foreach($filters['survey_id'] as $s)
+			{
+				if (is_int($s) || ctype_digit($s))
+				{
+					$surveys[] = intval($s);
+				}
+			}
+
+			if ($surveys)
+			{
+				$surveys = implode(',', $surveys);
+				$filter_clause .= ' AND p.survey_id IN (' . $surveys . ') ';
+			}
 		}
 
 		if ($view_clause)
@@ -358,10 +314,11 @@ class DataTable
 
 		if ($search_clause)
 		{
-			$sql .= " AND " . $search_clause;
+			$sql .= ' AND ' . $search_clause;
 		}
-		$sql .= " ORDER BY " . (($order_clause) ? $order_clause : $order_clause_default);
-		$sql .= " LIMIT $start,$length";
+
+		$sql .= ' ORDER BY ' . (($order_clause) ? $order_clause : $order_clause_default);
+		$sql .= ' LIMIT ' . intval($start) . ',' . intval($length);
 
 		if (isset($filters['member_id']))
 		{
@@ -376,7 +333,6 @@ class DataTable
 			$db->prepare($sql);
 		}
 
-		//$result['data'] = $db->loadRowList();
 		$result['data'] = $db->loadAssocList();
 
 		if (isset($filters['member_id']))
@@ -389,7 +345,7 @@ class DataTable
 		}
 		else if (isset($filters['viewed_plots']))
 		{
-			$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id ";
+			$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id";
 		}
 		else if (isset($filters['finished_plots']))
 		{
@@ -408,7 +364,7 @@ class DataTable
 
 		if ($filter_clause)
 		{
-			$sql .= ' AND ' . $filter_clause;
+			$sql .= $filter_clause;
 		}
 
 		if (isset($filters['member_id']))

@@ -18,28 +18,6 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('admin.j
 
 	<div class="contentpaneopen">
 
-		<section class="flex light column">
-			<div class="row space-between">
-				<h3>Add School</h3>
-			</div>
-
-			<div class="divider"></div>
-
-			<div class="row">
-				<form method="POST">
-					<div id="schoolinfo">
-						<label for="school-name">School name</label>
-						 <textarea id="school-name" rows="1" cols="40"></textarea>
-						<label for="school-address">School Address</label>
-						<textarea id="school-address" rows="4" cols="40"></textarea>
-					</div>
-
-					<button>Add School</button>
-				</form>
-			</div>
-
-		</section>
-
 		<section class="flex light column last">
 			<div class="row space-between">
 				    <h3>Schools</h3>

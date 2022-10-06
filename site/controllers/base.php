@@ -29,15 +29,51 @@ class Base extends SiteController
 	public $member_id = 0;
 	public $member = array();
 	public $member_type = "guest";
-	public $member_activated = false;
-	public $mentor_id = 0;
-	public $astronomer_id = 0;
-	public $admin_id = 0;
 	public $team_id = 0;
+	public $admin = 0;
 
+	public function __construct()
+	{
+		if ( !in_array($_SERVER['REMOTE_ADDR'], array( '137.110.33.208','157.182.253.239', '157.182.27.149' ) ) )
+		{
+			echo "The PSRsearch application is currently undergoing upgrades and maintenance<br>";
+			echo "It should become available by 10/10/2022";
+			die();
+		}
+
+		parent::__construct();
+	}
 
 	public function execute()
 	{
+		$this->admin = User::authorise('core.admin', 'com_psrsearch.component') || User::authorise('core.manage', 'com_psrsearch.component');
+
+		$this->user_id = User::get('id');
+
+		if ($this->user_id != 0)
+		{
+				$mapped_member_id = Models\Usermap::member_id($this->user_id);
+
+				if ($mapped_member_id != null)
+				{
+						$this->member = Models\Members::member($mapped_member_id);
+
+						if ($this->member)
+						{
+								$this->member_id = $this->member['member_id'];
+								$this->team_id = Models\Teams::team_id($this->member_id);
+								$this->roles = Models\Roles::roles($this->member_id);
+
+								if (($this->member['status'] == 2) && !in_array('psc-certified', $this->roles))
+								{
+									Models\Roles::add_to_role($this->member_id, 'psc-certified');
+
+									$this->roles[] = 'psc-certified';
+								}
+						}
+				}
+		}
+
 		try
 		{
 			$msg = Session::get('psrsearch.error', null);
@@ -48,7 +84,7 @@ class Base extends SiteController
 
 			$return ='/psrsearch'; //base64_encode(Request::getString('REQUEST_URI', '', 'server'));
 
-			if ($this->juser->isGuest())
+			if ($this->user_id == 0)
 			{
 				if ($this->redirect_notloggedin)
 				{
@@ -56,10 +92,6 @@ class Base extends SiteController
 					App::redirect( Route::url("index.php?option=com_users&view=login&return=" . base64_encode(Request::getString("REQUEST_URI", "", "server"))));
 				}
 			}
-
-			$mapped_member_id = Models\Usermap::member_id($this->juser->get('id'));
-			$this->member = Models\Members::member($mapped_member_id);
-			$this->member_id = ($this->member) ? $this->member['member_id'] : 0;
 
 			$this->unlinked = array();
 
@@ -103,11 +135,9 @@ class Base extends SiteController
 				}
 			}
 
-			$this->roles = Models\Roles::roles($this->member_id);
-			$this->member_activated = $this->member['activated'];
 			$this->member_type = $this->member['member_type'];
-			$this->team_id = Models\Teams::team_id($this->member_id);
 
+			Document::set('showDashboard',true);
 			Document::set('showSurveys',true);
 			Document::set('showSearch',true);
 			Document::set('showMessage',true);

@@ -39,6 +39,8 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('teams.j
                                                         <button id="cancel-teacher" name="action" value="cancel-tc">Cancel Request</button>
                                                 </div>
                                         </div>
+
+                                        <?php echo Html::input('token'); ?>
                                 </form>
 
                                 <div>

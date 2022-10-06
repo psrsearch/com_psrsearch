@@ -16,11 +16,28 @@ class Plotdatav1_0 extends \Hubzero\Component\ApiController
          */
         public function plotDataTask()
         {
+                if (!$this->member_id)
+                {
+                        App::abort(403, 'Forbidden');
+                }
+
+                if (Request::getMethod() != 'GET')
+                {
+                        App::abort(404, 'Not Found');
+                }
+
                 $id = Request::getCmd('id', null);
 
 		try
 		{
-			$this->send(Models\Plot::getPlotData($id, false));
+                        $result = Models\Plot::getPlotData($id, false);
+
+                        if (!Models\Survey::isAllowed($this->member_id, $result['survey_id'], 'read'))
+                        {
+                                App::abort(403, 'Forbidden');
+                        }
+
+			$this->send($result);
 		}
 		catch(Exception $e)
 		{

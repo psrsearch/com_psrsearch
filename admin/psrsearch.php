@@ -18,9 +18,11 @@ if (!file_exists(__DIR__ . DS . 'controllers' . DS . $controllerName . '.php'))
 {
 	$controllerName = 'dashboard';
 }
+
 require_once __DIR__ . DS . 'controllers' . DS . $controllerName . '.php';
+
 $controllerName = __NAMESPACE__ . '\\Controllers\\' . ucfirst(strtolower($controllerName));
 
-// Instantiate controller
 $controller = new $controllerName();
+
 $controller->execute();

@@ -12,11 +12,22 @@ class Gdmv1_0 extends \Hubzero\Component\ApiController
          */
         public function computeTask()
         {
-			$ra = Request::getVar('ra',null);
-			$dec = Request::getVar('dec',null);
-			$dm = Request::getVar('dm',null);
-			$dmmodel = Request::getVar('dmmodel',null);
+			if (!$this->member_id)
+			{
+				App::abort(403, 'Forbidden');
+			}
+	
+			if (Request::getMethod() != 'GET')
+			{
+				App::abort(404, 'Not Found');
+			}
 
+			$ra = Request::getVar('ra', null);
+			$dec = Request::getVar('dec', null);
+			$dm = Request::getVar('dm', null);
+			$dmmodel = Request::getVar('dmmodel', null);
+
+	
 			if (!$ra || !$dec || !$dm || !$dmmodel)
 			{
 				App::abort(404, 'Not Found');

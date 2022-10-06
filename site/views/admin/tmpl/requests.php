@@ -46,6 +46,8 @@ $this->css();
 						<?php endforeach ?>
 					</tbody>
 				</table>
+
+				<?php echo Html::input('token'); ?>
 			</form>
 		</section>
 		<?php endif ?>
@@ -80,6 +82,8 @@ $this->css();
 						<?php endforeach ?>
 					</tbody>
 				</table>
+				
+				<?php echo Html::input('token'); ?>
 			</form>
 		</section>
 		<?php endif ?>

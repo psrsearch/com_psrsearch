@@ -203,10 +203,30 @@ class Router extends Base
 				$vars['task'] = 'leave';
 				$vars['survey'] = $segments[1];
 			}
-			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'plots')
+			else if (isset($segments[2]) && $segments[2] == 'plots')
 			{
-				$vars['task'] = 'plots';
-				$vars['survey'] = $segments[1];
+				if (!isset($segments[3]))
+				{
+					$vars['task'] = 'surveyPlots';
+					$vars['survey'] = $segments[1];
+				}
+				else if (!isset($segments[4]))	
+				{
+					$vars['task'] = 'surveyPlots';
+					$vars['survey'] = $segments[1];
+					$vars['filter'] = $segments[3];
+				}
+				else if (!isset($segments[5]))	
+				{
+					$vars['task'] = 'surveyPlots';
+					$vars['survey'] = $segments[1];
+					$vars['filter'] = $segments[3];
+					$vars['member_id'] = $segments[4];
+				}
+				else
+				{
+					App::abort(404, 'Not Found');
+				}
 			}
 			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'rfi')
 			{
@@ -233,6 +253,11 @@ class Router extends Base
 				$vars['task'] = 'reload';
 				$vars['survey'] = $segments[1];
 			}
+			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'grade')
+			{
+				$vars['task'] = 'grade';
+				$vars['survey_id'] = $segments[1];
+			}
 
 			return($vars);
 		}
@@ -250,11 +275,15 @@ class Router extends Base
 					{
 						$vars['task'] = 'newSection';
 					}
-					else
+					else if ($segments[1] == 'sections')
 					{
-						$vars['section'] = $segments[1];
 						$vars['task'] = 'sections';
 					}
+					else
+					{
+						App::abort(404, 'Not Found');
+					}
+
 				}
 				else if (isset($segments[1]) && isset($segments[2]) && !isset($segments[3]))
 				{
@@ -314,11 +343,10 @@ class Router extends Base
 
 			if ($segments[1] == 'post')
 			{
-				if (isset($segments[2]) && isset($segments[3]) && ctype_digit($segments[3]) && !isset($segments[4]))
+				if (isset($segments[1]) && isset($segments[2]) && ctype_digit($segments[2]) && !isset($segments[3]))
 				{
 					$vars['task'] = 'post';
-					$vars['survey_id'] = $segments[2];
-					$vars['plot_id'] = $segments[3];
+					$vars['plot_id'] = $segments[2];
 				}
 
 			}
@@ -345,17 +373,11 @@ class Router extends Base
 					App::abort(404, "Not Found");
 				}
 			}
-			else if ($segments[1] == 'view-sr')
+			else if ($segments[1] == 'view')
 			{
-				if (!isset($segments[2]))
+				if (isset($segments[2]) && ctype_digit($segments[2]) && !isset($segments[3]))
 				{
-					$vars['task'] = 'display';
-					$vars['mode'] = 'sr';
-				}
-				else if (isset($segments[2]) && ctype_digit($segments[2]) && !isset($segments[3]))
-				{
-					$vars['task'] = 'display';
-					$vars['mode'] = 'sr';
+					$vars['task'] = 'view';
 					$vars['plot_id'] = $segments[2];
 				}
 				else
@@ -414,20 +436,13 @@ class Router extends Base
 		}
 		else if (isset($segments[0]) && $segments[0] == 'activity')
 		{
-			/*
-				/activity						- Activity summary for current user
-				/activity/:filter				- Filtered plot activity for current user
-				/activity/:member_id			- Activity summary for given user
-				/activity/:member_id/:filter	- Filtered plot activity for current user
-			*/
-
 			$vars['controller'] = $segments[0];
 
 			if (!isset($segments[1]))
 			{
 				$vars['task'] = 'summary';
 			}
-			else if (isset($segments[1]) && !isset($segments[2]))	
+			else if (!isset($segments[2]))	
 			{
 				if (is_numeric($segments[1]))
 				{
@@ -440,11 +455,16 @@ class Router extends Base
 					$vars['filter'] = $segments[1];
 				}
 			}
-			else if (isset($segments[1]) && isset($segments[2]) && !isset($segments[3])) 
+			else if (!isset($segments[3])) 
 			{
 				$vars['task'] = 'plots';
-				$vars['member_id'] = $segments[1];
 				$vars['filter'] = $segments[2];
+			}
+			else if (!isset($segments[4])) 
+			{
+				$vars['task'] = 'plots';
+				$vars['filter'] = $segments[2];
+				$vars['member_id'] = $segments[3];
 			}
 			else
 			{
@@ -471,21 +491,6 @@ class Router extends Base
 		else if (isset($segments[0]) && $segments[0] == 'teams')
 		{
 			$vars['controller'] = $segments[0];
-
-			/*
-				/teams
-
-				/teams/leaderboard
-				/teams/:team_id/
-	
-				/teams/:team_id/manage
-				/teams/:team_id/join
-				/teams/:team_id/:member_id/
-
-				/teams/:team_id/plots/{all,best,known,new,rfi,noise}
-
-				/teams/:team_id/:member_id/plots/{all,best,known,new,rfi,noise}
-			*/
 
 			if (!isset($segments[1]))
 			{
@@ -692,13 +697,22 @@ class Router extends Base
 		{
 			$vars['controller'] = 'search';
 
-			if ($nsegments >= 1)
+
+			if (!isset($segments[1]))
 			{
 				$vars['task'] = 'search';
 			}
-			if ($nsegments >= 2)
+			else if (isset($segments[1]) && $segments[1] == 'results' && !isset($segments[2]))
 			{
 				$vars['task'] = 'results';
+			}
+			else if (isset($segments[1]) && $segments[1] == 'grade' && !isset($segments[2]))
+			{
+				$vars['task'] = 'grade';
+			}
+			else
+			{
+				App::abort(404, "Not Found");
 			}
 		}
 		else if (isset($segments[0]) && $segments[0] == 'faq')

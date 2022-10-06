@@ -59,6 +59,8 @@ $this->css();
 							<?php endforeach ?>
 						</tbody>
 					</table>
+					
+					<?php echo Html::input('token'); ?>
 				</form>
 			</div>
 		</section>
@@ -114,6 +116,8 @@ $this->css();
 								<?php endforeach ?>
 							</tbody>
 					</table>
+
+					<?php echo Html::input('token'); ?>
 				</form>
 			</div>
 

@@ -26,6 +26,11 @@ class Faq extends Base
 
         public function displayTask()
         {
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
                 Pathway::append('Frequently Ask Questions', '/psrsearch/faq');
 
 		$this->view

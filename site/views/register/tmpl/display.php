@@ -77,6 +77,8 @@ $this->js('register.js');
 						</div>
 					</div>
 					<input type="hidden" name="member_type" value="student" />
+
+					<?php echo Html::input('token'); ?>
 				</form>
 
 				<form method="POST" id="teacher-form" hidden>
@@ -118,6 +120,8 @@ $this->js('register.js');
 
 					</div>
 					<input type="hidden" name="member_type" value="teacher" />
+
+					<?php echo Html::input('token'); ?>
 				</form>
 			</div>
 			

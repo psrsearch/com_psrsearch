@@ -9,6 +9,33 @@ namespace Components\Psrsearch\Helpers;
 
 class Html
 {
+	static function survey_activity_navbar($active, $alias)
+	{
+		$summary = ($active == 'summary') ? " id ='nav-active'" : '';
+		$plots = ($active == 'all') ? " id ='nav-active'" : '';
+		$bestplots = ($active == 'best') ? " id ='nav-active'" : '';
+		$knownpulsars = ($active == 'knownpulsars') ? " id ='nav-active'" : '';
+		$rfi = ($active == 'rfi') ? " id ='nav-active'" : '';
+		$noise = ($active == 'noise') ? " id ='nav-active'" : '';
+		$newpulsars = ($active == 'newpulsars') ? " id ='nav-active'" : '';
+
+		if ($alias == null)
+		{
+			return;
+		}
+
+		echo "<nav class='activity'>
+			<div$plots><a href='/psrsearch/surveys/$alias/plots/all'>All Plots</a></div>
+			<div$bestplots><a href='/psrsearch/surveys/$alias/plots/best'>Best Plots</a></div>
+			<div$knownpulsars><a href='/psrsearch/surveys/$alias/plots/knownpulsars'>Known Pulsars</a></div>
+			<div$newpulsars><a href='/psrsearch/surveys/$alias/plots/newpulsars'>New Pulsars</a></div>
+			<div$rfi><a href='/psrsearch/surveys/$alias/plots/rfi'>RFI</a></div>
+			<div$noise><a href='/psrsearch/surveys/$alias/plots/noise'>Noise</a></div>
+		</nav>";
+	}
+
+
+
 	static function team_activity_navbar($active, $team_id)
 	{
 		$summary = ($active == 'summary') ? " id ='nav-active'" : '';

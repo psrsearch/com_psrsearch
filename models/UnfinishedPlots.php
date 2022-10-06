@@ -127,10 +127,15 @@ class UnfinishedPlots
 
 		// Add any missing  instances of $plot_id to unfinished_plots from viewed_plots
 
-		$sql = 'INSERT IGNORE INTO psrsearch_unfinished_plots (id,plot_id,member_id,team_id,state,modified,created) ' .
-			'SELECT NULL, plot_id, member_id, team_id, 3, NOW(), NOW() FROM psrsearch_viewed_plots WHERE plot_id=?';
+		$sql = 'INSERT IGNORE INTO psrsearch_unfinished_plots (id,plot_id,survey_id,member_id,team_id,state,modified,created) ' .
+			'SELECT NULL, plot_id, survey_id, member_id, team_id, 3, NOW(), NOW() FROM psrsearch_viewed_plots WHERE plot_id=?';
+		$db->prepare($sql)->bind( array($plot_id) );
+		$db->execute();
+		
+		// Make sure the placeholder entry exists as well
+		$sql = 'INSERT IGNORE INTO psrsearch_unfinished_plots (id,plot_id,survey_id,member_id,team_id,state,modified,created) ' .
+			'SELECT NULL, plot_id, survey_id, 0, 0, 0, NOW(), NOW() FROM psrsearch_plots WHERE plot_id=?';
 		$db->prepare($sql)->bind( array($plot_id) );
 		$db->execute();
 	}
 }
-

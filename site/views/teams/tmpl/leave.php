@@ -40,6 +40,8 @@ $this->num_noise = 0;
                                         <form method="POST">
                                         <button type="submit" name="action" value="leave">Yes</button>
                                         <button type="submit" name="action" value="none">No</button>
+
+                                        <?php echo Html::input('token'); ?>
                                         </form>
                                 </div>
                         </div>
