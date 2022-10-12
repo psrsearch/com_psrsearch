@@ -98,12 +98,12 @@ $this->js('teams.js');
 
                                                                 <div class="row">
                                                                         <input type="radio" id="public" name="discoverability" value="0" checked>
-                                                                        <label for="public">Public Survey</label>
+                                                                        <label for="public">Public Team</label>
                                                                 </div>
 
                                                                 <div class="row">
                                                                         <input type="radio" id="private" name="discoverability" value="1">
-                                                                        <label for="private">Private Survey</label>
+                                                                        <label for="private">Private Team</label>
                                                                 </div>
                                                         </fieldset>                                        
 
