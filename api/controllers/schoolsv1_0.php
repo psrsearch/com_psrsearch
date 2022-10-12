@@ -1,7 +1,9 @@
 <?php
 namespace Components\Psrsearch\Api\Controllers;
 
-class Schoolsv1_0 extends \Hubzero\Component\ApiController
+include_once 'base.php';
+
+class Schoolsv1_0 extends Base
 {
 	/**
 	 * List available schools

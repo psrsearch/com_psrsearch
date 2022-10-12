@@ -128,6 +128,8 @@ class Surveys extends Base
 			$exp_periodicity = Request::getInt('exp_periodicity', null);
 			$exp_singlepulse = Request::getInt('exp_singlepulse', null);
 			$exp_expertview = Request::getInt('exp_expertview', null);
+			$grade_nmembers = Request::getInt('grade_nmembers', null);
+			$grade_nteams = Request::getInt('grade_nteams', null);
 
 			if ($alias === null || $alias == '')
 			{
@@ -199,6 +201,16 @@ class Surveys extends Base
 				Notify::error('Invaliad expert view experience requirement');
 				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
+			else if ( $grade_nmembers <= 0 || $grade_nmembers > 20 )
+			{
+				Notify::error('Invaliad number of graders required per plot');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
+			}
+			else if ( $grade_nteams <= 0 || $grade_nteams > 20)
+			{
+				Notify::error('Invaliad number of teams required to grade plot');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
+			}
 			
 			$survey['alias'] = $alias;
 			$survey['title'] = $title;
@@ -214,6 +226,8 @@ class Surveys extends Base
 			$survey['exp_periodicity'] = $exp_periodicity;
 			$survey['exp_singlepulse'] = $exp_singlepulse;
 			$survey['exp_expertview'] = $exp_expertview;
+			$surveu['grade_nteams'] = $grade_nteams;
+			$surveu['grade_nmembers'] = $grade_nmembers;
 
 			$result = Models\Surveys::update($survey['survey_id'], $survey);
 
@@ -840,6 +854,7 @@ class Surveys extends Base
 		$num_known = Models\FinishedPlots::finished_plots_known_count($survey['survey_id']);
 		$num_rfi = Models\FinishedPlots::finished_plots_rfi_count($survey['survey_id']);
 		$num_noise = Models\FinishedPlots::finished_plots_noise_count($survey['survey_id']);
+		$num_maybe = Models\FinishedPlots::finished_plots_maybe_count($survey['survey_id']);
 
 		$canManage = Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'manage') || $this->admin;
 		$canGrade = Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'grade') || $this->admin;
@@ -856,6 +871,7 @@ class Surveys extends Base
 			->set('num_known', $num_known)
 			->set('num_rfi', $num_rfi)
 			->set('num_noise', $num_noise)
+			->set('num_maybe', $num_maybe)
 			->setLayout('survey')
 			->display();
 	}

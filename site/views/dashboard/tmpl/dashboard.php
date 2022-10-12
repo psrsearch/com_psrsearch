@@ -95,7 +95,7 @@ td.nowrap { white-space: nowrap; }
                         <?php if (!$this->team_id && !$this->membership_pending): ?>
 
                                 <div class="flex row space-between align-center">
-                                        <div><p>You need to join a pulsar search team before you can grade pulsar candidate plots</p></div>
+                                        <div><p>Please join a pulsar search team in order to analyze pulsar candidate data.</p></div>
                                         <div class="flex row space-around align-center">
                                                 <div class="button" id="d-cert"><a href='/psrsearch/teams/join'>Join a team</a></div>
                                         </div>
@@ -104,7 +104,7 @@ td.nowrap { white-space: nowrap; }
                         <?php elseif (!in_array('psc-certified', $this->roles)): ?>
 
                                 <div class="flex row space-between align-center">
-                                        <div><p>You need to get certified before you can grade pulsar candidate plots.</p></div>
+                                        <div><p>You need to get certified before you can analyze pulsar candidate data.</p></div>
                                         <div class="flex row space-around align-center">
                                                 <div class="button" id="d-cert"><a href='/psrsearch/certification'>Get Certified</a></div>
                                         </div>

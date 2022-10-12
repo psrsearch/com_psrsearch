@@ -57,24 +57,23 @@ foreach($this->myteams_acl as $team)
 
                         <div class="flex column">
 
-                                <p>All users of PSRsearch must join a team before they can start grading candidate plots.  This will ensure that each user obtains the
-                                training and support that is needed to effectively grade pulsar candidate plots.  PSRsearch is used both in high school/undergraduate 
-                                citizen science projects and by researchers. The team structure supports both of types of users.</p>
+                                <p>All users must join a team before they can start analyzing candidate data to ensure that all users have been appropriately
+                                trained and are supported. PSRsearch is used both in high school/undergraduate 
+                                research and by researchers. The team structure supports both types of users.</p>
 
                                 <?php if (!$this->team_id): ?>
-                                <p>Your teacher, team leader, or PSRsearch sponsor should be able to provide instructions on which organization and team you should select here. 
+                                <p>Your teacher, team leader, or PSRsearch sponsor should be able to provide instructions on which organization and team you should select. 
                                 If there are any questions you can contact Maura McLaughlin at <a href="mailto:maura.mclaughlin@mail.wvu.edu">maura.mclaughlin@mail.wvu.edu</a>.
                                 The team leader will need to approve your request to join before your membership will be active.</p>
                                 <?php endif ?>
 
-                                <p>You may be a pulsar candidate grader for only one team. However you may request to be a leader or mentor for additional 
-                                teams. Please discuss with the team leader before making the request to join these roles here. They will have to approve
+                                <p>You may be a pulsar candidate searcher for only one team. However you may request to be a leader or mentor for additional 
+                                teams. Please discuss with the team leader before making the request to join these roles. They will have to approve
                                 the request before you will be granted the requested roles for that team.</p>
 
                                 <?php if (!$this->team_id): ?>
-                                <p>If you would like to create your own team (for research or a citizen science group project) contact Maura McLaughlin at 
-                                <a href="mailto:maura.mclaughlin@mail.wvu.edu">maura.mclaughlin@mail.wvu.edu</a>. to discuss what you would like to do then 
-                                click <a href="/psrsearch/teams/create">CREATE TEAM</a> to create your team which will then get approved by Maura.</p>
+                                <p>If you would like to create your own team (for research or a group project), click <a href="/psrsearch/teams/create">CREATE TEAM</a>
+                                to create your team which will then get approved by the site administrator.</p>
                                 <?php endif ?>
 
                         </div>
@@ -205,7 +204,7 @@ foreach($this->myteams_acl as $team)
                                                         <div id="role-radio">
                                                                 <div id="role-member">
                                                                         <input type="radio" name="role" value="member" required>
-                                                                        <label for="role-member">Member (Grade pulsar candidate plots)</label>
+                                                                        <label for="role-member">Member (Analyze pulsar candidate data)</label>
                                                                 </div>
                                                                 <div id="role-teacher">
                                                                         <input type="radio" name="role" value="teacher" required>

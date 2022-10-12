@@ -69,7 +69,7 @@ $this->last_activity_date = 'unkown';
                <?php if ($this->canGrade): ?>
                <div class="flex row space-between align-center">
                     <div>
-                         <p>Grade plot in this survey</p>
+                         <p>Analyze data in this survey</p>
                     </div>
      	          <div class="flex row space-around align-center">
                          <div class="button" id="d-join-survey">
@@ -120,15 +120,17 @@ $this->last_activity_date = 'unkown';
                                 <th class="l-cell summary-hdr" scope="col" align="center">Plots</th>
                                 <th class="m-cell summary-hdr" scope="col" align="center">New Pulsars</th>
                                 <th class="m-cell summary-hdr" scope="col" align="center">Known Pulsars</th>
+                                <th class="m-cell summary-hdr" scope="col" align="center">Maybe A Pulsar</th>
                                 <th class="r-cell summary-hdr" scope="col" align="center">RFI</th>
                                 <th class="r-cell summary-hdr" scope="col" align="center">Noise</th>
                         </tr>
                         <tr>
-                                <td class="l-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/plots'><?= $this->num_plots_reviewed ?></a></td>
-                                <td class="m-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/newpulsars'><?= $this->num_new ?></a></td>
-                                <td class="m-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/knownpulsars'><?= $this->num_known ?></a></td>
-                                <td class="r-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/rfi'><?= $this->num_rfi ?></a></td>
-                                <td class="r-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/noise'><?= $this->num_noise ?></td>
+                                <td class="l-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/plots/all'><?= $this->num_plots_reviewed ?></a></td>
+                                <td class="m-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/plots/newpulsars'><?= $this->num_new ?></a></td>
+                                <td class="m-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/plots/knownpulsars'><?= $this->num_known ?></a></td>
+                                <td class="m-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/plots/maybe'><?= $this->num_maybe ?></a></td>
+                                <td class="r-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/plots/rfi'><?= $this->num_rfi ?></a></td>
+                                <td class="r-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/plots/noise'><?= $this->num_noise ?></td>
                         </tr>
                 </table>
 

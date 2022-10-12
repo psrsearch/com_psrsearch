@@ -443,6 +443,75 @@ class Members
 		return($id);
 	}
 
+	static function update($user_name, $email, $lastname, $firstname, $member_type)
+	{
+		if ($user_name == "")
+		{
+			return false;
+		}
+
+		if ($email == "")
+		{
+			return false;
+		}
+
+		if ($lastname == "" && $firstname == "")
+		{
+			return false;
+		}
+
+		if ($member_type == 'student')
+		{
+			$member_type = 3;
+		}
+		else if ($member_type == 'teacher')
+		{
+			$member_type = 4;
+		}
+		else if ($member_type == 'mentor')
+		{
+			$member_type = 5;
+		}
+		else if ($member_type == 'astronomer')
+		{
+			$member_type = 2;
+		}
+		else if ($member_type == 'admin')
+		{
+			$member_type = 1;
+		}
+
+		if (($member_type < 1) || ($member_type > 5))
+		{
+			return false;
+		}
+
+		$db = Models\Database::getPsrsearchDBO();
+
+		/* @TODO: There should be a unique constraint on user_name, but there are 9 legacy
+		   usernames that have duplicates that need to be resolved first
+		*/
+
+		$sql = "SELECT member_id FROM psrsearch_members WHERE user_name = ?";
+
+        $db->prepare($sql)->bind( array($user_name) );
+
+		$member_id = $db->loadResult();
+
+		if (!$member_id)
+		{
+			return false;
+		}
+
+        $sql = "UPDATE psrsearch_members SET email=?, member_type=?, lastname=?, firstname=? WHERE member_id=?";
+
+        $db->prepare($sql)->bind( array($email, $member_type, $lastname, $firstname, $member_id ));
+
+		$db->execute();
+
+		return($member_id);
+	}
+
 	static function cancel_request($role, $member_id)
 	{
 		if (!in_array($role, array('participant','team_leader', 'survey_manager', 'admin', 'astronomer', 'mentor')))

@@ -377,11 +377,11 @@ class Plots extends Base
 			}
 			else if ($task == 'grade' && $mode == 'sr')
 			{
-				Pathway::append('Grade Search Result: ' . $plot_id);
+				Pathway::append('Analyze Search Result: ' . $plot_id);
 			}
 			else if ($task == 'grade' && $mode == 'psc')
 			{
-				Pathway::append('Grade PSC Selection: ' . $plot_id);
+				Pathway::append('Analyze PSC Selection: ' . $plot_id);
 			}
 			else if ($task == 'view' && $mode == null)
 			{

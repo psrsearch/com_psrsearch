@@ -71,6 +71,7 @@ $this->css();
 
 				<button>Submit</button>
 			</div>
+            <?php echo Html::input('token'); ?>
 			<form>
 		</section>
 

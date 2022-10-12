@@ -318,7 +318,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
                     <label for="r-newpulsar">
 						<div class="column align-center">
 							<div class="grade-icon" id="yg-newpulsar-button"></div>
-							<div class="grade-label">Ne<span class="underline">w</span> pulsar</div>
+							<div class="grade-label">Ne<span class="underline">w</span></div>
 						</div>
 					</label>
 				</div>
@@ -328,7 +328,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
                     <label for="r-knownpulsar">
 						<div class="column align-center">
 							<div class="grade-icon" id="yg-isknown-button"></div>
-							<div class="grade-label"><span class="underline">K</span>nown pulsar</div>
+							<div class="grade-label"><span class="underline">K</span>nown</div>
 						</div>
 					</label>
 				</div>

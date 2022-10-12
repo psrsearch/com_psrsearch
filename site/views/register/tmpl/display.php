@@ -141,7 +141,7 @@ $this->js('register.js');
 
 				<div class="flex panel2" id="help-student" hidden>
 					<div class="flex column">
-						<p><strong>Team Members</strong> can search for and grade pulsar candidates from available pulsar search surveys. 
+						<p><strong>Team Members</strong> can search for and analyze pulsar candidate data from available pulsar search surveys. 
 							Before you can begin, a team leader will have to approve your request to join the team. 
 							At which time you may join a pulsar search survey and begin to work. Depending on your team and the surveys 
 							you use, you may be required to complete an online course and/or certification process to ensure you

@@ -20,7 +20,7 @@ class Base extends \Hubzero\Component\ApiController
 	{
 		parent::__construct($response, $config);
 
-                $this->admin = 0; //User::authorise('core.admin', 'com_psrsearch.component') || User::authorise('core.manage', 'com_psrsearch.component');
+                $this->admin = User::authorise('core.admin', 'com_psrsearch.component') || User::authorise('core.manage', 'com_psrsearch.component');
 
                 $this->user_id = User::get('id');
 

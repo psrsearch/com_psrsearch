@@ -80,10 +80,20 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('surveys
 
                     <fieldset>
                         <legend>Options</legend>
-
+                        <div class="flex column">
                         <div>
                             <input type="checkbox" id="cert_required" name="cert_required" value="1" <?php if ($this->survey['cert_required']): ?>checked<?php endif ?>>
                             <label for="cert_required">PSC Certification Required</label>
+                        </div>
+                        <div class="flex column">
+                            <label for="grade_nmembers">Number of member grades to complete plot</label>
+                            <textarea id="grade_nmembers" name="grade_nmembers" rows="1" columns="80"><?= $this->survey['grade_nmembers'] ?></textarea>
+                        </div>
+
+                        <div class="flex column">
+                            <label for="grade_nteams">Number of teams needed to complete grading of plot</label>
+                            <textarea id="grade_nteams" name="grade_nteams" rows="1" columns="80"><?= $this->survey['grade_nteams'] ?></textarea>
+                        </div>
                         </div>
                     </fieldset>
 

@@ -34,7 +34,7 @@ class Base extends SiteController
 
 	public function __construct()
 	{
-		if ( !in_array($_SERVER['REMOTE_ADDR'], array( '137.110.33.208','157.182.253.239', '157.182.27.149' ) ) )
+		if (0 && !in_array($_SERVER['REMOTE_ADDR'], array( '137.110.33.208','157.182.253.239', '157.182.27.149', '157.182.27.165' ) ) )
 		{
 			echo "The PSRsearch application is currently undergoing upgrades and maintenance<br>";
 			echo "It should become available by 10/10/2022";

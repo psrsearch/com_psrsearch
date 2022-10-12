@@ -1,7 +1,9 @@
 <?php
 namespace Components\Psrsearch\Api\Controllers;
 
-class Gdmv1_0 extends \Hubzero\Component\ApiController
+include_once 'base.php';
+
+class Gdmv1_0 extends Base
 {
         /**
          * List available surveys

@@ -4,8 +4,9 @@ namespace Components\Psrsearch\Api\Controllers;
 use \Components\Psrsearch\Models;
 
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Plots.php';
+include_once 'base.php';
 
-class Plotdatav1_0 extends \Hubzero\Component\ApiController
+class Plotdatav1_0 extends Base
 {
         /**
          * List available surveys
