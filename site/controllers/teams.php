@@ -417,7 +417,7 @@ class Teams extends Base
 				$team['discoverability'] = $discoverability;
 				$team['join_policy'] = $join_policy;
 				$team['description'] = $description;
-				$team['member_id'] = $this->member_id;
+				$team['owner'] = $this->member_id;
 
 				$result = Models\Teams::create($team);
 

@@ -49,9 +49,9 @@ class Teams
 			$team['school_id'] = 0;
 		}
 
-		if (!isset($team['member_id']) || !$team['member_id'])
+		if (!isset($team['owner']) || !$team['owner'])
 		{
-			$team['member_id'] = 0;
+			$team['owner'] = 0;
 		}
 
 		if (!isset($team['join_policy']) || !$team['join_policy'])
@@ -184,11 +184,13 @@ class Teams
 		*/	
 		$db = Models\Database::getPsrsearchDBO();
 
-        $sql = "SELECT *, m.email, m.firstname, m.lastname, s.schoolname FROM psrsearch_teams AS t LEFT JOIN psrsearch_schools AS s ON s.school_id=t.school_id, psrsearch_members AS m  WHERE  m.member_id=t.owner AND team_id=?;";
+        $sql = "SELECT *, m.email, m.firstname, m.lastname, s.schoolname FROM psrsearch_teams AS t LEFT JOIN psrsearch_schools AS s ON s.school_id=t.school_id LEFT JOIN psrsearch_members AS m ON m.member_id=t.owner WHERE team_id=?;";
 
         $db->prepare($sql)->bind( array($team_id));
 
-        return $db->loadAssoc();
+		$result = $db->loadAssoc();
+
+		return $result;
 	}
 
 	static function teamFindByTeamAlias($alias)
