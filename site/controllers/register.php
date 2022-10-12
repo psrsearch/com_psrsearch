@@ -32,7 +32,7 @@ class Register extends Base
         parent::__construct();
     }
 
-	static function rmail($to, $subject, $message, $replyto = null, $from = null, $fromName= null)
+	static function rmail($to, $subject, $message, $from = null, $replyto = null, $fromName= null)
 	{
 		if (self::$email_debug != "")
 		{
@@ -240,7 +240,6 @@ class Register extends Base
 					Notify::error("Unable to determine who the team owner is for the requested team is");
 					App::redirect(Request::getString("REQUEST_URI", "", "server"));
 				}
-
 				$owner = Models\Members::member($owner_id);
 				$owner_email = $owner['email'];
 
@@ -254,8 +253,14 @@ class Register extends Base
 
 				if ($member_id === false)
 				{
-					Notify::error("Unable to create new Psrsearch member (already exists?)", "student_fail");
-					App::redirect(Request::getString("REQUEST_URI", "", "server"));
+					$member_id = Models\Members::update($username, $email, $lname, $fname, $member_type);
+
+					if (!$member_id)
+					{
+						Notify::error("Unable to create new Psrsearch member (already exists?)");
+						App::redirect( Request::current() );
+					}
+					
 				}
 
 				Models\Requests::make_request('teams', 'member', $team_id, $member_id, 'Registration request');
@@ -276,11 +281,11 @@ class Register extends Base
 				$subject="New Student Registration - PSRSearch Application";
 				$message = "$fname $lname ($email) has registered at pulsars.nanograv.org";
 				$message = wordwrap($message, 70, "\r\n");
-                self::rmail($to, $subject, $message, "From: " .  App::get('config')->get('psrsearch_mailfrom') );
+                self::rmail($to, $subject, $message, App::get('config')->get('psrsearch_mailfrom') );
 
 				$message2 = "Dear Team Leader,\r\n\r\nI have registered for the PSRSearch Application.  Could you please approve my account?\r\n\r\nThanks,\r\n$fname $lname ($email)";
         	    $message2 = wordwrap($message2, 70, "\r\n");
-				self::rmail($owner_email, "Request to activate my account - PSRSearch Application site", $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
+				self::rmail($owner_email, "Request to activate my account - PSRSearch Application site", $message2, App::get('config')->get('psrsearch_mailfrom'));
 
                 $message3 = "$fname $lname, Thank you for registering on the PSRSearch Application. Your team leader can activate your account and give you access to begin pulsar training.";
 				$message3 = wordwrap($message3, 70, "\r\n");
