@@ -839,11 +839,6 @@ class Surveys extends Base
 			App::abort(404, 'Not Found');
 		}
 
-		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'read') && !$this->admin)
-		{
-			App::abort(403, "Forbidden");
-		}
-
 		Pathway::append($survey['alias']);
 
 		$myacl = Models\Surveys::acl($survey['survey_id'], $this->member_id);

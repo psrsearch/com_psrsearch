@@ -227,10 +227,6 @@ class Teams
 
 	static function isAllowed($member_id, $team_id, $action)
 	{
-		if (User::authorise('core.admin', 'com_psrsearch'))
-		{
-			return true;
-		}
 
 		$acl = self::acl($team_id, $member_id);
 

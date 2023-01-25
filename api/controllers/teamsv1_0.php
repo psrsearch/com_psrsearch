@@ -17,11 +17,6 @@ class Teamsv1_0 extends Base
          */
         public function schoolteamsTask()
 	{
-                if (!$this->member_id)
-		{
-			App::abort(403, 'Forbidden');
-		}
-
 		if (Request::getMethod() != 'GET')
 		{
 			App::abort(404, 'Not Found');
@@ -36,11 +31,6 @@ class Teamsv1_0 extends Base
 
         public function joinableteamsTask()
 	{
-		if (!$this->member_id)
-		{
-			App::abort(403, 'Forbidden');
-		}
-
 		if (Request::getMethod() != 'GET')
 		{
 			App::abort(404, 'Not Found');

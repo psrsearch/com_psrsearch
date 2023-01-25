@@ -263,7 +263,7 @@ class Register extends Base
 					
 				}
 
-				Models\Requests::make_request('teams', 'member', $team_id, $member_id, 'Registration request');
+				Models\Requests::make_request('team', 'member', $team_id, $member_id, 'Registration request');
 
 				if (!$fname)
 				{

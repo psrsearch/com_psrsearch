@@ -161,6 +161,7 @@ class Teams extends Base
 					App::redirect(Request::getString("REQUEST_URI", "", "server"));
 				}
 		
+				$member = $this->member;
 				$message2 = "Dear Team Leader,\r\n\r\nI have registered on the PSC database site.  Could you please approve my account?\r\n\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
 				$message2 = wordwrap($message2, 70, "\r\n");
 				self::rmail($owner_email, "Request to activate my account - PSC database site", $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
@@ -299,7 +300,7 @@ class Teams extends Base
 
 		$team_creator = Models\Roles::in_role($this->member_id, 'team-creator');
 
-		$pending_tc_requests = Models\Teams::pending_teamcreator_requests();
+		$pending_tc_requests = Models\Requests::pending_requests('role','team-creator','0',$this->member_id);
 
 		if (Request::getMethod() == 'POST')
 		{
@@ -782,7 +783,7 @@ class Teams extends Base
 
 		$neoteric_level = Models\Certifications::neoteric_certification_level($member_id);
 		$legacy_level = Models\Certifications::legacy_certification_level($member_id);
-		$certified = 'No';
+		$certified = Models\Roles::in_role($this->member_id, 'psc-certified');
 
 		$viewed_data = Models\ViewedPlots::total_viewed_plots_by_month($team_id, $member_id);
 
@@ -873,7 +874,7 @@ class Teams extends Base
 			App::abort(404, "Not Found");
 		}
 
-		if (!Models\Teams::isAllowed($this->member_id, $team_id, 'manage') || !$this->admin)
+		if (!Models\Teams::isAllowed($this->member_id, $team_id, 'manage') && !$this->admin)
 		{
 			App::abort(403, "Forbidden");
 		}

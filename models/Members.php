@@ -295,7 +295,7 @@ class Members
 
 		$db = Models\Database::getPsrsearchDBO();
 
-        $sql = "SELECT member_id, user_name, password, email, member_type, lastname, firstname, activated, login, logout, status FROM psrsearch_members WHERE member_id=? LIMIT 1";
+        $sql = "SELECT member_id, user_name, email, member_type, lastname, firstname, activated, login, logout, status FROM psrsearch_members WHERE member_id=? LIMIT 1";
 
         $db->prepare($sql)->bind( array($member_id));
 
@@ -427,7 +427,7 @@ class Members
 			return false;
 		}
 
-        $sql = "INSERT INTO psrsearch_members (member_id, user_name, password, email, member_type, lastname, firstname, activated, login, logout) VALUES (NULL, ?, '*', ?, ?, ?, ?, 0, 0, 0)";
+        $sql = "INSERT INTO psrsearch_members (member_id, user_name, email, member_type, lastname, firstname, activated, login, logout) VALUES (NULL, ?, ?, ?, ?, ?, 0, 0, 0)";
 
         $db->prepare($sql)->bind( array($user_name, $email, $member_type, $lastname, $firstname));
 
