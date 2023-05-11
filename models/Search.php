@@ -93,17 +93,20 @@ class Search
 
 	private function get_locationBounds($ra_hr, $ra_min, $ra_range, $dec_deg, $dec_min, $dec_range)
 	{
+		$db = Models\Database::getPsrsearchDBO();
+
 		$negative = 0;
 
 		if (substr($dec_deg, 0, 1) == '-')
 		{
 			$negative = 1;
-    	}
+    		}
 
 		if ($dec_range == "")
 		{
 			$dec_range = 1;
 		}
+
 		if ($ra_range == "")
 		{
 			$ra_range = 1;
@@ -127,7 +130,8 @@ class Search
 			$upp_dec = $this->setter($dec[0], $dec[1]+$dec_range);
 		}
 
-		$result = [$db->Quote($low_ra[0]), $db->Quote($low_ra[1]), $db->Quote($upp_ra[0]), $db->Quote($upp_ra[1]), $db->Quote($low_dec[0]), $db->Quote($low_dec[1]), $db->Quote($upp_dec[0]), $db->Quote($upp_dec[1])];
+		//$result = [$db->Quote($low_ra[0]), $db->Quote($low_ra[1]), $db->Quote($upp_ra[0]), $db->Quote($upp_ra[1]), $db->Quote($low_dec[0]), $db->Quote($low_dec[1]), $db->Quote($upp_dec[0]), $db->Quote($upp_dec[1])];
+		$result = [$low_ra[0], $low_ra[1], $upp_ra[0], $upp_ra[1], $low_dec[0], $low_dec[1], $upp_dec[0], $upp_dec[1]];
 
 		return $result;
 	}
@@ -361,7 +365,6 @@ class Search
 					" AND ((Dec_deg=$locationBounds[6] AND Dec_min<=$locationBounds[7]) OR (Dec_deg<$locationBounds[6])) " .
 				")";
 			}
-
           	$sql = "SELECT p.plot_id FROM psrsearch_plots AS p WHERE 1=1 $survey_cond AND ((((RA_hr=$locationBounds[0] AND RA_min>=$locationBounds[1]) OR (RA_hr>$locationBounds[0])) AND ((RA_hr=$locationBounds[2] AND RA_min<=$locationBounds[3]) OR (RA_hr<$locationBounds[2]))) AND $dec_condition) LIMIT $limit";
            	$db->setQuery($sql);
 			$plots = $db->loadRowList();
