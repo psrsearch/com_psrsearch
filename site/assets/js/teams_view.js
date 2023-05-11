@@ -66,7 +66,7 @@ $(document).ready( function () {
     		{ "data": "period",
                 "render": function(data, type, row) {
                      if (type === 'display') { 
-                        return parseFloat(row.period*1000.0).toFixed(3);
+                        return parseFloat(row.period).toFixed(3);
                     }
                     return data;
                 } },
@@ -156,7 +156,7 @@ $(document).ready( function () {
         { "data": "period",
             "render": function(data, type, row) {
                  if (type === 'display') { 
-                    return parseFloat(row.period*1000.0).toFixed(3);
+                    return parseFloat(row.period).toFixed(3);
                 }
                 return data;
             } },
@@ -246,7 +246,7 @@ columns: [
     { "data": "period",
         "render": function(data, type, row) {
              if (type === 'display') { 
-                return parseFloat(row.period*1000.0).toFixed(3);
+                return parseFloat(row.period).toFixed(3);
             }
             return data;
         } },

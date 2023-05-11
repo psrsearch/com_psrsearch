@@ -71,12 +71,12 @@ class Search extends Base
 
 			if ($search->upp_period)
 			{
-				$search->upp_period = $search->upp_period / 1000.0;
+				//$search->upp_period = $search->upp_period / 1000.0;
 			}
 
 			if ($search->low_period)
 			{
-				$search->low_period = $search->low_period / 1000.0;
+				//$search->low_period = $search->low_period / 1000.0;
 			}
 
 			list($fftdata, $spdata) = $search->search();

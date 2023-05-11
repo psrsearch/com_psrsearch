@@ -57,7 +57,7 @@ $(document).ready( function () {
     		{ "data": "period",
                 "render": function(data, type, row) {
                      if (type === 'display') { 
-                        return parseFloat(row.period*1000.0).toFixed(5);
+                        return parseFloat(row.period).toFixed(5);
                     }
                     return data;
                 } },
