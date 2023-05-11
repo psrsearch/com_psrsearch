@@ -92,7 +92,7 @@ class Base extends SiteController
 			{
 				if ($this->redirect_notloggedin)
 				{
-					Session::set('auth.error', "You must login to use the psrsearch application");
+					//Session::set('auth.error', "You must login to use the psrsearch application");
 					App::redirect( Route::url("index.php?option=com_users&view=login&return=" . base64_encode(Request::getString("REQUEST_URI", "", "server"))));
 				}
 			}
