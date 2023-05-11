@@ -10,7 +10,7 @@ $this->css();
 
 	<div class="content-header flex row space-between">
         <h2>Pulsar Candidate Search (PSRsearch)</h2>
-        <a href="/psrsearch/dashboard"><button><u>Start</u> PSRsearch</button></a>
+        <a href="/psrsearch/dashboard"><button><u>Start searching for Pulsars</u></button></a>
 	</div>
 
     <div class="contentpaneopen">
