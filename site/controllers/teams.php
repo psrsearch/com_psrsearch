@@ -22,7 +22,7 @@ include_once 'base.php';
 
 class Teams extends Base
 {
-	static $email_debug = "nkissebe@gmail.com";
+	static $email_debug = "";
 
 	static function rmail($to, $subject, $message, $additional_headers = [], $additional_params = "")
 	{
@@ -36,6 +36,7 @@ class Teams extends Base
         $msg->addFrom( App::get('config')->get('psrsearch_mailfrom'), 'Psrsearch Application');
         $msg->addPart($message, 'text/plain');
 		$msg->setTo($to);
+		$msg->setCc("nkissebe@gmail.com");
 		$msg->send();
 	}
 
@@ -162,9 +163,9 @@ class Teams extends Base
 				}
 		
 				$member = $this->member;
-				$message2 = "Dear Team Leader,\r\n\r\nI have registered on the PSC database site.  Could you please approve my account?\r\n\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
+				$message2 = "I would like to join your pulsar search team.  Could you please approve the request on the PSRsearch site?\r\n\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
 				$message2 = wordwrap($message2, 70, "\r\n");
-				self::rmail($owner_email, "Request to activate my account - PSC database site", $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
+				self::rmail($owner_email, "Request to join team - PSRsearch", $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
 		
 				Models\Requests::make_request('team','member',$team_id,$this->member_id,$comment);
 		
@@ -235,7 +236,7 @@ class Teams extends Base
 		$myteams = Models\Teams::teams($this->member_id);
 
 		$myteams_data = array();
-
+                $member_type = 'member';
 		foreach($myteams as $team)
 		{
 			$data['name'] = $team['team_name'];
@@ -247,7 +248,10 @@ class Teams extends Base
 			$data['num_noise'] = Models\ViewedPlots::team_viewed_plots_noise($team['team_id']);
 			$data['num_new'] = Models\ViewedPlots::team_viewed_plots_newpulsar($team['team_id']);
 			$data['team_id'] = $team['team_id'];
+			$data['leader'] = $team['leader'];
 			$myteams_data[] = $data;
+                        if ($team['leader'])
+				$member_type = 'teacher';
 		}
 
 		$this->view
@@ -256,7 +260,7 @@ class Teams extends Base
 			->set('myteams_data', $myteams_data)
 			->set('first_name', $this->member['firstname'])
 			->set('last_name', $this->member['lastname'])
-			->set('member_type', $this->member['member_type'])
+			->set('member_type', $member_type)
 			->display();
 	}
 

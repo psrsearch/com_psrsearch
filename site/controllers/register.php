@@ -22,7 +22,7 @@ include 'base.php';
 
 class Register extends Base
 {
-	static $email_debug = "nkissebe@gmail.com";
+	static $email_debug = "";
 
 	public function __construct()
     {
@@ -53,6 +53,7 @@ class Register extends Base
 		}
         $msg->addPart($message, 'text/plain');
 		$msg->setTo($to);
+		$msg->setCc("nkissebe@gmail.com");
 		$msg->send();
 	}
 
@@ -278,18 +279,18 @@ class Register extends Base
 				/* Email Notification to Maura */
 
 				$to="maura.mclaughlin@mail.wvu.edu";
-				$subject="New Student Registration - PSRSearch Application";
+				$subject="New Student Registration - PSRSearch";
 				$message = "$fname $lname ($email) has registered at pulsars.nanograv.org";
 				$message = wordwrap($message, 70, "\r\n");
                 self::rmail($to, $subject, $message, App::get('config')->get('psrsearch_mailfrom') );
 
-				$message2 = "Dear Team Leader,\r\n\r\nI have registered for the PSRSearch Application.  Could you please approve my account?\r\n\r\nThanks,\r\n$fname $lname ($email)";
+				$message2 = "I have registered for the PSRSearch and requested to join your pulsar search team.  Could you please approve my account?\r\n\r\nThanks,\r\n$fname $lname ($email)";
         	    $message2 = wordwrap($message2, 70, "\r\n");
-				self::rmail($owner_email, "Request to activate my account - PSRSearch Application site", $message2, App::get('config')->get('psrsearch_mailfrom'));
+				self::rmail($owner_email, "Request to join team - PSRSearch", $message2, App::get('config')->get('psrsearch_mailfrom'));
 
-                $message3 = "$fname $lname, Thank you for registering on the PSRSearch Application. Your team leader can activate your account and give you access to begin pulsar training.";
+                $message3 = "$fname $lname, Thank you for registering to join PSRSearch. Your team leader can activate your account and give you access to begin pulsar training.";
 				$message3 = wordwrap($message3, 70, "\r\n");
-				self::rmail($email, "Welcome to the PSC", $message3, "From: " . App::get('config')->get('psrsearch_mailfrom') );
+				self::rmail($email, "Welcome to the PSRsearch", $message3, "From: " . App::get('config')->get('psrsearch_mailfrom') );
 
 				Models\Usermap::create( $member_id, User::get('id') );
 

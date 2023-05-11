@@ -89,8 +89,10 @@ $this->css();
                                         <?php foreach($this->myteams_data as $team): ?>
                                         <tr>
                                                 <td><a href='/psrsearch/teams/<?=$team['team_id']?>'><?=$team['name']?></a></td>
-                                                <?php if ($this->member_type == 'teacher'): ?>
+                                                <?php if ($team['leader']): ?>
                                                 <td align="center"><div><div <?php if ($team['num_inactivated_members']): ?> class="chip red"<?php endif ?>><?= $team['num_inactivated_members'] ?></div></td>
+                                                <?php else: ?>
+                                                <td align="center"></td>
                                                 <?php endif ?>
                                                 <td align="center"><?=$team['num_activated_members']?></td>
                                                 <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/all"><?=$team['num_plots_reviewed']?></a></td>
