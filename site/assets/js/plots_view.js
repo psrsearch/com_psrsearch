@@ -20,6 +20,22 @@ function clear_page() {
     })
 }
 
+function ntake(data, f)
+{
+    var ndata = [];
+    len = data.length;
+    i = 0;
+
+    while(i < len)
+    {
+        ndata.push( data[ Math.floor(i)] );
+
+        i = i + f;
+    }
+
+    return ndata;
+}
+
 function update_page(data) {
 
     expert_mode = document.getElementById('plots').dataset.expert;
@@ -46,8 +62,10 @@ function update_page(data) {
     {
         psr_snr_histo('#chart1', data['spp'])
         psr_dm_histo('#chart2', data['spp'])
-        psr_sigma_vs_dm('#chart3', data['spp'])
-        psr_dm_vs_time('#chart4', data['spp'])       
+        //psr_sigma_vs_dm('#chart3', data['spp'])
+        //psr_dm_vs_time('#chart4', data['spp'])       
+        psr_sigma_vs_dm('#chart3', data['decimated'])
+        psr_dm_vs_time('#chart4', data['decimated'])
     }
 
     /* 'grade' element controls whether we display grading controls on this page */

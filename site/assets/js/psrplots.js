@@ -12,7 +12,7 @@ function psr_snr_histo(element, data)
   var margin = { top: 1, right: 1, bottom: 16, left: 16 };
   var chart  = { width: plot.width - margin.right - margin.left, height: plot.height - margin.top - margin.bottom }
 
-  data = data.filter(function(d) {  return d[2] >= snr_threshold });
+  //data = data.filter(function(d) {  return d[2] >= snr_threshold });
 
   var minSNR = d3.min(data, function(d) { return d[2] })
   var maxSNR = d3.max(data, function(d) { return d[2] })
@@ -164,7 +164,7 @@ function psr_dm_histo(element, data)
   var margin = { top: 1, right: 1, bottom: 16, left: 16 };
   var chart  = { width: plot.width - margin.right - margin.left, height: plot.height - margin.top - margin.bottom }
 
-  data = data.filter(function(d) {  return d[2] >= snr_threshold });
+  //data = data.filter(function(d) {  return d[2] >= snr_threshold });
 
   var minDM = d3.min(data, function(d) { return d[0] })
   var maxDM = d3.max(data, function(d) { return d[0] })
@@ -313,7 +313,7 @@ function psr_sigma_vs_dm(element, data)
   var margin = { top: 1, right: 1, bottom: 16, left: 16 };
   var chart  = { width: plot.width - margin.right - margin.left, height: plot.height - margin.top - margin.bottom }
 
-  data = data.filter(function(d) {  return d[2] >= snr_threshold;});
+  //data = data.filter(function(d) {  return d[2] >= snr_threshold;});
 
   var minDM  = d3.min(data, function(d) { return d[0] })
   var maxDM  = d3.max(data, function(d) { return d[0] })
@@ -326,10 +326,13 @@ function psr_sigma_vs_dm(element, data)
     .domain([minDM,maxDM])
     .range([0, chart.width-1])
 
-  var svg = d3.select(element)
-    .append("svg")
+  const container = d3.select(element);
+
+  var svg = container
+    .append("svg:svg")
       .attr("width", "100%")
       .attr("height", "100%")
+      .attr("class", "sigmadm-svg-plot")
       .attr("viewBox","0 0 92.59 100")
       .append("g")
         .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
@@ -422,13 +425,62 @@ function psr_sigma_vs_dm(element, data)
     .attr("x", -chart.height/2)
     .text("Signal—to—Noise");
 
-   svg.selectAll("circle")
-    .data(data)
-    .enter()
-    .append("circle")
-      .attr("cx", function(d) { return x(d[0]) })
-      .attr("cy", function(d) { return y(d[2]) })
-      .attr("r", ".7")
+  // Init Canvas
+
+  const canvasChart = container.append('canvas').attr('class', 'canvas-plot');
+  const context = canvasChart.node().getContext('2d');
+
+  function updateCanvas() { 
+    console.log('Start SNR updateCanvas');
+
+    e = document.getElementById('chart3');
+    leftAxis = document.querySelector('#chart3 > svg > g > g:nth-child(4) > path');
+    bottomAxis = document.querySelector('#chart3 > svg > g > g:nth-child(1) > path');
+    
+    if (e == null || leftAxis == null || bottomAxis == null) {
+      console.log('missing sigma v dm plot container or axis elements')
+      return;
+    }
+
+    leftAxisRect = leftAxis.getBoundingClientRect();
+    bottomAxisRect = bottomAxis.getBoundingClientRect();
+    eRect = e.getBoundingClientRect();
+
+    height = leftAxisRect.height;
+    width = bottomAxisRect.width;
+    bottom = eRect.bottom - bottomAxisRect.bottom;
+    left = leftAxisRect.left - eRect.left;
+
+    var ex = d3.scaleLinear().domain([minDM, maxDM]).range([0, width])
+    var ey = d3.scaleLinear().domain([snr_threshold, Math.ceil(maxSNR)+2]).range([height, 0])
+
+    canvasChart.attr('width', width)
+    canvasChart.attr('height', height) 
+    canvasChart.style('bottom', bottom+"px")
+    canvasChart.style('left', left+"px")
+
+    context.fillStyle = 'black';
+    
+    data.map(d => {
+      context.beginPath();
+      context.arc(ex(d[0]), ey(d[2]), 1.2, 0, 2*Math.PI, true);
+      context.fill();
+    })
+
+    console.log('End updateCanvas');
+  }
+
+  window.addEventListener('resize', updateCanvas);
+
+  updateCanvas();
+
+  // svg.selectAll("circle")
+  //  .data(data)
+  //  .enter()
+  //  .append("circle")
+  //    .attr("cx", function(d) { return x(d[0]) })
+  //    .attr("cy", function(d) { return y(d[2]) })
+  //    .attr("r", ".7")
 }
 
 function psr_dm_vs_time(element, data)
@@ -437,7 +489,7 @@ function psr_dm_vs_time(element, data)
   var margin = { top: 0, right: 0, bottom: 16, left: 16 };
   var chart  = { width: plot.width - margin.right - margin.left, height: plot.height - margin.top - margin.bottom }
 
-  data = data.filter(function(d) {  return d[2] >= snr_threshold;});
+  //data = data.filter(function(d) {  return d[2] >= snr_threshold;});
 
   var minDM  = d3.min(data, function(d) { return d[0] })
   var maxDM  = d3.max(data, function(d) { return d[0] })
@@ -451,10 +503,13 @@ function psr_dm_vs_time(element, data)
     .domain([0, 59])
     .range([0, chart.width-1])
 
-  var svg = d3.select(element)
-    .append("svg")
+  const container = d3.select(element);
+
+  const svg = container
+    .append("svg:svg")
       .attr("width", "100%")
       .attr("height", "100%")
+      .attr('class', 'svg-plot')
       .attr("viewBox","0 0 262 134")
       .append("g")
         .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
@@ -538,7 +593,6 @@ function psr_dm_vs_time(element, data)
     .attr("stroke-width", ".5")
     .call(rightAxisGenerator)
 
-
   leftAxis.selectAll("text").each(function(d,i) { d3.select(this).attr('transform', 'translate(-5,-5.5) rotate(-90)') })
   leftAxis.selectAll('.tick text').each(function(d,i){if (![0,5,10,15,20].includes(i))  { d3.select(this).remove() } })
   rightAxis.selectAll('.tick path').each(function(d,i){ if (![0,5,10,15,20].includes(i)) { d3.select(this).attr('d','M0,0L-1,0') } })
@@ -553,17 +607,68 @@ function psr_dm_vs_time(element, data)
     .attr("x", -chart.height/2)
     .text("DM (pc cm⁻³)")
 
-  svg.selectAll("circle")
-    .data(data)
-    .enter()
-    .append("circle")
-      .attr("cx", function(d) { return x(d[1])})
-      .attr("cy", function(d) { return y(d[0])})
-      .attr("r", function(d) {
-          intensity = (d[2]-snr_threshold)/snr_range; // scale sigma 0-1
-          return (intensity*.7+.3) 
-        }
-      )
+  // Init Canvas
+
+  const canvasChart = container.append('canvas').attr('class', 'canvas-plot');
+  const context = canvasChart.node().getContext('2d');
+
+  function updateCanvas() { 
+    console.log('Start updateCanvas');
+    
+    e = document.getElementById('chart4');
+    leftAxis = document.querySelector('#chart4 > svg > g > g:nth-child(4) > path');
+    bottomAxis = document.querySelector('#chart4 > svg > g > g:nth-child(1) > path');
+
+    if (e == null || leftAxis == null || bottomAxis == null) {
+      console.log('missing sigma v dm plot container or axis elements')
+      return;
+    }
+
+    leftAxisRect = leftAxis.getBoundingClientRect();
+    bottomAxisRect = bottomAxis.getBoundingClientRect();
+    eRect = e.getBoundingClientRect();
+
+    height = leftAxisRect.height;
+    width = bottomAxisRect.width;
+    bottom = eRect.bottom - bottomAxisRect.bottom;
+    left = leftAxisRect.left - eRect.left;
+
+    var ex = d3.scaleLinear().domain([0, 59]).range([0, width])
+    var ey = d3.scaleLinear().domain([minDM, maxDM]).range([height, 0])
+
+    canvasChart.attr('width', width)
+    canvasChart.attr('height', height) 
+    canvasChart.style('bottom', bottom+"px")
+    canvasChart.style('left', left+"px")
+
+    context.fillStyle = 'black';
+
+    data.map(d => {
+      context.beginPath();
+      intensity = (d[2]-snr_threshold)/snr_range; 
+      intensity = 1+intensity*8;
+      context.arc(ex(d[1]), ey(d[0]), intensity, 0, 2*Math.PI, true);
+      context.fill();
+    })
+
+    console.log('End updateCanvas');
+  }
+
+  window.addEventListener('resize', updateCanvas);
+
+  updateCanvas();
+
+  //svg.selectAll("circle")
+  //  .data(data)
+  //  .enter()
+  //  .append("circle")
+  //    .attr("cx", function(d) { return x(d[1])})
+  //    .attr("cy", function(d) { return y(d[0])})
+  //    .attr("r", function(d) {
+  //        intensity = (d[2]-snr_threshold)/snr_range; // scale sigma 0-1
+  //        return (intensity*.7+.3) 
+  //      }
+  //    )
 }
 
 function psr_profile_plot(element, rawdata)

@@ -414,6 +414,8 @@ function getDataFromElementById(id, extract = false, json = false) {
 
 data = getDataFromElementById('plot-data', extract = true, json = true);
 
+data.data['spp'] = data.data['spp'].filter(function(d) {  return d[2] >= snr_threshold;});
+data.data['decimated'] = ntake( data.data['spp'], data.data['spp'].length/50000 );
 update_page(data.data);
 
 </script>

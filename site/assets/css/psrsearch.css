@@ -636,12 +636,14 @@ input[type=checkbox]:checked + label>div>div>svg .st0 { stroke: #FFCB00; opacity
 #plots {  margin-top: .25vh; padding: 0 0 0 0; justify-content: space-around; }
 div.chart { margin: 0 0 0 0; justify-content: space-evenly; align-items: center; }
 div.grades.row.center  { padding-top: min(1vh,1vw); abackground-color: #DBEDFF; }
+canvas.canvas-plot { position: absolute; }
 
 div#singlepulse-view #plot1-plot { width: 16.67%; }
 div#singlepulse-view #plot2-plot  { width: 16.67%; }
 div#singlepulse-view #plot3-plot  { width: 16.67%; }
 div#singlepulse-view #plot4-plot   { width: 50%; margin-right: 3vw; margin-left: 3vw; }
-div#singlepulse-view #chart4 { width: 100%}
+div#singlepulse-view #chart3 { position: relative; width: 100%}
+div#singlepulse-view #chart4 { position: relative; width: 100%}
 
 div#prepfold-view #plot1-plot div.grades.row.center  { width: 85%; margin: 0 0 0 5%; }
 div#prepfold-view #plot2-plot div.grades.row.center  { width: 85%; margin: 0 0 0 15%; }
