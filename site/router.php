@@ -258,6 +258,21 @@ class Router extends Base
 				$vars['task'] = 'grade';
 				$vars['survey_id'] = $segments[1];
 			}
+			else if (isset($segments[1]) && isset($segments[2]) && isset($segments[3]) && isset($segments[4]) && !isset($segments[5]))	
+			{ 
+				$vars['survey_id'] = $segments[1];
+				$vars['member_id'] = $segments[2];
+
+				if ($segments[3] == 'plots')
+				{
+					$vars['task'] = 'memberplots';
+					$vars['filter'] = $segments[4];
+				}
+				else
+				{
+					App::abort(404, "Not Found");
+				}
+			}
 
 			return($vars);
 		}

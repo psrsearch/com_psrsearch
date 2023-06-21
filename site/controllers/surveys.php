@@ -622,9 +622,9 @@ class Surveys extends Base
 						$fields['scope'] = $forum->get('scope');
 						$fields['scope_id'] = $forum->get('scope_id');
 						$fields['alias'] = 'plots';
-						$fields['title'] = 'Plots Discussion';
+						$fields['title'] = 'Candidates Discussion';
 						$fields['section_id'] = $section->get('id');
-						$fields['description'] = 'Discuss individual survey plots';
+						$fields['description'] = 'Discuss individual survey candidates';
 				
 						$fields = array_map('trim', $fields);
 				
@@ -1048,5 +1048,162 @@ class Surveys extends Base
 
 		App::redirect('/psrsearch/surveys/' . $survey_alias);
 	}
+
+	public function memberPlotsTask()
+    {
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		$survey_id = Request::getInt('survey_id', null);
+
+		if (!$survey_id)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		$survey = Models\Surveys::survey($survey_id);
+
+		if (!$survey)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'read') && !$this->admin)
+		{
+			App::abort(403, "Forbidden");
+		}
+
+		$member_id = Request::getInt('member_id', $this->member_id);
+
+		if (!$member_id)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		$member = Models\Members::member($member_id);
+
+		if (!$member)
+		{
+			App::abort(404, "Not Found");
+		}
+
+		$filter = Request::getCmd('filter','all');
+
+		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise')))
+		{
+			App::redirect(404, "Not Found");
+		}
+
+	   	$member_type = Models\Members::member_type($member_id);
+
+		Pathway::append($survey['alias'], "/psrsearch/surveys/" . $survey['alias']);
+		Pathway::append($member['firstname'] . ' ' . $member['lastname'], "/psrsearch/surveys/" . $survey['alias'] . "/" . $member_id);
+		Pathway::append('Plots - ' . ucfirst($filter), "/psrsearch/surveys/" . $survey['alias'] . "/" . $member_id . "/" . "plots/" . $filter);
+
+		$plotdata = Models\ViewedPlots::viewed_plots($filter, $member_id, 0, $survey_id);
+		
+		if ($plotdata == array())
+		{
+			$last_activity_date = "None";
+		}
+		else
+		{
+			$last_activity_date = $plotdata[0][1];
+		}
+
+		$this->view
+			->setLayout('memberplots')
+			->set('last_activity_date', $last_activity_date)
+			->set('member_id', $member_id)
+			->set('survey_id', $survey_id)
+			->set('survey_alias', $survey['alias'])
+			->set('firstname', $member['firstname'])
+			->set('lastname', $member['lastname'])
+			->set('plotdata', $plotdata)
+			->set('title','Plots')
+			->set('menuitem',$filter)
+			->set('filters',array())
+			->set('view', $filter)
+			->display();
+	}
+
+	public function viewPlotTask()
+	{
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!$this->member_id || !$this->team_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		$plot_id = Request::getInt('plot_id', null);
+
+		$plot = Models\Plots::plot_data($plot_id);
+
+		if (!$plot)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		$survey = Models\Surveys::survey($plot->survey_id);
+
+		if (!$survey)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!Models\Surveys::isAllowed($this->member_id, $plot->survey_id, 'read'))
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		if (!Models\Roles::in_role($this->member_id, 'psc-certified') && $survey['cert_required'])
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		// Update breadcrumbs
+
+		Pathway::append($survey['alias'], "/psrsearch/surveys/" . $survey['alias']);
+		Pathway::append('View');
+
+		if ($plot->plot_type == 1)
+		{
+			$layout = 'prepfold';
+		}
+		else if ($plot->plot_type == 2)
+		{
+			$layout = 'singlepulse';
+		}
+
+		$prepfold = Models\Plots::plot_prepfold_exists($plot->plot_id);
+		$json = Models\Plots::plot_json_exists($plot->plot_id);
+
+		$this->view
+			->setName('plot')
+			->setLayout($layout)
+			->set('task', 'view')
+			->set('data', $plot)
+			->set('survey', $survey)
+			->set('experience', 0)
+			->set('mode', 0)
+			->set('plot_id', $plot_id)
+			->set('prepfold', $prepfold)
+			->set('json', $json)
+			->display();
+
+		return;
+    }
+
 
 }
