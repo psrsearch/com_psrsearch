@@ -65,13 +65,13 @@ $surveys = implode(', ', $surveys);
 						<th scope="col">Known Pulsar</th>
 						<th scope="col">RFI</th>
 	                </tr>
-					<?php foreach( $this->fftdata as $item): ?>
+					<?php foreach( $this->fftdata as $item): if ($item['plot_type']==1):?>
 					<tr>
 						<td><a href="/psrsearch/plots/grade/<?= $item['plot_id'] ?>"><?= $item['plot_id'] ?></td>
 						<td><?= $item['mjd'] ?></td>
 						<td><?= $item['ra_hr'] ?>:<?= $item['ra_min'] ?></td>
 						<td><?= $item['dec_deg'] ?>:<?= $item['dec_min'] ?></td>
-						<td><?= number_format($item['period'],5,'.','') ?></td>
+						<td><?= number_format($item['period']*1000.0,5,'.','') ?></td>
 						<td><?= $item['dm'] ?></td>
 						<td><?= $item['chi2'] ?></td>
 						<td><?= $item['profile'] ?></td>
@@ -79,9 +79,10 @@ $surveys = implode(', ', $surveys);
 						<td><?= $item['subbands'] ?></td>
 						<td><?= $item['dmcurve'] ?></td>
 						<td><?= $item['score'] ?></td>
-						<td><?= $item['Known'] ?></td>
+						<td><?= $item['known'] ?></td>
 						<td><?= $item['rfi'] ?></td>
 					</tr>
+					<?php endif ?>
 					<?php endforeach ?>
                	</table>
 	        </section>
@@ -109,19 +110,20 @@ $surveys = implode(', ', $surveys);
 						<th scope="col">RFI</th>
                     </tr>
 
-					<?php foreach( $this->spdata as $item): ?>
+					<?php foreach( $this->fftdata as $item): if ($item['plot_type']==2):?>?>
 					<tr>
 						<td><a href='/psrsearch/plots/view/<?= $item['plot_id'] ?>'><?= $item['plot_id'] ?></a></td>
 						<td><?= $item['mjd'] ?></td>
-						<td><?= $item['ra_hr'] ?>h<?= $item['ra_min'] ?>m</td>
-						<td><?= $item['dec_deg'] ?>d<?= $item['dec_min'] ?>m</td>
+						<td><?= $item['RA_hr'] ?>h<?= $item['RA_min'] ?>m</td>
+						<td><?= $item['Dec_deg'] ?>d<?= $item['Dec_min'] ?>m</td>
 						<td><?= $item['profile'] ?></td>
 						<td><?= $item['subints'] ?></td>
 						<td><?= $item['subbands'] ?></td>
 						<td><?= $item['score'] ?></td>
-						<td><?= $item['Known'] ?></td>
+						<td><?= $item['known'] ?></td>
 						<td><?= $item['rfi'] ?></td>
 					</tr>
+					<?php endif ?>
 					<?php endforeach ?>
 
 		        </table>

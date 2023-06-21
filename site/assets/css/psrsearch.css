@@ -723,13 +723,60 @@ div#d-next, div#d-select { margin: 10px; }
 div#d-select { opacity: 40%; }
 
 /*search*/
-form#compositeSearch label { width: 150px; text-align: right; }
-button#simplesearch { text-align: right; margin-left: 140px; margin-bottom: 15px;}
-button#complexsearch { text-align: right; margin-left: 140px; margin-bottom: 15px; }
-.row.checkboxes { margin-top: 10px; }
-div#search-checkboxes { margin-top: 10px; }
-.has-empty-error .empty-err-msg { display: inline-block; }
-.empty-err-msg { margin-left: 120px; margin-top: 0px; margin-bottom: 5px; color: red; display: none; }
+form#plotSearch { padding-top: 1vw; }
+form#plotSearch label { width: 5vw; text-align: left; white-space: normal; }
+form#plotSearch ::placeholder { color: lightgray; }
+button#simplesearch { text-align: right; margin-left: 5vw; margin-bottom: 15px;}
+
+form#advancedSearch { padding-top: 1vw; }
+form#advancedSearch label { width: 6.5vw; text-align: left; white-space: normal; }
+form#advancedSearch ::placeholder { color: lightgray; }
+form#advancedSearch div#surveys { margin-bottom: 2vw; }
+form#advancedSearch div.form-group { margin-bottom: 0.4vw;}
+form#advancedSearch div.form-group label { width: 15vw; white-space: normal; text-align: right; margin-right: 0.5vw; }
+form#advancedSearch select { min-width: 20vw; }
+form#advancedSearch fieldset label { white-space: nowrap; margin-left: .5vw;}
+form#advancedSearch #restrict { width: 15vw;  margin-top: 2vw; margin-bottom: 2vw;  }
+form#advancedSearch fieldset div.form-group label { width:7.5vw;}
+form#advancedSearch fieldset fieldset { margin-top: 2vw;}
+form#advancedSearch fieldset fieldset label { width: 7vw; margin-right: 1vw;}
+
+@keyframes spinner {
+    to {transform: rotate(360deg);}
+  }
+   
+#table1_processing  {
+    position: absolute;
+    top: 5.8vw;
+    left: 33%;
+    width: 33%;
+    height: 50px;
+    margin-left: 0%;
+    margin-top: -25px;
+    padding-top: 25px;
+    text-align: center;
+    font-size: 1.1em;
+    height: 55px;
+    background-color: #8ebf42;
+    border-radius: 40px;
+}
+.spinner:before {
+    content: '';
+    box-sizing: border-box;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    margin-top: -17px;
+    margin-left: -10px;
+    border-radius: 50%;
+    border: 2px solid #ccc;
+    border-top-color: #333;
+    animation: spinner .6s linear infinite;
+  }
+
+abutton#complexsearch { text-align: right; margin-left: 140px; margin-bottom: 15px; }
 
 /*registration*/
 
@@ -992,3 +1039,46 @@ div > label { white-space: nowrap; }
 #f-grade button:disabled { opacity: 50%; }
 
 
+
+label.l-switch {
+	cursor: pointer;
+	text-indent: -9999px;
+	width: 2vw;
+	height: 1vw;
+	background: blue;
+	adisplay: block;
+    avisibility: hidden;
+    display: flex;
+	border-radius: 1vw;
+	position: relative;
+    margin-top: .4vw;
+    margin-bottom: .3vw;
+}
+
+label.l-switch:after {
+	content: '';
+	position: absolute;
+	top: .25vw;
+	left: 5px;
+	width: .5vw;
+	height: .5vw;
+	background: #fff;
+	border-radius: 90px;
+	transition: 0.2s;
+}
+
+input.switch + label{
+    -webkit-user-select:none;
+    -khtml-user-select:none;
+    -moz-user-select:none;
+    -o-user-select:none;
+    user-select:none;
+}
+
+input.switch[type=checkbox]{ height: 0; width: 0; visibility: hidden; }
+input.switch:checked + label { background: #bada55; }
+input.switch:checked + label:after { left: calc(100% - 5px); transform: translateX(-100%); }
+input.switch:checked + label + div + div { margin: 0; width: 3vw; justify-content: center; align-items: center; visibility: visible; }
+input.switch:checked + label + div { margin: 0; width: 0; visibility: hidden; }
+input.switch + label + div + div { margin: 0; width: 0; visibility: hidden; }
+input.switch + label + div { margin: 0; width: 3vw; justify-content: center; align-items: center; visibility: visible; }

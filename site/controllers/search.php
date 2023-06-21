@@ -29,10 +29,33 @@ class Search extends Base
 			Request::checkToken();
 
 			$search = new Models\Search;
+			$surveys = array();
 
-			$surveys = Models\Surveys::surveys($this->member_id);
+			$search->survey_ids = Request::getArray('survey_ids', null);
 
-			$search->searchKind = Request::getCmd('searchKind', '');
+			if ($search->survey_ids == array())
+			{
+				$surveys = Models\Surveys::surveys($this->member_id);
+
+				foreach($surveys as $survey)
+				{
+					$search->survey_ids[] = $survey['survey_id'];
+				}
+			}
+			else
+			{
+				foreach($search->survey_ids as $survey_id)
+				{
+					$surveys[] = Models\Surveys::survey($survey_id);
+				}
+			}
+
+			$search->ra_hr = Request::getCmd('ra_hr', '');
+			$search->ra_min = Request::getCmd('ra_min', '');
+			$search->ra_range = Request::getCmd('RArange', '');
+			$search->dec_deg = Request::getCmd('dec_deg', '');
+			$search->dec_min = Request::getCmd('dec_min', '');
+			$search->dec_range = Request::getCmd('Decrange', '');
 			$search->low_mjd = Request::getCmd('low_mjd', '');
 			$search->upp_mjd = Request::getCmd('upp_mjd', '');
 			$search->low_period = Request::getCmd('low_period', '');
@@ -41,45 +64,113 @@ class Search extends Base
 			$search->upp_dm = Request::getCmd('upp_dm', '');
 			$search->low_chi = Request::getCmd('low_chi', '');
 			$search->upp_chi = Request::getCmd('upp_chi', '');
+			$search->low_dm0_chisqr_comparison = Request::getCmd('low_dm0_chisqr_comparison', null);
+			$search->upp_dm0_chisqr_comparison = Request::getCmd('upp_dm0_chisqr_comparison', null);
+			$search->low_known_rfi_freq_diff = Request::getCmd('low_known_rfi_freq_diff', null);
+			$search->upp_known_rfi_freq_diff = Request::getCmd('upp_known_rfi_freq_diff', null);
+			$search->low_phase_wiggle_time = Request::getCmd('low_phase_wiggle_time', null);
+			$search->upp_phase_wiggle_time = Request::getCmd('upp_phase_wiggle_time', null);
+			$search->low_phase_wiggle_freq = Request::getCmd('low_phase_wiggle_freq', null);
+			$search->upp_phase_wiggle_freq = Request::getCmd('upp_phase_wiggle_freq', null);
+			$search->low_ubc_ai = Request::getCmd('low_ubc_ai', null);
+			$search->upp_ubc_ai = Request::getCmd('upp_ubc_ai', null);
+			$search->low_ubc_ai_v2 = Request::getCmd('low_ubc_ai_v2', null);
+			$search->upp_ubc_ai_v2 = Request::getCmd('upp_ubc_ai_v2', null);
 			$search->start_date = Request::getCmd('start_date', '');
 			$search->end_date = Request::getCmd('end_date', '');
-			$search->exclude_rfi = Request::getCmd('exclude_rfi', '');
-			$search->exclude_pulsar = Request::getCmd('exclude_pulsar', '');
+			$search->exclude_prepfold = Request::getCmd('exclude_prepfold', '');
+			$search->exclude_singlepulse = Request::getCmd('exclude_singlepulse', '');
+
 			$search->min_score = Request::getCmd('min_score', '');
-			$search->ra_hr = Request::getCmd('ra_hr', '');
-			$search->ra_min = Request::getCmd('ra_min', '');
-			$search->ra_range = Request::getCmd('RArange', '');
-			$search->dec_deg = Request::getCmd('dec_deg', '');
-			$search->dec_min = Request::getCmd('dec_min', '');
-			$search->dec_range = Request::getCmd('Decrange', '');
-			$search->surveys = $surveys;
-			$search->member_id = $this->member_id;
 			$search->submit = Request::getCmd('submit', null);
-			$search->id = Request::getInt('id', null);
-			$search->low_ubc_ai = Request::getCmd('ubc_ai_min', null);
-			$search->upp_ubc_ai = Request::getCmd('ubc_ai_max', null);
-			$search->low_ubc_ai_v2 = Request::getCmd('ubc_ai_v2_min', null);
-			$search->upp_ubc_ai_v2 = Request::getCmd('ubc_ai_v2_max', null);
-			$search->low_phase_wiggle_time = Request::getCmd('phase_wiggle_time_min', null);
-			$search->upp_phase_wiggle_time = Request::getCmd('phase_wiggle_time_max', null);
-			$search->low_phase_wiggle_freq = Request::getCmd('phase_wiggle_freq_min', null);
-			$search->upp_phase_wiggle_freq = Request::getCmd('phase_wiggle_freq_max', null);
-			$search->low_dm0_chisqr_comparison = Request::getCmd('dm0_chisqr_comparison_min', null);
-			$search->upp_dm0_chisqr_comparison = Request::getCmd('dm0_chisqr_comparison_max', null);
-			$search->low_known_rfi_freq_diff = Request::getCmd('known_rfi_freq_diff_min', null);
-			$search->upp_known_rfi_freq_diff = Request::getCmd('known_rfi_freq_diff_max', null);
 
-			if ($search->upp_period)
+			$plotid = Request::getCmd('plotid', null);
+
+			if (!empty($plotid))
 			{
-				//$search->upp_period = $search->upp_period / 1000.0;
+				if (is_numeric($plotid))
+				{
+					$search->id = $plotid;
+				}
+
+				if (is_string($plotid))
+				{
+					$search->filename = $plotid;
+				}
 			}
 
-			if ($search->low_period)
+			$gfilter = Request::getArray('gfilter', array());
+
+			if (in_array('finished', $gfilter))
 			{
-				//$search->low_period = $search->low_period / 1000.0;
+				$search->gfilter_finished = true;
+			}
+			if (in_array('unfinished', $gfilter))
+			{
+				$search->gfilter_unfinished = true;
+			}
+			if (in_array('ungraded', $gfilter))
+			{
+				$search->gfilter_ungraded = true;
+			}
+			$search->low_score = Request::getCmd('low_score', null);
+			$search->upp_score = Request::getCmd('upp_score', null);
+			$search->low_profile = Request::getCmd('low_profile', null);
+			$search->upp_profile = Request::getCmd('upp_profile', null);
+			$search->low_subints = Request::getCmd('low_subints', null);
+			$search->upp_subints = Request::getCmd('upp_subints', null);
+			$search->low_subbands = Request::getCmd('low_subbands', null);
+			$search->upp_subbands = Request::getCmd('upp_subbands', null);
+			$search->low_dmcurve = Request::getCmd('low_dmcurve', null);
+			$search->upp_dmcurve = Request::getCmd('upp_dmcurve', null);
+			$search->low_snrhisto = Request::getCmd('low_snrhisto', null);
+			$search->upp_snrhisto = Request::getCmd('upp_snrhisto', null);
+			$search->low_dmhisto = Request::getCmd('low_dmhisto', null);
+			$search->upp_dmhisto = Request::getCmd('upp_dmhisto', null);
+			$search->low_sigmadm = Request::getCmd('low_sigmadm', null);
+			$search->upp_sigmadm = Request::getCmd('upp_sigmadm', null);
+			$search->low_dmtime = Request::getCmd('low_dmtime', null);
+			$search->upp_dmtime = Request::getCmd('upp_dmtime', null);
+			$search->exclude_noise = Request::getCmd('exclude_noise', null);
+			$search->exclude_rfi = Request::getCmd('exclude_rfi', null);
+			$search->exclude_maybe = Request::getCmd('exclude_maybe', null);
+			$search->exclude_known = Request::getCmd('exclude_known', null);
+			$search->exclude_new = Request::getCmd('exclude_new', null);
+			$search->known = Request::getCmd('known', null);
+			$search->team = Request::getCmd('team', null);
+			$search->member = Request::getCmd('member', null);
+
+			$search_scores = Request::getCmd('search_scores', null);
+			
+			if ($search_scores == 'aggregate')
+			{
+				$search->search_aggregate_scores = 1;
+			}
+			else if ($search_scores == 'individual' || $search->member || $search->team)
+				$search->search_individual_scores = 1;
+
+			$me = Request::getCmd('me', null);
+
+     		if ($me == 'on')
+			{
+				$search->member = $this->member_id;
 			}
 
-			list($fftdata, $spdata) = $search->search();
+			$myteam = Request::getCmd('myteam', null);
+
+			if ($myteam == 'on')
+			{
+				$search->team = $this->team_id;
+			}
+
+			/*
+				We don't actually do an initial search heere any more.
+				We pass the data to the view which use datatables to load
+				the data via a server side api
+			*/
+			
+			/*
+			list($fftdata, $spdata) = $search->search2();
 
 			$tranche = Models\Plots::plots_tranche_new();
 
@@ -94,15 +185,15 @@ class Search extends Base
 			}
 
 			Models\Plots::plots_tranche_save($tranche, $this->member_id, 0);
+			*/
 
 			Pathway::append('Candidate Search', "/psrsearch/search/");
 			Pathway::append('Results', "/psrsearch/search/");
 
 			$this->view
-				->set('fftdata', $fftdata)
-				->set('spdata', $spdata)
+				->set('search', $search)
 				->set('surveys', $surveys)
-               	->setLayout('results')
+               	->setLayout('results-dt')
     	       	->display();
 
 			return;
@@ -111,9 +202,12 @@ class Search extends Base
 		{
 			Pathway::append('Candidate Search', "/psrsearch/search/");
 
+			$surveys = Models\Surveys::surveys($this->member_id);
+
 			$this->view
-        	   	->setLayout('display')
-            	->display();
+	     		->setLayout('display')
+				->set('surveys', $surveys)
+				->display();
 
 			return;
 		}
