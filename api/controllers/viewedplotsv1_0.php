@@ -8,7 +8,8 @@ include_once 'base.php';
 
 class ViewedPlotsv1_0 extends Base
 {
-	public function totalsByMonthTask($team_id = null, $member_id = null, $start = null, $end = null)
+	//public function totalsByMonthTask($team_id = null, $member_id = null, $start = null, $end = null)
+	public function totalsByMonthTask()
 	{
 		if (!$this->member_id)
 		{
@@ -20,12 +21,20 @@ class ViewedPlotsv1_0 extends Base
 				App::abort(404, 'Not Found');
 		}
 
+		$survey_id = Request::getInt('survey_id', null);
 		$team_id = Request::getInt('team_id', null);
 		$member_id = Request::getInt('member_id', null);
 		$start = Request::getVar('start', null);
 		$end = Request::getVar('end', null);
-		
-		$data = Models\ViewedPlots::total_viewed_plots_by_month($team_id, $member_id, $start, $end);
+
+		if ($survey_id)
+		{
+			$data = Models\ViewedPlots::survey_total_viewed_plots_by_month($survey_id, $member_id, $start, $end);
+		}
+		else
+		{
+			$data = Models\ViewedPlots::total_viewed_plots_by_month($team_id, $member_id, $start, $end);
+		}
 
 		$this->send($data);
 	}

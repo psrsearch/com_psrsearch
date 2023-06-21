@@ -80,6 +80,11 @@ class Router extends Base
 			$vars['task'] = isset($segments[1]) ? $segments[1] : null;
 			$vars['school_id'] = isset($segments[2]) ? $segments[2] : 0;
 		}
+		else if ($vars['controller'] == 'surveys')
+		{
+			$vars['task'] = isset($segments[2]) ? $segments[2] : null;
+			$vars['survey_id'] = isset($segments[1]) ? $segments[1] : 0;
+		}
 		else if ($vars['controller'] == 'schools')
 		{
 			$vars['task'] = isset($segments[1]) ? $segments[1] : null;
