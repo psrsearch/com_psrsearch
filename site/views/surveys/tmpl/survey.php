@@ -15,8 +15,8 @@ $this->last_activity_date = 'unkown';
                <p>
                          <a class="icon-add add btn" href="/psrsearch/surveys/">My Surveys</a>
                          <?php if ($this->canManage): ?>
-                  		<a class="icon-add add btn" title="Manage Members" href="/psrsearch/surveys/<?= $this->survey['survey_id'] ?>/manage" >Manage Members</a>
-        	          	<a class="icon-add add btn" title="Edit Survey" href="/psrsearch/surveys/<?= $this->survey['survey_id'] ?>/edit">Edit Survey</a>
+                  		<a class="icon-add add btn" title="Manage Members" href="/psrsearch/surveys/<?= $this->survey['alias'] ?>/manage" >Manage Members</a>
+        	          	<a class="icon-add add btn" title="Edit Survey" href="/psrsearch/surveys/<?= $this->survey['alias'] ?>/edit">Edit Survey</a>
 				     <?php endif ?>
 
                </p>
@@ -137,9 +137,6 @@ $this->last_activity_date = 'unkown';
 
 		     <div class="psr-divider"></div>
 
-               <div class="row space-between">
-			     <div><p><a href='/psrsearch/activity'>See activity details</a></p></div>
-               </div>
 	     </section>
 
      </div>

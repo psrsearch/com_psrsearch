@@ -226,8 +226,8 @@ class Surveys extends Base
 			$survey['exp_periodicity'] = $exp_periodicity;
 			$survey['exp_singlepulse'] = $exp_singlepulse;
 			$survey['exp_expertview'] = $exp_expertview;
-			$surveu['grade_nteams'] = $grade_nteams;
-			$surveu['grade_nmembers'] = $grade_nmembers;
+			$survey['grade_nteams'] = $grade_nteams;
+			$survey['grade_nmembers'] = $grade_nmembers;
 
 			$result = Models\Surveys::update($survey['survey_id'], $survey);
 
@@ -389,15 +389,18 @@ class Surveys extends Base
 		}
 		else if (Request::getMethod() == 'GET')
 		{
-			Models\Surveys::survey_members_experience_update($survey['survey_id']);
+			//Models\Surveys::survey_members_experience_update($survey['survey_id']);
 
-			$acl = Models\Surveys::acl($survey['survey_id']);
+			//$acl = Models\Surveys::acl($survey['survey_id']);
+			$acl = false;
 			$requests = Models\Surveys::pending_surveymember_requests($survey['survey_id']);
+			$requests = false;
 
 			$this->view
 				->set('acl', $acl)
 				->set('requests', $requests)
 				->set('survey', $survey)
+				->set('survey_id', $survey['survey_id'])
 				->setLayout('manage')
 				->display();
 
@@ -461,7 +464,7 @@ class Surveys extends Base
 			{
 				$member = Request::getInt('member', 0);
 				$manager = Request::getInt('manager', 0);
-				$experience = Request::getInt('experience', null);
+				$exp_leveloverride = Request::getInt('exp_leveloverride', null);
 
 				if (!in_array($member, array(0,1)))
 				{
@@ -473,14 +476,14 @@ class Surveys extends Base
 					App::abort(404, 'Not Found');
 				}
 
-				if (!in_array($experience, array(0,1,2,3,4,5)))
+				if (!in_array($exp_leveloverride, array(0,1,2,3,4,5)))
 				{
 					App::abort(404, 'Not Found');
 				}
 				
 				$survey_member['member'] = $member;
 				$survey_member['manager'] = $manager;
-				$survey_member['experience'] = $experience;
+				$survey_member['exp_leveloverride'] = $exp_leveloverride;
 
 				Models\Surveys::survey_member_update($survey['survey_id'], $member_id, $survey_member,$this->member_id);
 
@@ -495,13 +498,39 @@ class Surveys extends Base
 			Pathway::append("Manage Members", 'index.php?option=com_psrsearch&controller=surveys&alias=' . $survey['alias'] . '&task=manage');
 			Pathway::append($survey_member['firstname'] . ' ' . $survey_member['lastname'], 'index.php?option=com_psrsearch&controller=surveys&alias=' . $survey['alias'] . '&task=manageMember');
 
+			$num_plots_reviewed = Models\ViewedPlots::survey_viewed_plots_total($survey['survey_id'], $member_id);
+			$num_known = Models\ViewedPlots::survey_viewed_plots_known_count($survey['survey_id'], $member_id);
+			$num_rfi = Models\ViewedPlots::survey_viewed_plots_rfi($survey['survey_id'], $member_id);
+			$num_noise = Models\ViewedPlots::survey_viewed_plots_noise($survey['survey_id'], $member_id);
+			$num_newpulsar = Models\ViewedPlots::survey_viewed_plots_newpulsar($survey['survey_id'], $member_id);
+
+			$viewed_data = Models\ViewedPlots::survey_total_viewed_plots_by_month($survey['survey_id'], $member_id);
+
 			$this->view
+				->setLayout('member')
 				->set('survey', $survey)
 				->set('member', $survey_member)
 				->set('roles', array())
-				->setLayout('member')
+				//->set('member_type', $member['member_type'])
+				->set('member_id', $member_id)
+				//->set('firstname', $member['firstname'])
+				//->set('lastname', $member['lastname'])
+				//->set('email', $member['email'])
+				//->set('last_activity_date', 'unknown')
+				//->set('team_name', $team['team_name'])
+				->set('survey_id', $survey['survey_id'])
+				->set('num_plots_reviewed', $num_plots_reviewed)
+				->set('num_known', $num_known)
+				->set('num_rfi', $num_rfi)
+				->set('num_noise', $num_noise)
+				->set('num_newpulsar', $num_newpulsar)
+				//->set('last_seen', $last_seen)
+				//->set('certified', $certified)
+				//->set('neoteric_level', $neoteric_level)
+				//->set('legacy_level', $legacy_level)
+				->set('viewed_data', $viewed_data)
 				->display();
-			
+				
 			return;
 		}
 
@@ -556,7 +585,25 @@ class Surveys extends Base
 				}
 				else
 				{
-					$survey_id = Models\Surveys::create_survey($alias, $name, $description);
+					$survey = array();
+					$survey['alias'] = $alias;
+					$survey['title'] = $name;
+					$survey['description'] = $name;
+					$survey['grade_nmembers'] = Request::getInt('grade_nmembers', 5);
+					$survey['grade_nteams'] = Request::getInt('grade_nteams', 5);
+					$survey['cert_required'] = Request::getInt('cert_required', 1);
+					$survey['exp_default'] = Request::getInt('exp_default', 1);
+					$survey['exp_numplots'] = Request::getInt('exp_numplots', 1000);
+					$survey['exp_numplots_grants'] = Request::getInt('exp_numplots_grants', null);
+					$survey['exp_cert_grants'] = Request::getInt('exp_cert_grants', null);
+					$survey['exp_teamleader_grants'] = Request::getInt('exp_teamleader_grants', null);
+					$survey['exp_periodicity]'] = Request::getInt('exp_periodicity', null);
+					$survey['exp_singlepulse'] = Request::getInt('exp_singlepulse', null);
+					$survey['exp_expertview'] = Request::getInt('exp_expertview', null);
+					$survey['join_policy'] = Request::getInt('join_policy', null);
+					$survey['discoverabiity'] = Request::getInt('discoverabiity', null);
+
+					$survey_id = Models\Surveys::create_survey($survey);
 					
 					if (!$survey_id)
 					{
@@ -955,7 +1002,7 @@ class Surveys extends Base
 			App::redirect(404, "Not Found");
 		}
 
-		$member_id = Request::getCmd('member_id', null);
+		$member_id = Request::getCmd('member_id', $this->member_id);
 
 		$member = Models\Members::member($member_id);
 
@@ -967,7 +1014,7 @@ class Surveys extends Base
 			*njk* 10/5/2022
 		*/
 
-		$plotsdata = array();
+		$plotdata = array();
 
 		/*
 		$plotdata = Models\ViewedPlots::viewed_plots($filter, null, null, $survey_id);
@@ -984,7 +1031,7 @@ class Surveys extends Base
 
 		Pathway::append($survey['alias'], 'index.php?option=com_psrsearch&controller=surveys&survey='.$survey['alias']);
 
-		if ($member)
+		if (0 && $member)
 		{
 			Pathway::append('Plots - ' . ucfirst($filter) . ' - ' . $member['firstname'] . ' ' . $member['lastname']);
 		}
@@ -1040,7 +1087,7 @@ class Surveys extends Base
 			App::abort(403, "Forbidden");
 		}
 
-		Pathway::append($survey_alias, 'index.php?option=com_psrsearch&controller=surveys&survey='.$survey['alias']);
+		Pathway::append($survey['alias'], 'index.php?option=com_psrsearch&controller=surveys&survey='.$survey['alias']);
 		Pathway::append('Reload Cache', 'index.php?option=com_psrsearch&controller=surveys&survey='.$survey['alias'].'&task=reload');
 
 		Models\Plots::stage_unfinished_plots($survey['survey_id'],20000);

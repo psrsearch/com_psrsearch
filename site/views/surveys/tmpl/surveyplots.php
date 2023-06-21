@@ -12,15 +12,11 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('survey_
 <div class="contentpane">
 
 	<header id="content-header">
-		<?php if ($this->member_id): ?>
-		<h2>Survey Viewed Plots: <u><?= $this->survey_alias ?></u> - <?= $this->first_name ?> <?= $this->last_name ?> </h2>
-		<?php else: ?>
-		<h2>Survey Viewed Plots: <u><?= $this->survey_alias ?></u></h2>
-		<?php endif ?>
+		<h2>Survey Plots (finished): <u><?= $this->survey_alias ?></u></h2>
 
 		<div id="content-header-extra">
 				<p>
-						<?php if ($this->member_id): ?>
+						<?php if ($this->member_id && 0): ?>
 						<a class="icon-add add btn" title="View Survey" href="/psrsearch/surveys/<?= $this->survey_alias?>/plots/<?= $this->view ?>">View Survey Plots</a>
 						<?php endif ?>
 						<a class="icon-add add btn" title="View Survey" href="/psrsearch/surveys/<?= $this->survey_alias?>">View Survey</a>
@@ -41,21 +37,15 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('survey_
 				<thead>
 					<tr>
 						<th>ID</th>
-						<th>Member</th>
-						<th>Graded</th>
 						<th>RA</th>
 						<th>DEC</th>
 						<th>MJD</th>
 						<th title="Period (ms)">Period</th>
 						<th title="Dispersion Measure (pcc)">DM</th>
 						<th>X<sup>2</sup></th>
-						<th>P1</th>
-						<th>P2</th>
-						<th>P3</th>
-						<th>P4</th>
+						<th>Score</th>
 						<th>RFI</th>
 						<th>Known</th>
-						<th>Comment</th>
 					</tr>
 				</thead>
 			</table>

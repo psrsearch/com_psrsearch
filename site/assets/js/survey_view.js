@@ -16,6 +16,7 @@ $(document).ready( function () {
                 return data;
             }
         }  ,
+        /*
         { "data": "member",
                     "render": function(data, type, row) {
                 if (type === 'display') {
@@ -29,6 +30,7 @@ $(document).ready( function () {
     }
     },
         { "data": 'created' },
+        */
         { "data": "ra",
             "render": function(data, type, row) {
                 if (type === 'display') {
@@ -83,21 +85,25 @@ $(document).ready( function () {
                 return data;
             } },
         { "data": "chi2" },
+        { "data": "scoreavg" },
+        /*
         { "data": "profile" },
         { "data": "subints" },
         { "data": "subbands" },
         { "data": "DMcurve" },
-        { "data": "rfi" },
-        { "data": "known" },
-        { "data": "comment" }
+        */
+        { "data": "rfiavg" },
+        { "data": "knownavg" },
+        /*{ "data": "comment" }*/
       ],
     paging: true,
     pagingType: 'numbers',
     pageLength: 50,
     searching: false,
     serverSide: true,
-    ajax: { url: '/api/psrsearch/datatable/plots?viewed_plots=1&survey_id=' + survey_id + '&member_id=' + member_id + '&view=' + view },
-    });
+    //ajax: { url: '/api/psrsearch/datatable/plots?viewed_plots=1&survey_id=' + survey_id + '&member_id=' + member_id + '&view=' + view },
+    ajax: { url: '/api/psrsearch/datatable/plots?finished_plots=1&survey_id=' + survey_id + '&view=' + view },
+});
     
         
 

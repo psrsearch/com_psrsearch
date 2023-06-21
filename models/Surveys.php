@@ -81,6 +81,29 @@ class Surveys
 		return $result[0];
 	}
 
+	static function plot_survey($plot_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+    	if (!is_int($plot_id) && !ctype_digit(strval($plot_id)))
+		{
+			return false;
+		}
+
+		$sql = "SELECT s.* FROM psrsearch_surveys AS s, psrsearch_plots AS p WHERE p.survey_id=s.survey_id AND p.plot_id=?;";
+
+		$db->prepare($sql)->bind( array( $plot_id ) );
+
+        $result = $db->loadAssocList();
+
+		if (!$result)
+		{
+			return false;
+		}
+
+		return $result[0];
+	}
+
 	static function canViewMember($viewer, $target)
 	{
 		$db = Models\Database::getPsrsearchDBO();
@@ -128,6 +151,101 @@ class Surveys
 		return false;
 	}
 
+    static function order($db, $order, $columns)
+	{
+		$parts = array();
+
+		foreach($order as $def)
+		{
+			$field = $db->quoteName( $columns[ $def['column'] ]['data'] );
+			$dir = $def['dir'];
+			$parts[] = $field . " " . $dir;
+		}
+
+		$clause = implode(",",$parts);
+
+		return $clause;
+	}
+
+    static function experience($survey_id, $member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$survey = Models\Surveys::survey($survey_id);
+
+		if (!$survey)
+		{
+			return 0;
+		}
+		
+		$surveymember = Models\Surveys::survey_member($survey_id, $member_id);
+
+		if (!$surveymember)
+		{
+			return 0;
+		}
+
+		if ($surveymember->exp_leveloverride)
+			return $surveymember->exp_leveloverride;
+
+		$exps = array(0);
+
+		if ($surveymember->nplots > $survey->exp_nplots)
+		    $exps[] = $survey->exp_nplots;
+		
+		if (Models\Roles::in_role($member_id, 'psc-certified'))
+			$exps[] = $survey->exp_certified;
+
+		return max(exps);		
+	}
+
+    static function members($params = array(), $filters = array())
+	{
+		$result = array();
+		$start = $params['start'];
+		$length = $params['length'];
+		$columns = $params['columns'];
+		$order = $params['order'];
+		$search = $params['search'];
+		$view_clause = '1';
+		$order_clause_default = 'lastname ASC';
+		if (isset($params['draw']))
+		{
+			$result['draw'] = $params['draw'];
+		}
+
+
+		$survey_id=$filters['survey_id'];
+		$db = Models\Database::getPsrsearchDBO();
+		$order_clause = self::order($db, $order,$columns);
+
+		$sql = "SELECT sm.*,TRIM(CONCAT(m.firstname,' ',m.lastname)) AS name,m.email FROM psrsearch_surveys_members AS sm, psrsearch_members AS m where sm.member_id=m.member_id AND survey_id=?";
+
+		if ($search)
+		{
+			$sql .= " AND m.lastname LIKE '%" . $search['value'] . "%' ";
+		}
+		$sql .= ' ORDER BY ' . (($order_clause) ? $order_clause : $order_clause_default);
+		$sql .= ' LIMIT ' . intval($start) . ',' . intval($length);
+
+		$db->prepare($sql)->bind( array($survey_id) );
+		$result['data'] = $db->loadAssocList();
+
+		$sql = "SELECT COUNT(*) FROM psrsearch_surveys_members AS sm, psrsearch_members AS m where sm.member_id=m.member_id AND survey_id=?";
+		if ($search)
+		{
+			$sql .= " AND m.lastname LIKE '%" . $search['value'] . "%' ";
+		}
+		$db->prepare($sql)->bind( array($survey_id) );
+
+		$result['recordsTotal'] = $db->loadResult();
+		$result['recordsFiltered'] = $result['recordsTotal'];
+
+
+
+		return($result);
+	}
+
 	static function acl($survey_id = null, $member_id = null)
 	{
 		$db = Models\Database::getPsrsearchDBO();
@@ -162,7 +280,7 @@ class Surveys
 			{
 				return false;
 			}
-        	$sql = "SELECT sm.member, sm.manager, sm.owner, sm.experience, m.member_id, m.firstname,m.lastname,m.email,s.alias FROM psrsearch_surveys_members AS sm, psrsearch_members AS m, psrsearch_surveys AS s where sm.survey_id=?  AND sm.member_id=? AND sm.survey_id=s.survey_id AND m.member_id=sm.member_id";
+        	$sql = "SELECT sm.member, sm.manager, sm.owner, sm.exp_leveloverride, m.member_id, m.firstname,m.lastname,m.email,s.alias FROM psrsearch_surveys_members AS sm, psrsearch_members AS m, psrsearch_surveys AS s where sm.survey_id=?  AND sm.member_id=? AND sm.survey_id=s.survey_id AND m.member_id=sm.member_id";
 
 	        $db->prepare($sql)->bind( array($survey_id, $member_id) );
 
@@ -181,24 +299,11 @@ class Surveys
         return $result;
 	}
 
-
-	
-    static function set_member_experience($survey, $member_id, $experience)
-	{
-		$db = Models\Database::getPsrsearchDBO();
-
-		$sql = "UPDATE psrsearch_surveys_members SET experience=? WHERE survery_id=? AND member_id=?";
-
-		$db->prepare($sql)->bind( array($experience, $survey_id, $member_id));
-
-		$db->execute();
-		}
-
 	static function grant_manager_access($survey_id, $member_id)
 		{
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "INSERT INTO psrsearch_surveys_members (id, survey_id, member_id, manager, member, experience, created, created_by, modified, modified_by) VALUE (NULL,?,?,1,0,0,NOW(),0,NOW(),0) " . 
+		$sql = "INSERT INTO psrsearch_surveys_members (id, survey_id, member_id, manager, member, exp_leveloverride, created, created_by, modified, modified_by) VALUE (NULL,?,?,1,0,NULL,NOW(),0,NOW(),0) " . 
 				"ON DUPLICATE KEY UPDATE manager=1";
 
 	        $db->prepare($sql)->bind( array($survey_id, $member_id) );
@@ -210,7 +315,7 @@ class Surveys
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "INSERT INTO psrsearch_surveys_members (id, survey_id, member_id, owner, manager, member, experience, created, created_by, modified, modified_by) VALUE (NULL,?,?,1,0,0,0,NOW(),0,NOW(),0) " . 
+		$sql = "INSERT INTO psrsearch_surveys_members (id, survey_id, member_id, owner, manager, member, exp_leveloverride, created, created_by, modified, modified_by) VALUE (NULL,?,?,1,0,0,NULL,NOW(),0,NOW(),0) " . 
 			"ON DUPLICATE KEY UPDATE owner=1, modified=NOW()";
 
 		$db->prepare($sql)->bind( array($survey_id, $member_id) );
@@ -277,44 +382,130 @@ class Surveys
 		{
 		$db = Models\Database::getPsrsearchDBO();
 	
-		$sql = "INSERT INTO psrsearch_surveys_members (id, survey_id, member_id, manager, member, experience, created, created_by, modified, modified_by) VALUE (NULL,?,?,0,1,0,NOW(),0,NOW(),0) " . 
+		$sql = "INSERT INTO psrsearch_surveys_members (id, survey_id, member_id, manager, member, exp_leveloverride, created, created_by, modified, modified_by) VALUE (NULL,?,?,0,1,NULL,NOW(),0,NOW(),0) " . 
 					"ON DUPLICATE KEY UPDATE member=1";
 	
 		$db->prepare($sql)->bind( array($survey_id, $member_id));
 	
 		$db->execute();
-		}
+	}
 
 	
-	static function create_survey($alias, $name, $description)
+
+	static function create_survey($survey)
 	{
-		if ($alias != strtolower($alias))
+		if (isset($survey['survey_id']))
 		{
 			return false;
-		}
 
-		if ($name == '')
-		{
-			return false;
 		}
-
-		if ($description == '')
-		{
-			return false;
-		}
-
+		/*
+			Discoverability:
+				0 = public (visible)
+				1 = private (hidden)
+			Join Policy
+				0 = open
+				1 = restricted
+				2 = invite only
+				3 = closed
+		*/			
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "INSERT INTO psrsearch_surveys (alias,title,description) VALUE (?,?,?)";
+		if ( !isset($survey['alias']) || ($survey['alias'] != strtolower($survey['alias']))  )
+		{
+			return false;
+		}
 
-		$db->prepare($sql)->bind( array($alias,$name,$description));
+		if (!isset($survey['title']) || ($survey['title'] == ''))
+		{
+			return false;
+		}
 
+		if (!isset($survey['description']) || ($survey['description'] == ''))
+		{
+			return false;
+		}
+
+		if (!isset($survey['discoverability']))
+		{
+			$survey['discoverability'] = 0;
+		}
+
+		if (!isset($survey['join_policy']))
+		{
+			$survey['join_policy'] = 1;
+		}
+
+		if (!isset($survey['cert_required']))
+		{
+			$survey['cert_required'] = 1;
+		}
+
+		if (!isset($survey['exp_default']))
+		{
+			$survey['exp_default'] = 1;
+		}
+
+		if (!isset($survey['exp_numplots']))
+		{
+			$survey['exp_numplots'] = 1000;
+		}
+
+		if (!isset($survey['exp_numplots_grants']))
+		{
+			$survey['exp_numplots_grants'] = 2;
+		}
+
+		if (!isset($survey['exp_cert_grants']))
+		{
+			$survey['exp_cert_grants'] = 2;
+		}
+
+		if (!isset($survey['exp_teamleader_grants']))
+		{
+			$survey['exp_teamleader_grants'] = 2;
+		}
+
+		if (!isset($survey['exp_periodicity']))
+		{
+			$survey['exp_periodicity'] = 1;
+		}
+
+		if (!isset($survey['exp_singlepulse']))
+		{
+			$survey['exp_singlepulse'] = 1;
+		}
+
+		if (!isset($survey['exp_expertview']))
+		{
+			$survey['exp_expertview'] = 4;
+		}
+
+		if (!isset($survey['grade_nmembers']))
+		{
+			$survey['grade_nmembers'] = 5;
+		}
+
+		if (!isset($survey['grade_nteams']))
+		{
+			$survey['grade_nteams'] = 5;
+		}
+
+		$sql = "INSERT INTO psrsearch_surveys (survey_id, alias, title, description, grade_nmembers, grade_nteams, cert_required, " . 
+			"exp_default,exp_numplots,exp_numplots_grants,exp_cert_grants,exp_teamleader_grants,exp_periodicity,exp_singlepulse,join_policy,discoverability) " . 
+			"VALUE (NULL,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+
+		$prepared_values = array( $survey['alias'], $survey['title'], $survey['description'], $survey['grade_nmembers'], $survey['grade_nteams'],
+			$survey['cert_required'], $survey['exp_default'], $survey['exp_numplots'], $survey['exp_numplots_grants'], $survey['exp_cert_grants'],
+			$survey['exp_teamleader_grants'], $survey['exp_periodicity'], $survey['exp_singlepulse'], $survey['join_policy'], $survey['discoverability']   );
+				
+		$db->prepare($sql)->bind( $prepared_values );
 		$db->execute();
 
 		return $db->insertid();
 	}
 
-	static function update($survey_id, $survey)
+		static function update($survey_id, $survey)
 	{
 		/*
 			Discoverability:
@@ -414,6 +605,18 @@ class Surveys
 			$prepared_values[] = $survey['exp_expertview'];
 		}
 
+		if (isset($survey['grade_nmembers']))
+		{
+			$set_clause .= ',grade_nmembers=?';
+			$prepared_values[] = $survey['grade_nmembers'];
+		}
+
+		if (isset($survey['grade_nteams']))
+		{
+			$set_clause .= ',grade_nteams=?';
+			$prepared_values[] = $survey['grade_nteams'];
+		}
+
 		$set_clause = trim($set_clause,',');
 
 		if (!$set_clause)
@@ -478,9 +681,6 @@ class Surveys
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-		//update sm.experience=s.exp_numplots_grants  if exp_numplots_grants > sm.experience and plots_graded > s.exp_numplots
-
-
 		$sql = "SELECT * FROM psrsearch_surveys_members AS sm, psrsearch_viewed_plots WHERE sm.survey_id=?";
 
 		$db->prepare($sql)->bind( array($survey_id) );
@@ -507,6 +707,8 @@ class Surveys
 
 			$result['created_by_name'] = ($created_by) ? $created_by['firstname'] . ' ' . $created_by['lastname'] : 'N/A';
 			$result['modified_by_name'] = ($modified_by) ? $modified_by['firstname'] . ' ' . $modified_by['lastname'] : 'N/A';
+
+//			$result['experience'] = Models\Surveys::experience($survey_id, $member_id);
 		}
 		return $result;
 
@@ -531,10 +733,10 @@ class Surveys
 			$binds[] = $survey_member['manager'];
 		}
 
-		if (isset($survey_member['experience']))
+		if (isset($survey_member['exp_leveloverride']))
 		{
-			$set[] = 'experience=?';
-			$binds[] = $survey_member['experience'];
+			$set[] = 'exp_leveloverride=?';
+			$binds[] = $survey_member['exp_leveloverride'];
 		}
 
 		if ($set)
@@ -554,6 +756,7 @@ class Surveys
 		return true;
 	}
 
+	/*	
 	static function survey_members_experience_update($survey_id, $member_id = 0)
 	{
 		$db = Models\Database::getPsrsearchDBO();
@@ -565,11 +768,11 @@ class Surveys
 			return false;
 		}
 
-		/*  
-			Update Default Experience 
-		
-			Apply exp_default to all survey members with NULL experience
-		*/
+		//  
+		//	Update Default Experience 
+		//
+		//	Apply exp_default to all survey members with NULL experience
+		//
 
 		$sql = 'UPDATE psrsearch_surveys_members AS sm, psrsearch_surveys AS s ' . 
 				'SET sm.experience=s.exp_default ' .
@@ -583,11 +786,11 @@ class Surveys
 		$db->prepare($sql)->bind( array($survey_id, $member_id) );
 		$db->execute();
 
-		/* 	
-			Update experience for being in certified role 
-		
-			If survey member has psc-certified role then grant them experience level exp_cert_grants if it is greater than their current experience level
-		*/
+		// 	
+		//	Update experience for being in certified role 
+		//
+		//	If survey member has psc-certified role then grant them experience level exp_cert_grants if it is greater than their current experience level
+		//
 
 		$sql = 'UPDATE psrsearch_surveys_members AS sm, psrsearch_surveys AS s, psrsearch_members_roles AS mr ' . 
 				'SET sm.experience=s.exp_cert_grants ' .
@@ -603,11 +806,11 @@ class Surveys
 		$db->prepare($sql)->bind( array($survey_id, $member_id) );
 		$db->execute();
 				
-		/* 	
-			Update experience for having plotted exp_numplots plots
-		
-			If survey member has graded exp_numplots plots then grant them experience level exp_numplots_grants if it is greater than their current experience level
-		*/
+		// 	
+		//	Update experience for having plotted exp_numplots plots
+		//
+		//	If survey member has graded exp_numplots plots then grant them experience level exp_numplots_grants if it is greater than their current experience level
+		//
 
 		$cond = ($member_id == 0) ? '>?' : '=?';
 
@@ -631,4 +834,5 @@ class Surveys
 		$db->prepare($sql)->bind( array($survey_id, $member_id, $survey_id) );
 		$db->execute();
 	}
+	*/
 }
