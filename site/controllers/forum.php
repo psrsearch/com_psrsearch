@@ -147,9 +147,9 @@ class Forum extends Base
 				$fields['scope'] = $this->forum->get('scope');
 				$fields['scope_id'] = $this->forum->get('scope_id');
 				$fields['alias'] = 'plots';
-				$fields['title'] = 'Plots Discussion';
+				$fields['title'] = 'Candidates Discussion';
 				$fields['section_id'] = $section->get('id');
-				$fields['description'] = 'Discuss individual survey plots';
+				$fields['description'] = 'Discuss individual survey candidates';
 
 				$fields = array_map('trim', $fields);
 
@@ -252,7 +252,16 @@ class Forum extends Base
 		App::get('document')->setTitle(Lang::txt(strtoupper($this->_option)));
 
 		// Set the pathway
-		Pathway::append( Lang::txt(strtoupper($this->_option)), 'index.php?option=' . $this->_option . "&controller=forum" );
+		Pathway::append('Forums', 'index.php?option=' . $this->_option . '&controller=forum');
+		
+		if ($section)
+		{
+			foreach($sections as $s) 
+			{
+				Pathway::append($s->get('title'), 'index.php?option=' . $this->_option . '&controller=forum');
+				break;
+			}		
+		}
 
 		$this->view
 			->setLayout('sections')
@@ -603,6 +612,7 @@ class Forum extends Base
 		$this->buildTitle($section, $category);
 
 		// Set the pathway
+		Pathway::append('Forums', 'index.php?option=' . $this->_option . '&controller=forum');
 		$this->buildPathway($section, $category);
 
 		// Output view

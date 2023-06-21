@@ -74,9 +74,9 @@ class Forums
         $fields['scope'] = $forum->get('scope');
         $fields['scope_id'] = $forum->get('scope_id');
         $fields['alias'] = 'plots';
-        $fields['title'] = 'Plots Discussion';
+        $fields['title'] = 'Candidates Discussion';
         $fields['section_id'] = $section_id;
-        $fields['description'] = 'Discuss individual survey plots';
+        $fields['description'] = 'Discuss individual survey candidates';
 
         $fields = array_map('trim', $fields);
 

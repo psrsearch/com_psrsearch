@@ -281,7 +281,8 @@ class Router extends Base
 					}
 					else
 					{
-						App::abort(404, 'Not Found');
+						$vars['section'] = $segments[1];
+						$vars['task'] = 'sections';
 					}
 
 				}
