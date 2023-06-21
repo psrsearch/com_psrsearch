@@ -284,6 +284,12 @@ var_dump($affectedRows);
 
 		$tranche = self::plots_tranche_fetch($member_id, $survey_id);
 
+		$survey = Models\Surveys::survey($survey_id);
+
+		$nmembers = $survey['grade_nmembers'] > 0 ? intval($survey['grade_nmembers']) : 5;
+		$nteams = $survey['grade_nteams'] > 0 ? intval($survey['grade_nteams']) : 1;
+		$weight = $survey['grade_expweight'] >= 0 ? floatval($survey['grade_expweight']) : 1.0;
+
 		if ($tranche === false)
 		{
 			$tranche = self::plots_tranche_new($member_id, $survey_id);
@@ -294,7 +300,6 @@ var_dump($affectedRows);
 			$plot_id = self::plots_tranche_next_plot_id($tranche);	
 
 			// Check if plot is still eligible under psc/survey conditions
-			// (eg. 1 grade per team, 5 grades total, etc)
 
 			if (1 || self::plots_psc_eligible($plot_id, $member_id, $survey_id))
 			{
@@ -314,26 +319,34 @@ var_dump($affectedRows);
 
 			$db = Models\Database::getPsrsearchDBO();
 
-			// Mark all our current unfinished plot as skipped
+			// Mark our current unfinished plot as skipped
 			$sql = 'UPDATE psrsearch_unfinished_plots SET state=2 WHERE survey_id = ? AND member_id = ? AND state = 1';
 			$db->prepare($sql)->bind( array($survey_id, $member_id) );
 			$db->execute();
 
 			// Select an eligible plot and mark it as current
-			$sql =	'INSERT INTO psrsearch_unfinished_plots  (id, plot_id, survey_id, member_id, team_id, state, modified, created) ' .
-				'SELECT NULL, plot_id, ?, ?, ?, 1, NOW(), NOW() ' .
+			$sql =	'INSERT INTO psrsearch_unfinished_plots (id, plot_id, survey_id, member_id, team_id, state, modified, created, weight) ' .
+				'SELECT NULL, plot_id, ?, ?, ?, 1, NOW(), NOW(), 0.0 ' .
 				'FROM psrsearch_unfinished_plots ' .
-				'WHERE survey_id=? ' .
+				'WHERE survey_id=? AND state IN (0,3) ' .
 				'GROUP by plot_id ';
 				
 			if ($team_id)
 			{
-				$sql .=  " HAVING SUM(team_id=?) <= 2 AND SUM(member_id=?)=0 AND SUM(team_id<>0) < 5 LIMIT 1";
+				// Graded by team_id no more than $nteams times
+				// Not graded by $member_id
+				// Weighted grade count less than $weight
+				$sql .=  " HAVING SUM(team_id=?) < " . $nteams . " AND SUM(member_id=?)=0 AND SUM(weight) < " . $weight . " LIMIT 1";
 				$db->prepare($sql)->bind( array($survey_id, $member_id, $team_id, $survey_id, $team_id, $member_id) );
 			}
 			else
 			{
-				$sql .=	'HAVING SUM(CASE WHEN member_id=0 THEN 0 WHEN member_id!=? THEN 1 ELSE 1000000 END) < 5 LIMIT 1';
+				// Graded by
+				// Not graded by member_id
+				// Graded by less than grade_nmembers members
+				//$sql .=  " HAVING SUM(member_id<>0) < 5 AND SUM(member_id=?)=0 AND SUM(team_id<>0) < 5 LIMIT 1";
+
+				$sql .=  " HAVING SUM(member_id=?)=0 AND SUM(weight) < " . $weight . " LIMIT 1";
 				$db->prepare($sql)->bind( array($survey_id, $member_id, $team_id, $survey_id, $member_id) );
 			}
 	
@@ -483,7 +496,7 @@ var_dump($affectedRows);
 		Determining next available plot to grade is a database bottleneck.
 
 		Brute force might try a complex query to find a plot viewed less than
-		5 times, not viewed by self, not viewed by team member and failing that 
+		$grade_nmember times, not viewed by self, not viewed by team member and failing that 
 		take next plot not in viewed plots. There are a number of problems with
 		the brute force approach:
 
@@ -494,7 +507,7 @@ var_dump($affectedRows);
 
 		UPDATE: The complexity has been greatly reduced by directly storing the 
 		team_id in viewed_plots, which was added to resolve issues with members 
-		changing teams over time. A quick test with 5 million viewed_plots rows
+		changing teams over time. A quick test with over 4 million viewed_plots rows
 		took over 10 seconds for the basic query. It is possible this could
 		be optimized but it appears that sticking with the following method is
 		superior.
@@ -502,7 +515,7 @@ var_dump($affectedRows);
 		The chosen method maintains an unfinished_plots table in parallel
 		to viewed_plots. We keep the table as a work queue of plots to grade
 		and a track of how many times the plots have been graded. When there are
-		5 grades in unfinished_plots for a plot then it gets removed from the
+		$grade_nmember grades in unfinished_plots for a plot then it gets removed from the
 		table and the final scores recorded in finished_plots. viewed_plots table
 		is maintained in parallel (grading event stored in both tables)
 
@@ -573,7 +586,9 @@ var_dump($affectedRows);
 				$plots_count[ $item['plot_type'] ] = $item['count'];
 				$plots_total += $item['count'];
 			}
-
+			var_dump($survey_id);
+			var_dump($plots_total);
+die($plots_total);
 			/*
 				Count how many single pulse and prepfold survey plots are in the psrsearch_unfinished_plots table. 
 
@@ -682,8 +697,8 @@ var_dump($affectedRows);
 
 			/*  
 				// old version
-				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
-					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW() " .
+				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created, weight) " .
+					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW(), 0.0 " .
 					"FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id " .
 					"WHERE  p.survey_id = ? AND p.data_type = 1 AND p.plot_type=1 AND up.id IS NULL " .
 					"ORDER BY p.RA_hr ASC, p.RA_min ASC, p.RA_sec ASC, p.Dec_deg ASC, p.Dec_min ASC, p.Dec_sec ASC " .
@@ -691,8 +706,8 @@ var_dump($affectedRows);
 					"ON DUPLICATE KEY UPDATE state=up.state";
 
 				// new version
-				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
-					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW() " .
+				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created, weight) " .
+					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW(), 0.0 " .
 					"FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id " .
 					"LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id " .
 					"WHERE  p.survey_id = ? AND p.data_type = 1 AND p.plot_type=1 AND (fp.count<5 OR fp.count IS NULL) AND up.id IS NULL " .
@@ -712,8 +727,8 @@ LIMIT  10;
 			*/
 			if ($add_count[1] > 0)
 			{
-				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
-					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW() " .
+				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created, weight) " .
+					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW(), 0.0 " .
 					"FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id " .
 					"LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id " .
 					"WHERE  p.survey_id = ? AND p.data_type = 1 AND p.plot_type=1 AND (fp.count<5 OR fp.count IS NULL) AND up.id IS NULL " .
@@ -729,8 +744,8 @@ LIMIT  10;
 			if ($add_count[2] > 0)
 			{
 				/*
-				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
-					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW() " .
+				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created, weight) " .
+					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW(), 0.0 " .
 					"FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id " .
 					"WHERE  p.survey_id = ? AND p.data_type = 1 AND p.plot_type=2 AND up.id IS NULL AND p.filename NOT LIKE '%.png' " .
 					"ORDER BY p.RA_hr ASC, p.RA_min ASC, p.RA_sec ASC, p.Dec_deg ASC, p.Dec_min ASC, p.Dec_sec ASC " .
@@ -738,8 +753,8 @@ LIMIT  10;
 					"ON DUPLICATE KEY UPDATE state=up.state";
 				*/
 
-				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
-					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW() " .
+				$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created, weight) " .
+					"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW(), 0.0 " .
 					"FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id " .
 					"LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id " .
 					"WHERE  p.survey_id = ? AND p.data_type = 1 AND p.plot_type=2 AND (fp.count<5 OR fp.count IS NULL) AND up.id IS NULL " .
@@ -759,8 +774,8 @@ LIMIT  10;
 			$add_total = $total - $unfinished_total;
 
 			/*
-			$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
-				"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW() " .
+			$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created, weight) " .
+				"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW(), 0.0 " .
 				"FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id " .
 				"WHERE  p.survey_id = ? AND p.data_type = 1 AND up.id IS NULL " .
 				"ORDER  BY RA_hr ASC, RA_min ASC, RA_sec ASC, Dec_deg ASC, Dec_min ASC, Dec_sec ASC " .
@@ -768,8 +783,8 @@ LIMIT  10;
 				"ON DUPLICATE KEY UPDATE state=up.state";
 			*/
 
-			$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created) " .
-				"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW() " .
+			$sql = 	"INSERT INTO psrsearch_unfinished_plots (plot_id, survey_id, member_id, state, modified, created, weight) " .
+				"SELECT p.plot_id, p.survey_id, 0, 0, NOW(), NOW(), 0.0 " .
 				"FROM   psrsearch_plots AS p LEFT JOIN psrsearch_unfinished_plots AS up ON p.plot_id=up.plot_id " .
 				"LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id " .
 				"WHERE  p.survey_id = ? AND p.data_type = 1 AND (fp.count<5 OR fp.count IS NULL) AND up.id IS NULL " .
@@ -789,33 +804,26 @@ LIMIT  10;
 		return true;
 	}
 
-	static function plots_mark_done($plot_id)
-	{
-		$db = Models\Database::getPsrsearchDBO();
-
-		// Mark plot as having been graded by PSC (data_type=3) which will prevent
-		// it from being loaded into the unfinished plots table and categorize
-		// it for searches and other purposes.
-
-		$sql = 'UPDATE psrsearch_plots SET data_type=3, modfied=NOW() WHERE plot_id=?';
-		$db->prepare($sql)->bind( array($plot_id) );
-		$db->execute();
-		$affectedRows = $db->getAffectedRows();
-		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plotsgrade_plot($plot_id, $member_id): mark plots record as done [affectedRows=$affectedRows]");
-	}
-	
-
 	static function plots_viewed_plots_sync($plot_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
+		$survey = Models\Surveys::plot_survey($plot_id);
+
+		$nmembers = isset($survey['nmembers']) ? $survey['nmembers'] : 5;
+
+		if ($nmembers < 1 || $nmembers > 100)
+		{
+			$nmembers = 5;
+		}
+
 		// Get list of viewed_plots entries for $plot_id
 
-		$sql = 'SELECT member_id FROM psrsearch_viewed_plots WHERE plot_id=?';
+		$sql = 'SELECT SUM(weight) AS wcount FROM psrsearch_viewed_plots WHERE plot_id=?';
 		$db->prepare($sql)->bind( array($plot_id) );
-		$vp_list = $db->loadRowList();
+		$wcount = $db->loadColumn(0);
 
-		$data_type = ($vp_list && count($vp_list) >= 5) ? 3 : 1;
+		$data_type = ($wcount >= $nmembers) ? 3 : 1;
 
 		// Update data_type state in plots table to match state of viewed_plots
 				

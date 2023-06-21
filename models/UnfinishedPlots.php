@@ -79,16 +79,25 @@ class UnfinishedPlots
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
+		$survey = Models\Surveys::plot_survey($plot_id);
+
+		$nmembers = isset($survey['nmembers']) ? $survey['nmembers'] : 5;
+
+		if ($nmembers < 1 || $nmembers > 100)
+		{
+			$nmembers = 5;
+		}
+
 		// Get list of viewed_plots entries for $plot_id
 
-		$sql = 'SELECT member_id FROM psrsearch_viewed_plots WHERE plot_id=?';
+		$sql = 'SELECT SUM(weight) AS wcount FROM psrsearch_viewed_plots WHERE plot_id=?';
 		$db->prepare($sql)->bind( array($plot_id) );
-		$vp_list = $db->loadColumn(0);
+		$wcount = $db->loadColumn(0);
 
 		// If we have reached the autoselect limit of $plot_id then
 		// we can just delete the plot from unfinished_plots and be done.
 
-		if ($vp_list && count($vp_list) >= 5)
+		if ($wcount >= $nmembers)
 		{
 			$sql = 'DELETE FROM psrsearch_unfinished_plots WHERE plot_id=?';
 			$db->prepare($sql)->bind( array($plot_id) );
@@ -117,7 +126,7 @@ class UnfinishedPlots
 
 		// Update any instance of $plot_id in unfinished_plots to match viewed_plots entries
 
-		$sql = 'UPDATE psrsearch_unfinished_plots AS up, psrsearch_viewed_plots AS vp SET up.state=3, up.team_id=vp.team_id, up.modified=NOW() ' .
+		$sql = 'UPDATE psrsearch_unfinished_plots AS up, psrsearch_viewed_plots AS vp SET up.state=3, up.team_id=vp.team_id, up.modified=NOW(), up.weight=vp.weight ' .
 			'WHERE up.plot_id=vp.plot_id ' .
 			'AND up.member_id=vp.member_id ' .
 			'AND up.plot_id=? ' .
@@ -127,14 +136,14 @@ class UnfinishedPlots
 
 		// Add any missing  instances of $plot_id to unfinished_plots from viewed_plots
 
-		$sql = 'INSERT IGNORE INTO psrsearch_unfinished_plots (id,plot_id,survey_id,member_id,team_id,state,modified,created) ' .
-			'SELECT NULL, plot_id, survey_id, member_id, team_id, 3, NOW(), NOW() FROM psrsearch_viewed_plots WHERE plot_id=?';
+		$sql = 'INSERT IGNORE INTO psrsearch_unfinished_plots (id, plot_id, survey_id, member_id, team_id, state, modified, created, weight) ' .
+			'SELECT NULL, plot_id, survey_id, member_id, team_id, 3, NOW(), NOW(), weight FROM psrsearch_viewed_plots WHERE plot_id=?';
 		$db->prepare($sql)->bind( array($plot_id) );
 		$db->execute();
 		
 		// Make sure the placeholder entry exists as well
-		$sql = 'INSERT IGNORE INTO psrsearch_unfinished_plots (id,plot_id,survey_id,member_id,team_id,state,modified,created) ' .
-			'SELECT NULL, plot_id, survey_id, 0, 0, 0, NOW(), NOW() FROM psrsearch_plots WHERE plot_id=?';
+		$sql = 'INSERT IGNORE INTO psrsearch_unfinished_plots (id, plot_id, survey_id, member_id, team_id, state, modified, created, weight) ' .
+			'SELECT NULL, plot_id, survey_id, 0, 0, 0, NOW(), NOW(), 0.0 FROM psrsearch_plots WHERE plot_id=?';
 		$db->prepare($sql)->bind( array($plot_id) );
 		$db->execute();
 	}
