@@ -650,8 +650,11 @@ class Plots extends Base
 
 		// Update breadcrumbs
 
-		Pathway::append($survey['alias'], "/psrsearch/surveys/" . $survey['alias']);
-		Pathway::append('View');
+		//Pathway::append('Surveys', "/psrsearch/surveys/");
+		//Pathway::append($survey['alias'], "/psrsearch/surveys/" . $survey['alias']);
+		//Pathway::append('Plot');
+		//Pathway::append('View');
+		Pathway::append('View Plot ' . $plot_id, "/psrsearch/plots/view" . $plot_id );
 
 		if ($plot->plot_type == 1)
 		{
@@ -669,6 +672,9 @@ class Plots extends Base
 			->setLayout($layout)
 			->set('task', 'view')
 			->set('data', $plot)
+			->set('survey', $survey)
+			->set('experience', 0)
+			->set('mode', 0)
 			->set('plot_id', $plot_id)
 			->set('prepfold', $prepfold)
 			->set('json', $json)

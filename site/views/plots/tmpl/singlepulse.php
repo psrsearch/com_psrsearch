@@ -17,25 +17,25 @@ $this->css('magnific-popup.css')->css();
 
 		<section id="meta" class="flex light first wrap space-around">
 			<div><table class="t-meta">
-				<tr>
-					<td title="Survey">Survey</td>
-					<td id="survey"><?=$this->survey?></td>
+				<tr title="Survey">
+					<td>Survey</td>
+					<td id="survey"><?=$this->survey['alias']?></td>
 				</tr>
-				<tr>
-					<td title="The telescope is the instrument used to to record data during an observation.">Telescope</td>
+				<tr title="The telescope is the instrument used to to record data during an observation.">
+					<td>Telescope</td>
 					<td id="telescope"></td>
 				</tr>
-				<tr>
-					<td title="Right Acension (RA) is one of two coordinates which indicate where an object in space is located on the
-celestial sphere. RA represents the longitude of the celestial sphere, ranges from 0 to 360 degrees, and is usually written in hours, minutes and seconds.">RA</td>
+				<tr title="Right Acension (RA) is one of two coordinates which indicate where an object in space is located on the
+celestial sphere. RA represents the longitude of the celestial sphere, ranges from 0 to 360 degrees, and is usually written in hours, minutes and seconds.">
+					<td>RA</td>
 					<td id="ra"></td>
 				</tr>
-				<tr>
-					<td title="Declination (Dec) .indicates where an object in space is located on the celestial sphere. Dec represents the latitude of the celestial sphere, ranges from -90 to +90 degrees, and is usually written in degrees, minutes and seconds.">DEC</td>
+				<tr title="Declination (Dec) .indicates where an object in space is located on the celestial sphere. Dec represents the latitude of the celestial sphere, ranges from -90 to +90 degrees, and is usually written in degrees, minutes and seconds.">
+					<td>DEC</td>
 					<td id="dec"></td>
 				</tr>	
 				<tr>
-				<tr>
+				<tr title="Post a discussion topic in the survey forum about this candidate plot">
 					<td>Discuss</td>
 					<td id='discuss'><a href="/psrsearch/plots/post/<?= $this->plot_id ?>" onClick="event.preventDefault(); event.stopPropagation(); window.open('/psrsearch/plots/post/<?= $this->plot_id ?>','top','popup');">Post</a></td>
                 </tr>
@@ -43,8 +43,8 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 			</table>
 			</div>
 			<div><table class="t-meta">
-			<tr>
-				<td title="Modified Julian Day (MJD) is the day on which the data were observed, using a date convention commonly used by astronomers. The MJD is the number of days that have passed since midnight on November 17, 1858.">MJD</td>
+			<tr title="Modified Julian Day (MJD) is the day on which the data were observed, using a date convention commonly used by astronomers. The MJD is the number of days that have passed since midnight on November 17, 1858.">
+				<td>MJD</td>
 					<td id="mjd"></td>
 				</tr>
 				<tr>
@@ -110,7 +110,18 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 				<p>The data for this plot is missing</p>
 			</section>
 			<?php else: ?>
-				<div id='input-file' class="flex row center"></div>
+				<div class="row space-between">
+					<?php if (($this->task == 'view' || $this->data->data == null) && $this->mode != null): ?>
+					<div class="row">
+						<input type="checkbox" id="switch" class="switch" />
+						<label for="switch" class="l-switch">Toggle</label>
+						<div class="row" id="grading-normal-mode">Normal</div>
+						<div class="row" id="grading-expert-mode">Expert</div>
+					</div>
+					<?php endif; ?>
+	           
+					<div id='input-file' class="flex row center"></div>
+				</div>
 
 			<section id="plots" class="flex light space-around" data-expert="<?= $this->experience ?>">
 

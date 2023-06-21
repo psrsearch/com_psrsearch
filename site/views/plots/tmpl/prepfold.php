@@ -16,46 +16,46 @@ $this->css('magnific-popup.css')->css();
         <div class="contentpaneopen">
 
 		<section id="meta" class="flex light first wrap space-around">
-			<div><table class="t-meta">
-				<tr>
-					<td title="Survey">Survey</td>
-					<td id="survey"><?=$this->survey?></td>
+			<div>
+			<table class="t-meta">
+				<tr title="Survey">
+					<td>Survey</td>
+					<td id="survey"><?=$this->survey['alias']?></td>
 				</tr>
-				<tr>
-					<td title="The telescope is the instrument used to to record data during an observation.">Telescope</td>
+				<tr title="The telescope is the instrument used to to record data during an observation.">
+					<td>Telescope</td>
 					<td id="telescope"></td>
 				</tr>
-				<tr>
-					<td title="Right Acension (RA) is one of two coordinates which indicate where an object in space is located on the
-celestial sphere. RA represents the longitude of the celestial sphere, ranges from 0 to 360 degrees, and is usually written in hours, minutes and seconds.">RA</td>
+				<tr title="Right Acension (RA) is one of two coordinates which indicate where an object in space is located on the
+celestial sphere. RA represents the longitude of the celestial sphere, ranges from 0 to 360 degrees, and is usually written in hours, minutes and seconds.">
+					<td >RA</td>
 					<td id="ra"></td>
 				</tr>
-				<tr>
-					<td title="Declination (Dec) .indicates where an object in space is located on the celestial sphere. Dec represents the latitude of the celestial sphere, ranges from -90 to +90 degrees, and is usually written in degrees, minutes and seconds.">DEC</td>
+				<tr title="Declination (Dec) .indicates where an object in space is located on the celestial sphere. Dec represents the latitude of the celestial sphere, ranges from -90 to +90 degrees, and is usually written in degrees, minutes and seconds.">
+					<td>DEC</td>
 					<td id="dec"></td>
 				</tr>	
 				<tr>
-				<tr>
+				<tr title="Post a discussion topic in the survey forum about this candidate plot">
 					<td>Discuss</td>
 					<td id='discuss'><a href="/psrsearch/plots/post/<?= $this->plot_id ?>" onClick="event.preventDefault(); event.stopPropagation(); window.open('/psrsearch/plots/post/<?= $this->plot_id ?>','top','popup');">Post</a></td>
                 </tr>
-
 			</table>
 			</div>
 			<div><table class="t-meta">
-				<tr>
-					<td title="Modified Julian Day (MJD) is the day on which the data were observed, using a date convention commonly used by astronomers. The MJD is the number of days that have passed since midnight on November 17, 1858.">MJD</td>
+				<tr title="Modified Julian Day (MJD) is the day on which the data were observed, using a date convention commonly used by astronomers. The MJD is the number of days that have passed since midnight on November 17, 1858.">
+					<td>MJD</td>
 					<td id="mjd"></td>
 				</tr>
 				<td>Date</td>
 					<td id="odate"></td>
 				</tr>
-				<tr>
-					<td title="The Dispersion Measure (or DM) represents the integrated column density of free electrons between an object in space and the telescope. It is measured from the time delay between the lowest and highest frequency channels.">DM</td>
+				<tr title="The Dispersion Measure (or DM) represents the integrated column density of free electrons between an object in space and the telescope. It is measured from the time delay between the lowest and highest frequency channels.">
+					<td>DM</td>
 					<td id="dm"></td>
 				</tr>
-				<tr>
-					<td title="The period is the inverse of the candidate frequency detected in the spectral analysis. For a pulsar, it should correspond to the amount of time it takes for one full rotation.">Period</td>
+				<tr title="The period is the inverse of the candidate frequency detected in the spectral analysis. For a pulsar, it should correspond to the amount of time it takes for one full rotation.">
+					<td>Period</td>
 					<td id="period"></td>
 				</tr>
 				<?php if ($this->json): ?>
@@ -68,16 +68,16 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 			</table></div>
 
 			<div><table class="t-meta">
-				<tr>
-       				<td title="Pdot is the period derivative which is the rate of change of the period over time.">Pdot</td>
+				<tr title="Pdot is the period derivative which is the rate of change of the period over time.">
+       				<td>Pdot</td>
 					<td id="pdot"></td>
 				</tr>
-				<tr>
-       				<td title="Chi-squared is a statistic denoting the significance of the pulse profile. Higher chi-squared values indicate that the profile is less consistent with noise and more likely to be a real signal.">χ<sup>2</sup><sub>red</sub></td>
+				<tr title="Chi-squared is a statistic denoting the significance of the pulse profile. Higher chi-squared values indicate that the profile is less consistent with noise and more likely to be a real signal.">
+       				<td>χ<sup>2</sup><sub>red</sub></td>
 					<td id="chi2"></td>
 				</tr>
-				<tr>
-       				<td title="Sigma represents the significance of the profile's chi-squared values. Higher values of sigma correspond to profiles that are less consistent with noise.">P(Noise)</td>
+				<tr title="Sigma represents the significance of the profile's chi-squared values. Higher values of sigma correspond to profiles that are less consistent with noise.">
+       				<td>P(Noise)</td>
 					<td id="sigma"></td>
 				</tr>
 				<tr>
@@ -119,8 +119,18 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 				<p>The data for this plot is missing</p>
 			</section>
 			<?php else: ?>
-				<div id='input-file' class="flex row center"></div>
+				<div class="row space-between">
+				<?php if (($this->task == 'view' || $this->data->data == null) && $this->mode != null): ?>
 
+					<div class="row">
+						<input type="checkbox" id="switch" class="switch" />
+						<label for="switch" class="l-switch">Toggle</label>
+						<div class="row" id="grading-normal-mode">Normal</div>
+						<div class="row" id="grading-expert-mode">Expert</div>
+					</div>
+				<?php endif; ?>
+					<div id='input-file' class="flex row center"></div>
+				</div>
 			<section id="plots" class="flex light space-around" data-expert="<?= $this->experience ?>">
 
 				<div class="chart column" id="plot1-plot">
@@ -281,7 +291,6 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 				</div>	
 				<?php endif ?>
 			</div>
-			
 		</section>
 		<?php endif ?>
 
@@ -424,5 +433,26 @@ function getDataFromElementById(id, extract = false, json = false) {
 data = getDataFromElementById('plot-data', extract = true, json = true);
 
 update_page(data.data);
+
+$(document).ready(function () {
+
+	document.getElementById('switch').addEventListener('click', modeCheck);
+});
+
+function modeCheck(e)
+{
+	//expert_mode = document.getElementById('plots').dataset.expert;
+	console.log(e.target.checked);
+
+	if (e.target.checked)
+	    visibility = 'hidden';
+	else
+	    visibility = 'visible';
+	document.getElementById('grade1').style.visibility = visibility;
+    document.getElementById('grade2').style.visibility = visibility;
+    document.getElementById('grade3').style.visibility = visibility;
+    document.getElementById('grade4').style.visibility = visibility;
+
+}
 
 </script>
