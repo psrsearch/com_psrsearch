@@ -49,10 +49,10 @@ $this->js('register.js');
 								<select required disabled name="rank" id="school-rank" oninput="student_input(event)">
 									<option value="" disabled selected>--Please choose an option--</option>
 									<option value="5">Middle School</option>
-									<option value="1">Highschool Freshman</option>
-									<option value="2">Highschool Sophomore</option>
-									<option value="3">Highschool Junior</option>
-									<option value="4">Highschool Senior</option>
+									<option value="1">High School Freshman</option>
+									<option value="2">High School Sophomore</option>
+									<option value="3">High School Junior</option>
+									<option value="4">High School Senior</option>
 									<option value="0">Not Applicable</option>
 								</select>
 							</div>
