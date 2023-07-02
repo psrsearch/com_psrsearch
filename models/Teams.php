@@ -664,7 +664,9 @@ class Teams
 
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT st.member_id, m.firstname, m.lastname, t.team_id, t.team_name, s.school_id, s.schoolname, st.member, st.mentor, st.leader FROM psrsearch_teams AS t, psrsearch_teams_members AS st,  psrsearch_schools AS s, psrsearch_members AS m WHERE t.school_id=s.school_id AND st.team_id=t.team_id AND t.team_id=? AND m.member_id=st.member_id";
+		$sql = "SELECT st.member_id, m.firstname, m.lastname, t.team_id, t.team_name, s.school_id, s.schoolname, st.member, st.mentor, st.leader " . 
+				"FROM psrsearch_teams AS t, psrsearch_teams_members AS st,  psrsearch_schools AS s, psrsearch_members AS m " . 
+				"WHERE t.school_id=s.school_id AND st.team_id=t.team_id AND t.team_id=? AND m.member_id=st.member_id";
 
 		$db->prepare($sql)->bind( array($team_id) );
 		$result = $db->loadAssocList();
@@ -688,7 +690,9 @@ class Teams
 			$myteams[$member_id]['leader_req'] = 0;
 		}
 
-		$sql = "SELECT r.member_id, t.team_id, t.team_name, s.school_id, s.schoolname, r.type FROM psrsearch_teams AS t, psrsearch_requests AS r, psrsearch_schools AS s WHERE t.school_id=s.school_id AND r.target_id=t.team_id AND r.state=1 AND t.team_id=?";
+		$sql = "SELECT r.member_id, m.firstname, m.lastname, t.team_id, t.team_name, s.school_id, s.schoolname, r.type " . 
+			"FROM psrsearch_teams AS t, psrsearch_requests AS r, psrsearch_schools AS s, psrsearch_members AS m  " . 
+			"WHERE t.school_id=s.school_id AND r.target_id=t.team_id AND r.state=1 AND t.team_id=? AND m.member_id=r.member_id ";
 		$db->prepare($sql)->bind( array($team_id) );
 		$result = $db->loadAssocList();
 
@@ -697,6 +701,8 @@ class Teams
 			$member_id = $r['member_id'];
 
 			$myteams[$member_id]['member_id'] = $member_id;
+			$myteams[$member_id]['firstname'] = $r['firstname'];
+			$myteams[$member_id]['lastname'] = $r['lastname'];
 			$myteams[$member_id]['team_id'] = $r['team_id'];
 			$myteams[$member_id]['team_name'] = $r['team_name'];
 			$myteams[$member_id]['school_id'] = $r['school_id'];
