@@ -142,29 +142,24 @@ class Plots extends Base
 
 		$filename = $plot->directory . '/' . $filename . ".json";
 
-		if (file_exists($filename))
-		{
-			$data = file_get_contents($filename);
-		}
-		else
+		if (!file_exists($filename))
 		{
 			App::abort(404, 'Not Found');
 		}
+
+		// Initiate a new content server and serve up the file
 		
-		header("Content-Type: application/json");
-		header("Content-Length: " . strlen($data));
-        header('Content-Disposition: inline;' . ' filename=' . basename($filename));
+		$xserver = new \Hubzero\Content\Server();
+		$xserver->filename($filename);
+		$xserver->disposition('inline');
+		$xserver->acceptranges(true);
+		$xserver->setContentType('application/json');
 
-        $depth = ob_get_level();
-
-		for ($i=0; $i < $depth; $i++)
-        {
-            ob_end_clean();
-        }
-
-		echo $data;
-		
-		exit;
+		if (!$xserver->serve())
+		{
+			// Should only get here on error
+			App::abort(500, 'Server Error');
+		}
 	}
 
 	public function gradePscTask()
@@ -244,7 +239,9 @@ class Plots extends Base
 
 		$plot_id = Request::getInt('plot_id', null);
 
-		$plot = Models\Plots::plot_data($plot_id);
+		//$plot = Models\Plots::plot_data($plot_id);
+		$plot = Models\Plots::plot($plot_id);
+		$plot->data = array(1);
 
 		if (!$plot)
 		{

@@ -425,8 +425,52 @@ function getDataFromElementById(id, extract = false, json = false) {
 
 data = getDataFromElementById('plot-data', extract = true, json = true);
 
-data.data['spp'] = data.data['spp'].filter(function(d) {  return d[2] >= snr_threshold;});
-data.data['decimated'] = ntake( data.data['spp'], data.data['spp'].length/50000 );
-update_page(data.data);
+if (data.data['meta']) {
+	data.data['spp'] = data.data['spp'].filter(function(d) {  return d[2] >= snr_threshold;});
+	data.data['decimated'] = ntake( data.data['spp'], data.data['spp'].length/50000 );
+	update_page(data.data);
+
+	$(document).ready(function () {
+
+		ele = document.getElementById('switch');
+
+		if (ele) {
+			ele.addEventListener('click', modeCheck);
+		}
+	});
+}
+
+function modeCheck(e)
+{
+	//expert_mode = document.getElementById('plots').dataset.expert;
+	console.log(e.target.checked);
+
+	if (e.target.checked)
+	    visibility = 'hidden';
+	else
+	    visibility = 'visible';
+	document.getElementById('grade1').style.visibility = visibility;
+    document.getElementById('grade2').style.visibility = visibility;
+    document.getElementById('grade3').style.visibility = visibility;
+    document.getElementById('grade4').style.visibility = visibility;
+
+}
+
+async function fetchData() {
+	let data = await fetch("/psrsearch/plots/json/<?= $this->plot_id ?>");
+	data= await data.json();
+	return await data;
+}
+
+if (!data.data['meta']) {
+	fetchData().then( 
+
+		function(data) {
+			data['spp'] = data['spp'].filter(function(d) {  return d[2] >= snr_threshold;});
+			data['decimated'] = ntake( data['spp'], data['spp'].length/50000 );
+			update_page(data);
+		}
+	);
+}
 
 </script>

@@ -20,7 +20,7 @@ $this->css('magnific-popup.css')->css();
 			<table class="t-meta">
 				<tr title="Survey">
 					<td>Survey</td>
-					<td id="survey"><?=$this->survey['alias']?></td>
+					<td id="survey"><?= $this->survey?></td>
 				</tr>
 				<tr title="The telescope is the instrument used to to record data during an observation.">
 					<td>Telescope</td>
@@ -432,12 +432,18 @@ function getDataFromElementById(id, extract = false, json = false) {
 
 data = getDataFromElementById('plot-data', extract = true, json = true);
 
-update_page(data.data);
+if (data.data['meta']) {
+	update_page(data.data);
 
-$(document).ready(function () {
+	$(document).ready(function () {
 
-	document.getElementById('switch').addEventListener('click', modeCheck);
-});
+		ele = document.getElementById('switch');
+		
+		if (ele) {
+				ele.addEventListener('click', modeCheck);
+		}
+	});
+}
 
 function modeCheck(e)
 {
@@ -453,6 +459,22 @@ function modeCheck(e)
     document.getElementById('grade3').style.visibility = visibility;
     document.getElementById('grade4').style.visibility = visibility;
 
+}
+
+async function fetchData() {
+	let data = await fetch("/psrsearch/plots/json/<?= $this->plot_id ?>");
+	data= await data.json();
+	return await data;
+}
+
+if (!data.data['meta']) {
+	console.log('DOING ASYNC FETCH');
+	fetchData().then( 
+
+		function(data) {
+			update_page(data);
+		}
+	);
 }
 
 </script>
