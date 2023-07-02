@@ -167,38 +167,6 @@ class Surveys
 		return $clause;
 	}
 
-    static function experience($survey_id, $member_id)
-	{
-		$db = Models\Database::getPsrsearchDBO();
-
-		$survey = Models\Surveys::survey($survey_id);
-
-		if (!$survey)
-		{
-			return 0;
-		}
-		
-		$surveymember = Models\Surveys::survey_member($survey_id, $member_id);
-
-		if (!$surveymember)
-		{
-			return 0;
-		}
-
-		if ($surveymember->exp_leveloverride)
-			return $surveymember->exp_leveloverride;
-
-		$exps = array(0);
-
-		if ($surveymember->nplots > $survey->exp_nplots)
-		    $exps[] = $survey->exp_nplots;
-		
-		if (Models\Roles::in_role($member_id, 'psc-certified'))
-			$exps[] = $survey->exp_certified;
-
-		return max(exps);		
-	}
-
     static function members($params = array(), $filters = array())
 	{
 		$result = array();
@@ -695,6 +663,13 @@ class Surveys
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
+		$survey = Models\Surveys::survey($survey_id);
+
+		if (!$survey)
+		{
+			return false;
+		}
+
 		$sql = "SELECT sm.*, m.email, m.firstname, m.lastname FROM psrsearch_surveys_members AS sm, psrsearch_members AS m WHERE sm.member_id=m.member_id AND sm.survey_id=? AND sm.member_id=? LIMIT 1";
 
 		$db->prepare($sql)->bind( array($survey_id, $member_id) );
@@ -708,8 +683,22 @@ class Surveys
 			$result['created_by_name'] = ($created_by) ? $created_by['firstname'] . ' ' . $created_by['lastname'] : 'N/A';
 			$result['modified_by_name'] = ($modified_by) ? $modified_by['firstname'] . ' ' . $modified_by['lastname'] : 'N/A';
 
-//			$result['experience'] = Models\Surveys::experience($survey_id, $member_id);
+			if ($result['exp_leveloverride'])
+				$result['experience'] = $result['exp_leveloverride'];
+			else
+			{
+				$exps = array(0);
+
+				if ($result['nplots'] > $survey['exp_numplots'])
+					$exps[] = $survey['exp_numplots'];
+
+				if (Models\Roles::in_role($member_id, 'psc-certified'))
+					$exps[] = $survey['exp_cert_grants'];
+
+				$result['experience'] = max($exps);
+			}
 		}
+
 		return $result;
 
 	}
