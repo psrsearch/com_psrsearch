@@ -91,10 +91,11 @@ class Html
 		$summary = ($active == 'summary') ? " id ='nav-active'" : '';
 		$plots = ($active == 'all') ? " id ='nav-active'" : '';
 		$bestplots = ($active == 'best') ? " id ='nav-active'" : '';
-		$known = ($active == 'known') ? " id ='nav-active'" : '';
+		$known = ($active == 'known' || $active == 'knownpulsars') ? " id ='nav-active'" : '';
 		$rfi = ($active == 'rfi') ? " id ='nav-active'" : '';
 		$noise = ($active == 'noise') ? " id ='nav-active'" : '';
-		$new = ($active == 'new') ? " id ='nav-active'" : '';
+		$new = ($active == 'new' || $active == 'newpulsars') ? " id ='nav-active'" : '';
+		$maybe = ($active == 'maybe') ? " id ='nav-active'" : '';
 
 
 		if ($member_id == null)
@@ -113,6 +114,7 @@ class Html
 			<div$new><a href='/psrsearch/activity/$slug/newpulsars'>New Pulsars</a></div>
 			<div$rfi><a href='/psrsearch/activity/$slug/rfi'>RFI</a></div>
 			<div$noise><a href='/psrsearch/activity/$slug/noise'>Noise</a></div>
+			<div$maybe><a href='/psrsearch/activity/$slug/maybe'>Maybe</a></div>
 		</nav>";
 	}
 

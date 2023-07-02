@@ -261,6 +261,17 @@ class ViewedPlots
 		return $db->loadResult();
 	}
 
+	static function member_viewed_plots_maybe($member_id)
+	{
+  		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v WHERE v.member_id=? AND maybe=1';
+
+		$db->prepare($sql)->bind( array($member_id));
+
+		return $db->loadResult();
+	}
+
 	static function member_viewed_plots_newpulsar($member_id)
 	{
         $db = Models\Database::getPsrsearchDBO();

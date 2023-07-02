@@ -21,7 +21,7 @@ include_once 'base.php';
 
 class Activity extends Base 
 {
-    public function summaryTask()
+    public function defaultTask()
     {
 		if (Request::getMethod() != 'GET')
 		{
@@ -60,6 +60,7 @@ class Activity extends Base
 		$num_rfi = Models\ViewedPlots::member_viewed_plots_rfi($member_id);
 		$num_noise = Models\ViewedPlots::member_viewed_plots_noise($member_id);
 		$num_new = Models\ViewedPlots::member_viewed_plots_newpulsar($member_id);
+		$num_maybe = Models\ViewedPlots::member_viewed_plots_maybe($member_id);
 
 		$activitydata = Models\EventLog::member_events($member_id);
 
@@ -74,16 +75,18 @@ class Activity extends Base
 
 		$this->view
 			->set('member_id', $member['member_id'])
+			->set('team_id', $this->team_id)
 			->set('last_activity_date', $last_activity_date)
 			->set('first_name', $member['firstname'])
 			->set('last_name', $member['lastname'])
 			->set('num_plots_reviewed', $num_plots_reviewed)
 			->set('num_known', $num_known)
 			->set('num_rfi', $num_rfi)
+			->set('num_maybe', $num_maybe)
 			->set('num_noise', $num_noise)
 			->set('num_new', $num_new)
 			->set('activitydata', $activitydata)
-			->setLayout('summary')
+			->setLayout('default')
 			->display();
     }
 
@@ -101,7 +104,7 @@ class Activity extends Base
 
 		$filter = Request::getCmd('filter', 'all');
 
-		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise')))
+		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','maybe','noise')))
 		{
 			App::abort(404, "Not Found");
 		}

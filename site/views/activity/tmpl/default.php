@@ -36,15 +36,17 @@ $this->js()->js('moment.min.js')->js('daterangepicker.min.js')->js('chart.min.js
 					<th class="l-cell summary-hdr" scope="col" align="center">Plots Graded</th>
 					<th class="m-cell summary-hdr" scope="col" align="center">Noise</th>
 					<th class="r-cell summary-hdr" scope="col" align="center">RFI</th>
+					<th class="r-cell summary-hdr" scope="col" align="center">Maybe</th>
 					<th class="m-cell summary-hdr" scope="col" align="center">Known Pulsars</th>
 					<th class="m-cell summary-hdr" scope="col" align="center">New Pulsars</th>
 				</tr>
 				<tr>
-	                        	<td class="l-cell summary-data" align="center"><a href="/psrsearch/activity/all/<?= $this->member_id ?>"><?= $this->num_plots_reviewed ?></a></td>
-	        	                <td class="m-cell summary-data" align="center"><a href="/psrsearch/activity/noise/<?= $this->member_id ?>"><?= $this->num_noise ?></a></td>
-        	        	        <td class="r-cell summary-data" align="center"><a href="/psrsearch/activity/rfi/<?= $this->member_id ?>"><?= $this->num_rfi ?></a></td>
-	        	                <td class="m-cell summary-data" align="center"><a href="/psrsearch/activity/knownpulsars/<?= $this->member_id ?>"><?= $this->num_known ?></a></td>
-	        	                <td class="m-cell summary-data" align="center"><a href="/psrsearch/activity/newpulsars/<?= $this->member_id ?>"><?= $this->num_new ?></a></td>
+	                        	<td class="l-cell summary-data" align="center"><a href="/psrsearch/activity/plots/all/<?= $this->member_id ?>"><?= $this->num_plots_reviewed ?></a></td>
+	        	                <td class="m-cell summary-data" align="center"><a href="/psrsearch/activity/plots/noise/<?= $this->member_id ?>"><?= $this->num_noise ?></a></td>
+        	        	        <td class="r-cell summary-data" align="center"><a href="/psrsearch/activity/plots/rfi/<?= $this->member_id ?>"><?= $this->num_rfi ?></a></td>
+        	        	        <td class="r-cell summary-data" align="center"><a href="/psrsearch/activity/plots/maybe/<?= $this->member_id ?>"><?= $this->num_maybe ?></a></td>
+	        	                <td class="m-cell summary-data" align="center"><a href="/psrsearch/activity/plots/knownpulsars/<?= $this->member_id ?>"><?= $this->num_known ?></a></td>
+	        	                <td class="m-cell summary-data" align="center"><a href="/psrsearch/activity/plots/newpulsars/<?= $this->member_id ?>"><?= $this->num_new ?></a></td>
 				</tr>
 			</table>
 		</section>

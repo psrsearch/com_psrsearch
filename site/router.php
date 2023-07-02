@@ -138,10 +138,6 @@ class Router extends Base
 	 */
 	public function parse(&$segments)
 	{
-		//  DRouter::add('GET', '{option=psrseach}', '{task=grade}') 
-		//  DRouter::add('GET', '{option=psrseach}', '{controller:dashboard}', '(task=dashboard)') 
-		//  DRouter::add('GET', '{option=psrseach}', '{controller:activity}', '(task=summary)')
-
 		$vars = array();
 
 		$nsegments = count($segments);
@@ -456,13 +452,13 @@ class Router extends Base
 
 			if (!isset($segments[1]))
 			{
-				$vars['task'] = 'summary';
+				$vars['task'] = 'default';
 			}
 			else if (!isset($segments[2]))	
 			{
 				if (is_numeric($segments[1]))
 				{
-					$vars['task'] = 'summary';
+					$vars['task'] = 'default';
 					$vars['member_id'] = $segments[1];
 				}
 				else
@@ -620,13 +616,13 @@ class Router extends Base
 
 			if ($nsegments == 1)
 			{
-				$vars['task'] = 'summary';
+				$vars['task'] = 'default';
 			}
 			else if ($nsegments == 2)
 			{
 				if (is_numeric($segments[1]))
 				{
-					$vars['task'] = 'summary';
+					$vars['task'] = 'default';
 					$vars['member_id'] = $segments[1];
 				}
 				else

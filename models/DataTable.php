@@ -186,6 +186,10 @@ class DataTable
 				{
 					$view_clause = " fp.noise=1";
 				}
+				else if ($filters['view'] == 'maybe')
+				{
+					$view_clause = " fp.maybe=1";
+				}
 				else
 				{
 					return false;
@@ -225,6 +229,10 @@ class DataTable
 				else if ($filters['view'] == 'rfi')
 				{
 					$view_clause = " rfi=1";
+				}
+				else if ($filters['view'] == 'maybe')
+				{
+					$view_clause = " maybe=1";
 				}
 				else if ($filters['view'] == 'noise')
 				{
@@ -521,6 +529,10 @@ class DataTable
 				{
 					$view_clause = " fp.noise=1";
 				}
+				else if ($filters['view'] == 'maybe')
+				{
+					$view_clause = " fp.maybe=1";
+				}
 				else
 				{
 					return false;
@@ -560,6 +572,10 @@ class DataTable
 				else if ($filters['view'] == 'rfi')
 				{
 					$view_clause = " rfi=1";
+				}
+				else if ($filters['view'] == 'maybe')
+				{
+					$view_clause = " maybe=1";
 				}
 				else if ($filters['view'] == 'noise')
 				{
