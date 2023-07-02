@@ -259,19 +259,19 @@ class Teams
 
 		if (($team_id === null) && ($member_id === null))
 		{
-			$sql = "SELECT st.leader, st.member, t.team_name, t.team_id, m.member_id, m.firstname, m.lastname, m.email FROM psrsearch_teams_members AS st, psrsearch_members AS m, psrsearch_teams AS t WHERE st.member_id=m.member_id AND st.team_id=t.team_id";
+			$sql = "SELECT st.leader, st.leader as manager, st.member, t.team_name, t.team_id, m.member_id, m.firstname, m.lastname, m.email FROM psrsearch_teams_members AS st, psrsearch_members AS m, psrsearch_teams AS t WHERE st.member_id=m.member_id AND st.team_id=t.team_id";
 	        $db->prepare($sql);
 			$result = $db->loadAssocList();
 		}
 		else if ($member_id === null)
 		{
-			$sql = "SELECT st.leader, st.member, t.team_name, t.team_id, m.member_id, m.firstname, m.lastname, m.email FROM psrsearch_teams_members AS st, psrsearch_members AS m, psrsearch_teams AS t WHERE st.member_id=m.member_id AND st.team_id=t.team_id AND t.team_id=?";
+			$sql = "SELECT st.leader, st.leader as manager, st.member, t.team_name, t.team_id, m.member_id, m.firstname, m.lastname, m.email FROM psrsearch_teams_members AS st, psrsearch_members AS m, psrsearch_teams AS t WHERE st.member_id=m.member_id AND st.team_id=t.team_id AND t.team_id=?";
 	        $db->prepare($sql)->bind( array($team_id) );
 			$result = $db->loadAssocList();
 		}
 		else if ($team_id === null)
 		{
-			$sql = "SELECT st.leader, st.member, t.team_name, t.team_id, m.member_id, m.firstname, m.lastname, m.email FROM psrsearch_teams_members AS st, psrsearch_members AS m, psrsearch_teams AS t WHERE st.member_id=m.member_id AND st.team_id=t.team_id AND m.member_id=?";
+			$sql = "SELECT st.leader, st.leader as manager, st.member, t.team_name, t.team_id, m.member_id, m.firstname, m.lastname, m.email FROM psrsearch_teams_members AS st, psrsearch_members AS m, psrsearch_teams AS t WHERE st.member_id=m.member_id AND st.team_id=t.team_id AND m.member_id=?";
 	        $db->prepare($sql)->bind( array($member_id) );
 			$result = $db->loadAssocList();
 
@@ -282,7 +282,7 @@ class Teams
 		}
 		else
 		{
-			$sql = "SELECT st.leader, st.member, t.team_name, t.team_id, m.member_id, m.firstname, m.lastname, m.email FROM psrsearch_teams_members AS st, psrsearch_members AS m, psrsearch_teams AS t WHERE st.member_id=m.member_id AND st.team_id=t.team_id AND st.team_id=? AND m.member_id=?";
+			$sql = "SELECT st.leader, st.leader as manager, st.member, t.team_name, t.team_id, m.member_id, m.firstname, m.lastname, m.email FROM psrsearch_teams_members AS st, psrsearch_members AS m, psrsearch_teams AS t WHERE st.member_id=m.member_id AND st.team_id=t.team_id AND st.team_id=? AND m.member_id=?";
 	       	$db->prepare($sql)->bind( array($team_id, $member_id) );
 			$result = $db->loadAssocList();
 

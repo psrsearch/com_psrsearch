@@ -233,34 +233,41 @@ class Teams extends Base
 
 		$myrequests = Models\Teams::pending_team_requests($this->member_id);
 
-		$myteams = Models\Teams::teams($this->member_id);
+		$team_list = Models\Teams::teams($this->member_id);
 
-		$myteams_data = array();
-                $member_type = 'member';
-		foreach($myteams as $team)
+		$team_data = array();
+
+		$team_leader = False;
+
+		foreach($team_list as $team)
 		{
 			$data['name'] = $team['team_name'];
 			$data['num_plots_reviewed'] = Models\ViewedPlots::team_viewed_plots_total($team['team_id']);
 			$data['num_known'] = Models\ViewedPlots::team_viewed_plots_known_count($team['team_id']);
-			$data['num_rfi'] = Models\ViewedPlots::team_viewed_plots_rfi($team['team_id']);
-			$data['num_activated_members'] = Models\Teams::activated_member_count($team['team_id']);
-			$data['num_inactivated_members'] = Models\Teams::inactivated_member_count($team['team_id']);
-			$data['num_noise'] = Models\ViewedPlots::team_viewed_plots_noise($team['team_id']);
 			$data['num_new'] = Models\ViewedPlots::team_viewed_plots_newpulsar($team['team_id']);
+			$data['num_rfi'] = Models\ViewedPlots::team_viewed_plots_rfi($team['team_id']);
+			$data['num_noise'] = Models\ViewedPlots::team_viewed_plots_noise($team['team_id']);
+			$data['num_activated_members'] = Models\Teams::activated_member_count($team['team_id']);
+            $data['num_inactivated_members'] = Models\Teams::inactivated_member_count($team['team_id']);
 			$data['team_id'] = $team['team_id'];
 			$data['leader'] = $team['leader'];
-			$myteams_data[] = $data;
-                        if ($team['leader'])
-				$member_type = 'teacher';
+			$data['member'] = $team['member'];
+
+			if ($team['leader'])
+			{
+				$team_leader = True;
+			}
+
+			$team_data[] = $data;
 		}
 
 		$this->view
 			->setLayout('display')
 			->set('myrequests', $myrequests)
-			->set('myteams_data', $myteams_data)
+			->set('myteams_data', $team_data)
+			->set('team_leader', $team_leader)
 			->set('first_name', $this->member['firstname'])
 			->set('last_name', $this->member['lastname'])
-			->set('member_type', $member_type)
 			->display();
 	}
 
@@ -980,7 +987,7 @@ class Teams extends Base
 
 		$filter = Request::getCmd('filter','all');
 
-		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise','maybe')))
+		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise','maybe','new','known')))
 		{
 			App::redirect(404, "Not Found");
 		}

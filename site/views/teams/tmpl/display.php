@@ -63,48 +63,49 @@ $this->css();
                 <?php endif ?>
 
                 <?php if ($this->myteams_data): ?>
-		<section class="flex light column">
-                        <div class="row space-between">
-                                <h2>My Teams</h2>
-                        </div>
+                <section class="flex light column">
+                <div class="row space-between">
+                        <h2>My teams</h2>
+                </div>
 
-                        <div class="divider"></div>
-
+                <div class="divider"></div>
                         <table>
-                                <thead>
-                                        <tr>
-                                                <th scope="col"></th>
-                                                <?php if ($this->member_type == 'teacher'): ?>
-                                                <th align="center"scope="col">Membership Requests</th>
-                                                <?php endif ?>
-                                                <th align="center"scope="col">Members</th>
-                                                <th align="center"scope="col">Plots Graded</th>
-                                                <th align="center"scope="col">Noise</th>
-                                                <th align="center"scope="col">RFI</th>
-                                                <th align="center"scope="col">Known Pulsars</th>
-                                                <th align="center"scope="col">New Pulsars</th>
-                                        </tr>
-                                </thead>
-                                <tbody>
-                                        <?php foreach($this->myteams_data as $team): ?>
-                                        <tr>
-                                                <td><a href='/psrsearch/teams/<?=$team['team_id']?>'><?=$team['name']?></a></td>
-                                                <?php if ($team['leader']): ?>
-                                                <td align="center"><div><div <?php if ($team['num_inactivated_members']): ?> class="chip red"<?php endif ?>><?= $team['num_inactivated_members'] ?></div></td>
-                                                <?php else: ?>
-                                                <td align="center"></td>
-                                                <?php endif ?>
-                                                <td align="center"><?=$team['num_activated_members']?></td>
-                                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/all"><?=$team['num_plots_reviewed']?></a></td>
-                                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/noise"><?=$team['num_noise']?></td>
-                                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/rfi"><?=$team['num_rfi']?></td>
-                                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/knownpulsars"><?=$team['num_known']?></td>
-                                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/newpulsars"><?=$team['num_new']?></td>
-                                        </tr>
-                                        <?php endforeach ?>
-                                </tbody>
+                        <tr>
+                                <th scope="col"></th>
+                                <th align="center"scope="col">Role</th>
+                                <?php if ($this->team_leader): ?>
+                                <th align="center"scope="col">Membership Requests</th>
+                                <?php endif ?>
+                                <th align="center"scope="col">Plots</th>
+                                <th align="center"scope="col">New Pulsars</th>
+                                <th align="center"scope="col">Known Pulsars</th>
+                                <th align="center"scope="col">RFI</th>
+                                <th align="center"scope="col">Noise</th>
+                        </tr>
+                        <?php foreach($this->myteams_data as $team): ?>
+                        <tr>
+                                <td><a href='/psrsearch/teams/<?=$team['team_id']?>'><?=$team['name']?></a></td>
+                                <td class="nowrap" align="center">
+                                        <?php if ($team['member']) { Helpers\Html::member_type_badge('student'); } ?>
+                                        <?php if ($team['leader']) { Helpers\Html::member_type_badge('teacher'); } ?>
+                                </td>
+                                <?php if ($team['leader']): ?>
+                                <td align="center"><div><div <?php if ($team['num_inactivated_members']): ?> class="chip red"<?php endif ?>><?= $team['num_inactivated_members'] ?></div></td>
+                                <?php elseif ($this->team_leader): ?>
+                                <td align="center"></td>
+                                <?php endif ?>        
+                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/all"><?=$team['num_plots_reviewed']?></a></td>
+                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/new"><?=$team['num_new']?></a></td>
+                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/known"><?=$team['num_known']?></a></td>
+                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/rfi"><?=$team['num_rfi']?></a></td>
+                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/noise"><?=$team['num_noise']?></a></td>
+
+                                
+
+                        </tr>
+                        <?php endforeach ?>
                         </table>
-                </section>
+	        </section>
                 <?php endif ?>
 
                 <?php if (!$this->myrequests && !$this->myteams_data): ?>

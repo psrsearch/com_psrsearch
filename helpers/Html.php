@@ -41,11 +41,11 @@ class Html
 		$summary = ($active == 'summary') ? " id ='nav-active'" : '';
 		$plots = ($active == 'all') ? " id ='nav-active'" : '';
 		$bestplots = ($active == 'best') ? " id ='nav-active'" : '';
-		$knownpulsars = ($active == 'knownpulsars') ? " id ='nav-active'" : '';
+		$knownpulsars = ($active == 'knownpulsars' || $active == 'known') ? " id ='nav-active'" : '';
 		$rfi = ($active == 'rfi') ? " id ='nav-active'" : '';
 		$noise = ($active == 'noise') ? " id ='nav-active'" : '';
 		$maybe = ($active == 'maybe') ? " id ='nav-active'" : '';
-		$newpulsars = ($active == 'newpulsars') ? " id ='nav-active'" : '';
+		$newpulsars = ($active == 'newpulsars' || $active == 'new') ? " id ='nav-active'" : '';
 
 
 		if ($team_id == null)
@@ -73,11 +73,11 @@ class Html
 		$summary = ($active == 'summary') ? " id ='nav-active'" : '';
 		$plots = ($active == 'all') ? " id ='nav-active'" : '';
 		$bestplots = ($active == 'best') ? " id ='nav-active'" : '';
-		$knownpulsars = ($active == 'knownpulsars') ? " id ='nav-active'" : '';
+		$knownpulsars = ($active == 'knownpulsars' || $active == 'known') ? " id ='nav-active'" : '';
 		$rfi = ($active == 'rfi') ? " id ='nav-active'" : '';
 		$maybe = ($active == 'maybe') ? " id ='nav-active'" : '';
 		$noise = ($active == 'noise') ? " id ='nav-active'" : '';
-		$newpulsars = ($active == 'newpulsars') ? " id ='nav-active'" : '';
+		$newpulsars = ($active == 'newpulsars' || $active == 'new') ? " id ='nav-active'" : '';
 
 		echo "<nav class='activity'>
 			<div$plots><a href='/psrsearch/teams/$team_id/$member_id/plots/all'>All Plots</a></div>
