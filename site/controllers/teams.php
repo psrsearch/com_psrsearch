@@ -670,6 +670,7 @@ class Teams extends Base
 			$num_plots_reviewed = Models\ViewedPlots::team_viewed_plots_total($team_id);
 			$num_known = Models\ViewedPlots::team_viewed_plots_known_count($team_id);
 			$num_rfi = Models\ViewedPlots::team_viewed_plots_rfi($team_id);
+			$num_maybe = Models\ViewedPlots::team_viewed_plots_maybe($team_id);
 			$num_noise = Models\ViewedPlots::team_viewed_plots_noise($team_id);
 			$num_newpulsar = Models\ViewedPlots::team_viewed_plots_newpulsar($team_id);
 			$team_member_acls = Models\Teams::team_member_acls($team_id);
@@ -684,7 +685,7 @@ class Teams extends Base
 					continue;
 				}
 				*/
-
+				
 				$summary = Models\ViewedPlots::member_viewed_plots_summary($item['member_id']);
 
 				$data[$item['member_id']] = array( 
@@ -694,6 +695,7 @@ class Teams extends Base
 					'total' => $summary['total'], 
 					'known' => $summary['known'], 
 					'rfi' => $summary['rfi'],
+					'maybe' => $summary['maybe'],
 					'noise' => $summary['noise'],
 					'newpulsar' => $summary['newpulsar']
 					);
@@ -713,6 +715,7 @@ class Teams extends Base
 				->set('num_known', $num_known)
 				->set('num_rfi', $num_rfi)
 				->set('num_noise', $num_noise)
+				->set('num_maybe', $num_maybe)
 				->set('num_newpulsar', $num_newpulsar)
 				->set('admin', $this->admin)
 				->set('is_leader', $is_leader)
@@ -977,7 +980,7 @@ class Teams extends Base
 
 		$filter = Request::getCmd('filter','all');
 
-		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise')))
+		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise','maybe')))
 		{
 			App::redirect(404, "Not Found");
 		}
@@ -1056,7 +1059,7 @@ class Teams extends Base
 
 		$filter = Request::getCmd('filter','all');
 
-		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise')))
+		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise','maybe')))
 		{
 			App::redirect(404, "Not Found");
 		}

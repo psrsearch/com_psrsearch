@@ -44,6 +44,7 @@ class Html
 		$knownpulsars = ($active == 'knownpulsars') ? " id ='nav-active'" : '';
 		$rfi = ($active == 'rfi') ? " id ='nav-active'" : '';
 		$noise = ($active == 'noise') ? " id ='nav-active'" : '';
+		$maybe = ($active == 'maybe') ? " id ='nav-active'" : '';
 		$newpulsars = ($active == 'newpulsars') ? " id ='nav-active'" : '';
 
 
@@ -63,6 +64,7 @@ class Html
 			<div$newpulsars><a href='/psrsearch/teams/$slug/plots/newpulsars'>New Pulsars</a></div>
 			<div$rfi><a href='/psrsearch/teams/$slug/plots/rfi'>RFI</a></div>
 			<div$noise><a href='/psrsearch/teams/$slug/plots/noise'>Noise</a></div>
+			<div$maybe><a href='/psrsearch/teams/$slug/plots/maybe'>Maybe</a></div>
 		</nav>";
 	}
 
@@ -73,6 +75,7 @@ class Html
 		$bestplots = ($active == 'best') ? " id ='nav-active'" : '';
 		$knownpulsars = ($active == 'knownpulsars') ? " id ='nav-active'" : '';
 		$rfi = ($active == 'rfi') ? " id ='nav-active'" : '';
+		$maybe = ($active == 'maybe') ? " id ='nav-active'" : '';
 		$noise = ($active == 'noise') ? " id ='nav-active'" : '';
 		$newpulsars = ($active == 'newpulsars') ? " id ='nav-active'" : '';
 
@@ -83,6 +86,7 @@ class Html
 			<div$newpulsars><a href='/psrsearch/teams/$team_id/$member_id/plots/newpulsars'>New Pulsars</a></div>
 			<div$rfi><a href='/psrsearch/teams/$team_id/$member_id/plots/rfi'>RFI</a></div>
 			<div$noise><a href='/psrsearch/teams/$team_id/$member_id/plots/noise'>Noise</a></div>
+			<div$maybe><a href='/psrsearch/teams/$team_id/$member_id/plots/maybe'>Maybe</a></div>
 		</nav>";
 	}
 

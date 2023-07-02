@@ -122,6 +122,7 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
 					<th class="l-cell summary-hdr" scope="col" align="center">Plots Graded</th>
 					<th class="r-cell summary-hdr" scope="col" align="center">Noise</th>
 					<th class="r-cell summary-hdr" scope="col" align="center">RFI</th>
+					<th class="r-cell summary-hdr" scope="col" align="center">Maybe</th>
 					<th class="m-cell summary-hdr" scope="col" align="center">Known Pulsars</th>
 					<th class="m-cell summary-hdr" scope="col" align="center">New Pulsars</th>
 				</tr>
@@ -129,13 +130,14 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
 					<td class="l-cell summary-data" align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/plots/all"><?= $this->num_plots_reviewed ?></a></td>
 					<td class="m-cell summary-data" align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/plots/noise"><?= $this->num_noise ?></a></td>
 					<td class="m-cell summary-data" align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/plots/rfi"><?= $this->num_rfi ?></a></td>
+					<td class="m-cell summary-data" align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/plots/maybe"><?= $this->num_maybe ?></a></td>
 					<td class="m-cell summary-data" align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/plots/knownpulsars"><?= $this->num_known ?></a></td>
 					<td class="r-cell summary-data" align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/plots/newpulsars"><?= $this->num_newpulsar ?></a></td>
 				</tr>
 			</table>
 		</section>
 		
-		<?php if (isset($this->team_member_acls[$this->member_id]) && $this->team_member_acls[$this->member_id]['member'] || $this->admin): ?>
+		<?php if (isset($this->team_member_acls[$this->member_id]) && $this->team_member_acls[$this->member_id]['member']): ?>
 		<section class="flex light column">
 			<div class="row space-between">
 				<h3>My Contribution</h3>
@@ -147,6 +149,7 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
                         		<th scope="col" align="center">Plots Graded</th>
         	                	<th scope="col" align="center">Noise</th>
         	                	<th scope="col" align="center">RFI</th>
+        	                	<th scope="col" align="center">Maybe</th>
 	                        	<th scope="col" align="center">Known Pulsars</th>
 	                        	<th scope="col" align="center">New Pulsars</th>
 				</tr>
@@ -163,6 +166,7 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
                 	<td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/all"><?= $item['total'] ?></a></td>
 					<td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/noise"><?= $item['noise'] ?></a></td>
                     <td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/rfi"><?= $item['rfi'] ?></a></td>
+                    <td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/maybe"><?= $item['maybe'] ?></a></td>
                     <td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/knownpulsars"><?= $item['known'] ?></a></td>
 					<td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/newpulsars"><?= $item['newpulsar'] ?></a></td>
 	            </tr>
@@ -184,6 +188,7 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
                         		<th scope="col" align="center">Plots Graded</th>
         	                	<th scope="col" align="center">Noise</th>
         	                	<th scope="col" align="center">RFI</th>
+        	                	<th scope="col" align="center">Maybe</th>
 	                        	<th scope="col" align="center">Known Pulsars</th>
 	                        	<th scope="col" align="center">New Pulsars</th>
 				</tr>
@@ -193,6 +198,7 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
                 	<td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/all"><?= $item['total'] ?></a></td>
 					<td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/noise"><?= $item['noise'] ?></a></td>
                     <td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/rfi"><?= $item['rfi'] ?></a></td>
+                    <td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/maybe"><?= $item['maybe'] ?></a></td>
                     <td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/knownpulsars"><?= $item['known'] ?></a></td>
 					<td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/newpulsars"><?= $item['newpulsar'] ?></a></td>
 	                        </tr>

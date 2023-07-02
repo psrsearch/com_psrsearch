@@ -399,6 +399,27 @@ class ViewedPlots
 		return ($result);
 	}
 
+	static function team_viewed_plots_maybe($team_id, $member_id = null)
+	{
+        $db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE team_id=? AND maybe=1";
+
+		$binds[] = $team_id;
+
+		if ($member_id)
+		{
+			$sql .= ' AND member_id=?';
+			$binds[] = $member_id;
+		}
+
+		$db->prepare($sql)->bind( $binds );
+
+		$result = $db->loadResult();
+
+		return ($result);
+	}
+
 	static function survey_viewed_plots_noise($survey_id, $member_id = null)
 	{
         $db = Models\Database::getPsrsearchDBO();
@@ -522,8 +543,9 @@ class ViewedPlots
 		$rfi = self::member_viewed_plots_rfi($member_id);
 		$noise = self::member_viewed_plots_noise($member_id);
 		$newpulsar = self::member_viewed_plots_newpulsar($member_id);
+		$maybe = self::member_viewed_plots_maybe($member_id);
 
-		$result = array( 'total' => $total, 'known' => $known, 'rfi' => $rfi, 'noise' => $noise, 'newpulsar' => $newpulsar );
+		$result = array( 'total' => $total, 'known' => $known, 'rfi' => $rfi, 'noise' => $noise, 'maybe' => $maybe, 'newpulsar' => $newpulsar );
 
 		return $result;
 	}
