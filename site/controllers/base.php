@@ -129,7 +129,7 @@ class Base extends SiteController
 				{
 					Models\Members::login($this->member_id);
 
-					$event_id = Models\EventLog::log(NULL, $this->member_id, $phpdate, '', $mysqldate, $mysqldate);
+					$event_id = Models\EventLog::log(NULL, $this->member_id, $phpdate, 0, $mysqldate, $mysqldate);
 
 					Session::set('psc.session_event_id', $event_id);
 				}
