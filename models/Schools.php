@@ -76,4 +76,17 @@ class Schools
 
 		return $result;
 	}
+
+	static function school($school_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = 	"SELECT s.* FROM psrsearch_schools AS s WHERE s.school_id=?;";
+
+		$db->prepare($sql)->bind( array($school_id) );
+
+		$result = $db->loadAssoc();
+
+		return $result;
+	}
 }
