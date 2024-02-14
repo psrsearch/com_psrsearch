@@ -52,10 +52,10 @@ class Search extends Base
 
 			$search->ra_hr = Request::getCmd('ra_hr', '');
 			$search->ra_min = Request::getCmd('ra_min', '');
-			$search->ra_range = Request::getCmd('RArange', '');
+			$search->ra_range = Request::getCmd('RArange', '60');
 			$search->dec_deg = Request::getCmd('dec_deg', '');
 			$search->dec_min = Request::getCmd('dec_min', '');
-			$search->dec_range = Request::getCmd('Decrange', '');
+			$search->dec_range = Request::getCmd('Decrange', '60');
 			$search->low_mjd = Request::getCmd('low_mjd', '');
 			$search->upp_mjd = Request::getCmd('upp_mjd', '');
 			$search->low_period = Request::getCmd('low_period', '');

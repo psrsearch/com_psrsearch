@@ -23,6 +23,13 @@ foreach ($this->search as $key => $value) {
 <div class="contentpane">
     <div class="content-header">
 		<h2>Search Results</h2>
+		<div id="content-header-extra">
+				<p>
+				<a class="icon-add add btn" title="New Search" href="/psrsearch/search">New Search</a>
+				<a class="icon-add add btn" title="Grade Search Results" href="/psrsearch/search/grade">Analyze Search Results</a>
+				</p>
+		</div>
+
     </div>
     <div class="contentpaneopen">
 	    <section id='section1' class="flex light column first">

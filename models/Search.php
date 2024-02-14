@@ -11,6 +11,7 @@ use \Components\Psrsearch\Models;
 
 include_once __DIR__ . DS . 'Database.php';
 include_once dirname(__DIR__) . DS . 'models' . DS . 'Surveys.php';
+include_once dirname(__DIR__) . DS . 'models' . DS . 'Plots.php';
 
 class Search
 {
@@ -173,7 +174,7 @@ class Search
 	private function get_Dec_Bounds($dec_deg, $dec_min, $dec_range)
 	{
 		if ($dec_deg == "" && $dec_min == "")
-			return array(0,0,59,59);
+			return array(-90.0,0.0,90.0,0.0);
 
 		$negative = 0;
 
@@ -217,7 +218,7 @@ class Search
 	private function get_RA_bounds($ra_hr, $ra_min, $ra_range)
 	{
 		if ($ra_hr == "" && $ra_min == "")
-			return array(0,0,23,59);
+			return array(0.0,0.0,23.0,59.0);
 
 		if ($ra_min == "")
 		{
@@ -464,7 +465,7 @@ class Search
 
 		if (!empty($this->exclude_new))
 		{
-			$grades_cond .= ' AND new = 0 ';
+			$grades_cond .= ' AND new_pulsar = 0 ';
 		}
 
 		if (!empty($this->low_score))
@@ -663,6 +664,8 @@ class Search
 		$exclude_singlepulse_cond="";
 		$filter_cond="";
 		$filename_cond="";
+
+		\Log::debug("SEARCH: " . var_export($this,true));
 
 		$db = Models\Database::getPsrsearchDBO();
 
@@ -926,7 +929,7 @@ class Search
 
 		if (!empty($this->exclude_rfi))
 		{
-			$grades_cond .= ' AND rfi = 0 ';
+			$grades_cond .= " AND ${gt}.rfi = 0 ";
 		}
 
 		if (!empty($this->exclude_maybe))
@@ -936,12 +939,12 @@ class Search
 
 		if (!empty($this->exclude_known))
 		{
-			$grades_cond .= " AND (known = 0  OR known IS NULL OR known='')";
+			$grades_cond .= " AND (${gt}.known = 0  OR ${gt}.known IS NULL OR ${gt}.known='')";
 		}
 
 		if (!empty($this->exclude_new))
 		{
-			$grades_cond .= ' AND new = 0 ';
+			$grades_cond .= " AND ${gt}.new_pulsar = 0 ";
 		}
 
 		if (!empty($this->low_score))
@@ -1112,8 +1115,9 @@ class Search
 		$ra_condition = '';
 
 
-		if ($this->ra_hr || $this->ra_min || $this->ra_range)
+		if ($this->ra_hr || $this->ra_min)
 		{
+			\Log::debug("SEARCH ra_hr ra_min ra_range ($this->ra_hr) ($this->ra_min) ($this->ra_range)");
 			$ra_bounds = $this->get_RA_bounds($this->ra_hr, $this->ra_min, $this->ra_range);
 
 			$ra_condition = "AND (" .
@@ -1122,7 +1126,7 @@ class Search
 				")";
 		}
 
-		if ($this->dec_deg || $this->dec_min || $this->dec_range)
+		if ($this->dec_deg || $this->dec_min)
 		{
 			$dec_bounds = $this->get_Dec_Bounds($this->dec_deg,$this->dec_min,$this->dec_range);
 
@@ -1163,6 +1167,8 @@ class Search
 		{
 			$this->search_aggregate_scores = true;
 		}
+
+		$tranche_length = 1000;
 				
 		if ($this->search_aggregate_scores)
 		{
@@ -1170,7 +1176,7 @@ class Search
 			$from = " FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id JOIN psrsearch_surveys AS s ON s.survey_id=p.survey_id ";
 			$where = " WHERE 1=1 $ra_condition $dec_condition $survey_cond $mjd_cond $dm_cond $period_cond $chi_cond $min_max_conds $gfilter_cond $date_cond $filename_cond $score_cond $exclude_prepfold_cond $exclude_singlepulse_cond $exclude_rfi_cond $exclude_known_cond ";
 			$order = $order_cond;
-			$limit = ' LIMIT ' . intval($start) . ',' . intval($length);
+			$limit = ' LIMIT ' . intval($start) . ',' . intval($tranche_length);
 		}
 		else if ($this->search_individual_scores)
 		{
@@ -1178,11 +1184,12 @@ class Search
 			$from = " FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp ON fp.plot_id=p.plot_id JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id JOIN psrsearch_surveys AS s ON s.survey_id=p.survey_id JOIN psrsearch_teams AS t ON vp.team_id=t.team_id JOIN psrsearch_members AS m ON m.member_id=vp.member_id ";
 			$where = " WHERE 1=1 $ra_condition $dec_condition $survey_cond $mjd_cond $dm_cond $period_cond $chi_cond $min_max_conds $gfilter_cond $date_cond $filename_cond $score_cond $exclude_prepfold_cond $exclude_singlepulse_cond $exclude_rfi_cond $exclude_known_cond ";
 			$order = $order_cond;
-			$limit = ' LIMIT ' . intval($start) . ',' . intval($length);
+			$limit = ' LIMIT ' . intval($start) . ',' . intval($tranche_length);
 		}
 		
 		//var_dump($select . $from . $where . $order . $limit); die();
 		$db->setQuery($select . $from . $where . $order . $limit);
+		\Log::debug("SEARCH: " . $select . $from . $where . $order . $limit);
 		$result = $db->loadAssocList();
 		//var_dump($result);die();
 
@@ -1190,6 +1197,39 @@ class Search
 		$limit = "";
 		$db->setQuery($select . $from . $where . $order . $limit);
 		$count = $db->loadResult();
+
+		$tranche = Models\Plots::plots_tranche_new();
+
+		foreach($result as $f)
+		{
+			$tranche->data[] = $f["plot_id"];
+		}
+
+		if ($tranche->data != array())
+		{
+			$tranche->current = 0;
+		}
+
+		$this->user_id = User::get('id');
+
+		if ($this->user_id != 0)
+		{
+				$mapped_member_id = Models\Usermap::member_id($this->user_id);
+
+				if ($mapped_member_id != null)
+				{
+						$this->member = Models\Members::member($mapped_member_id);
+
+						if ($this->member)
+						{
+								$this->member_id = $this->member['member_id'];
+						}
+				}
+		}
+
+		Models\Plots::plots_tranche_save($tranche, $this->member_id, 0);
+
+		$result = array_slice($result, 0, $length);
 
 		return( array($result, $count) );
 	}

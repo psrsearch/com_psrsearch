@@ -24,7 +24,7 @@ $surveys = implode(', ', $surveys);
 		<div id="content-header-extra">
 				<p>
 				<a class="icon-add add btn" title="New Search" href="/psrsearch/search">New Search</a>
-				<a class="icon-add add btn" title="Grade Search Results" href="/psrsearch/search/grade">Grade Search Results</a>
+				<a class="icon-add add btn" title="Grade Search Results" href="/psrsearch/search/grade">Analyze Search Results</a>
 				</p>
 		</div>
 	</header>

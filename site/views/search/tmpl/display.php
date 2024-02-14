@@ -74,7 +74,8 @@ $this->js()->js('chosen.jquery.min.js')->js('search.js');
 				
 					<div class="row">
 						<div class="column" id="column-1">
-							<div class="form-group">
+							<div class="form-group" title="Right Acension (RA) is one of two coordinates which indicate where an object in space is located on the
+celestial sphere. RA represents the longitude of the celestial sphere, ranges from 0 to 360 degrees, and is usually written in hours, minutes and seconds.">
 								<div class="row align-center">
 									<label for="ra-hr">RA:</label>
 									<textarea class="AON" name="ra_hr" id="ra-hr" rows="1" cols="10" placeholder="hr"></textarea>
@@ -82,27 +83,28 @@ $this->js()->js('chosen.jquery.min.js')->js('search.js');
       						  	</div>
 							</div>
 							<div class="form-group">
-								<div class="row align-center">
+								<div class="row align-center" title="Declination (Dec) indicates where an object in space is located on the celestial sphere. 
+Dec represents the latitude of the celestial sphere, ranges from -90 to +90 degrees, and is usually written in degrees, minutes and seconds.">
 									<label for="dec-deg">Dec:</label>
 									<textarea class="AON" name="dec_deg" id="dec-deg" rows="1" cols="10" placeholder="deg"></textarea>
 									<textarea class="AON" name="dec_min" id="dec-min" rows="1" cols="10" placeholder="min"></textarea>
 	       							</div>
 							</div>
-							<div class="form-group row align-center">
+							<div class="form-group row align-center" title="Modified Julian Day (MJD) is the day on which the data were observed, using a date convention commonly used by astronomers. The MJD is the number of days that have passed since midnight on November 17, 1858.">
 								<label for="mjd-min">Min MJD:</label>
 								<textarea name="low_mjd" id="mjd-min" rows="1" cols="30" placeholder="Min MJD (in days)"></textarea>
 			        		</div>
-							<div class="form-group row align-center">
+							<div class="form-group row align-center" title="The period is the inverse of the candidate frequency detected in the spectral analysis. For a pulsar, it should correspond to the amount of time it takes for one full rotation.">
 								<label for="period-min">Min Period:</label>
 								<textarea name="low_period" id="period-min" rows="1" cols="30" placeholder="Min Period (in ms)"></textarea>
 				        	</div>
-							<div class="form-group row align-center">
+							<div class="form-group row align-center" title="The Dispersion Measure (or DM) represents the integrated column density of free electrons between an object in space and the telescope. It is measured from the time delay between the lowest and highest frequency channels.">
 								<label for="dm-min">Min DM:</label>
 								<textarea name="low_dm" id="dm-min" rows="1" cols="30" placeholder="Min DM (in pc/cc)"></textarea>
 	    				   	</div>
-							<div class="form-group row align-center">
-								<label for="chi2-min">Min Chi Square:</label>
-								<textarea name="low_chi" id="chi2-min" rows="1" cols="30" placeholder="Min Chi Square (in pc/cc)"></textarea>
+							<div class="form-group row align-center" title="Chi-squared is a statistic denoting the significance of the pulse profile. Higher chi-squared values indicate that the profile is less consistent with noise and more likely to be a real signal.">
+								<label for="chi2-min">Min Chi-Squared:</label>
+								<textarea name="low_chi" id="chi2-min" rows="1" cols="30" placeholder="Min Chi Squared"></textarea>
 		        			</div>
 							<?php /* Adding UI element for DM0_ChiSqr_Comparison min */ ?>
 							<div class="form-group row align-center">
@@ -140,40 +142,38 @@ $this->js()->js('chosen.jquery.min.js')->js('search.js');
 								<input type="text" id="low_ubc_ai_v2" name="low_ubc_ai_v2" placeholder="Min Value">
 						    </div>
 							<?php /* End UI element for UBC_AI_V2 min */ ?> 
-							<div class="form-group row align-center">
-								<label for="start_date">Start Date:</label>
-								<input type="text" id="star_date" name="start_date">
-     					   	</div>
 						</div>
 
 						<div class="column start" id="column-2a">
-							<div class="form-group">
+							<div class="form-group" title="Right Acension (RA) is one of two coordinates which indicate where an object in space is located on the
+celestial sphere. RA represents the longitude of the celestial sphere, ranges from 0 to 360 degrees, and is usually written in hours, minutes and seconds.">
 								<div class="row align-center">
 									<label for="ra-range">RA Range:</label>
-									<textarea class="AON" name="RArange" id="ra-range" rows="1" cols="30" placeholder="RA Range (in min)"></textarea>
+									<textarea class="AON" name="RArange" id="ra-range" rows="1" cols="30" placeholder="RA Range (in min) [Default: 60]"></textarea>
 		        				</div>
 							</div>
-							<div class="form-group">
+							<div class="form-group" title="Declination (Dec) indicates where an object in space is located on the celestial sphere. 
+Dec represents the latitude of the celestial sphere, ranges from -90 to +90 degrees, and is usually written in degrees, minutes and seconds.">
 								<div class="row align-center">
 									<label for="dec-range">Dec Range:</label>
-									<textarea class="AON" name="Decrange" id="dec-range" rows="1" cols="30" placeholder="Dec Range (in min)"></textarea>
+									<textarea class="AON" name="Decrange" id="dec-range" rows="1" cols="30" placeholder="Dec Range (in min) [Default: 60]"></textarea>
 						        </div>
 							</div>
-							<div class="form-group row align-center">
+							<div class="form-group row align-center" title="Modified Julian Day (MJD) is the day on which the data were observed, using a date convention commonly used by astronomers. The MJD is the number of days that have passed since midnight on November 17, 1858.">
 								<label for="mjd-max">Max MJD:</label>
 								<textarea name="upp_mjd" id="mjd-max" rows="1" cols="30" placeholder="Max MJD (in days)"></textarea>
 			        		</div>
-							<div class="form-group row align-center">
+							<div class="form-group row align-center" title="The period is the inverse of the candidate frequency detected in the spectral analysis. For a pulsar, it should correspond to the amount of time it takes for one full rotation.">
 								<label for="period-max">Max Period:</label>
 								<textarea name="upp_period" id="period-max" rows="1" cols="30" placeholder="Max Period (in ms)"></textarea>
 				        	</div>
-							<div class="form-group row align-center">
+							<div class="form-group row align-center" title="The Dispersion Measure (or DM) represents the integrated column density of free electrons between an object in space and the telescope. It is measured from the time delay between the lowest and highest frequency channels.">
 								<label for="dm-max">Max DM:</label>
 								<textarea name="upp_dm" id="dm-max" rows="1" cols="30" placeholder="Max DM (in pc/cc)"></textarea>
 		        			</div>
-							<div class="form-group row align-center">
-								<label for="chi2-max">Max Chi Square:</label>
-								<textarea name="upp_chi" id="chi2-max" rows="1" cols="30" placeholder="Max Chi Square (in pc/cc)"></textarea>
+							<div class="form-group row align-center" title="Chi-squared is a statistic denoting the significance of the pulse profile. Higher chi-squared values indicate that the profile is less consistent with noise and more likely to be a real signal.">
+								<label for="chi2-max">Max Chi-Squared:</label>
+								<textarea name="upp_chi" id="chi2-max" rows="1" cols="30" placeholder="Max Chi Squared"></textarea>
 					        </div>
 							<?php /* Adding UI element for DM0_ChiSqr_Comparison max */ ?>
 							<div class="form-group row align-center">
@@ -211,10 +211,6 @@ $this->js()->js('chosen.jquery.min.js')->js('search.js');
 								<input type="text" id="upp_ubc_ai_v2" name="upp_ubc_ai_v2" placeholder="Max Value">
 						    </div>
 							<?php /* End UI element for UBC_AI_V2 max */ ?> 
-							<div class="form-group row align-center">
-								<label for="end_date">End Date:</label>
-								<input type="text" id="end_ate" name="end_date">
-						    </div>
 						</div>
 					</div>
 
@@ -285,6 +281,17 @@ $this->js()->js('chosen.jquery.min.js')->js('search.js');
 											<label for="upp_score">Max Score:</label>
 											<textarea name="upp_score" id="upp_score" rows="1" cols="30" placeholder="score (between 4 and 12)"></textarea>
 										</div>
+									</div>
+
+									<div class="row">
+										<div class="form-group row align-center" title="Limit search to plots graded on or after this date">
+											<label for="start_date">Start Date:</label>
+											<textarea id="start_date" name="start_date" cols="30"></textarea>
+			     					   	</div>
+										<div class="form-group row align-center" title="Limit search to plots graded on or before this date">
+											<label for="end_date">End Date:</label>
+											<textarea id="end_date" name="end_date" cols="30"></textarea>
+						    			</div>
 									</div>
 
 									<fieldset id="search_prepfold">
