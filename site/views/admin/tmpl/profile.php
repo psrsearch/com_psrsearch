@@ -38,6 +38,12 @@ $this->css();
 					<tr>
 						<td>Email</td><td><?= $this->member['email'] ?></td>
 					</tr>
+					<tr>
+						<td>Member ID</td><td><?= $this->member['member_id'] ?></td>
+					</tr>
+					<tr>
+						<td>User ID</td><td><?= $this->user_id ?></td>
+					</tr>
 				</table>
 
 				<fieldset>
@@ -75,6 +81,92 @@ $this->css();
 			<form>
 		</section>
 
-	</div>
+		<?php if ($this->surveys): ?>
+        <section class="flex light column">
+                <div class="row space-between">
+                        <h2>Surveys</h2>
+                </div>
+
+                <div class="divider"></div>
+
+               <table>
+                        <tr>
+                                <th scope="col"></th>
+                                <th align="center"scope="col">Profile</th>
+                                <th align="center"scope="col">Role</th>
+                                <th align="center"scope="col">Experience</th>
+                                <th align="center"scope="col">Plots</th>
+                                <th align="center"scope="col">New Pulsars</th>
+                                <th align="center"scope="col">Known Pulsars</th>
+                                <th align="center"scope="col">RFI</th>
+                                <th align="center"scope="col">Noise</th>
+                        </tr>
+                        <?php foreach($this->surveys as $survey): ?>
+						<?php if ($survey['member'] || $survey['manager'] || $survey['owner']): ?>
+                        <tr>
+                                <td><a href='/psrsearch/surveys/<?=$survey['survey_id']?>'><?=$survey['title']?> (<?=$survey['survey_id']?>)</a></td>
+								<td align="center"><a href='/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>'><?= $this->member['firstname']?>&nbsp;<?= $this->member['lastname'] ?> (<?=$this->member['member_id']?>)</a></td>
+                                <td class="nowrap" align="center">
+                                        <?php if ($survey['member']) { Helpers\Html::role_badge('survey_member'); } ?>
+                                        <?php if ($survey['manager']) { Helpers\Html::role_badge('survey_manager'); } ?>
+                                        <?php if ($survey['owner']) { Helpers\Html::role_badge('survey_owner'); } ?>
+                                </td>
+                                <td align="center"><?php Helpers\Html::survey_experience($survey['experience']); ?></td>
+                                <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/all"><?=$survey['num_plots_reviewed']?></a></td>
+                                <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/newpulsars"><?=$survey['num_new']?></a></td>
+                                <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/knownpulsars"><?=$survey['num_known']?></a></td>
+                                <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/rfi"><?=$survey['num_rfi']?></a></td>
+                                <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/noise"><?=$survey['num_noise']?></a></td>
+                        </tr>
+						<?php endif ?>
+                        <?php endforeach ?>
+                </table>
+
+		</section>
+        <?php endif ?>
+
+		<?php if ($this->teams): ?>
+        <section class="flex light column">
+                <div class="row space-between">
+                        <h2>Teams</h2>
+                </div>
+
+                <div class="divider"></div>
+
+               <table>
+                        <tr>
+                                <th scope="col"></th>
+                                <th align="center"scope="col">Profile</th>
+                                <th align="center"scope="col">Role</th>
+                                <th align="center"scope="col">Plots</th>
+                                <th align="center"scope="col">New Pulsars</th>
+                                <th align="center"scope="col">Known Pulsars</th>
+                                <th align="center"scope="col">RFI</th>
+                                <th align="center"scope="col">Noise</th>
+                        </tr>
+                        <?php foreach($this->teams as $team): ?>
+						<?php if ($team['member'] || $team['mentor'] || $team['leader']): ?>
+                        <tr>
+                                <td><a href='/psrsearch/teams/<?=$team['team_id']?>'><?=$team['team_name']?> (<?=$team['team_id']?>)</a></td>
+                                <td align="center"><a href='/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>'><?= $this->member['firstname']?>&nbsp;<?= $this->member['lastname'] ?> (<?=$this->member['member_id']?>)</a></td>
+                                <td class="nowrap" align="center">
+                                        <?php if ($team['member']) { Helpers\Html::member_type_badge('student'); } ?>
+                                        <?php if ($team['leader']) { Helpers\Html::member_type_badge('teacher'); } ?>
+                                </td>
+                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/all"><?=$team['num_plots_reviewed']?></a></td>
+                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/newpulsars"><?=$team['num_new']?></a></td>
+                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/knownpulsars"><?=$team['num_known']?></a></td>
+                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/rfi"><?=$team['num_rfi']?></a></td>
+                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/noise"><?=$team['num_noise']?></a></td>
+                        </tr>
+						<?php endif ?>
+                        <?php endforeach ?>
+                </table>
+
+		</section>
+        <?php endif ?>
+
+
+    </div>
 </div>
 

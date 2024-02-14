@@ -37,7 +37,7 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('admin.j
 					<?php foreach($this->schools as $item): ?>
 					<tr>
 						<td><?= $item['school_id'] ?></td>
-						<td><?= $item['schoolname'] ?></td>
+						<td><a href="/psrsearch/schools/<?= $item['school_id']?>"><?= $item['schoolname'] ?></a></td>
 						<td><?= $item['address'] ?></td>
 					</tr>
 					<?php endforeach ?>

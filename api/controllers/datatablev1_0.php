@@ -139,10 +139,10 @@ class Datatablev1_0 extends Base
 		$search->filename = Request::getCmd('filename', null);
 		$search->ra_hr = Request::getInt('ra_hr', null);
 		$search->ra_min = Request::getInt('ra_min', null);
-		$search->ra_range = Request::getInt('ra_range', null);
+		$search->ra_range = Request::getInt('ra_range', 60);
 		$search->dec_deg = Request::getInt('dec_deg', null);
 		$search->dec_min = Request::getInt('dec_min', null);
-		$search->dec_range = Request::getInt('dec_range', null);
+		$search->dec_range = Request::getInt('dec_range', 60);
 		$search->low_mjd = Request::getCmd('low_mjd', '');
 		$search->upp_mjd = Request::getCmd('upp_mjd', '');
 		$search->low_period = Request::getCmd('low_period', '');
@@ -242,4 +242,5 @@ class Datatablev1_0 extends Base
 
 		$this->send($result);
 	}
+
 }

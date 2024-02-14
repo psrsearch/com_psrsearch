@@ -133,7 +133,8 @@ class Admin extends Base
 			App::abort(404, 'Not Found');
 		}
 		
-		$members = Models\Members::all(array());
+		//$members = Models\Members::all(array());
+		$members = array();
 
 		$this->view
 			->set('members', $members)
@@ -225,12 +226,70 @@ class Admin extends Base
 		}
 		else if (Request::getMethod() == 'GET')
 		{
+			$surveys_acl = Models\Surveys::surveys_acl($member['member_id']);
+			$teams_acl = Models\Teams::teams_acl($member['member_id']);
+
+			$teams = array();
+			$data = array();
+
+			$team_leader = False;
+	
+			foreach($teams_acl as $team)
+			{
+				$data['team_name'] = $team['team_name'];
+				$data['num_plots_reviewed'] = Models\ViewedPlots::team_viewed_plots_total($team['team_id'], $member['member_id']);
+				$data['num_known'] = Models\ViewedPlots::team_viewed_plots_known_count($team['team_id'], $member['member_id']);
+				$data['num_new'] = Models\ViewedPlots::team_viewed_plots_newpulsar($team['team_id'], $member['member_id']);
+				$data['num_rfi'] = Models\ViewedPlots::team_viewed_plots_rfi($team['team_id'], $member['member_id']);
+				$data['num_noise'] = Models\ViewedPlots::team_viewed_plots_noise($team['team_id'], $member['member_id']);
+				$data['num_activated_members'] = Models\Teams::activated_member_count($team['team_id'], $member['member_id']);
+				$data['num_inactivated_members'] = Models\Teams::inactivated_member_count($team['team_id'], $member['member_id']);
+				$data['team_id'] = $team['team_id'];
+				$data['leader'] = $team['leader'];
+				$data['member'] = $team['member'];
+				$data['mentor'] = $team['mentor'];
+	
+				if ($team['leader'])
+				{
+					$team_leader = True;
+				}
+	
+				$teams[] = $data;
+			}
+	
+			$surveys = array();
+			$data = array();
+
+			foreach($surveys_acl as $survey)
+			{
+				$data['alias'] = $survey['alias'];
+				$data['title'] = $survey['title'];
+				$data['num_plots_reviewed'] = Models\ViewedPlots::survey_viewed_plots_total($survey['survey_id'], $member['member_id']);
+				$data['num_known'] = Models\ViewedPlots::survey_viewed_plots_known_count($survey['survey_id'], $member['member_id']);
+				$data['num_new'] = Models\ViewedPlots::survey_viewed_plots_newpulsar($survey['survey_id'], $member['member_id']);
+				$data['num_rfi'] = Models\ViewedPlots::survey_viewed_plots_rfi($survey['survey_id'], $member['member_id']);
+				$data['num_noise'] = Models\ViewedPlots::survey_viewed_plots_noise($survey['survey_id'], $member['member_id']);
+				$data['survey_id'] = $survey['survey_id'];
+				$data['owner'] = $survey['owner'];
+				$data['manager'] = $survey['manager'];
+				$data['member'] = $survey['member'];
+				$data['experience'] = $survey['experience'];
+				$data['nplots'] = $survey['nplots'];
+	
+				$surveys[] = $data;
+			}
+
+			$user_id = Models\Usermap::user_id($member['member_id']);
+
 			$this->view
 				->setLayout('profile')
 				->set('member', $member)
 				->set('roles', $roles)
 				->set('member_type', $member_type)
 				->set('activated', $isactivated)
+				->set('surveys', $surveys)
+				->set('teams', $teams)
+				->set('user_id', $user_id)
 				->display();
 
 			return;
@@ -246,80 +305,31 @@ class Admin extends Base
 			App::abort(403, 'Forbidden');
 		}
 
-		if ( Request::getMethod() == 'POST' )
+		if ( Request::getMethod() != 'GET' )
 		{
-			Request::checkToken();
-
-			$action = Request::getCmd('action', null);
-			$request = Request::getCmd('request', null);
-	
-			list($action, $member_id) = explode('-',$action, 2);
-
-			if ($request != 'survey-creator' && $request != 'team-creator')
-			{
-				App::abort(404, "Not Found");
-			}
-
-			if ($action != 'reject' && $action != 'accept')
-			{
-				App::abort(404, "Not Found");
-			}
-
-			if (!ctype_digit($member_id))
-			{
-				App::abort(404, "Not Found");
-			}
-
-			if ($request == 'survey-creator')
-			{
-				if ($action == 'accept')
-				{
-					Models\Surveys::accept_surveycreator_request($member_id);
-					Models\Roles::add_to_role($member_id, 'survey-creator');
-				}
-				else if ($action == 'reject')
-				{
-					Models\Surveys::cancel_surveycreator_request($member_id);
-					Models\Roles::remove_from_role($member_id, 'survey-creator');				
-				}
-
-				App::redirect('/psrsearch/admin/requests');
-			}
-
-			if ($request == 'team-creator')
-			{
-				if ($action == 'accept')
-				{
-					Models\Teams::accept_teamcreator_request($member_id);
-					Models\Roles::add_to_role($member_id, 'team-creator');
-
-				}
-				else if ($action == 'reject')
-				{
-					Models\Teams::cancel_teamcreator_request($member_id);
-					Models\Roles::remove_from_role($member_id, 'team-creator');					
-				}
-
-				App::redirect('/psrsearch/admin/requests');
-			}
-
 			App::abort(404, 'Not Found');
 		}
-		else if (Request::getMethod() == 'GET')
+
+		$filter = Request::getCmd('filter', 'all');
+
+		if (!in_array($filter, array('all','roles','teams','surveys')))
 		{
-			$pending_sc_requests = Models\Surveys::pending_surveycreator_requests();
-			$pending_tc_requests = Models\Teams::pending_teamcreator_requests();
-
-			$this->view
-				->set('pending_sc_requests', $pending_sc_requests)
-				->set('pending_tc_requests', $pending_tc_requests)
-				->setLayout('requests')
-				->display();
-
-			return;
+			App::abort(404, 'Not Found');
 		}
+		
+		$team_requests = Models\Requests::team_requests(null, null, null, null, 1);
+		$survey_requests = Models\Requests::survey_requests(null, null, null, null, 1);
+		$survey_team_requests = Models\Requests::survey_requests(null, 'team_member', null, null, 1);
+		$role_requests = Models\Requests::role_requests(null, null, null, null, 1);
 
-		App::abort(404, 'Not Found');
+		$this->view
+			->set('team_requests', $team_requests)
+			->set('survey_requests', $survey_requests)
+			->set('survey_team_requests', $survey_team_requests)
+			->set('role_requests', $role_requests)
+			->set('filter', $filter)
+			->setLayout('requests')
+			->display();
     }
 
 	public function schoolsTask()
