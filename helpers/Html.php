@@ -174,7 +174,7 @@ class Html
 	static function admin_navbar($active)
 	{
 		$teams = ($active == 'teams') ? " id='nav-active'" : '';
-		$teachers = ($active == 'roles') ? " id='nav-active'" : '';
+		$teachers = ($active == 'requests') ? " id='nav-active'" : '';
 		$members = ($active == 'members') ? " id='nav-active'" : '';
 		$schools = ($active == 'schools') ? " id='nav-active'" : '';
 		$certifications = ($active == 'certifications') ? " id='nav-active'" : '';
@@ -188,6 +188,20 @@ class Html
 		</nav>";
 	}
 
+	static function requests_navbar($active)
+	{
+		$all = ($active == 'all') ? " id='nav-active'" : '';
+		$roles = ($active == 'roles') ? " id='nav-active'" : '';
+		$teams = ($active == 'teams') ? " id='nav-active'" : '';
+		$surveys = ($active == 'surveys') ? " id='nav-active'" : '';
+
+		echo "		<nav class='activity'>
+			<div$all><a href='/psrsearch/admin/requests'>All</a></div>
+			<div$roles><a href='/psrsearch/admin/requests/roles'>Roles</a></div>
+			<div$teams><a href='/psrsearch/admin/requests/teams'>Teams</a></div>
+			<div$surveys><a href='/psrsearch/admin/requests/surveys'>Surveys</a></div>
+		</nav>";
+	}
 
 
 	static function member_type_badge($member_type)
@@ -222,6 +236,55 @@ class Html
 			$class = 'chip guest';
 			$text = 'Guest';
 		}
+		echo "<span class='$class'>$text</span>";
+	}
+
+    static function survey_experience($experience)
+	{
+		switch($experience)
+		{
+			case 0: echo "None (0)"; break;
+			case 1: echo "Novice (1)"; break;
+			case 2: echo "Advanced Beginner (2)"; break;
+			case 3: echo "Competent (3)"; break;
+			case 4: echo "Proficient (4)"; break;
+			case 5: echo "Expert (5)"; break;
+			default: echo "($experience)"; break;
+		}
+	}
+	static function role_badge($role)
+	{
+		if ($role == 'team_member')
+		{
+			$class = 'chip student';
+			$text = 'Team Member';
+		}
+		else if ($role == 'team_leader')
+		{
+			$class = 'chip teacher';
+			$text = 'Team Leader';
+		}
+		else if ($role == 'team_mentor')
+		{
+			$class = 'chip mentor';
+			$text = 'Team Mentor';
+		}
+		else if ($role == 'survey_member')
+		{
+			$class = 'chip student';
+			$text = 'Survey Member';
+		}
+		else if ($role == 'survey_manager')
+		{
+			$class = 'chip teacher';
+			$text = 'Survey Manager';
+		}
+		else if ($role == 'survey_owner')
+		{
+			$class = 'chip mentor';
+			$text = 'Survey Owner';
+		}
+
 		echo "<span class='$class'>$text</span>";
 	}
 }

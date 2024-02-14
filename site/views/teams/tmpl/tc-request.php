@@ -22,10 +22,8 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('teams.j
                         </div>
         
                         <div class="flex row">
-                                <form method="POST" id="teacher-form">
+                                <form method="POST" id="teacher-form" action="/psrsearch/requests">
                                         <div class="flex column space-between">
-
-
                                                 <div>
                                                         <label for="school-select">Organization Name</label>
                                                         <select required name="sch_id" id="school-select" onChange="selectschool(event)">
@@ -54,13 +52,15 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('teams.j
 
                                         <div class="flex row space-between">
                                                 <div>
-                                                        <button id="submit-teacher" name="action" value="submit-tc">Submit</button>
-                                                        <button id="cancel-teacher" name="action" value="cancel" formnovalidate>Cancel</button>
+                                                        <button id="submit-teacher" name="action" value="submit">Submit</button>
+                                                        <button id="cancel-teacher" name="action" value="cancel-form" formnovalidate>Cancel</button>
                                                 </div>
                                         </div>
 
-                                        <input type="hidden" name="member_type" value="teacher" />
-                                        
+                                        <input type="hidden" name="category" value="role" />
+                                        <input type="hidden" name="type" value="team-creator" />
+                                        <input type="hidden" name="member_id" value="<?= $this->member_id ?>"" />
+                                                                                
                                         <?php echo Html::input('token'); ?>
                                 </form>
 

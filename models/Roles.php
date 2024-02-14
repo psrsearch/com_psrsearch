@@ -33,11 +33,28 @@ class Roles
 
 	static function in_role($member_id, $role)
     {
+        if (!$role)
+        {
+            return array();
+        }
+
+        if (!is_array($role))
+        {
+            $role = array($role);
+        }
+
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT * FROM psrsearch_members_roles WHERE member_id=? AND role=?";
+		$sql = "SELECT * FROM psrsearch_members_roles WHERE member_id=? AND ";
 
-        $db->prepare($sql)->bind( array($member_id, $role));
+        foreach($role AS &$r)
+        {
+            $r= $db->Quote($r);
+        }
+        
+        $sql .= "role IN (" . implode(',', $role) . ")";
+
+        $db->prepare($sql)->bind( array($member_id));
 
         $result = $db->loadResult();
 
@@ -54,7 +71,7 @@ class Roles
 
         $result = $db->loadResult();
 
-        return $result;
+        return true;
     }
       
     static function remove_from_role($member_id, $role)
@@ -67,6 +84,19 @@ class Roles
 
         $result = $db->loadResult();
 
-        return $result;
+        return true;
     }
+
+    static function admins()
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+       	$sql = "SELECT m.* FROM psrsearch_members_roles AS mr, psrsearch_members AS m where mr.member_id=m.member_id AND mr.role='admin'";
+
+	    $db->prepare($sql);
+		$result = $db->loadAssocList();
+
+        return $result;
+	}
+
 }

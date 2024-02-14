@@ -9,85 +9,231 @@ $this->css();
 
 <div class="contentpane">
         <div class="content-header">
-                <h2>Admin</h2>
-		<?php Helpers\Html::admin_navbar('teachers') ?>
+                <h2>Pending Requests</h2>
+		<?php Helpers\Html::admin_navbar('requests') ?>
         </div>
-
 
         <div class="contentpaneopen">
 
-		<?php if ($this->pending_sc_requests): ?>
+		<?php Helpers\Html::requests_navbar($this->filter) ?>
+
+		<?php if ($this->filter == 'all' || $this->filter == 'teams'): ?>
 		<section class="flex light column">
+
 			<div class="row space-between">
-				<h3>Role: Survey Creator</h3>
+				<h3>Team Role Requests</h3>
 			</div>
 
-			<div class="divider"></div>
+			<?php if ($this->team_requests): ?>
+			<table class="admin">
 
-			<form method="POST">
-				<input type="hidden" name="request" value="survey-creator" />
-				<table class="admin">
-					<thead>
-						<tr>
-							<th class="name">Name</th>
-							<th>Email</th>
-							<th>Comment</th>
-							<th></th>
-						</tr>
-					</thead>
-					<tbody>
-						<?php foreach($this->pending_sc_requests as $r):?>
-						<tr>
-							<td><?=$r['firstname'] ?> <?= $r['lastname'] ?> </td>
-							<td><?=$r['email']?></td>
-							<td><?=$r['comment']?></td>
-							<td><button name="action" value="accept-<?= $r['member_id'] ?>">Accept</button><button name="action" value="reject-<?= $r['member_id'] ?>">Reject</button></td>
-						</tr>
-						<?php endforeach ?>
-					</tbody>
-				</table>
+				<thead>
+					<th>ID</th>
+					<th>Team</th>
+					<th>Role</th>
+					<th>Member</th>
+					<th>Comment</th>
+					<th>Created</th>
+					<th>Created By</th>
+					<th>Modified</th>
+					<th>Modified By</th>
+					<th>Do</th>
+				</thead>
 
-				<?php echo Html::input('token'); ?>
-			</form>
+				<?php foreach($this->team_requests as $request): ?>
+					<?php if ($request['state'] == 1): ?>
+						<tr>
+							<td><?= $request['id'] ?></td>
+							<td><?= $request['team_name']?> (<?= $request['target_id']?>)</td>
+							<td><?= $request['type'] ?></td>
+							<td><?= $request['name']?> (<?=$request['member_id']?>)</td>
+							<td><?= $request['comment'] ?></td>
+							<td><?= $request['created'] ?></td>
+							<td><?= $request['created_by'] ?></td>
+							<td><?= $request['modified'] ?></td>
+							<td><?= $request['modified_by'] ?></td>
+							<td>
+								<form method="POST" action="/psrsearch/requests/<?= $request['id']?>">
+									<button name="action" value="accept">Accept</button>
+									<button name="action" value="reject">Reject</button>
+									<input type="hidden" name="return" value=<?= base64_encode(Request::getString("REQUEST_URI", "", "server")) ?>>
+									<?php echo Html::input('token'); ?>
+								</form>
+							</td>
+						</tr>
+					<?php endif ?>
+				<?php endforeach ?>
+
+			</table>
+			<?php else: ?>
+			<div class="column"><p>There are no pending requests.</p></div>
+			<?php endif ?>
+	
 		</section>
 		<?php endif ?>
 
-		<?php if ($this->pending_tc_requests): ?>
+		<?php if ($this->filter == 'all' || $this->filter == 'surveys'): ?>
 		<section class="flex light column">
+
 			<div class="row space-between">
-				<h3>Role: Team Creator</h3>
+				<h3>Survey Role Requests</h3>
 			</div>
 
-			<div class="divider"></div>
+			<?php if ($this->survey_requests): ?>
+			<table class="admin">
 
-			<form method="POST">
-				<input type="hidden" name="request" value="team-creator" />
-				<table class="admin">
-					<thead>
+				<thead>
+					<th>ID</th>
+					<th>Survey</th>
+					<th>Role</th>
+					<th>Member</th>
+					<th>Comment</th>
+					<th>Created</th>
+					<th>Created By</th>
+					<th>Modified</th>
+					<th>Modified By</th>
+					<th>Do</th>
+				</thead>
+
+				<?php foreach($this->survey_requests as $request): ?>
+					<?php if ($request['state'] == 1): ?>
 						<tr>
-							<th class="name">Name</th>
-							<th>Email</th>
-							<th>Comment</th>
-							<th></th>
+							<td><?= $request['id'] ?></td>
+							<td><?= $request['title']?> (<?= $request['target_id']?>)</td>
+							<td><?= $request['type'] ?></td>
+							<td><?= $request['name']?> (<?=$request['member_id']?>)</td>
+							<td><?= $request['comment'] ?></td>
+							<td><?= $request['created'] ?></td>
+							<td><?= $request['created_by'] ?></td>
+							<td><?= $request['modified'] ?></td>
+							<td><?= $request['modified_by'] ?></td>
+							<td>
+								<form method="POST" action="/psrsearch/requests/<?= $request['id']?>">
+									<button name="action" value="accept">Accept</button>
+									<button name="action" value="reject">Reject</button>
+									<input type="hidden" name="return" value=<?= base64_encode(Request::getString("REQUEST_URI", "", "server")) ?>>
+									<?php echo Html::input('token'); ?>
+								</form>
+							</td>
 						</tr>
-					</thead>
-					<tbody>
-						<?php foreach($this->pending_tc_requests as $r):?>
+					<?php endif ?>
+				<?php endforeach ?>
+
+			</table>
+			<?php else: ?>
+			<div class="column"><p>There are no pending requests.</p></div>
+			<?php endif ?>
+
+		</section>
+
+		<section class="flex light column">
+
+			<div class="row space-between">
+				<h3>Survey Team Requests</h3>
+			</div>
+
+			<?php if ($this->survey_team_requests): ?>
+			<table class="admin">
+
+				<thead>
+					<th>ID</th>
+					<th>Survey</th>
+					<th>Role</th>
+					<th>Team</th>
+					<th>Comment</th>
+					<th>Created</th>
+					<th>Created By</th>
+					<th>Modified</th>
+					<th>Modified By</th>
+					<th>Do</th>
+				</thead>
+
+				<?php foreach($this->survey_team_requests as $request): ?>
+					<?php if ($request['state'] == 1): ?>
 						<tr>
-							<td><?=$r['firstname'] ?> <?= $r['lastname'] ?> </td>
-							<td><?=$r['email']?></td>
-							<td><?=$r['comment']?></td>
-							<td><button name="action" value="accept-<?= $r['member_id'] ?>">Accept</button><button name="action" value="reject-<?= $r['member_id'] ?>">Reject</button></td>
+							<td><?= $request['id'] ?></td>
+							<td><?= $request['title']?> (<?= $request['target_id']?>)</td>
+							<td><?= $request['type'] ?></td>
+							<td><?= $request['name']?> (<?=$request['member_id']?>)</td>
+							<td><?= $request['comment'] ?></td>
+							<td><?= $request['created'] ?></td>
+							<td><?= $request['created_by'] ?></td>
+							<td><?= $request['modified'] ?></td>
+							<td><?= $request['modified_by'] ?></td>
+							<td>
+								<form method="POST" action="/psrsearch/requests/<?= $request['id']?>">
+									<button name="action" value="accept">Accept</button>
+									<button name="action" value="reject">Reject</button>
+									<input type="hidden" name="return" value=<?= base64_encode(Request::getString("REQUEST_URI", "", "server")) ?>>
+									<?php echo Html::input('token'); ?>
+								</form>
+							</td>
 						</tr>
-						<?php endforeach ?>
-					</tbody>
-				</table>
-				
-				<?php echo Html::input('token'); ?>
-			</form>
+					<?php endif ?>
+				<?php endforeach ?>
+
+			</table>
+			<?php else: ?>
+			<div class="column"><p>There are no pending requests.</p></div>
+			<?php endif ?>
+
+		</section>
+		<?php endif ?>
+
+		<?php if ($this->filter == 'all' || $this->filter == 'roles'): ?>
+		<section class="flex light column">
+
+			<div class="row space-between">
+				<h3>PSRSearch Role Requests</h3>
+			</div>
+
+			<?php if ($this->role_requests): ?>
+			<table class="admin">
+
+				<thead>
+					<th>ID</th>
+					<th>Role</th>
+					<th>Member</th>
+					<th>Comment</th>
+					<th>Created</th>
+					<th>Created By</th>
+					<th>Modified</th>
+					<th>Modified By</th>
+					<th>Do</th>
+				</thead>
+
+				<?php foreach($this->role_requests as $request): ?>
+					<?php if ($request['state'] == 1): ?>
+						<tr>
+							<td><?= $request['id'] ?></td>
+							<td><?= $request['type'] ?></td>
+							<td><?= $request['name']?> (<?=$request['member_id']?>)</td>
+							<td><?= $request['comment'] ?></td>
+							<td><?= $request['created'] ?></td>
+							<td><?= $request['created_by'] ?></td>
+							<td><?= $request['modified'] ?></td>
+							<td><?= $request['modified_by'] ?></td>
+							<td>
+								<form method="POST" action="/psrsearch/requests/<?= $request['id']?>">
+									<button name="action" value="accept">Accept</button>
+									<button name="action" value="reject">Reject</button>
+									<input type="hidden" name="return" value=<?= base64_encode(Request::getString("REQUEST_URI", "", "server")) ?>>
+									<?php echo Html::input('token'); ?>
+								</form>
+							</td>
+						</tr>
+					<?php endif ?>
+				<?php endforeach ?>
+	
+			</table>
+			<?php else: ?>
+			<div class="column"><p>There are no pending requests.</p></div>
+			<?php endif ?>
+
 		</section>
 		<?php endif ?>
 
 	</div>
+
 </div>
 
