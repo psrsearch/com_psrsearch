@@ -14,6 +14,7 @@ use \Components\Psrsearch\Helpers;
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Roles.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teams.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Surveys.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'ViewedPlots.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'EventLog.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Usermap.php';
@@ -34,10 +35,10 @@ class Base extends SiteController
 
 	public function __construct()
 	{
-		if (0 && !in_array($_SERVER['REMOTE_ADDR'], array( '137.110.33.208','157.182.253.239', '157.182.27.149', '157.182.27.165' ) ) )
+		if (0 && !in_array($_SERVER['REMOTE_ADDR'], array( '137.110.33.208','157.182.253.239', '157.182.27.149', '157.182.27.165', '172.249.54.190' ) ) )
 		{
 			echo "The PSRsearch application is currently undergoing maintenance<br>";
-			echo "It should be back online in an hour or two.";
+			echo "It should be back online late July 13th 2023.";
 			die();
 		}
 
@@ -46,7 +47,7 @@ class Base extends SiteController
 
 	public function execute()
 	{
-		$this->admin = User::authorise('core.admin', 'com_psrsearch.component') || User::authorise('core.manage', 'com_psrsearch.component');
+		//$this->admin = User::authorise('core.admin', 'com_psrsearch.component') || User::authorise('core.manage', 'com_psrsearch.component');
 
 
 		$this->user_id = User::get('id');
@@ -64,6 +65,9 @@ class Base extends SiteController
 								$this->member_id = $this->member['member_id'];
 								$this->team_id = Models\Teams::team_id($this->member_id);
 								$this->roles = Models\Roles::roles($this->member_id);
+								$this->myteams_acl = Models\Teams::teams_acl($this->member_id);
+								$this->mysurveys_acl = Models\Surveys::surveys_acl($this->member_id);
+
 								if (($this->member['status'] == 2) && !in_array('psc-certified', $this->roles))
 								{
 									Models\Roles::add_to_role($this->member_id, 'psc-certified');
@@ -71,9 +75,13 @@ class Base extends SiteController
 									$this->roles[] = 'psc-certified';
 								}
 
-								if (Models\Roles::in_role($this->member_id, 'admin'))
-									$this->admin = true;
-					
+								if (1) 
+								{
+									if (Models\Roles::in_role($this->member_id, 'admin'))
+										$this->admin = true;
+									if (User::authorise('core.admin', 'com_psrsearch.component') || User::authorise('core.manage', 'com_psrsearch.component'))
+										$this->admin = true;
+								}
 						}
 				}
 		}
@@ -163,7 +171,8 @@ class Base extends SiteController
 			else if ($this->member_type == 'astronomer')
 			{
 			}
-			else if ($this->member_type == 'admin')
+			
+			if ($this->admin)
 			{
 				Document::set('showAdmin',true);
 			}
