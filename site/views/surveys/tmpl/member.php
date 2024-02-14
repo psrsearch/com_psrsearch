@@ -67,8 +67,10 @@ $this->js()->js('moment.min.js')->js('daterangepicker.min.js')->js('chart.min.js
                     <button type="submit" name="action" value="cancel" id="cancel" formnovalidate>Cancel</button>
                 </div>
             </section>
+			
+            <?php echo Html::input('token'); ?>
 
-        <form>
+		</form>
 
 		<section class="flex light column">
 			<div class="row space-between">
@@ -104,7 +106,7 @@ $this->js()->js('moment.min.js')->js('daterangepicker.min.js')->js('chart.min.js
 					<canvas id="myChart1"></canvas>
 				</div>
 				<div class="myChartDiv">
-					<label for="daterange">Grading made between:</label><input type="text" name="daterange" />
+					<label for="daterange">Grading made between:</label><input id="daterange" type="text" name="daterange" />
 					<canvas id="myChart2"></canvas>
 				</div>
 			</div>
@@ -178,11 +180,9 @@ $this->js()->js('moment.min.js')->js('daterangepicker.min.js')->js('chart.min.js
   	}
 
 	const myChart1 = new Chart(document.getElementById('myChart1'), all_config);
-
-
 	const myChart2 = new Chart(document.getElementById('myChart2'), custom_config);
-console.log( all_config.data.datasets[0].data)
-  	$(function() {
+
+	$(function() {
   		$('input[name="daterange"]').daterangepicker({
     		opens: 'left',
 			ranges: {

@@ -67,7 +67,6 @@ $(document).ready( function () {
                 }
             },
         ],
-        //$sql = "SELECT sm.*,m.firstname,m.lastname,m.email FROM psrsearch_surveys_members AS sm, psrsearch_members AS m where sm.member_id=m.member_id AND survey_id=?";
 		paging: true,
         pagingType: 'numbers',
         pageLength: 25,
@@ -122,3 +121,51 @@ $(document).ready( function () {
     }
 
 } );
+
+function survey_input(evt) {
+
+    s_survey =  document.getElementById('survey');
+    s_submit = document.getElementById('submit-student');
+    surveys_ele = document.getElementById('surveys');
+
+    if (s_survey) { s_survey.disabled = false; }
+
+    if (s_survey && s_submit) { s_submit.hidden = ((s_survey.value == "") ); } 
+
+    console.log('survey selected');
+
+    if (!surveys_ele.dataset.surveys)  {
+        console.log("no surveys")
+        return;
+    }
+        
+    data = JSON.parse(surveys_ele.dataset.surveys);
+    console.log(data);
+
+    if (s_survey) {
+        survey_id = s_survey.value;
+    } else if (surveys_ele.dataset.survey_id) {
+        team_id = JSON.parse(surveys_ele.dataset.survey_id);
+    }
+    else {
+        team_id = 0;
+    }
+
+    console.log('data = '); console.log(data);
+    console.log("data surveyid = "); console.log(data[survey_id]);
+    if ( survey_id in data && (data[survey_id].member_req || data[survey_id].manager_req || data[survey_id].owner_req)) {
+        document.getElementById('role-requested').style.display = 'flex';
+        document.getElementById('roles').style.display = 'none';
+        document.getElementById('submit').style.display = 'none';
+    }
+    else {
+        document.getElementById('roles').style.display = 'flex';
+        document.getElementById('reason').style.display = 'flex';
+        document.getElementById('submit').style.display = 'inline';
+    }
+
+    document.querySelector('#role-member input').disabled = (survey_id in data && data[survey_id].member) ? true : false;
+    document.querySelector('#role-teacher input').disabled = (survey_id in data && data[survey_id].manager) ? true : false;
+    document.querySelector('#role-mentor input').disabled = (survey_id in data && data[survey_id].owner) ? true : false;
+
+}

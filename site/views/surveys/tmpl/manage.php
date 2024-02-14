@@ -36,35 +36,38 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('jquery-
 			
 			<?php if ($this->requests): ?>
 			<div class="flex" id='survey-requests-div'>
-                <form method="POST">
-                  	<table id='survey-requests'>
-                        <thead>
-                          	<tr>
-                                <th>Name</th>
-                                <th>Email</th>
-	                            <th>Comment</th>
-                                <th>Actions</th>
-                            </tr> 
-                        </thead>
-                        <tbody>
-                            <?php foreach($this->requests as $item): 
-	     	     			if ($item['state'] == 0)
-     			     		{
-				     	     	continue;
-					        }
-				            ?>
-                            <tr>
-                                <td><?= $item['firstname'] ?> <?= $item['lastname'] ?></td>
-                                <td><?= $item['email'] ?>  </td>
-          	                   	<td><?= $item['comment'] ?></td>
-							    <td><button name="approve" value="<?= $item['member_id'] ?>">Approve</button><button name="reject" value="<?= $item['member_id'] ?>">Reject</button></td>
-							</tr>
-                	     	<?php endforeach ?>
-                        </tbody>
-                    </table>
-						
-					<?php echo Html::input('token'); ?>
-	     		</form>
+				<table id='survey-requests'>
+					<thead>
+						<tr>
+							<th>Name</th>
+							<th>Email</th>
+							<th>Comment</th>
+							<th>Actions</th>
+						</tr> 
+					</thead>
+					<tbody>
+						<?php foreach($this->requests as $item): 
+						if ($item['state'] == 0)
+						{
+							continue;
+						}
+						?>
+						<tr>
+							<td><?= $item['firstname'] ?> <?= $item['lastname'] ?></td>
+							<td><?= $item['email'] ?>  </td>
+							<td><?= $item['comment'] ?></td>
+							<td>
+								<form method="POST" action="/psrsearch/requests/<?= $item['id']?>">
+									<button name="action" value="accept">Accept</button>
+									<button name="action" value="reject">Reject</button>
+									<input type="hidden" name="return" value=<?= base64_encode(Request::getString("REQUEST_URI", "", "server")) ?>>
+									<?php echo Html::input('token'); ?>
+								</form>
+							</td>
+						</tr>
+						<?php endforeach ?>
+					</tbody>
+				</table>
 			</div>
 
 			<?php else: ?>
@@ -75,6 +78,52 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('jquery-
 			<?php endif ?>
 
         </section>
+		<section class="flex light column">
+
+			<div class="row space-between">
+				<h3>Survey Team Requests</h3>
+			</div>
+
+			<?php if ($this->surveys_teams_requests): ?>
+			<table class="admin">
+
+				<thead>
+					<th>Team</th>
+					<th>Comment</th>
+					<th>Created</th>
+					<th>Created By</th>
+					<th>Modified</th>
+					<th>Modified By</th>
+					<th>Do</th>
+				</thead>
+
+				<?php foreach($this->surveys_teams_requests as $request): ?>
+					<?php if ($request['state'] == 1): ?>
+						<tr>
+							<td><?= $request['title']?> (<?= $request['target_id']?>)</td>
+							<td><?= $request['comment'] ?></td>
+							<td><?= $request['created'] ?></td>
+							<td><?= $request['created_by'] ?></td>
+							<td><?= $request['modified'] ?></td>
+							<td><?= $request['modified_by'] ?></td>
+							<td>
+								<form method="POST" action="/psrsearch/requests/<?= $request['id']?>">
+									<button name="action" value="accept">Accept</button>
+									<button name="action" value="reject">Reject</button>
+									<input type="hidden" name="return" value=<?= base64_encode(Request::getString("REQUEST_URI", "", "server")) ?>>
+									<?php echo Html::input('token'); ?>
+								</form>
+							</td>
+						</tr>
+					<?php endif ?>
+				<?php endforeach ?>
+
+			</table>
+			<?php else: ?>
+			<div class="column"><p>There are no pending requests.</p></div>
+			<?php endif ?>
+
+		</section>
 
         <section class="flex light column">
           	<div class="row space-between">

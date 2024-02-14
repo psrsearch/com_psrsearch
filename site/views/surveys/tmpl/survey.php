@@ -66,6 +66,23 @@ $this->last_activity_date = 'unkown';
         	     </div>
                <?php endif ?>
 
+               <?php if (!$this->team_id && !$this->membership_pending): ?>
+               <div class="flex row space-between align-center">
+                    <div><p>Please join a pulsar search team in order to analyze pulsar candidate data.</p></div>
+                    <div class="flex row space-around align-center">
+                         <div class="button" id="d-cert"><a href='/psrsearch/teams/join'>Join a team</a></div>
+                    </div>
+               </div>
+               <?php endif ?>
+
+               <?php if (!in_array('psc-certified', $this->roles) && $this->survey["cert_required"]): ?>
+               <div class="flex row space-between align-center">
+                    <div><p>You need to get certified before you can analyze pulsar candidate data.</p></div>
+                    <div class="flex row space-around align-center">
+                         <div class="button" id="d-cert"><a href='/psrsearch/certification'>Get Certified</a></div>
+                    </div>
+               </div>
+               <?php else: ?>
                <?php if ($this->canGrade): ?>
                <div class="flex row space-between align-center">
                     <div>
@@ -77,6 +94,7 @@ $this->last_activity_date = 'unkown';
                          </div>
 		          </div>
         	     </div>
+               <?php endif ?>
                <?php endif ?>
 
                <div class="flex row space-between align-center">
