@@ -608,4 +608,130 @@ class Members
 
 		return $result;
 	}
+    static function order($db, $order, $columns)
+	{
+		$parts = array();
+
+		foreach($order as $def)
+		{
+			$field = $db->quoteName( $columns[ $def['column'] ]['data'] );
+			$dir = $def['dir'];
+			$parts[] = $field . " " . $dir;
+		}
+
+		$clause = implode(",",$parts);
+
+		return $clause;
+	}
+
+	static function membersList($params = array(), $filters = array())
+	{
+		$result = array();
+		$start = $params['start'];
+		$length = $params['length'];
+		$columns = $params['columns'];
+		$order = $params['order'];
+		$search = $params['search'];
+		$view_clause = '1';
+		$order_clause_default = 'lastname ASC';
+
+		if (isset($params['draw']))
+		{
+			$result['draw'] = $params['draw'];
+		}
+
+		$db = Models\Database::getPsrsearchDBO();
+		$order_clause = self::order($db, $order,$columns);
+		$usearch_clause = '1';
+		$msearch_clause = '1';
+		if ($search)
+		{
+			$usearch_clause = "( u.surname  LIKE '%{$search['value']}%' OR " . 
+				"  u.givenName LIKE '%${search['value']}%' OR " . 
+				"  u.email     LIKE '%${search['value']}%' ) ";
+
+			$msearch_clause = "( m.lastname  LIKE '%{$search['value']}%' OR " . 
+				"  m.firstname LIKE '%${search['value']}%' OR " . 
+				"  m.email     LIKE '%${search['value']}%' ) ";
+		}
+
+		$sql = "SELECT m.*, u.user_id, GROUP_CONCAT(mr.role) AS roles FROM psrsearch_members AS m, psrsearch_members_roles AS mr LEFT JOIN  psrsearch_usermap AS u ON u.member_id = mr.member_id WHERE  m.member_id=mr.member_id GROUP BY mr.member_id";
+
+
+		$sql = "SELECT m.*, TRIM(CONCAT(m.firstname,' ',m.lastname)) AS name, u.user_id, GROUP_CONCAT(mr.role) AS roles FROM  psrsearch_members AS m, psrsearch_members_roles AS mr LEFT JOIN  psrsearch_usermap AS u ON u.member_id = mr.member_id WHERE m.member_id=mr.member_id ";
+
+		$sql = "SELECT u.*, m.*, TRIM(CONCAT(m.firstname,' ',m.lastname)) AS name, um.user_id, GROUP_CONCAT(mr.role) AS roles FROM psrsearch_members AS m, psrsearch_members_roles AS mr LEFT JOIN  psrsearch_usermap AS um ON um.member_id = mr.member_id LEFT JOIN psc.jos_users AS u ON u.id=um.user_id WHERE m.member_id=mr.member_id ";
+
+
+		$sql = "(SELECT m.member_id, 0 AS user_id, TRIM(CONCAT(m.firstname,' ',m.lastname)) AS name, m.firstname, m.lastname, m.email, GROUP_CONCAT(mr.role) AS roles FROM psrsearch_members AS m LEFT JOIN psrsearch_usermap AS um ON um.member_id = m.member_id LEFT JOIN psrsearch_members_roles AS mr ON mr.member_id=m.member_id WHERE $msearch_clause GROUP BY mr.member_id) UNION ALL " .
+			   "(SELECT 0 AS member_id, u.id AS user_id, u.name, u.givenName AS firstname, u.surname AS lastname, u.email, '' AS roles FROM psc.jos_users AS u LEFT JOIN psrsearch_usermap AS um ON um.user_id=u.id WHERE um.user_id IS NULL AND $usearch_clause ) ";
+
+
+
+
+
+		$sql .= ' ORDER BY ' . (($order_clause) ? $order_clause : $order_clause_default);
+		$sql .= ' LIMIT ' . intval($start) . ',' . intval($length);
+
+		$db->prepare($sql)->bind( array() );
+		$result['data'] = $db->loadAssocList();
+
+		
+		$sql = "SELECT COUNT(*) AS name FROM  psrsearch_members AS m WHERE 1";
+
+		if ($search)
+		{
+			$sql .= " AND " . 
+				"( m.lastname  LIKE '%{$search['value']}%' OR " . 
+				"  m.firstname LIKE '%${search['value']}%' OR " . 
+				"  m.email     LIKE '%${search['value']}%' ) ";
+		}
+
+		$db->prepare($sql)->bind( array() );
+
+		$result['recordsTotal'] = $db->loadResult();
+		$result['recordsFiltered'] = $result['recordsTotal'];
+
+		return($result);
+	}
+
+	function change_name($member_id, $firstname = null, $lastname = null)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		if (!$member_id || ($firstname == null && $lastname == null))
+		{
+			return;
+		}
+
+		$sql = "UPDATE psrsearch_members SET ";
+		$binds = array();
+
+		if ($firstname)
+		{
+			$binds[] = $firstname;
+			$sql .= "firstname=?";
+		}
+
+		if ($lastname)
+		{
+			$binds[] = $lastname;
+
+			if ($firstname)
+			{
+				$sql .= ", ";
+			}
+
+			$sql .= "lastname=?";
+		}
+
+		$sql .= " WHERE member_id=?";
+		$binds[] = $member_id;
+		
+		$db->prepare($sql)->bind( $binds );
+		$db->execute();
+
+		return;
+	}
+
 }
