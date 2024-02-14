@@ -46,7 +46,8 @@ class Register extends Base
 			$from = App::get('config')->get('psrsearch_mailfrom');
 			$fromName = 'Psrsearch Application';
 		}
-        $msg->addFrom( $from, $fromName);
+
+		$msg->addFrom( $from, $fromName);
 		if ($replyto)
 		{
 			$msg->addReplyTo($replyto);
@@ -290,7 +291,7 @@ class Register extends Base
 
                 $message3 = "$fname $lname, Thank you for registering to join PSRSearch. Your team leader can activate your account and give you access to begin pulsar training.";
 				$message3 = wordwrap($message3, 70, "\r\n");
-				self::rmail($email, "Welcome to the PSRsearch", $message3, "From: " . App::get('config')->get('psrsearch_mailfrom') );
+				self::rmail($email, "Welcome to the PSRsearch", $message3, App::get('config')->get('psrsearch_mailfrom') );
 
 				Models\Usermap::create( $member_id, User::get('id') );
 
