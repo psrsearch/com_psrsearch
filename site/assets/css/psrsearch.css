@@ -458,6 +458,7 @@ option {
 	text-align: center;
 	cursor: pointer;
     vertical-align: middle;
+    white-space: nowrap;
 }
 
 .chip.red {
@@ -626,9 +627,27 @@ input[type=checkbox] + label>div>div { border: 1px dashed #444; transition: tran
 input[type=checkbox]:checked + label>div>div { border: 1px dashed #4444; transform: rotateZ(0deg) rotateX(0deg); }
 input[type=checkbox]:focus + label>div>div { border: 1px solid black; }*/
 input[type=checkbox] + label>div>div>svg { opacity: 20%; }
+
 input[type=checkbox]:checked + label>div>div>svg { stroke: #FFCB00; fill: #FFCB00; opacity: 100%; }
+input[type=checkbox]:checked + label>div>div#yg-noise-button>svg { stroke: #CB0000; fill: #CB0000; opacity: 100%; }
+input[type=checkbox]:checked + label>div>div#yg-rfi-button>svg { stroke: #CB0000; fill: #CB0000; opacity: 100%; }
+input[type=checkbox]:checked + label>div>div#yg-maybe-button>svg { stroke: #FFCB00; fill: #FFCB00; opacity: 100%; }
+input[type=checkbox]:checked + label>div>div#yg-isknown-button>svg { stroke: #00CB00; fill: #00CB00; opacity: 100%; }
+input[type=checkbox]:checked + label>div>div#yg-newpulsar-button>svg { stroke: #00CB00; fill: #00CB00; opacity: 100%; }
+
 input[type=checkbox]:checked + label>div>div>svg path { stroke: #FFCB00; fill: #FFCB00; opacity: 100%; }
+input[type=checkbox]:checked + label>div>#notapulsar1>svg path, input[type=checkbox]:checked + label>div>#notapulsar2>svg path, input[type=checkbox]:checked + label>div>#notapulsar3>svg path, input[type=checkbox]:checked + label>div>#notapulsar4>svg path { stroke:#CB0000; fill:#CB0000; opacity: 100%; }
+input[type=checkbox]:checked + label>div>#maybeapulsar1>svg path, input[type=checkbox]:checked + label>div>#maybeapulsar2>svg path, input[type=checkbox]:checked + label>div>#maybeapulsar3>svg path, input[type=checkbox]:checked + label>div>#maybeapulsar4>svg path { stroke:#FFCB00; fill:#FFCB00; opacity: 100%; }
+input[type=checkbox]:checked + label>div>#isapulsar1>svg path, input[type=checkbox]:checked + label>div>#isapulsar2>svg path, input[type=checkbox]:checked + label>div>#isapulsar3>svg path, input[type=checkbox]:checked + label>div>#isapulsar4>svg path { stroke:#00CB00; fill:#00CB00; opacity: 100%; }
+input[type=checkbox]:checked + label>div>div#yg-isknown-button>svg path { stroke: #00CB00; fill: #00CB00; opacity: 100%; }
+input[type=checkbox]:checked + label>div>div#yg-newpulsar-button>svg path { stroke: #00CB00; fill: #00CB00; opacity: 100%; }
+
 input[type=checkbox]:checked + label>div>div>svg .st0 { stroke: #FFCB00; opacity: 100%; }
+input[type=checkbox]:checked + label>div>div#yg-noise-button>svg .st0 { stroke: #CB0000; fill: #CB0000; opacity: 100%; }
+input[type=checkbox]:checked + label>div>div#yg-rfi-button>svg .st0 { stroke: #CB0000; fill: #CB0000; opacity: 100%; }
+input[type=checkbox]:checked + label>div>div#yg-maybe-button>svg .st0 { stroke: #FFCB00; fill: #FFCB00; opacity: 100%; }
+input[type=checkbox]:checked + label>div>div#yg-known-button>svg .st0 { stroke: #00CB00; fill: #00C000; opacity: 100%; }
+input[type=checkbox]:checked + label>div>div#yg-new-button>svg .st0 { stroke: #00CB00; fill: #00CB00; opacity: 100%; }
 
 #knownpulsar { border-width: 1px; border-style: solid; border-color: white }
 #comments { border-width: 1px; border-style: solid; border-color: #ffffff }
@@ -670,6 +689,9 @@ div.grade-option {
 }
 
 div.grade-selected { border-bottom: 2px solid #FFCB00; }
+div.grade-selected#b-knownpulsar, div.grade-selected#b-newpulsar, div.grade-selected#b-isapulsar1, div.grade-selected#b-isapulsar2, div.grade-selected#b-isapulsar3, div.grade-selected#b-isapulsar4 { border-bottom: 2px solid #00CB00; }
+div.grade-selected#b-noise, div.grade-selected#b-rfi, div.grade-selected#b-notapulsar1, div.grade-selected#b-notapulsar2, div.grade-selected#b-notapulsar3, div.grade-selected#b-notapulsar4 { border-bottom: 2px solid #CB0000; }
+div.grade-selected#b-maybe, div.grade-selected#b-maybeapulsar1, div.grade-selected#b-maybeapulsar2, div.grade-selected#b-maybeapulsar3, div.grade-selected#b-maybeapulsar4 { border-bottom: 2px solid #FFCB00; }
 /* div.grade-option:focus-within { border-bottom: 2px solid #FFCB00; } */
 /*div.grade-option > input:checked { border-bottom: 2px solid red; }*/
 
@@ -966,8 +988,8 @@ section#submit {   padding-left: 30px; padding-bottom: 10px; }
 #exp_numplots { line-height: .75em; width: 5em; }
 
 #mode { position: absolute; right: 10px; top: 10px; }
-
-
+.survey-block { padding-top: 1vw; padding-bottom: 1vw; border: 1;}
+.survey-block > p { padding-left: 2vw; }
 
 /* registration */
 
@@ -1082,3 +1104,83 @@ input.switch:checked + label + div + div { margin: 0; width: 3vw; justify-conten
 input.switch:checked + label + div { margin: 0; width: 0; visibility: hidden; }
 input.switch + label + div + div { margin: 0; width: 0; visibility: hidden; }
 input.switch + label + div { margin: 0; width: 3vw; justify-content: center; align-items: center; visibility: visible; }
+
+/* Requests */
+.card {
+    background: #fff;
+    border-radius: 2px;
+    display: inline-block;
+    aheight: 300px;
+    awidth: fit-content;
+    margin: 1rem;
+    position: relative;
+  }
+  
+  .card-1 {
+    box-shadow: 0 1px 3px rgba(0,0,0,0.12), 0 1px 2px rgba(0,0,0,0.24);
+    transition: all 0.3s cubic-bezier(.25,.8,.25,1);
+  }
+  
+  .card-1:hover {
+    box-shadow: 0 14px 28px rgba(0,0,0,0.25), 0 10px 10px rgba(0,0,0,0.22);
+  }
+  
+  .card-2 {
+    box-shadow: 0 3px 6px rgba(0,0,0,0.16), 0 3px 6px rgba(0,0,0,0.23);
+  }
+  
+  .card-3 {
+    box-shadow: 0 10px 20px rgba(0,0,0,0.19), 0 6px 6px rgba(0,0,0,0.23);
+  }
+  
+  .card-4 {
+    box-shadow: 0 14px 28px rgba(0,0,0,0.25), 0 10px 10px rgba(0,0,0,0.22);
+  }
+  
+  .card-5 {
+    box-shadow: 0 19px 38px rgba(0,0,0,0.30), 0 15px 12px rgba(0,0,0,0.22);
+  }
+  
+  .card #title {
+    position: relative;
+    top: -0.5em;
+    margin-left: 1em;
+    display: inline;
+    background-color: white;
+    font-weight: bold;
+    border: #3c5a86 1px solid;
+    padding: 2px;
+  }
+  
+  .card #rtitle {
+    position: relative;
+    top: -0.5em;
+    right: -26em;
+    display: inline;
+    background-color: red;
+    color: white;
+    font-weight: bold;
+    border: #3c5a86 1px solid;
+    padding: 2px;
+
+  }
+
+  .card #request-comment, .card #response-comment
+  {
+    width: 100%;
+    background-color: lightgrey;
+    box-shadow: 0 19px 38px rgba(0,0,0,0.30), 0 15px 12px rgba(0,0,0,0.22);
+    margin-bottom: 1em;
+    padding-left: .5vw;
+    padding-right: .5vw;
+  }
+
+  .card #role-type { padding: .5vw; font-size: 150%; width: fit-content; background-color: black; color: white; margin: 1em;}
+  .card #actions { margin-top: .5vw; margin-bottom: .25vw; }
+
+  .card #action {  padding: .5vw; font-size: 150%; width: fit-content; margin: 1em;}
+  .action-accepted { background-color: green; color: white; }
+  .action-rejected { background-color: red; color: white; }
+  .action-cancelled { background-color: grey; color: white; }
+  #request-container { width: fit-content; }
+  #response-card { padding-bottom: 2em; }
