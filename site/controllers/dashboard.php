@@ -48,6 +48,9 @@ class Dashboard extends Base
 
 		$team_data = array();
 
+		$team_leader = False;
+		$show_team_request_count = False;
+
 		foreach($team_list as $team)
 		{
 			$data['name'] = $team['team_name'];
@@ -56,10 +59,43 @@ class Dashboard extends Base
 			$data['num_new'] = Models\ViewedPlots::team_viewed_plots_newpulsar($team['team_id']);
 			$data['num_rfi'] = Models\ViewedPlots::team_viewed_plots_rfi($team['team_id']);
 			$data['num_noise'] = Models\ViewedPlots::team_viewed_plots_noise($team['team_id']);
+			$data['requests_pending'] = count( Models\Teams::pending_teammember_requests($team['team_id']) );
+			$data['survey_requests_pending'] = count( Models\Teams::pending_survey_requests($team['team_id']) );
+
 			$data['team_id'] = $team['team_id'];
 			$data['leader'] = $team['leader'];
 			$data['member'] = $team['member'];
+			$data['mentor'] = $team['mentor'];
+
+			if ($data['leader'])
+			{
+				$team_leader = True;
+
+				if ($data['requests_pending'])
+				{
+					$show_team_request_count = True;
+				}
+				if ($data['survey_requests_pending'])
+				{
+					$show_survey_request_count = True;
+				}
+			}
+
 			$team_data[] = $data;
+		}
+
+		$survey_manager = False;
+
+		$surveys = Models\Surveys::acl(null, $this->member_id);
+
+		foreach($surveys as &$survey)
+		{
+			if ($survey['owner'] || $survey['manager'])
+			{
+				$survey_manager = True;
+			}
+
+			$survey['requests_pending'] = count( Models\Surveys::pending_surveymember_requests($survey['survey_id']) );
 		}
 
 		$pending_team_id = 0;
@@ -75,11 +111,10 @@ class Dashboard extends Base
 		$last_activity_date = 'None';
 		$certification_status = 0;
 
-		$surveys = Models\Surveys::acl(null, $this->member_id);
 		$teams = Models\Teams::acl(null, $this->member_id);
 
-		$survey_requests = Models\Requests::pending_requests('survey', 'member', null, $this->mmember_id);
-		$myteam_requests = Models\Teams::pending_team_requests($this->member_id);
+		$mysurvey_requests = Models\Requests::pending_requests('survey', 'member', null, $this->mmember_id);
+		$myteams_requests = Models\Teams::pending_team_requests($this->member_id);
 		$myteams_acl = Models\Teams::teams_acl($this->member_id);
 
 		if ($this->member)
@@ -97,6 +132,10 @@ class Dashboard extends Base
 		$this->view
 			->setLayout('dashboard')
 			->set('team_data', $team_data)
+			->set('team_leader', $team_leader)
+			->set('show_team_request_count', $show_team_request_count)
+			->set('show_survey_request_count', $show_survey_request_count)
+			->set('survey_manager', $survey_manager)
 			->set('last_activity_date', $last_activity_date)
 			->set('member', $this->member)
 			->set('num_plots_reviewed', $num_plots_reviewed)
@@ -107,8 +146,8 @@ class Dashboard extends Base
 			->set('teams', $teams)
 			->set('certification_status', $certification_status)
 			->set('surveys', $surveys)
-			->set('survey_requests', $survey_requests)
-			->set('myteam_requests', $myteam_requests)
+			->set('mysurvey_requests', $survey_requests)
+			->set('myteams_requests', $myteams_requests)
 			->set('myteams_acl', $myteams_acl)
 			->set('team_id', $this->team_id)
 			->set('roles', $this->roles)
