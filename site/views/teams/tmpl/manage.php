@@ -11,6 +11,7 @@ $this->css();
 
 		<div id="content-header-extra">
 			<p>
+					<a class="icon-add add btn" title="Join Survey" href="/psrsearch/teams/<?= $this->team['team_id'] ?>/surveys" >Join Survey</a>
 					<a class="icon-add add btn" title="Edit Team" href="/psrsearch/teams/<?= $this->team['team_id'] ?>/edit">Edit Team</a>
 					<a class="icon-add add btn" title="View Team" href="/psrsearch/teams/<?= $this->team['team_id'] ?>">View Team</a>
 			</p>
@@ -38,12 +39,12 @@ $this->css();
             <div class="divider"></div>
 			
 			<div class="flex" id='team-requests-div'>
-				<form method="POST">
 					<table id='team-requests'>
 							<thead>
 								<tr>
 									<th>Name</th>
 									<th>Email</th>
+									<th>Role</th>
 									<th>Comment</th>
 									<th>Actions</th>
 									</tr> 
@@ -53,15 +54,64 @@ $this->css();
 									<tr>
 									<td><?= $item['firstname'] ?> <?= $item['lastname'] ?> </td>
 									<td><?= $item['email'] ?>  </td>
+									<td><?= $item['type'] ?> </td>
 									<td><?= $item['comment'] ?></td>
-									<td><button name="approve" value="<?= $item['member_id'] ?>">Approve</button></td>
+									<td>
+										<form method="POST" action="/psrsearch/requests/<?=$item['id']?>">
+											<button name="action" value="accept">Accept</button>
+											<button name="action" value="reject">Reject</button>
+											<input type="hidden" name="category" value="team">
+											<input type="hidden" name="team_id" value="<?= $item['team_id']?>">
+											<input type="hidden" name="role" value="<?= $item['type']?>">
+											<input type="hidden" name="member_id" value="<?= $item['member_id']?>">
+											<input type="hidden" name="return" value="<?= base64_encode(Request::getString("REQUEST_URI", "", "server")) ?>">
+											<?php echo Html::input('token'); ?>
+										</form>
+									</td>
 									</tr>
 							<?php endforeach ?>
 						</tbody>
 					</table>
 					
-					<?php echo Html::input('token'); ?>
-				</form>
+			</div>
+		</section>
+		<?php endif ?>
+
+		<?php if ($this->survey_requests): ?>
+			<section class="flex light column">
+
+			<div class="row space-between">
+				<h3>Pending requests for surveys for this team to join</h3>
+			</div>
+
+			<div class="divider"></div>
+
+			<div class="flex" id='team-surveyrequests-div'>
+					<table id='team-surveyrequests'>
+							<thead>
+								<tr>
+									<th>Survey</th>
+									<th>Comment</th>
+									<th>Actions</th>
+								</tr> 
+							</thead>
+							<tbody>
+							<?php foreach($this->survey_requests as $item): ?>
+									<tr>
+									<td><?= $item['title'] ?></td>
+									<td><?= $item['comment'] ?></td>
+									<td>
+										<form method="POST" action="/psrsearch/requests/<?=$item['id']?>">
+											<button name="action" value="cancel">Cancel</button>
+											<input type="hidden" name="return" value="<?= base64_encode(Request::getString("REQUEST_URI", "", "server")) ?>">
+											<?php echo Html::input('token'); ?>
+										</form>
+									</td>
+									</tr>
+							<?php endforeach ?>
+						</tbody>
+					</table>
+					
 			</div>
 		</section>
 		<?php endif ?>
@@ -96,6 +146,9 @@ $this->css();
 										<?php endif ?>
 										<?php if ($item['leader']): ?>
 											<span class='chip admin'>Leader</span>
+										<?php endif ?>
+										<?php if ($item['mentor']): ?>
+											<span class='chip mentor'>Mentor</span>
 										<?php endif ?>
 									</td>
 									<td>

@@ -25,8 +25,9 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
         		<a class="icon-add add btn" title="Leave Team" href="/psrsearch/teams/<?= $this->team['team_id'] ?>/leave">Leave team</a>
 				<?php endif ?>
 				<?php if ($this->admin || (isset($this->team_member_acls[$this->member_id]) && $this->team_member_acls[$this->member_id]['leader'])): ?>
-        		<a class="icon-add add btn" title="Manage Members" href="/psrsearch/teams/<?= $this->team['team_id'] ?>/manage" >Manage Members</a>
-        		<a class="icon-add add btn" title="Edit Survey" href="/psrsearch/teams/<?= $this->team['team_id'] ?>/edit">Edit Team</a>
+					<a class="icon-add add btn" title="Join Survey" href="/psrsearch/teams/<?= $this->team['team_id'] ?>/surveys" >Join Survey</a>
+					<a class="icon-add add btn" title="Manage Members" href="/psrsearch/teams/<?= $this->team['team_id'] ?>/manage" >Manage Members</a>
+	        		<a class="icon-add add btn" title="Edit Survey" href="/psrsearch/teams/<?= $this->team['team_id'] ?>/edit">Edit Team</a>
 				<?php endif ?>
 			</p>
 		</div>

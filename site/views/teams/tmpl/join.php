@@ -159,7 +159,7 @@ foreach($this->myteams_acl as $team)
 
                         <div class="divider"></div>
 
-                        <form method="POST" id="join-team">
+                        <form method="POST" action="/psrsearch/requests" id="join-team">
 
                                 <div class="flex column">
 
@@ -207,7 +207,7 @@ foreach($this->myteams_acl as $team)
                                                                         <label for="role-member">Member (Analyze pulsar candidate data)</label>
                                                                 </div>
                                                                 <div id="role-teacher">
-                                                                        <input type="radio" name="role" value="teacher" required>
+                                                                        <input type="radio" name="role" value="leader" required>
                                                                         <label for="role-teacher">Team Leader (Help lead this team)</label>
                                                                 </div>
                                                                 <div id="role-mentor">
@@ -225,11 +225,12 @@ foreach($this->myteams_acl as $team)
                                         
                                         <div class="flex row nomargin">
                                                 <div id="ph"></div>
-                                                <button type="submit" name="action" value="submit" id="submit">Join</button>
-                                                <button type="submit" name="action" value="cancel" id="cancel" formnovalidate>Cancel</button>
+                                                <button type="submit" name="submit" value="submit" id="submit">Join</button>
+                                                <button type="submit" name="submit" value="cancel" id="cancel" formnovalidate>Cancel</button>
                                         </div>
                                 </div>
-
+                                <input type="hidden" name="category" value="team">
+                                <input type="hidden" name="return" value=<?= base64_encode("/psrsearch/teams") ?>>
                                 <?php echo Html::input('token'); ?>
 			</form>                
                 </section>

@@ -110,6 +110,39 @@ $this->js()->js('moment.min.js')->js('daterangepicker.min.js')->js('chart.min.js
 
 		<section class="flex light column">
 			<div class="row space-between">
+				<h3>Surveys</h3>
+			</div>
+			<div class="divider"></div>
+			<table>
+				<thead>
+					<th></th>
+					<th>Role</th>
+					<th>Experience</th>
+					<th>Plots Graded</th>
+				</thead>
+				<?php foreach($this->surveys_acl as $acl): ?>
+					<?php if ($acl['owner'] || $acl['member'] || $acl['manager']): ?>
+					<tr>
+						<td><?= $acl['alias']?></td>
+						<td>
+							<?php if ($acl['owner']) { echo ' owner '; } ?>
+							<?php if ($acl['manager']) { echo ' manager '; } ?>
+							<?php if ($acl['member']) { echo ' member '; } ?>
+						</td>
+						<td>
+							<?= $acl['experience'] ?>
+						</td>
+						<td>
+							<?= $acl['nplots'] ?>
+						</td>
+					</tr>
+					<?php endif ?>
+				<?php endforeach ?>
+			</table>
+		</section>
+
+		<section class="flex light column">
+			<div class="row space-between">
 				<h3>Summary</h3>
 			</div>
 			<div class="divider"></div>

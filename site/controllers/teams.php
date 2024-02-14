@@ -17,34 +17,29 @@ include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'ViewedPlots.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Schools.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Requests.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Surveys.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 include_once 'base.php';
 
 class Teams extends Base
 {
-	static $email_debug = "";
-
-	static function rmail($to, $subject, $message, $additional_headers = [], $additional_params = "")
-	{
-		if (self::$email_debug != "")
-		{
-			$to = self::$email_debug;
-		}
-
-        $msg = new \Hubzero\Mail\Message();
-        $msg->setSubject($subject);
-        $msg->addFrom( App::get('config')->get('psrsearch_mailfrom'), 'Psrsearch Application');
-        $msg->addPart($message, 'text/plain');
-		$msg->setTo($to);
-		$msg->setCc("nkissebe@gmail.com");
-		$msg->send();
-	}
-
 	function execute()
 	{
 		Pathway::append("Teams", 'index.php?option=com_psrsearch&controller=teams');
 
 		parent::execute();
+	}
+
+	function defaultTask()
+	{
+		if ($this->myteams_acl)
+		{
+			App::redirect("/psrsearch/teams/myteams");
+		}
+		else
+		{
+			App::redirect("/psrsearch/teams/join");
+		}
 	}
 
 	function leaveTask()
@@ -98,84 +93,17 @@ class Teams extends Base
 
     public function joinTask()
 	{
+		if (Request::getMethod() == 'POST')
+		{
+			App::abort(404, 'Not Found');
+		}
+		
 		if (!$this->member_id)
 		{
 			App::abort(403, 'Forbidden');
 		}
-
-		if (Request::getMethod() == 'POST')
-		{
-			Request::checkToken();
-
-			$action = Request::getCmd('action', null);
-			$team_id = Request::getInt('team_id', null);
-	
-			if ($action == 'cancel')
-			{
-				if ($team_id)
-				{
-					App::redirect("/psrsearch/teams/$team_id");
-				}
-				else
-				{
-					App::redirect('/psrsearch/dashboard');
-				}
-	
-			}
-			else if ($action == 'submit')
-			{
-				$comment = Request::getVar('comment', null);
-
-				if (!$team_id)
-				{
-					App::abort(404, 'Not Found');
-				}
-	
-				$team = Models\Teams::teamFindByTeamId($team_id);
-	
-				if (!$team)
-				{
-					App::abort(404, 'Not Found');
-				}
-	
-				$owner_id = Models\Teams::owner($team_id);
 		
-				if (!$owner_id)
-				{
-					Notify::error("Unable to determine who the owner for the requested team is");
-					App::redirect(Request::getString("REQUEST_URI", "", "server"));
-				}
-		
-				$owner = Models\Members::member($owner_id);
-
-				if (!$owner)
-				{
-					Notify::error("Unable to find team owner for the requested team");
-					App::redirect(Request::getString("REQUEST_URI", "", "server"));
-				}
-
-				$owner_email = $owner['email'];
-
-				if (!$owner_email)
-				{
-					Notify::error("Unable to find team owner's email");
-					App::redirect(Request::getString("REQUEST_URI", "", "server"));
-				}
-		
-				$member = $this->member;
-				$message2 = "I would like to join your pulsar search team.  Could you please approve the request on the PSRsearch site?\r\n\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
-				$message2 = wordwrap($message2, 70, "\r\n");
-				self::rmail($owner_email, "Request to join team - PSRsearch", $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
-		
-				Models\Requests::make_request('team','member',$team_id,$this->member_id,$comment);
-		
-				Notify::success("Your request to join this team has been sent to the team leader(s)");
-				App::redirect('/psrsearch/teams/' . $team_id);
-			}
-			
-			App::abort(404, 'Not Found');
-		}
-		else if (Request::getMethod() == 'GET')
+		if (Request::getMethod() == 'GET')
 		{
 			$team_id = Request::getInt('team_id', null);
 
@@ -217,7 +145,7 @@ class Teams extends Base
 		App::abort(404, "Not Found");
 	}
 
-	public function displayTask()
+	public function myteamsTask()
 	{
 		if (Request::getMethod() != 'GET')
 		{
@@ -229,43 +157,57 @@ class Teams extends Base
 			App::abort(403, 'Forbidden');
 		}
 
+		if (!$this->myteams_acl)
+		{
+			App::redirect('/psrsearch/teams/join');
+		}
+
 		Pathway::append('My Teams', "/psrsearch/teams/");
 
-		$myrequests = Models\Teams::pending_team_requests($this->member_id);
-
 		$team_list = Models\Teams::teams($this->member_id);
+		$team_requests = Models\Requests::team_requests(null, null, null, $this->member_id, 1);
 
 		$team_data = array();
 
 		$team_leader = False;
+		$show_request_count = False;
 
 		foreach($team_list as $team)
 		{
 			$data['name'] = $team['team_name'];
-			$data['num_plots_reviewed'] = Models\ViewedPlots::team_viewed_plots_total($team['team_id']);
-			$data['num_known'] = Models\ViewedPlots::team_viewed_plots_known_count($team['team_id']);
-			$data['num_new'] = Models\ViewedPlots::team_viewed_plots_newpulsar($team['team_id']);
-			$data['num_rfi'] = Models\ViewedPlots::team_viewed_plots_rfi($team['team_id']);
-			$data['num_noise'] = Models\ViewedPlots::team_viewed_plots_noise($team['team_id']);
-			$data['num_activated_members'] = Models\Teams::activated_member_count($team['team_id']);
-            $data['num_inactivated_members'] = Models\Teams::inactivated_member_count($team['team_id']);
+			$data['num_plots_reviewed'] = Models\ViewedPlots::team_viewed_plots_total($team['team_id'], $this->member_id);
+			$data['num_known'] = Models\ViewedPlots::team_viewed_plots_known_count($team['team_id'], $this->member_id);
+			$data['num_new'] = Models\ViewedPlots::team_viewed_plots_newpulsar($team['team_id'], $this->member_id);
+			$data['num_rfi'] = Models\ViewedPlots::team_viewed_plots_rfi($team['team_id'], $this->member_id);
+			$data['num_noise'] = Models\ViewedPlots::team_viewed_plots_noise($team['team_id'], $this->member_id);
+			$data['num_activated_members'] = Models\Teams::activated_member_count($team['team_id'], $this->member_id);
+            $data['num_inactivated_members'] = Models\Teams::inactivated_member_count($team['team_id'], $this->member_id);
+			$data['requests_pending'] = count( Models\Teams::pending_teammember_requests($team['team_id']) );
 			$data['team_id'] = $team['team_id'];
 			$data['leader'] = $team['leader'];
 			$data['member'] = $team['member'];
+			$data['mentor'] = $team['mentor'];
 
-			if ($team['leader'])
+			if ($data['leader'])
 			{
 				$team_leader = True;
-			}
 
+				if ($data['requests_pending'])
+				{
+					$show_request_count = True;
+				}
+			}
+			
 			$team_data[] = $data;
 		}
 
 		$this->view
-			->setLayout('display')
-			->set('myrequests', $myrequests)
+			->setLayout('myteams')
+			->set('myteams_requests', $team_requests)
+			->set('myteams_acl', $this->myteams_acl)
 			->set('myteams_data', $team_data)
 			->set('team_leader', $team_leader)
+			->set('show_request_count', $show_request_count)
 			->set('first_name', $this->member['firstname'])
 			->set('last_name', $this->member['lastname'])
 			->display();
@@ -308,7 +250,6 @@ class Teams extends Base
 		{
 			App::abort(403, 'Forbidden');
 		}
-
 		$team_creator = Models\Roles::in_role($this->member_id, 'team-creator');
 
 		$pending_tc_requests = Models\Requests::pending_requests('role','team-creator','0',$this->member_id);
@@ -319,53 +260,11 @@ class Teams extends Base
 
 			$action = Request::getCmd('action', null);
 
-			if ($action == 'cancel')
+			if ($action == 'cancel-form')
 			{
 				App::redirect('/psrsearch/teams');
 			}
-			else if ($action == 'submit-tc')
-			{
-				if ($team_creator)
-				{
-					App::redirect(Request::getString("REQUEST_URI", "", "server"));
-				}
-
-				$school_id = Request::getInt('sch_id', 0);
-				$newschool_name = trim(Request::getVar('newschool_name', ''));
-				$newschool_address = trim(Request::getVar('newschool_address', ''));
-				$comment = Request::getVar('comment');
-
-				if (!$school_id)
-				{
-					if (!$newschool_name)
-					{
-						Notify::error('No organization was specified, unable to complete request');
-						App::redirect(Request::getString("REQUEST_URI", "", "server"));
-					}
-					else if (!$newschool_address)
-					{
-						Notify::error('No organization address was specified, unable to complete request');
-						App::redirect(Request::getString("REQUEST_URI", "", "server"));
-					}
-
-					$school_id = Models\Schools::create($newschool_name, $newschool_address);
-
-					if ($school_id === false)
-					{
-						Notify::error('Unable to create the requested new organization record');
-						App::redirect(Request::getString("REQUEST_URI", "", "server"));
-					}
-				}
-
-				Models\Requests::make_request('role', 'team-creator', null, $this->member_id, $comment);
-				App::redirect(Request::getString("REQUEST_URI", "", "server"));
-			}
-			else if ($action == 'cancel-tc')
-			{
-				Models\Requests::cancel_request('role', 'team-creator', null, $this->member_id);
-				App::redirect(Request::getString("REQUEST_URI", "", "server"));
-			}
-			else if ($action == 'create')
+			else if ($action == 'submit')
 			{
 				if (!$team_creator && !$this->admin)
 				{
@@ -456,11 +355,12 @@ class Teams extends Base
 			{	
 				if (!$pending_tc_requests)
 				{
-					$schools = Models\Schools::all_with_teams();
+					$schools = Models\Schools::all();
 
 					$this->view
 						->setLayout('tc-request')
 						->setError($this->getError())
+						->set('member_id', $this->member_id)
 						->set('schools', $schools)
 						->display();
 
@@ -479,7 +379,7 @@ class Teams extends Base
 			}
 			else
 			{
-				$schools = Models\Schools::all_with_teams();
+				$schools = Models\Schools::all();
 
 				$this->view
 					->setLayout('create')
@@ -630,6 +530,11 @@ class Teams extends Base
 
 	public function teamTask()
  	{
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, "Not Found");
+		}
+
 		if (!$this->member_id)
 		{
 			App::abort(403, 'Forbidden');
@@ -649,90 +554,62 @@ class Teams extends Base
 			App::abort(404, "Not Found");
 		}
 
-		if (Request::getMethod() == 'POST')
+		Pathway::append($team['team_name'], "/psrsearch/teams/" . $team['team_id']);
+
+		$num_plots_reviewed = Models\ViewedPlots::team_viewed_plots_total($team_id);
+		$num_known = Models\ViewedPlots::team_viewed_plots_known_count($team_id);
+		$num_rfi = Models\ViewedPlots::team_viewed_plots_rfi($team_id);
+		$num_maybe = Models\ViewedPlots::team_viewed_plots_maybe($team_id);
+		$num_noise = Models\ViewedPlots::team_viewed_plots_noise($team_id);
+		$num_newpulsar = Models\ViewedPlots::team_viewed_plots_newpulsar($team_id);
+		$team_member_acls = Models\Teams::team_member_acls($team_id);
+
+		$data = array();
+		
+		foreach($team_member_acls as $item)
 		{
-			Request::checkToken();
-
-			$action = Request::getCmd('action', null);
-			$role = Request::getCmd('role', null);
-
-			if (!in_array($role, array('member','mentor','leader')))
+			/*
+			if (!$item['member'])
 			{
-				App::abort(404, "Not Found");
+				continue;
 			}
-	
-			if ($action == 'cancel' || $action == 'cancel_request')
-			{
-				Notify::success('Your request to join team has been cancelled');
-				Models\Teams::cancel_team_request($team_id, $this->member_id, $role);
-				App::redirect('/psrsearch/teams/' . $team_id);
-			}
-
-			App::abort(404, "Not Found");
-		}
-		else if (Request::getMethod() == 'GET')
-		{		
-			Pathway::append($team['team_name'], "/psrsearch/teams/" . $team['team_id']);
-
-			$num_plots_reviewed = Models\ViewedPlots::team_viewed_plots_total($team_id);
-			$num_known = Models\ViewedPlots::team_viewed_plots_known_count($team_id);
-			$num_rfi = Models\ViewedPlots::team_viewed_plots_rfi($team_id);
-			$num_maybe = Models\ViewedPlots::team_viewed_plots_maybe($team_id);
-			$num_noise = Models\ViewedPlots::team_viewed_plots_noise($team_id);
-			$num_newpulsar = Models\ViewedPlots::team_viewed_plots_newpulsar($team_id);
-			$team_member_acls = Models\Teams::team_member_acls($team_id);
-
-			$data = array();
+			*/
 			
-			foreach($team_member_acls as $item)
-			{
-				/*
-				if (!$item['member'])
-				{
-					continue;
-				}
-				*/
-				
-				$summary = Models\ViewedPlots::member_viewed_plots_summary($item['member_id']);
+			$summary = Models\ViewedPlots::member_viewed_plots_summary($item['member_id']);
 
-				$data[$item['member_id']] = array( 
-					'member_id' => $item['member_id'],
-					'firstname' => $item['firstname'], 
-					'lastname' => $item['lastname'], 
-					'total' => $summary['total'], 
-					'known' => $summary['known'], 
-					'rfi' => $summary['rfi'],
-					'maybe' => $summary['maybe'],
-					'noise' => $summary['noise'],
-					'newpulsar' => $summary['newpulsar']
-					);
-			}
-
-			$is_leader = isset($team_member_acls[$this->member_id]["leader"]);
-			$is_member = isset($team_member_acls[$this->member_id]["member"]);
-
-			$this->view
-				->setLayout('team')
-				->setError($this->getError())
-				->set('member_id', $this->member_id)
-				->set('team_member_acls', $team_member_acls)
-				->set('team', $team)
-				->set('team_summary', $data)
-				->set('num_plots_reviewed', $num_plots_reviewed)
-				->set('num_known', $num_known)
-				->set('num_rfi', $num_rfi)
-				->set('num_noise', $num_noise)
-				->set('num_maybe', $num_maybe)
-				->set('num_newpulsar', $num_newpulsar)
-				->set('admin', $this->admin)
-				->set('is_leader', $is_leader)
-				->set('is_member', $is_member)
-				->display();
-
-			return;
+			$data[$item['member_id']] = array( 
+				'member_id' => $item['member_id'],
+				'firstname' => $item['firstname'], 
+				'lastname' => $item['lastname'], 
+				'total' => $summary['total'], 
+				'known' => $summary['known'], 
+				'rfi' => $summary['rfi'],
+				'maybe' => $summary['maybe'],
+				'noise' => $summary['noise'],
+				'newpulsar' => $summary['newpulsar']
+				);
 		}
 
-		App::abort(404, "Not Found");
+		$is_leader = isset($team_member_acls[$this->member_id]["leader"]);
+		$is_member = isset($team_member_acls[$this->member_id]["member"]);
+
+		$this->view
+			->setLayout('team')
+			->setError($this->getError())
+			->set('member_id', $this->member_id)
+			->set('team_member_acls', $team_member_acls)
+			->set('team', $team)
+			->set('team_summary', $data)
+			->set('num_plots_reviewed', $num_plots_reviewed)
+			->set('num_known', $num_known)
+			->set('num_rfi', $num_rfi)
+			->set('num_noise', $num_noise)
+			->set('num_maybe', $num_maybe)
+			->set('num_newpulsar', $num_newpulsar)
+			->set('admin', $this->admin)
+			->set('is_leader', $is_leader)
+			->set('is_member', $is_member)
+			->display();
     }
 
     public function memberTask()
@@ -800,6 +677,7 @@ class Teams extends Base
 		$certified = Models\Roles::in_role($this->member_id, 'psc-certified');
 
 		$viewed_data = Models\ViewedPlots::total_viewed_plots_by_month($team_id, $member_id);
+		$surveys_acl = Models\Surveys::surveys_acl($member_id);
 
 		$this->view
 			->setLayout('member')
@@ -821,6 +699,7 @@ class Teams extends Base
 			->set('neoteric_level', $neoteric_level)
 			->set('legacy_level', $legacy_level)
 			->set('viewed_data', $viewed_data)
+			->set('surveys_acl', $surveys_acl)
             ->display();
     }
 
@@ -940,11 +819,13 @@ class Teams extends Base
 			$acl = Models\Teams::acl($team['team_id']);
 
 			$requests = Models\Teams::pending_teammember_requests($team['team_id']);
+			$survey_requests = Models\Teams::pending_survey_requests($team['team_id']);
 
 			$this->view
 				->setLayout('manage')
 				->set('acl', $acl)
 				->set('requests', $requests)
+				->set('survey_requests', $survey_requests)
 				->set('team', $team)
 				->display();
 
@@ -1102,5 +983,82 @@ class Teams extends Base
 			->set('filters',array())
 			->set('view', $filter)
 			->display();
+	}
+
+	function surveysTask()
+	{
+		if (!$this->member_id)
+		{
+			App::abort(403, 'Forbidden');
+		}
+
+		$team_id = Request::getInt('team_id', null);
+
+		if (!$team_id)
+		{
+			App::abort(404, "Not Found");
+		}
+
+		$team = Models\Teams::teamFindByTeamId($team_id);
+
+		if (!$team)
+		{
+			App::abort(404, "Not Found");
+		}
+
+		if (!Models\Teams::isAllowed($this->member_id, $team_id, 'manage') && !$this->admin)
+		{
+			App::abort(403, "Forbidden");
+		}
+
+		if (Request::getMethod() == 'POST')
+		{
+			Request::checkToken();
+
+			$action = Request::getCmd('action', null);
+
+			if ($action == 'leave')
+			{
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
+			}
+		}
+
+		if (Request::getMethod() == 'GET')
+		{
+			$surveys_teams =  Models\Surveys::surveys_teams(null, $team_id);
+			$surveys_teams_requests = Models\Requests::survey_requests(null, 'team_member', null, null, 1);
+			$surveys = Models\Surveys::all();
+
+			foreach($surveys as $item)
+			{
+				$item['member'] = 0;
+				$item['request'] = 0;
+
+				foreach($surveys_teams as $survey)
+				{
+					if ($survey['survey_id'] == $item['survey_id'])
+					{
+						$item['member'] = 1;
+					}
+				}
+	
+				foreach($surveys_teams_requests as $request)
+				{
+					if ($request['target_id'] == $item['survey_id'])
+					{
+						$item['request'] = 1;
+					}
+				}
+			}
+
+			$this->view
+				->setLayout('surveys')
+				->set('surveys', $surveys)
+				->set('surveys_teams', $surveys_teams)
+				->set('surveys_teams_requests', $surveys_teams_requests)
+				->set('team', $team)
+				->display();
+
+		}
 	}
 }

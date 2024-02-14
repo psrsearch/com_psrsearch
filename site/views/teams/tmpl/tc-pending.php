@@ -18,7 +18,7 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('teams.j
                         </div>
         
                         <div class="flex row">
-                                <form method="POST" id="teacher-form">
+                                <form method="POST" id="teacher-form" action="/psrsearch/requests/<?= $this->pending_tc_requests[0]['id']?>">
                                         <div class="flex column space-between">
                                                 <fieldset>
                                                         <legend>Team Creator Role Request</legend>
@@ -35,11 +35,11 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('teams.j
 
                                         <div class="flex row space-between">
                                                 <div>
-                                                        <button id="submit-teacher" name="action" value="cancel">OK</button>
-                                                        <button id="cancel-teacher" name="action" value="cancel-tc">Cancel Request</button>
+                                                        <button id="submit-teacher" name="action" value="cancel-form">OK</button>
+                                                        <button id="cancel-teacher" name="action" value="cancel">Cancel Request</button>
                                                 </div>
                                         </div>
-
+                                        <input type="hidden" name="return" value=<?= base64_encode('/psrsearch/teams') ?>>
                                         <?php echo Html::input('token'); ?>
                                 </form>
 

@@ -61,7 +61,7 @@ function student_input(evt) {
         }
 
         console.log('data = '); console.log(teams_ele.dataset.teams);
-        if ( (data != '') && (data[team_id].member_req || data[team_id].teacher_req || data[team_id].mentor_req)) {
+        if ( (data != '') && (data[team_id].member_req || data[team_id].leader_req || data[team_id].mentor_req)) {
             document.getElementById('role-requested').style.display = 'flex';
             document.getElementById('roles').style.display = 'none';
             document.getElementById('submit').style.display = 'none';
@@ -73,7 +73,7 @@ function student_input(evt) {
         }
 
         document.querySelector('#role-member input').disabled = (data[team_id].member) ? true : false;
-        document.querySelector('#role-teacher input').disabled = (data[team_id].teacher) ? true : false;
+        document.querySelector('#role-teacher input').disabled = (data[team_id].leader) ? true : false;
         document.querySelector('#role-mentor input').disabled = (data[team_id].mentor) ? true : false;
     }
 
