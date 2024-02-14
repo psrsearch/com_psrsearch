@@ -20,7 +20,7 @@ $this->css('magnific-popup.css')->css();
 			<table class="t-meta">
 				<tr title="Survey">
 					<td>Survey</td>
-					<td id="survey"><?= $this->survey?></td>
+					<td id="survey"><?= $this->survey['alias']?></td>
 				</tr>
 				<tr title="The telescope is the instrument used to to record data during an observation.">
 					<td>Telescope</td>
@@ -95,7 +95,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 
 			<div><table>
 				<tr>
-					<td><a href="https://pulsar.cgca-hub.org/compute">Galactic Dispersion Model</td>
+					<td><a target="_blank" href="https://pulsar.cgca-hub.org/compute">Galactic Dispersion Model</td>
 				</tr>
 				<tr>
 					<td id="gdm"></td>
@@ -103,7 +103,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 			</table></div>
 			<div><table>
 				<tr>
-					<td><a href="https://pulsar.cgca-hub.org/search">Pulsar Survey Scraper</a></td>
+					<td><a target="_blank" href="https://pulsar.cgca-hub.org/search">Pulsar Survey Scraper</a></td>
 				</tr>
 				<tr>
 					<td id="pss"></td>
@@ -120,10 +120,10 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 			</section>
 			<?php else: ?>
 				<div class="row space-between">
-				<?php if (($this->task == 'view' || $this->data->data == null) && $this->mode != null): ?>
+				<?php if ($this->task != 'view' && $this->isexpert): ?>
 
 					<div class="row">
-						<input type="checkbox" id="switch" class="switch" />
+						<input type="checkbox" name="switch" value="1" id="switch" class="switch" <?php if ($this->expertmode):?> checked <?php endif ?>/>
 						<label for="switch" class="l-switch">Toggle</label>
 						<div class="row" id="grading-normal-mode">Normal</div>
 						<div class="row" id="grading-expert-mode">Expert</div>
@@ -131,7 +131,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 				<?php endif; ?>
 					<div id='input-file' class="flex row center"></div>
 				</div>
-			<section id="plots" class="flex light space-around" data-expert="<?= $this->experience ?>">
+			<section id="plots" class="flex light space-around" data-expert="<?= $this->expertmode ?>">
 
 				<div class="chart column" id="plot1-plot">
 					<div id='chart1'></div>
@@ -382,6 +382,9 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 					<?php if ($this->showSkipBtn): ?>
 					<button id="skip" name="action" value="skip"><span class="underline">S</span>kip</button>
 					<?php endif ?>
+					<?php if ($this->showCancelBtn): ?>
+					<button id="cancel" name="action" value="cancel"><span class="underline">C</span>ancel</button>
+					<?php endif ?>
 				</div>
 			</div>
 
@@ -398,6 +401,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 		<?php endif ?>
 		<input type="hidden" name="mode" value="<?=$this->mode?>">
 		<input type="hidden" name="plot_id" value="<?=$this->plot_id?>">
+		<input type="hidden" name="return" value="<?=$this->return?>">
 
 		<?php echo Html::input('token'); ?>
 		</form>
@@ -432,32 +436,17 @@ function getDataFromElementById(id, extract = false, json = false) {
 
 data = getDataFromElementById('plot-data', extract = true, json = true);
 
+$(document).ready(function () {
+
+ele = document.getElementById('switch');
+
+if (ele) {
+		ele.addEventListener('click', update_form_elements);
+}
+});
+
 if (data.data['meta']) {
 	update_page(data.data);
-
-	$(document).ready(function () {
-
-		ele = document.getElementById('switch');
-		
-		if (ele) {
-				ele.addEventListener('click', modeCheck);
-		}
-	});
-}
-
-function modeCheck(e)
-{
-	//expert_mode = document.getElementById('plots').dataset.expert;
-	console.log(e.target.checked);
-
-	if (e.target.checked)
-	    visibility = 'hidden';
-	else
-	    visibility = 'visible';
-	document.getElementById('grade1').style.visibility = visibility;
-    document.getElementById('grade2').style.visibility = visibility;
-    document.getElementById('grade3').style.visibility = visibility;
-    document.getElementById('grade4').style.visibility = visibility;
 
 }
 

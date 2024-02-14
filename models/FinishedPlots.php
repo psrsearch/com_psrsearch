@@ -108,7 +108,7 @@ class FinishedPlots
 
 		$sql = 'SELECT 	p.plot_id, p.plot_type, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, p.period, p.dm, p.chi2, avg(vp.profile) AS profile, avg(vp.subints) AS subints, avg(vp.subbands) AS subbands, 
 						avg(vp.DM) AS dmcurve, avg(vp.profile)+avg(vp.subints)+avg(vp.subbands)+avg(vp.DM) AS score, 0 AS known, sum(vp.rfi)>=3 AS rfi, p.filename, 0 AS status, max(vp.created) AS sub_date,
-						count(plot_id) AS count, SUM(weight) AS wcount ' .
+						count(p.plot_id) AS count, SUM(weight) AS wcount ' .
 		'      FROM     psrsearch_viewed_plots AS vp, ' .
 		'               psrsearch_plots        AS p ' .
 		'      WHERE    vp.plot_id=p.plot_id ' .
@@ -122,7 +122,7 @@ class FinishedPlots
 
 		if (!$result)
 		{
-			return false;
+			$result = array( "profile" => null, "subints" => null, "subbands" => null, "dmcurve" => null, "score" => null, "known" => 0, "rfi" => 0, "count" => 0, "wcount" => 0 );
 		}
 
 		/* Attempt to update existing psrsearch_finished_plots record */

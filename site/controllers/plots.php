@@ -241,12 +241,13 @@ class Plots extends Base
 
 		//$plot = Models\Plots::plot_data($plot_id);
 		$plot = Models\Plots::plot($plot_id);
-		$plot->data = array(1);
 
 		if (!$plot)
 		{
 			App::abort(404, 'Not Found');
 		}
+
+		$plot->data = array(1);
 
 		$survey = Models\Surveys::survey($plot->survey_id);
 
@@ -255,9 +256,16 @@ class Plots extends Base
 			App::abort(404, 'Not Found');
 		}
 
+/*
+		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'grade') && !$this->admin)
+		{
+			Notify::error('You do not have permission to grade plots in this survey (not a member, manager or owner of survey).');
+			App::redirect('/psrsearch/surveys/' . $survey['survey_id']);
+		}
+*/
 		if (!Models\Surveys::isAllowed($this->member_id, $plot->survey_id, 'grade'))
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'Forbidden by survey');
 		}
 
 		if (!Models\Roles::in_role($this->member_id, 'psc-certified') && $survey['cert_required'])
@@ -272,12 +280,40 @@ class Plots extends Base
 			$mode = Request::getCmd('mode', null);
 			$task = Request::getCmd('task', null);
 			$action = Request::getCmd('action',null);
+			$switch = Request::getInt('switch', 0);
+			$return = Request::getCmd('return', null);
 	
+			$sm = Models\Surveys::survey_member($survey['survey_id'], $this->member_id);
+
+			if ($sm['experience'] < $survey['exp_expertview'] && $switch)
+			{
+				Notify::error('Experience level too low to submit an expert-mode grade');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
+			}
+
+			if ($sm['expertmode'] != $switch)
+			{
+				Models\Surveys::set_surveymember_expertmode($survey['survey_id'], $this->member_id, $switch);
+			}
+
+			if ($action == 'cancel')
+			{
+				$return = $return ? base64_decode($return) : '/psrsearch/dashboard';
+				App::redirect($return);
+			}
+			
 			if (($action == 'skip') || ($action == 'next'))
 			{
 				if ($mode == 'psc')
 				{
 					$plot_id = Models\Plots::next_psc_plot_id($survey['survey_id'], $this->member_id,  $this->team_id);
+
+					if (!$plot_id)
+					{
+						Notify::error('The plot autoselector for survey [' . $survey['title'] . '] was unable to find a suitable plot for you to grade');
+						App::redirect('/psrsearch/dashboard');
+
+					}
 					App::redirect( Route::url('index.php?option=com_psrsearch&controller=plots&task=' . $task . '&mode=' . $mode . '&plot_id=' . $plot_id) );
 				}
 				else if ($mode == 'sr')
@@ -318,6 +354,10 @@ class Plots extends Base
 						$plot_id = Models\Plots::next_sr_plot_id($this->member_id);
 						App::redirect( Route::url('index.php?option=com_psrsearch&controller=plots&task=' . $task . '&mode=' . $mode . '&plot_id=' . $plot_id) );
 					}
+					else if ($mode == 'plot')
+					{
+						App::redirect(Request::getString("REQUEST_URI", "", "server"));
+					}
 
 					App::abort(404, 'Not Found');
 				}
@@ -336,7 +376,8 @@ class Plots extends Base
 				$grade->plotType = Request::getInt('plotType',null);
 				$grade->known = Request::getString('known',null);
 				$grade->comment = Request::getString('comment',null);
-	
+				$grade->expert = Request::getInt('switch', null);
+
 				if (Models\Plots::grade_plot($plot_id, $this->member_id, $grade))
 				{
 					if ($mode == 'psc')
@@ -348,6 +389,11 @@ class Plots extends Base
 					{
 						$plot_id = Models\Plots::next_sr_plot_id($this->member_id);
 						App::redirect( Route::url('index.php?option=com_psrsearch&controller=plots&task=' . $task . '&mode=' . $mode . '&plot_id=' . $plot_id) );
+					}
+					else if ($mode == 'plot')
+					{
+						$return = $return ? base64_decode($return) : '/psrsearch/dashboard';
+						App::redirect($return);		
 					}
 					else
 					{
@@ -365,7 +411,18 @@ class Plots extends Base
 		{
 			$mode = Request::getCmd('mode', null);
 			$task = Request::getCmd('task', null);
+			$return = Request::getString('return',  null);
+			
+			if ($return == 'null')
+			{
+				$return = base64_encode('/psrsearch/dashboard');
+			}
 
+			if ($mode == 'sr')
+			{
+				$index = Models\Plots::plots_tranche_set_plot_id($this->member_id, 0, $plot_id);
+
+			}
 			// Update breadcrumbs
 
 			if ($task == 'grade' && $mode == null)
@@ -408,9 +465,26 @@ class Plots extends Base
 			$sm = Models\Surveys::survey_member($survey['survey_id'], $this->member_id);
 
 			$showSkipBtn = true;
+			$showCancelBtn = false;
 			$showPreviousBtn = true;
 			$showGradeBtn = true;
 			$showUngradeBtn = true;
+
+			if ($mode == 'plot')
+			{
+				$showCancelBtn = true;
+				$showSkipBtn = false;
+				$showPreviousBtn = false;
+			}
+
+			if ($sm['experience'] >= $survey['exp_expertview'])
+			{
+					$expert = true;
+			}
+			else
+			{
+					$export = false;
+			}
 
 			$this->view
 				->setLayout($layout)
@@ -421,6 +495,7 @@ class Plots extends Base
 				->set('prepfold', $prepfold)
 				->set('json', $json)
 				->set('showSkipBtn', $showSkipBtn)
+				->set('showCancelBtn', $showCancelBtn)
 				->set('showPreviousBtn', $showPreviousBtn)
 				->set('showGradeBtn', $showGradeBtn)
 				->set('showUngradeBtn', $showUngradeBtn)
@@ -431,8 +506,10 @@ class Plots extends Base
 				->set('plotType', $mygrade->plotType)
 				->set('known', $mygrade->known)
 				->set('comment', $mygrade->comment)
-				->set('experience', $sm['experience'])
-				->set('survey', $survey['alias'])
+				->set('isexpert', $expert)
+				->set('expertmode', $sm['expertmode'])
+				->set('survey', $survey)
+				->set('return', $return)
 				->display();
 
 			return;

@@ -86,7 +86,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 
 			<div><table>
 				<tr>
-					<td><a href="https://pulsar.cgca-hub.org/compute">Galactic Dispersion Model</td>
+					<td><a target="_blank" href="https://pulsar.cgca-hub.org/compute">Galactic Dispersion Model</td>
 				</tr>
 				<tr>
 					<td id="gdm"></td>
@@ -94,7 +94,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 			</table></div>
 			<div><table>
 				<tr>
-					<td><a href="https://pulsar.cgca-hub.org/search">Pulsar Survey Scraper</a></td>
+					<td><a target="_blank" href="https://pulsar.cgca-hub.org/search">Pulsar Survey Scraper</a></td>
 				</tr>
 				<tr>
 					<td id="pss"></td>
@@ -111,19 +111,19 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 			</section>
 			<?php else: ?>
 				<div class="row space-between">
-					<?php if (($this->task == 'view' || $this->data->data == null) && $this->mode != null): ?>
-					<div class="row">
-						<input type="checkbox" id="switch" class="switch" />
-						<label for="switch" class="l-switch">Toggle</label>
-						<div class="row" id="grading-normal-mode">Normal</div>
-						<div class="row" id="grading-expert-mode">Expert</div>
-					</div>
-					<?php endif; ?>
-	           
+				<?php if ($this->task != 'view' && $this->isexpert): ?>
+				<div class="row">
+					<input type="checkbox" name="switch" value="1" id="switch" class="switch" <?php if ($this->expertmode):?> checked <?php endif ?>/>
+					<label for="switch" class="l-switch">Toggle</label>
+					<div class="row" id="grading-normal-mode">Normal</div>
+					<div class="row" id="grading-expert-mode">Expert</div>
+				</div>
+				<?php endif; ?>
+
 					<div id='input-file' class="flex row center"></div>
 				</div>
 
-			<section id="plots" class="flex light space-around" data-expert="<?= $this->experience ?>">
+			<section id="plots" class="flex light space-around" data-expert="<?= $this->expertmode ?>">
 
 				<div class="chart column" id="plot1-plot">
 					<div id='chart1'></div>
@@ -425,35 +425,20 @@ function getDataFromElementById(id, extract = false, json = false) {
 
 data = getDataFromElementById('plot-data', extract = true, json = true);
 
+$(document).ready(function () {
+
+ele = document.getElementById('switch');
+
+if (ele) {
+		ele.addEventListener('click', update_form_emements);
+}
+});
+
 if (data.data['meta']) {
+	console.log('inline data found');
 	data.data['spp'] = data.data['spp'].filter(function(d) {  return d[2] >= snr_threshold;});
 	data.data['decimated'] = ntake( data.data['spp'], data.data['spp'].length/50000 );
 	update_page(data.data);
-
-	$(document).ready(function () {
-
-		ele = document.getElementById('switch');
-
-		if (ele) {
-			ele.addEventListener('click', modeCheck);
-		}
-	});
-}
-
-function modeCheck(e)
-{
-	//expert_mode = document.getElementById('plots').dataset.expert;
-	console.log(e.target.checked);
-
-	if (e.target.checked)
-	    visibility = 'hidden';
-	else
-	    visibility = 'visible';
-	document.getElementById('grade1').style.visibility = visibility;
-    document.getElementById('grade2').style.visibility = visibility;
-    document.getElementById('grade3').style.visibility = visibility;
-    document.getElementById('grade4').style.visibility = visibility;
-
 }
 
 async function fetchData() {
@@ -466,8 +451,11 @@ if (!data.data['meta']) {
 	fetchData().then( 
 
 		function(data) {
+			console.log("Fetched data length: " + data['spp'].length)
 			data['spp'] = data['spp'].filter(function(d) {  return d[2] >= snr_threshold;});
-			data['decimated'] = ntake( data['spp'], data['spp'].length/50000 );
+			data['spp'] = ntake( data['spp'], data['spp'].length/50000 );
+			console.log("Decimated data length: " + data['spp'].length)
+			//console.log("Fetched decimated data length: " + data['decimated'].length)
 			update_page(data);
 		}
 	);

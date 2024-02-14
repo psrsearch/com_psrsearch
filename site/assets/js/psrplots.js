@@ -857,7 +857,7 @@ function psr_profile_plot(element, rawdata)
   */
 }
 
-function psr_tvp_plot(element,  rawdata)
+function psr_tvp_plot(element,  rawdata, t, p)
 {
   var plot   = { width: 100, height: 100 }
   var margin = { top: 9, right: 1, bottom: 16, left: 16 };
@@ -923,9 +923,15 @@ function psr_tvp_plot(element,  rawdata)
     .attr("x2",x2(xh)+x2(err))
     .attr("y2",ye+1.5)
 
+  tunit = "s";
 
-  var x = d3.scaleLinear().domain( [0,2] ).range( [0, chart.width-1] )
-  var y = d3.scaleLinear().domain( [0, 59] ).range( [chart.height-1, 0] )
+  if (t > 999)
+  {
+      tunit = "min";
+      t = t / 60;
+  }
+  var x = d3.scaleLinear().domain( [0,p] ).range( [0, chart.width-1] )
+  var y = d3.scaleLinear().domain( [0,t] ).range( [chart.height-1, 0] )
 
   var bottomAxisGenerator = fc.axisBottom(x)
     .ticks(25)
@@ -997,7 +1003,7 @@ function psr_tvp_plot(element,  rawdata)
     .attr("transform", "translate(0,0) rotate(-90)")
     .attr("y", -margin.left+6)
     .attr("x", -chart.height/2)
-    .text("Time (s)");
+    .text("Time (" + tunit + ")");
 
   var rightAxisGenerator = fc.axisRight(y2)
     .ticks(y2.domain()[1]-y2.domain()[0])

@@ -38,7 +38,12 @@ function ntake(data, f)
 
 function update_page(data) {
 
-    expert_mode = document.getElementById('plots').dataset.expert;
+    expert_mode = false;
+    
+    ele = document.getElementById('switch');
+
+    if (ele && ele.checked)
+        expert_mode = true;
 
     clear_page();
 
@@ -54,7 +59,7 @@ function update_page(data) {
 
     if (!('spp' in data)) {
     	psr_profile_plot('#chart1', data['profile'])
-    	psr_tvp_plot('#chart2', data['TvP'])
+    	psr_tvp_plot('#chart2', data['TvP'], data['meta']['observation_length'], 2.0)
     	psr_fvp_plot('#chart3', data['meta']['lowfreq'], data['meta']['highfreq'], data['FvP'])
     	psr_dmcurve_plot('#chart4', data['meta']['lowdm'], data['meta']['highdm'], data['DMc'])
     }
@@ -64,8 +69,8 @@ function update_page(data) {
         psr_dm_histo('#chart2', data['spp'])
         //psr_sigma_vs_dm('#chart3', data['spp'])
         //psr_dm_vs_time('#chart4', data['spp'])       
-        psr_sigma_vs_dm('#chart3', data['decimated'])
-        psr_dm_vs_time('#chart4', data['decimated'])
+        psr_sigma_vs_dm('#chart3', data['spp'])
+        psr_dm_vs_time('#chart4', data['spp'])
     }
 
     /* 'grade' element controls whether we display grading controls on this page */
@@ -97,7 +102,7 @@ function update_page(data) {
 	psr_maybeapulsar_svg('maybeapulsar4')
     copylink_svg('copyplotlink')
 
-    if (0 && expert_mode) {
+    if (expert_mode) {
         document.getElementById('grade1').style.visibility = 'hidden';
         document.getElementById('grade2').style.visibility = 'hidden';
         document.getElementById('grade3').style.visibility = 'hidden';
@@ -616,6 +621,7 @@ function focus_block(name) {
 
 function update_form_elements()
 {
+    var expert_mode = document.getElementById('switch').checked;
     var grade = document.getElementById('grade');
     var known = document.getElementById("known");
     var plot1 = document.querySelector('input[name="plot1"]:checked');
@@ -624,8 +630,29 @@ function update_form_elements()
     var plot4 = document.querySelector('input[name="plot4"]:checked');  
     var plotType = document.querySelector('input[name="plotType"]:checked');
 
-    if ((!plot1 || !plot2 || !plot3 || !plot4)) {
+
+	if (expert_mode)
+	    visibility = 'hidden';
+	else
+	    visibility = 'visible';
+    
+	document.getElementById('grade1').style.visibility = visibility;
+    document.getElementById('grade2').style.visibility = visibility;
+    document.getElementById('grade3').style.visibility = visibility;
+    document.getElementById('grade4').style.visibility = visibility;
+
+
+
+
+    console.log("expert_mode " + expert_mode);
+    console.log("plot1 " + plot1);
+    console.log("plot2 " + plot2);
+    console.log("plot3 " + plot3);
+    console.log("plot4 " + plot4);
+
+    if (!expert_mode && (!plot1 || !plot2 || !plot3 || !plot4)) {
         grade.disabled = 1;
+        console.log('DISABLED')
     }
     else if (plotType && ((plotType.value == 1) || (plotType.value == 2) || (plotType.value == 3) || (plotType.value == 5))) {
         grade.disabled= 0;

@@ -90,7 +90,7 @@ class ViewedPlots
 		return $db->execute();
 	}
 
-	static function rollupTotals()
+	static function rollupTeamTotals()
 	{
         $db = Models\Database::getPsrsearchDBO();
 
@@ -106,6 +106,40 @@ class ViewedPlots
 		$db->setQuery($sql);
 
 		return $db->execute();
+	}
+
+	static function rollupSurveyTotals()
+	{
+        $db = Models\Database::getPsrsearchDBO();
+
+		$db->transactionStart();
+
+		$sql = "REPLACE INTO psrsearch_surveys_total_rollup (survey_id, plot_count, known_count, rfi_count, noise_count, maybe_count, new_count, created, modified) 
+  			SELECT 
+				p.survey_id, 
+          		COUNT(p.plot_id), 
+          		SUM(fp.known<>''), 
+          		SUM(fp.rfi<>0),
+          		SUM(fp.noise<>0),
+          		SUM(fp.maybe<>0),
+          		SUM(fp.new_pulsar<>0),
+          		CURRENT_TIMESTAMP,
+          		CURRENT_TIMESTAMP
+        	FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp ON fp.plot_id=p.plot_id
+        	GROUP BY p.survey_id";
+
+		$db->setQuery($sql);
+
+		$db->execute();
+
+		$sql = "UPDATE psrsearch_surveys_total_rollup AS r JOIN 
+			(SELECT p.survey_id, SUM(p.data_type=3) AS finished_count, SUM(p.data_type=1) AS plot_count FROM psrsearch_plots AS p GROUP BY p.survey_id) AS p ON r.survey_id=p.survey_id 
+			SET r.finished_count=p.finished_count, r.plot_count=p.plot_count, r.modified=NOW();";
+
+		$db->setQuery($sql);
+		$db->execute();
+
+		$db->transactionCommit();
 	}
 
 	static function team_summaries($year, $month, $week)
@@ -126,22 +160,41 @@ class ViewedPlots
 		return $result;
 	}
 
-	static function team_viewed_plots_this_year($team_id)
+	static function team_viewed_plots_this_year($team_id, $member_id = null)
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE YEAR(created) = YEAR(curdate()) and team_id=?';
+		$binds = array();
+
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE YEAR(created) = YEAR(curdate()) and team_id=? ';
+		$binds[] = $team_id;
+
+		if ($member_id)
+		{
+			$sql .= "AND member_id=?";
+			$binds[] = $member_id;
+		}
 
 		$db->prepare($sql)->bind( array($team_id));
 
 		return $db->loadResult();
 	}
 
-	static function team_viewed_plots_this_month($team_id)
+	static function team_viewed_plots_this_month($team_id, $member_id = null)
 	{
         $db = Models\Database::getPsrsearchDBO();
 
+		$binds = array();
+
 		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE MONTH(created) = MONTH(curdate()) and YEAR(created) = YEAR(curdate()) and team_id=?';
+
+		$binds[] = $team_id;
+
+		if ($member_id)
+		{
+			$sql .= "AND member_id=?";
+			$binds[] = $member_id;
+		}
 
 		$db->prepare($sql)->bind( array($team_id));
 
@@ -152,7 +205,17 @@ class ViewedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
+		$binds = array();
+
 		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE created >= CURDATE()- INTERVAL (DAYOFWEEK(CURDATE())-1) DAY AND team_id = ?';        
+
+		$binds[] = $team_id;
+
+		if ($member_id)
+		{
+			$sql .= "AND member_id=?";
+			$binds[] = $member_id;
+		}
 
 		$db->prepare($sql)->bind( array($team_id));
 
@@ -550,6 +613,20 @@ class ViewedPlots
 		return $result;
 	}
 
+	static function team_viewed_plots_summary($team_id, $member_id = null)
+	{
+	    $total = self::team_viewed_plots_total($team_id, $member_id);
+		$known = self::team_viewed_plots_known_count($team_id, $member_id);
+		$rfi = self::team_viewed_plots_rfi($tean_id, $member_id);
+		$noise = self::team_viewed_plots_noise($team_id, $member_id);
+		$newpulsar = self::team_viewed_plots_newpulsar($team_id, $member_id);
+		$maybe = self::team_viewed_plots_maybe($team_id, $member_id);
+
+		$result = array( 'total' => $total, 'known' => $known, 'rfi' => $rfi, 'noise' => $noise, 'maybe' => $maybe, 'newpulsar' => $newpulsar );
+
+		return $result;
+	}
+
 	static function viewed_plots($filter, $member_id = null, $team_id = null, $survey_id = null)
 	{
 		$binds = array();
@@ -675,9 +752,78 @@ class ViewedPlots
 			{
 				$grade->plotType = 1;
 			}
+
+			return $grade;
 		}
 
-		return $grade;
+		return false;
+
+	}
+
+	static private function gradeName($grade)
+	{
+		if (!$grade)
+		{
+			return '';
+		}
+
+		if ($grade->noise)
+		{
+			return 'noise';
+		}
+
+		if ($grade->rfi)
+		{
+			return 'rfi';
+		}
+
+		if ($grade->maybe)
+		{
+			return 'maybe';
+		}
+
+		if ($grade->known)
+		{
+			return 'known';
+		}
+
+		if ($grade->new)
+		{
+			return 'new';
+		}
+
+		return '';
+	}
+
+	static function update_survey_rollup($survey_id, $plot_id, $member_id, $grade)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$old_grade = self::viewed_plot_get_grade($plot_id, $member_id);
+
+		$old = self::gradeName($old_grade);
+		$new = self::gradeName($grade);
+
+		if ($old == $new)
+		{
+			return;
+		}
+
+		if ($old == '')
+		{
+			$sql = "UPDATE psrsearch_surveys_total_rollup SET view_count=view_count+1, {$new}_count={$new}_count+1 WHERE survey_id=?";
+		}
+		else if ($new == '')
+		{
+			$sql = "UPDATE psrsearch_surveys_total_rollup SET view_count=view_count-1, {$old}_count={$old}_count-1  WHERE survey_id=?";
+		}
+		else
+		{
+			$sql = "UPDATE psrsearch_surveys_total_rollup SET {$new}_count={$new}_count+1, {$old}_count={$old}_count-1  WHERE survey_id=?";
+		}
+
+		$db->prepare($sql)->bind(array($survey_id));
+		$db->execute();
 	}
 
 	static function viewed_plots_record_grade($plot_id, $member_id, $grade)
@@ -686,31 +832,47 @@ class ViewedPlots
 
 		if ($grade === null)
 		{
+			self::update_survey_rollup($survey['survey_id'], $plot_id, $member_id, $grade);
+
 			$sql =	'DELETE FROM psrsearch_viewed_plots WHERE plot_id=? AND member_id=?';
 			$db->prepare($sql)->bind( array($plot_id, $member_id) );
 			$db->execute();
 
-			return null;
+			$sql = 'UPDATE psrsearch_surveys_members SET nplots=nplots-1 WHERE survey_id=? AND member_id=?';
+			$db->prepare($sql)->bind(array($survey['survey_id'], $member_id));
+			$db->execute();
+				
+			return true;
 		}
 
-		if (!isset($grade->plot1) or !in_array($grade->plot1, array(null,1,2,3)))
+		if (!isset($grade->expert) || !$grade->expert)
 		{
-			return false;
-		}
+			if (!isset($grade->plot1) or !in_array($grade->plot1, array(null,1,2,3)))
+			{
+				return false;
+			}
 
-		if (!isset($grade->plot2) or !in_array($grade->plot2, array(null,1,2,3)))
-		{
-			return false;
-		}
+			if (!isset($grade->plot2) or !in_array($grade->plot2, array(null,1,2,3)))
+			{
+				return false;
+			}
 
-		if (!isset($grade->plot3) or !in_array($grade->plot3, array(null,1,2,3)))
-		{
-			return false;
-		}
+			if (!isset($grade->plot3) or !in_array($grade->plot3, array(null,1,2,3)))
+			{
+				return false;
+			}
 
-		if (!isset($grade->plot4) or !in_array($grade->plot4, array(null,1,2,3)))
+			if (!isset($grade->plot4) or !in_array($grade->plot4, array(null,1,2,3)))
+			{
+				return false;
+			}
+		}
+		else
 		{
-			return false;
+			$grade->plot1 = null;
+			$grade->plot2 = null;
+			$grade->plot3 = null;
+			$grade->plot4 = null;
 		}
 
 		if (!isset($grade->plotType) or !in_array($grade->plotType, array(1,2,3,4,5)))
@@ -776,24 +938,27 @@ class ViewedPlots
 
 		$team_id = Models\Teams::team_id($member_id);
 		$survey = Models\Surveys::plot_survey($plot_id);
-		$survey_member = Models\Surveys::member($member_id);
+		$survey_member = Models\Surveys::survey_member($survey['survey_id'], $member_id);
 
 		$weight = ($survey_member['experience'] >= $survey['exp_expertview']) ? $survey['grade_expweight'] : 1.0;
 
 		$sql =	'INSERT INTO psrsearch_viewed_plots ' .
 			'	(viewed_plot_id, plot_id, survey_id, profile, subints, subbands, dm, noise, rfi, maybe, known, member_id, team_id, comment, new_pulsar, created, modified,weight	) ' .
-			'VALUE	(NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(),NOW()) ON DUPLICATE KEY UPDATE survey_id=?,profile=?,subints=?,subbands=?,dm=?,noise=?, rfi=?,maybe=?,known=?,team_id=?,comment=?,new_pulsar=?,modified=NOW(),weight=?';
+			'VALUE	(NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(),NOW(),?) ON DUPLICATE KEY UPDATE survey_id=?,profile=?,subints=?,subbands=?,dm=?,noise=?, rfi=?,maybe=?,known=?,team_id=?,comment=?,new_pulsar=?,modified=NOW(),weight=?';
 
-		$db->prepare($sql)->bind( array($plot_id, $survey_id, $grade->plot1, $grade->plot2, $grade->plot3, $grade->plot4, $grade->noise,  $grade->rfi, $grade->maybe, $grade->known, $member_id, $team_id, $grade->comment, $grade->new_pulsar, $weight,
-		$survey_id, $grade->plot1, $grade->plot2, $grade->plot3, $grade->plot4, $grade->noise, $grade->rfi, $grade->maybe, $grade->known, $team_id,$grade->comment,$grade->new_pulsar, $weight) );
+		$db->prepare($sql)->bind( array($plot_id, $survey['survey_id'], $grade->plot1, $grade->plot2, $grade->plot3, $grade->plot4, $grade->noise,  $grade->rfi, $grade->maybe, $grade->known, $member_id, $team_id, $grade->comment, $grade->new_pulsar, $weight,
+		$survey['survey_id'], $grade->plot1, $grade->plot2, $grade->plot3, $grade->plot4, $grade->noise, $grade->rfi, $grade->maybe, $grade->known, $team_id,$grade->comment,$grade->new_pulsar, $weight) );
 		$db->execute();
 
 		$viewed_plot_id = $db->insertid();
 
 		$sql = 'UPDATE psrsearch_surveys_members SET nplots=nplots+1 WHERE survey_id=? AND member_id=?';
-		$db->prepare($sql)->bind(array($member_id,$survey->get('id')));
+		$db->prepare($sql)->bind(array($survey['survey_id'], $member_id));
 		$db->execute();
 		
+
+		self::update_survey_rollup($survey['survey_id'], $plot_id, $member_id, $grade);
+
 		return $viewed_plot_id;
 	}
 }
