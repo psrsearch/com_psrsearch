@@ -28,6 +28,36 @@ class Search extends Base
 		{
 			Request::checkToken();
 
+			$submit = Request::getCmd('submit', null);
+
+			if ($submit == 'plotid')
+			{
+				$plotid = filter_var(Request::getCmd('plotid', null), FILTER_VALIDATE_INT);   
+
+				$plot = Models\Plots::plot_data($plotid);
+				$admin = false;
+
+				if (!$plot)
+				{
+					Notify::error('Plot #' . $plotid . ' does not exist.');
+					App::redirect('/psrsearch/search');
+				}
+
+				if (!Models\Surveys::isAllowed($this->member_id, $plot->survey_id, 'read') && !$admin)
+				{
+					Notify::error('Plot #' . $plotid . " belongs to survey you do not have permission to access.");
+					App::redirect('/psrsearch/search');
+				}
+		
+				if (!Models\Roles::in_role($this->member_id, 'psc-certified') && $survey['cert_required'])
+				{
+					Notify::error('Plot #' . $plotid . " belongs to a survey that requires you to be PSC Certified in order to view.");
+					App::redirect('/psrsearch/search');
+				}
+
+				App::redirect('/psrsearch/plots/grade/' . $plotid);
+
+			}
 			$search = new Models\Search;
 			$surveys = array();
 
@@ -83,21 +113,6 @@ class Search extends Base
 
 			$search->min_score = Request::getCmd('min_score', '');
 			$search->submit = Request::getCmd('submit', null);
-
-			$plotid = Request::getCmd('plotid', null);
-
-			if (!empty($plotid))
-			{
-				if (is_numeric($plotid))
-				{
-					$search->id = $plotid;
-				}
-
-				if (is_string($plotid))
-				{
-					$search->filename = $plotid;
-				}
-			}
 
 			$gfilter = Request::getArray('gfilter', array());
 
