@@ -483,7 +483,7 @@ class Plots extends Base
 			}
 			else
 			{
-					$export = false;
+					$expert = false;
 			}
 
 			$this->view
