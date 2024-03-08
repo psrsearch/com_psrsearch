@@ -18,7 +18,7 @@ class FinishedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(p.plot_id) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots fp ON p.plot_id=fp.plot_id WHERE p.survey_id=? AND known=1";
+		$sql = "SELECT COUNT(p.plot_id) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots fp ON p.plot_id=fp.plot_id WHERE p.survey_id=? AND fp.known=1";
 
 		$db->prepare($sql)->bind( array($survey_id));
 
@@ -52,7 +52,7 @@ class FinishedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(p.plot_id) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots fp ON p.plot_id=fp.plot_id WHERE p.survey_id=? AND rfi=0 AND known=0 AND new_pulsar=0";
+		$sql = "SELECT COUNT(p.plot_id) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots fp ON p.plot_id=fp.plot_id WHERE p.survey_id=? AND rfi=0 AND fp.known=0 AND new_pulsar=0";
 
 		$db->prepare($sql)->bind( array($survey_id));
 
