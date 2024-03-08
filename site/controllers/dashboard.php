@@ -50,6 +50,7 @@ class Dashboard extends Base
 
 		$team_leader = False;
 		$show_team_request_count = False;
+		$show_survey_request_count = False;
 
 		foreach($team_list as $team)
 		{
@@ -146,7 +147,7 @@ class Dashboard extends Base
 			->set('teams', $teams)
 			->set('certification_status', $certification_status)
 			->set('surveys', $surveys)
-			->set('mysurvey_requests', $survey_requests)
+			->set('mysurvey_requests', $mysurvey_requests)
 			->set('myteams_requests', $myteams_requests)
 			->set('myteams_acl', $myteams_acl)
 			->set('team_id', $this->team_id)
