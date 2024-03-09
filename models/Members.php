@@ -640,6 +640,8 @@ class Members
 			$result['draw'] = $params['draw'];
 		}
 
+		$cmsdb =  \Config::get('db');
+
 		$db = Models\Database::getPsrsearchDBO();
 		$order_clause = self::order($db, $order,$columns);
 		$usearch_clause = '1';
@@ -660,11 +662,11 @@ class Members
 
 		$sql = "SELECT m.*, TRIM(CONCAT(m.firstname,' ',m.lastname)) AS name, u.user_id, GROUP_CONCAT(mr.role) AS roles FROM  psrsearch_members AS m, psrsearch_members_roles AS mr LEFT JOIN  psrsearch_usermap AS u ON u.member_id = mr.member_id WHERE m.member_id=mr.member_id ";
 
-		$sql = "SELECT u.*, m.*, TRIM(CONCAT(m.firstname,' ',m.lastname)) AS name, um.user_id, GROUP_CONCAT(mr.role) AS roles FROM psrsearch_members AS m, psrsearch_members_roles AS mr LEFT JOIN  psrsearch_usermap AS um ON um.member_id = mr.member_id LEFT JOIN psc.jos_users AS u ON u.id=um.user_id WHERE m.member_id=mr.member_id ";
+		$sql = "SELECT u.*, m.*, TRIM(CONCAT(m.firstname,' ',m.lastname)) AS name, um.user_id, GROUP_CONCAT(mr.role) AS roles FROM psrsearch_members AS m, psrsearch_members_roles AS mr LEFT JOIN  psrsearch_usermap AS um ON um.member_id = mr.member_id LEFT JOIN " . $cmsdb . ".jos_users AS u ON u.id=um.user_id WHERE m.member_id=mr.member_id ";
 
 
 		$sql = "(SELECT m.member_id, 0 AS user_id, TRIM(CONCAT(m.firstname,' ',m.lastname)) AS name, m.firstname, m.lastname, m.email, GROUP_CONCAT(mr.role) AS roles FROM psrsearch_members AS m LEFT JOIN psrsearch_usermap AS um ON um.member_id = m.member_id LEFT JOIN psrsearch_members_roles AS mr ON mr.member_id=m.member_id WHERE $msearch_clause GROUP BY mr.member_id) UNION ALL " .
-			   "(SELECT 0 AS member_id, u.id AS user_id, u.name, u.givenName AS firstname, u.surname AS lastname, u.email, '' AS roles FROM psc.jos_users AS u LEFT JOIN psrsearch_usermap AS um ON um.user_id=u.id WHERE um.user_id IS NULL AND $usearch_clause ) ";
+			   "(SELECT 0 AS member_id, u.id AS user_id, u.name, u.givenName AS firstname, u.surname AS lastname, u.email, '' AS roles FROM " . $cmsdb . ".jos_users AS u LEFT JOIN psrsearch_usermap AS um ON um.user_id=u.id WHERE um.user_id IS NULL AND $usearch_clause ) ";
 
 
 
