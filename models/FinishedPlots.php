@@ -155,5 +155,21 @@ class FinishedPlots
 		}
 	}
 
+	static function finished_plots_get($plot_id)
+	{
+	    $db = Models\Database::getPsrsearchDBO();
+
+		$sql = " SELECT fp.*, s.alias AS survey_alias" .
+			   " FROM psrsearch_finished_plots AS fp " . 
+			   "     JOIN psrsearch_surveys AS s ON s.survey_id=fp.survey_id " .
+		       " WHERE fp.plot_id=? ";
+
+		$db->prepare($sql)->bind( array($plot_id));
+		
+		$result = $db->loadObjectList();
+
+		return $result;
+	}
+
 }
 

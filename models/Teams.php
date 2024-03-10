@@ -827,5 +827,55 @@ class Teams
 		return $myteams;
 	}
 
+	static function is_a($member_id, $roles)
+	{
+		if (!is_array($roles) && !empty($roles))
+		{
+			$roles = array($roles);
+		}
+
+		if (in_array('owner', $roles))
+		{
+			$sql = "SELECT COUNT(*) FROM psrsearch_teams WHERE owner=?";
+			$db->prepare($sql)->bind( array($member_id) );
+			$result = $db->loadResult();
+
+			if ($result)
+			{
+				return true;
+			}
+		}
+
+		$sql = "SELECT COUNT (*) FROM psrsearch_teams AS t WHERE (0=1 ";
+
+		if (in_array('member', $roles))
+		{
+			$sql .= "OR t.member=1 ";
+		}
+		if (in_array('mentor', $roles))
+		{
+			$sql .= "OR t.mentor=1 ";
+		}
+		if (in_array('leader', $roles))
+		{
+			$sql .= "OR t.leader=1 ";
+		}
+
+		$sql .= ") AND member_id=?";
+
+		$db->prepare($sql)->bind( array($member_id) );
+		$result = $db->loadResult();
+
+		if ($result)
+		{
+			return true;
+		}
+
+		return false;
+	}
+
+
+
+
 
 }

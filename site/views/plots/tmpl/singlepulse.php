@@ -395,6 +395,88 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 		<?php echo Html::input('token'); ?>
 		</form>
 
+		<?php if (($this->showAggregate) && $this->aggregate):?>
+		<section id="aggregate" class="flex light wrap space-around">
+			<table>
+				<caption>Aggregate Grade</caption>
+				<tr>
+					<th>Modified</th>
+					<th>Avg. Profile</th>
+					<th>Avg. Subint</th>
+					<th>Avg. Subband</th>
+					<th>Avg. DM</th>
+					<th>Score</th>
+					<th>Consensus Grade</th>
+					<th>Count</th>
+					<th>Weighted Count</th>
+				</tr>
+			<?php foreach($this->aggregate as $v): ?>
+				<tr>
+					<td><?=$v->sub_date?></td>
+					<td><?=$v->profile?></td>
+					<td><?=$v->subints?></td>
+					<td><?=$v->subbands?></td>
+					<td><?=$v->dmcurve?></td>
+					<td><?=$v->score ?></td>
+					<td>
+						<?=$v->noise ? "Noise" : ""?>
+						<?=$v->rfi ? "RFI" : ""?>
+						<?=$v->maybe ? "Maybe" : ""?>
+						<?=$v->new_pulsar ? "New" : ""?>
+						<?=$v->known ? "Known" : ""?>
+					</td>
+					<td><?=$v->count ?></td>
+					<td><?=$v->wcount ?></td>
+				</tr>
+			<?php endforeach ?>
+			</table>
+		</section>
+		<?php endif; ?>
+
+		<?php if ($this->showViews && $this->views): ?>
+		<section id="views" class="flex light last wrap space-around">
+			<table>
+				<caption>Individual Grades</caption>
+				<tr>
+					<th>Created</th>
+					<th>Modified</th>
+					<th>Name</th>
+					<th>Team</th>
+					<th>Profile</th>
+					<th>Subband</th>
+					<th>Subint</th>
+					<th>DM</th>
+					<th>Score</th>
+					<th>Grade</th>
+					<th>Comment</th>
+				</tr>
+
+			<?php foreach($this->views as $v): ?>
+				<tr>
+					<td><?=$v->created?></td>
+					<td><?=$v->modified?></td>
+					<td><a href='/psrsearch/teams/<?=$v->team_id?>/<?=$v->member_id?>'><?=$v->firstname?> <?=$v->lastname?></a></td>
+					<td><a href='/psrsearch/teams/<?=$v->team_id?>'><?=$v->team_name?></a></td>
+					<td><?=$v->profile?></td>
+					<td><?=$v->subbands?></td>
+					<td><?=$v->subints?></td>
+					<td><?=$v->DM?></td>
+					<td><?=$v->profile + $v->subbands + $v->subints + $v->DM ?></td>
+					<td>
+						<?=$v->noise ? "Noise" : ""?>
+						<?=$v->rfi ? "RFI" : ""?>
+						<?=$v->maybe ? "Maybe" : ""?>
+						<?=$v->new_pulsar ? "New" : ""?>
+						<?=$v->known ? "Known<br>" : ""?>
+						<?=$v->known ? "(" . $v->known . ")" : ""?>
+					</td>
+					<td><?=$v->comment?></td>
+				</tr>
+			<?php endforeach ?>
+			</table>
+		</section>
+		<?php endif ?>
+
 	</div>
 </div>
 

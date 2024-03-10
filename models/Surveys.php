@@ -1212,4 +1212,44 @@ class Surveys
 
 		return $result;
 	}
+
+	static function is_a($member_id, $roles)
+	{
+		if (!is_array($roles) && !empty($roles))
+		{
+			$roles = array($roles);
+		}
+
+		$sql = "SELECT COUNT (*) FROM psrsearch_surveys AS s WHERE (0=1 ";
+
+		if (in_array('member', $roles))
+		{
+			$sql .= "OR s.member=1 ";
+		}
+		if (in_array('team_member', $roles))
+		{
+			$sql .= "OR s.team_member=1 ";
+		}
+		if (in_array('manager', $roles))
+		{
+			$sql .= "OR s.manager=1 ";
+		}
+		if (in_array('owner', $roles))
+		{
+			$sql .= "OR s.owner=1 ";
+		}
+
+		$sql .= ") AND member_id=?";
+
+		$db->prepare($sql)->bind( array($member_id) );
+		$result = $db->loadResult();
+
+		if ($result)
+		{
+			return true;
+		}
+
+		return false;
+	}
+
 }

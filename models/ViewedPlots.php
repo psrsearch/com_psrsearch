@@ -760,6 +760,25 @@ class ViewedPlots
 
 	}
 
+	static function viewed_plots_get($plot_id)
+	{
+	    $db = Models\Database::getPsrsearchDBO();
+
+		$sql = " SELECT vp.*, vp.DM AS dmcurve, s.alias AS survey_alias, m.*, t.*" .
+			   " FROM psrsearch_viewed_plots AS vp " . 
+			   "     JOIN psrsearch_surveys AS s ON s.survey_id=vp.survey_id " .
+			   "     JOIN psrsearch_teams AS t ON t.team_id=vp.team_id " . 
+			   "     JOIN psrsearch_members AS m ON m.member_id=vp.member_id " .
+		       " WHERE vp.plot_id=? " .
+		       " ORDER BY vp.modified ASC ";
+
+		$db->prepare($sql)->bind( array($plot_id));
+		
+		$result = $db->loadObjectList();
+
+		return $result;
+	}
+
 	static private function gradeName($grade)
 	{
 		if (!$grade)

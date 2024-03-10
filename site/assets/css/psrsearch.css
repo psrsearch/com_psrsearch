@@ -597,10 +597,11 @@ form#view button { margin-left: 1vw; margin-right: 1vw; }
 div#pulsar-type { margin-top: 0px; margin-left: 25px; margin-right: 25px; margin-bottom: 25px; visibility: hidden; }
 
 #your-grade, #view-buttons { margin-top: 1vh;}
+
 #knownpulsar > div.column { flex-grow: 0 !important;}
 div#atnf-link { margin-top: 1%; display: flex; flex-shrink: 1; flex-grow: 0;}
 
-
+table caption { text-align: center; font-weight: bold; padding-bottom: 2vh; }
 #knownpulsar > div.column > label,
 #comments > label,
 #submitit,

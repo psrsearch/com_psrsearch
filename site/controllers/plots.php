@@ -12,6 +12,7 @@ use \Components\Psrsearch\Models;
 
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Plots.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Surveys.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'ViewedPlots.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 include 'base.php';
 
@@ -486,6 +487,30 @@ class Plots extends Base
 					$expert = false;
 			}
 
+			$views = Models\ViewedPlots::viewed_plots_get($plot_id);
+			$aggregate = Models\FinishedPlots::finished_plots_get($plot_id);
+
+			if (Models\Roles::in_role($this->member_id, array('admin')))
+			{
+				$showViews =  true;
+				$showAggregate = true;
+			}
+			else if (Models\Teams::is_a($this->member_id, array('owner','leader')))
+			{
+				$showViews = true;
+				$showAggregate = true;
+			}
+			else if (Models\Surveys::is_a($this->member_id, array('owner','manager')))
+			{
+				$showViews = true;
+				$showAggregate = true;
+			}
+			else
+			{
+				$showViews = false;
+				$showAggregate = false;
+			}
+
 			$this->view
 				->setLayout($layout)
 				->set('task', $task)
@@ -510,6 +535,10 @@ class Plots extends Base
 				->set('expertmode', $sm['expertmode'])
 				->set('survey', $survey)
 				->set('return', $return)
+				->set('views', $views)
+				->set('aggregate', $aggregate)
+				->set('showViews', $showViews)
+				->set('showAggregate', $showAggregate)
 				->display();
 
 			return;
