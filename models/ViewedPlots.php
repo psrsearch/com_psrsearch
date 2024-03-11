@@ -445,7 +445,7 @@ class ViewedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE team_id=? AND NOT rfi AND ( (known IS NULL ) OR (known NOT REGEXP '[bBjJ][0-9]')) AND NOT new_pulsar";
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE team_id=? AND noise=1";
 
 		$binds[] = $team_id;
 
@@ -508,7 +508,7 @@ class ViewedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE team_id=? AND new_pulsar";
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE team_id=? AND new_pulsar=1";
 
 		$binds[] = $team_id;
 
@@ -550,7 +550,7 @@ class ViewedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE team_id=? AND known REGEXP '[bBjJ][0-9]'";
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE team_id=? AND known IS NOT NULL AND known != ''";
 
 		$binds[] = $team_id;
 
