@@ -30,16 +30,35 @@ class Teams extends Base
 		parent::execute();
 	}
 
-	function defaultTask()
+	public function teamsTask()
 	{
-		if ($this->myteams_acl)
+		if (Request::getMethod() != 'GET')
 		{
-			App::redirect("/psrsearch/teams/myteams");
+			App::abort(404, 'Not Found');
 		}
-		else
+
+		if (!$this->member_id)
 		{
-			App::redirect("/psrsearch/teams/join");
+			App::abort(403, 'Forbidden');
 		}
+
+		$month_name = date("F");
+		$WeekDayNumber = date('w');
+ 		$WeekBegin = date("m/d",time() - ($WeekDayNumber)*60*60*24);
+		$WeekEnd = date("m/d",time() + (6-$WeekDayNumber)*60*60*24);
+
+		$week_name  = "$WeekBegin - $WeekEnd";
+                
+		$teamdata = Models\ViewedPlots::team_summaries(date("o"), date("n"), date("W"));
+		$myteams = Models\Teams::teams_list($this->member_id);
+
+		$this->view
+			->setLayout('teams')
+			->set('week_name', $week_name)
+			->set('month_name', $month_name)
+			->set('teamdata', $teamdata)
+			->set('myteams', $myteams)
+			->display();
 	}
 
 	function leaveTask()
@@ -213,37 +232,6 @@ class Teams extends Base
 			->display();
 	}
 
-	public function browseTask()
-	{
-		if (Request::getMethod() != 'GET')
-		{
-			App::abort(404, 'Not Found');
-		}
-
-		if (!$this->member_id)
-		{
-			App::abort(403, 'Forbidden');
-		}
-
-		$team_list = Models\Teams::all();
-	
-		Pathway::append('Browse', "/psrsearch/teams/browse");
-
-		$team_data = array();
-
-		foreach($team_list as $team)
-		{
-			$data['name'] = $team['team_name'];
-			$data['team_id'] = $team['team_id'];
-			$team_data[] = $data;
-		}
-
-		$this->view
-			->setLayout('browse')
-			->set('team_data', $team_data)
-			->display();
-	}
-	
 	function createTask()
 	{	
 		if (!$this->member_id)
@@ -700,49 +688,6 @@ class Teams extends Base
 			->set('legacy_level', $legacy_level)
 			->set('viewed_data', $viewed_data)
 			->set('surveys_acl', $surveys_acl)
-            ->display();
-    }
-
-	public function leaderboardTask()
-    {
-		if (!$this->member_id)
-		{
-			App::abort(403, 'Forbidden');
-		}
-
-		if (Request::getMethod() != 'GET')
-		{
-			App::abort(404, 'Not Found');
-		}
-
-		$month_name = date("F");
-        $WeekDayNumber = date('w');
-        $WeekBegin = date("m/d",time() - ($WeekDayNumber)*60*60*24);
-        $WeekEnd = date("m/d",time() + (6-$WeekDayNumber)*60*60*24);
-
-        $week_name  = "$WeekBegin - $WeekEnd";
-
-		/* 
-			@TODO There is an edge case for the first and last weeks of the year 
-			where the year changes midweek
-		*/
-
-		$teamdata = Models\ViewedPlots::team_summaries(date("o"), date("n"), date("W"));
-
-		if ($this->member_type == 'student')
-		{
-			$this->view->set('menu', 'student');
-		}
-		
-		$myteams = Models\Teams::teams_list($this->member_id);
-
-		$this->view
-			->setLayout('leaderboard')
-			->set('member_type', $this->member_type)
-			->set('week_name', $week_name)
-			->set('month_name', $month_name)
-			->set('teamdata', $teamdata)
-			->set('myteams', $myteams)
             ->display();
     }
 

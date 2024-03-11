@@ -536,7 +536,7 @@ class Router extends Base
 
 			if (!isset($segments[1]))
 			{
-				$vars['task'] = 'default';
+				$vars['task'] = 'teams';
 			}
 			else if (isset($segments[1]) && !isset($segments[2]))	
 			{
@@ -547,10 +547,6 @@ class Router extends Base
 				else if ($segments[1] == 'leaderboard')
 				{
 					$vars['task'] = 'leaderboard';
-				}
-				else if ($segments[1] == 'browse')
-				{
-					$vars['task'] = 'browse';
 				}
 				else if ($segments[1] == 'create')
 				{

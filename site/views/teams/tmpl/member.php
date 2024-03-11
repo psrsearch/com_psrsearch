@@ -9,7 +9,7 @@ $this->js()->js('moment.min.js')->js('daterangepicker.min.js')->js('chart.min.js
 
 		<div id="content-header-extra">
 			<p>
-					<a class="icon-add add btn" title="My Teams" href="/psrsearch/teams/">My teams</a>
+					<a class="icon-add add btn" title="My Teams" href="/psrsearch/teams/myteams">My teams</a>
 					<a class="icon-add add btn" title="View Team" href="/psrsearch/teams/<?= $this->team_id ?>">View Team</a>
 			</p>
 		</div>

@@ -36,7 +36,7 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('admin.j
 					<tbody>
 						<?php foreach($this->teamdata as $item): ?>
 						<tr>
-								<td><?= $item['team'] ?></td>
+								<td><a href='/psrsearch/teams/<?= $item['team_id']?>'><?= $item['team'] ?></a></td>
 								<td><?= $item['week'] ?></td>
 								<td><?= $item['month'] ?></td>
 								<td><?= $item['total'] ?></td>

@@ -17,7 +17,7 @@ $this->num_noise = 0;
 
 		<div id="content-header-extra">
 			<p>
-					<a class="icon-add add btn" title="My Teams" href="/psrsearch/teams/">My team</a>
+					<a class="icon-add add btn" title="My Teams" href="/psrsearch/teams/myteams">My team</a>
 					<a class="icon-add add btn" title="View Team" href="/psrsearch/teams/<?= $this->team['team_id'] ?>">View Team</a>
 			</p>
 		</div>

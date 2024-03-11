@@ -19,7 +19,7 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('jquery-
                                 <?php if ($this->team): ?>
                                 <a class="icon-add add btn" title="View Team" href="/psrsearch/teams/<?= $this->team['team_id'] ?>">View Team</a>
                                 <?php else:?>
-                                <a class="icon-add add btn" title="My Teams" href="/psrsearch/teams/">My Teams</a>
+                                <a class="icon-add add btn" title="My Teams" href="/psrsearch/teams/myteams">My Teams</a>
                                 <?php endif ?>
                                 <a class="icon-add add btn" title="Manage Members" href="/psrsearch/teams/<?= $this->team['team_id'] ?>/manage" >Manage Members</a>
                         </p>

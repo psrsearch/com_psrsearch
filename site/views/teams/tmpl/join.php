@@ -39,7 +39,7 @@ foreach($this->myteams_acl as $team)
                                 <?php if ($this->team_id): ?>
                                 <a class="icon-add add btn" title="View Team" href="/psrsearch/teams/<?= $this->team_id ?>">View Team</a>
                                 <?php else:?>
-                                <a class="icon-add add btn" title="My Teams" href="/psrsearch/teams/">My Teams</a>
+                                <a class="icon-add add btn" title="My Teams" href="/psrsearch/teams/myteams">My Teams</a>
                                 <?php endif ?>
                         </p>
 		</div>

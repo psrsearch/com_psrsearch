@@ -13,8 +13,8 @@ $this->css();
 
 			<div id="content-header-extra">
         		<p>
-                    <a class="icon-add add btn" href="/psrsearch/teams/browse">Browse Teams</a>
-	        		<a class="icon-add add btn" href="/psrsearch/teams">My Teams</a>
+                    <a class="icon-add add btn" href="/psrsearch/teams/">Teams</a>
+	        		<a class="icon-add add btn" href="/psrsearch/teams/myteams">My Teams</a>
 				</p>
 			</div>
 	</header>

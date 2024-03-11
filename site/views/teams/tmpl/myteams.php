@@ -12,9 +12,8 @@ $this->css();
                 <h2>My Teams</h2>
 		<div id="content-header-extra">
         		<p>
-                                <a class="icon-add add btn" href="/psrsearch/teams/leaderboard">Leaderboard</a>
+                                <a class="icon-add add btn" href="/psrsearch/teams/">Teams</a>
                                 <a class="icon-add add btn" href="/psrsearch/teams/join">Join Team</a>
-                                <a class="icon-add add btn" href="/psrsearch/teams/browse">Browse All Teams</a>
 	        		<a class="icon-add add btn" href="/psrsearch/teams/create">Create New Team</a>
 			</p>
 		</div>
