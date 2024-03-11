@@ -26,7 +26,7 @@ $this->js()->js('chosen.jquery.min.js')->js('search.js');
 			
 					<div class="row">
 	       		       	<div class="column">
-       			       		<div class="row align-center" title="Plot ID or (partial) filename">
+       			       		<div class="row align-center" title="Plot ID to lookup">
                	   				<label for="plotid">Plot ID:</label>
 								<input class="req" type="text" inputmode="numeric" id="plotid" name="plotid" rows="1" cols="30" placeholder="ex: 25"></input>
 							</div>
@@ -237,15 +237,15 @@ Dec represents the latitude of the celestial sphere, ranges from -90 to +90 degr
 							<div class="row">
 								<fieldset id="restrict">
 									<legend>Restrict Search To</legend>
-									<div class="row">
+									<div class="row" title="Plots that have received the required number of grades">
 										<input type="checkbox" id="finished_filter" name="gfilter[]" value="finished">
-										<label for="finished_filter">Finished Plots</label>
+										<label for="finished_filter">Graded Plots (Finished)</label>
 									</div>
-									<div class="row">
+									<div class="row" title="Plots that have received grades, but less than the required number">
 										<input type="checkbox" id="unfinished_filter" name="gfilter[]" value="unfinished">
-										<label for="unfinished_filter">Unfinished Plots</label>
+										<label for="unfinished_filter">Graded Plots (Unfinished)</label>
 									</div>
-									<div class="row">
+									<div class="row" title="Plots that have received no grades">
 										<input type="checkbox" id="ungraded_filter" name="gfilter[]" value="ungraded">
 										<label for="ungraded_filter">Ungraded Plots</label>
 									</div>
@@ -489,10 +489,10 @@ Dec represents the latitude of the celestial sphere, ranges from -90 to +90 degr
 									<fieldset>
 										<legend>Search what type of scores</legend>
 
-										<div class="column">
+										<div class="column" title="Averaged/Consensus grades">
 											<div class="row">
 												<div class="form-group row align-center">
-													<label for="search_aggregate_scores">Aggregate (Mean) Grades</label>
+													<label for="search_aggregate_scores">Aggregated Grades</label>
 													<input type="radio" id="search_aggregate_scores" name="search_scores" value="aggregate">
 												</div>
 											</div>

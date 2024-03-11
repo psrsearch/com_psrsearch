@@ -24,6 +24,8 @@ class Search extends Base
 			App::abort(403, 'Forbidden');
 		}
 
+		$admin = Models\Roles::in_role($this->member_id, array('admin'));
+
 		if (Request::getMethod() == 'POST')
 		{
 			Request::checkToken();
@@ -32,10 +34,11 @@ class Search extends Base
 
 			if ($submit == 'plotid')
 			{
-				$plotid = filter_var(Request::getCmd('plotid', null), FILTER_VALIDATE_INT);   
+				$plotid = Request::getCmd('plotid', null);
+
+				$plotid = filter_var($request_plotid, FILTER_VALIDATE_INT);
 
 				$plot = Models\Plots::plot_data($plotid);
-				$admin = false;
 
 				if (!$plot)
 				{
