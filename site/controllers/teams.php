@@ -39,7 +39,7 @@ class Teams extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view the team list.');
 		}
 
 		$month_name = date("F");
@@ -65,7 +65,7 @@ class Teams extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to leave teams.');
 		}
 
 		$team_id = Request::getInt('team_id', null);
@@ -119,7 +119,7 @@ class Teams extends Base
 		
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to join teams.');
 		}
 		
 		if (Request::getMethod() == 'GET')
@@ -173,7 +173,7 @@ class Teams extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view teams.');
 		}
 
 		if (!$this->myteams_acl)
@@ -236,7 +236,7 @@ class Teams extends Base
 	{	
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to create teams.');
 		}
 		$team_creator = Models\Roles::in_role($this->member_id, 'team-creator');
 
@@ -256,7 +256,7 @@ class Teams extends Base
 			{
 				if (!$team_creator && !$this->admin)
 				{
-					App::abort(403, "Forbidden");
+					App::abort(403, 'You do not have permission to create teams.');
 				}
 
 				$alias = Request::getCmd('alias', null);
@@ -387,7 +387,7 @@ class Teams extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to edit this team.');
 		}
 
 		$team_id = Request::getInt('team_id', null);
@@ -406,7 +406,7 @@ class Teams extends Base
 
 		if (!Models\Teams::isAllowed($this->member_id, $team_id, 'manage') && !$this->admin)
 		{
-			App::abort(403, "Forbidden");
+			App::abort(403, 'You do not have permission to edit this team.');
 		}
 
 		if (Request::getMethod() == 'POST')
@@ -525,7 +525,7 @@ class Teams extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view this team.');
 		}
 
 		$team_id = Request::getInt('team_id', null);
@@ -609,7 +609,7 @@ class Teams extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view this team member.');
 		}
 
 		$team_id = Request::getInt('team_id', null);
@@ -695,7 +695,7 @@ class Teams extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to manage this team.');
 		}
 
 		$team_id = Request::getInt('team_id', null);
@@ -714,7 +714,7 @@ class Teams extends Base
 
 		if (!Models\Teams::isAllowed($this->member_id, $team_id, 'manage') && !$this->admin)
 		{
-			App::abort(403, "Forbidden");
+			App::abort(403, 'You do not have permission to manage this team.');
 		}
 
 		if (Request::getMethod() == 'POST')
@@ -789,7 +789,7 @@ class Teams extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view these team plots.');
 		}
 
 		$team_id = Request::getInt('team_id', null);
@@ -808,7 +808,7 @@ class Teams extends Base
 
 		if (!Models\Teams::isAllowed($this->member_id, $team_id, 'read') && !$this->admin)
 		{
-			App::abort(403, "Forbidden");
+			App::abort(403, 'You do not have permission to view these team plots.');
 		}
 
 		$filter = Request::getCmd('filter','all');
@@ -854,7 +854,7 @@ class Teams extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view these team member plots.');
 		}
 
 		$team_id = Request::getInt('team_id', null);
@@ -873,7 +873,7 @@ class Teams extends Base
 
 		if (!Models\Teams::isAllowed($this->member_id, $team_id, 'read') && !$this->admin)
 		{
-			App::abort(403, "Forbidden");
+			App::abort(403, 'You do not have permission to view these team member plots.');
 		}
 
 		$member_id = Request::getInt('member_id', $this->member_id);
@@ -934,7 +934,7 @@ class Teams extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to manage this team\'s survey membership.');
 		}
 
 		$team_id = Request::getInt('team_id', null);
@@ -953,7 +953,7 @@ class Teams extends Base
 
 		if (!Models\Teams::isAllowed($this->member_id, $team_id, 'manage') && !$this->admin)
 		{
-			App::abort(403, "Forbidden");
+			App::abort(403, 'You do not have permission to manage this team\'s survey membership.');
 		}
 
 		if (Request::getMethod() == 'POST')

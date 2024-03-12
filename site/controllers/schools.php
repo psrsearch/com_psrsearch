@@ -43,7 +43,7 @@ class Schools extends Base
 
        if (!$this->member_id)
        {
-           App::abort(403, 'Forbidden');
+           App::abort(403, 'You do not have permission to view psrsearch school dashboard.');
        }
 
        $school_id = Request::getInt('school_id', null);

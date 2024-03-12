@@ -205,7 +205,7 @@ class Forum extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view psrsearch forum sections.');
 		}
 
 		$section = Request::getCmd('section', null);
@@ -290,7 +290,7 @@ class Forum extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to save this psrsearch forum sections');
 		}
 
 		$this->_authorize('section');
@@ -359,7 +359,7 @@ class Forum extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to delete this psrsearch forum sectopm.');
 		}
 
 		$this->_authorize('section');
@@ -510,7 +510,7 @@ class Forum extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view psrsearch forum categories.');
 		}
 
 		if (Request::getMethod() != 'GET')
@@ -636,7 +636,7 @@ class Forum extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to search psrsearch forums.');
 		}
 
 		if (Request::getMethod() != 'GET')
@@ -726,7 +726,7 @@ class Forum extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to edit psrsearch forum categories.');
 		}
 
 		if (Request::getMethod() != 'GET')
@@ -799,9 +799,8 @@ class Forum extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to save this psrsearch forum category.');
 		}
-
 
 		$url = 'index.php?option=' . $this->_option . "&controller=forum";
 
@@ -875,7 +874,7 @@ class Forum extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to delete this psrsearch forum category.');
 		}
 
 		$url = 'index.php?option=' . $this->_option . "&controller=forum";
@@ -1027,7 +1026,7 @@ class Forum extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view psrsearch forum threads.');
 		}
 
 		// Incoming
@@ -1131,7 +1130,7 @@ class Forum extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to edit psrsearch forum threads.');
 		}
 
 		$id       = Request::getInt('thread', 0);
@@ -1220,9 +1219,8 @@ class Forum extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to save this psrsearch forum thread.');
 		}
-
 
 		// Incoming
 		$section = Request::getString('section', '');
@@ -1388,7 +1386,7 @@ class Forum extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to delete this psrsearch forum thread.');
 		}
 
 		$section  = Request::getString('section', '');
@@ -1495,7 +1493,7 @@ class Forum extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to download this  psrsearch forum attachment.');
 		}
 
 		// Incoming
@@ -1587,7 +1585,7 @@ class Forum extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to upload files to this psrsearch forum thread.');
 		}
 
 		if (!$thread_id)

@@ -16,10 +16,12 @@ class Teamsv1_0 extends Base
          * @return    string
          */
         public function schoolteamsTask()
-	{
+	{	
+		// @note: this is a public request so no auth check
+
 		if (Request::getMethod() != 'GET')
 		{
-			App::abort(404, 'Not Found');
+			 throw new Exception('Method Not Allowed', 405);
 		}
 
 		$school_id = Request::getInt('school_id', null);
@@ -31,9 +33,11 @@ class Teamsv1_0 extends Base
 
         public function joinableteamsTask()
 	{
+		// @note: this is a public request so no auth check
+
 		if (Request::getMethod() != 'GET')
 		{
-			App::abort(404, 'Not Found');
+			 throw new Exception('Method Not Allowed', 405);
 		}
 
 		$school_id = Request::getInt('school_id', null);

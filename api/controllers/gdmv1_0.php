@@ -16,12 +16,12 @@ class Gdmv1_0 extends Base
         {
 			if (!$this->member_id)
 			{
-				App::abort(403, 'Forbidden');
+				throw new Exception('Unauthorized', 401);
 			}
 	
 			if (Request::getMethod() != 'GET')
 			{
-				App::abort(404, 'Not Found');
+				throw new Exception('Method Not Allowed', 405);
 			}
 
 			$ra = Request::getVar('ra', null);
@@ -32,7 +32,7 @@ class Gdmv1_0 extends Base
 	
 			if (!$ra || !$dec || !$dm || !$dmmodel)
 			{
-				App::abort(404, 'Not Found');
+				throw new Exception('Not Found', 404);
 			}
 
 			$client = new \GuzzleHttp\Client();

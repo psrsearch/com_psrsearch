@@ -21,7 +21,7 @@ class Search extends Base
     {
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view psrsearch plots.');
 		}
 
 		$admin = Models\Roles::in_role($this->member_id, array('admin'));
@@ -238,7 +238,7 @@ class Search extends Base
 	{
 		if (!$this->member_id || !$this->team_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to grade psrsearch plots.');
 		}
 
 		if (Request::getMethod() != 'GET')

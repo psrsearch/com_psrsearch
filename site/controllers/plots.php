@@ -30,7 +30,7 @@ class Plots extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view this presto plot.');
 		}
 
 		if (Request::getMethod() != 'GET')
@@ -49,7 +49,7 @@ class Plots extends Base
 
 		if (!Models\Surveys::isAllowed($this->member_id, $plot->survey_id, 'read'))
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view this presto plot.');
 		}
 
 		$path_parts = pathinfo($plot->filename);
@@ -115,7 +115,7 @@ class Plots extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view this json plot plot data.');
 		}
 
 		if (Request::getMethod() != 'GET')
@@ -134,7 +134,7 @@ class Plots extends Base
 
 		if (!Models\Surveys::isAllowed($this->member_id, $plot->survey_id, 'read'))
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view this json plot plot data.');
 		}
 
 		$path_parts = pathinfo($plot->filename);
@@ -172,7 +172,7 @@ class Plots extends Base
 
 		if (!$this->member_id || !$this->team_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to grade this PSC plot.');
 		}
 
 		$survey_id = Request::getCmd('survey_id', null);
@@ -213,7 +213,7 @@ class Plots extends Base
 
 		if (!$this->member_id || !$this->team_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to grade this plot search result.');
 		}
 
 		$plot_id = Models\Plots::current_sr_plot_id($this->member_id);
@@ -235,7 +235,7 @@ class Plots extends Base
 	{
 		if (!$this->member_id || !$this->team_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to grade this plot.');
 		}
 
 		$plot_id = Request::getInt('plot_id', null);
@@ -266,12 +266,12 @@ class Plots extends Base
 */
 		if (!Models\Surveys::isAllowed($this->member_id, $plot->survey_id, 'grade'))
 		{
-			App::abort(403, 'Forbidden by survey');
+			App::abort(403, 'You do not have permission to grade this plot.');
 		}
 
 		if (!Models\Roles::in_role($this->member_id, 'psc-certified') && $survey['cert_required'])
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to grade this plot.');
 		}
 
 		if (Request::getMethod() == "POST")
@@ -566,7 +566,7 @@ class Plots extends Base
 
 		if (!$this->member_id || !$this->team_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to make a forum post about this plot.');
 		}
 
 		$plot_id = Request::getInt('plot_id', null);
@@ -587,7 +587,7 @@ class Plots extends Base
 
 		if (!Models\Surveys::isAllowed($this->member_id, $plot->survey_id, 'grade'))
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to make a forum post about this plot.');
 		}
 
 		$forum = new Manager('psrsearch', 0);
@@ -722,7 +722,7 @@ class Plots extends Base
 
 		if (!$this->member_id || !$this->team_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view this plot.');
 		}
 
 		$plot_id = Request::getInt('plot_id', null);
@@ -743,12 +743,12 @@ class Plots extends Base
 
 		if (!Models\Surveys::isAllowed($this->member_id, $plot->survey_id, 'read'))
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view this plot.');
 		}
 
 		if (!Models\Roles::in_role($this->member_id, 'psc-certified') && $survey['cert_required'])
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view this plot.');
 		}
 
 		// Update breadcrumbs

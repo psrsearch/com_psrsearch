@@ -36,7 +36,7 @@ class Surveys extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view this list of surveys.');
 		}
 
 		$surveys = Models\Surveys::all();
@@ -72,7 +72,7 @@ class Surveys extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view these surveys.');
 		}
 
 		Pathway::append("Surveys", 'index.php?option=com_psrsearch&controller=surveys');
@@ -94,7 +94,7 @@ class Surveys extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to edit this survey.');
 		}
 
 		$alias = Request::getCmd('survey', null);
@@ -322,7 +322,7 @@ class Surveys extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to manage this survey.');
 		}
 
 		$alias = Request::getCmd('survey', null);
@@ -426,7 +426,7 @@ class Surveys extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to manage this survey member.');
 		}
 
 		$alias = Request::getCmd('survey', null);
@@ -555,7 +555,7 @@ class Surveys extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to create surveys.');
 		}
 
 		if (Request::getMethod() == 'POST')
@@ -589,7 +589,8 @@ class Surveys extends Base
 			{
 				if (!Models\Roles::in_role($this->member_id, 'survey-creator') && !$this->admin)
 				{
-					App::abort(403, "Forbidden");
+					App::abort(403, 'You do not have permission to create surveys.');
+
 				}
 		
 				if ($alias == null || $name == null || $description == null)
@@ -755,7 +756,7 @@ class Surveys extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to make survey requests.');
 		}
 
 		$alias = Request::getCmd('survey', null);
@@ -818,7 +819,7 @@ class Surveys extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to cancel survey requests.');
 		}
 
 		$alias = Request::getCmd('survey', null);
@@ -852,7 +853,7 @@ class Surveys extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to leave this survey.');
 		}
 
 		$alias = Request::getCmd('survey', null);
@@ -881,7 +882,7 @@ class Surveys extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view this survey.');
 		}
 
 		$alias = Request::getCmd('survey', null);
@@ -1001,7 +1002,7 @@ class Surveys extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to grade plots in this survey.');
 		}
 
 		$survey_id = Request::getCmd('survey_id', null);
@@ -1049,7 +1050,7 @@ class Surveys extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view plots in this suurvey.');
 		}
 
 		$alias = Request::getCmd('survey', null);
@@ -1143,7 +1144,7 @@ class Surveys extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to reload plots in this survey.');
 		}
 
 		$alias = Request::getCmd('survey', null);
@@ -1185,7 +1186,7 @@ class Surveys extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view member plots in this survey.');
 		}
 
 		$survey_id = Request::getInt('survey_id', null);
@@ -1272,7 +1273,7 @@ class Surveys extends Base
 
 		if (!$this->member_id || !$this->team_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view plots in this survey.');
 		}
 
 		$plot_id = Request::getInt('plot_id', null);
@@ -1299,7 +1300,7 @@ class Surveys extends Base
 
 		if (!Models\Roles::in_role($this->member_id, 'psc-certified') && $survey['cert_required'])
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view plots in this survey (reqquired to have passed PSC certification.');
 		}
 
 		// Update breadcrumbs
@@ -1340,7 +1341,7 @@ class Surveys extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to join a survey');
 		}
 
 		if (Request::getMethod() == 'POST')
@@ -1456,7 +1457,7 @@ class Surveys extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to join surveys');
 		}
 
 		if (Request::getMethod() == 'POST')

@@ -35,7 +35,7 @@ class Admin extends Base
 	{
 		if (!$this->admin)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to the psrsearch administration dashboard.');
 		}
 
 		if (Request::getMethod() != 'GET')
@@ -50,7 +50,7 @@ class Admin extends Base
 	{
 		if (!$this->admin)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to the psrsearch teams administration dashboard.');
 		}
 
 		if (Request::getMethod() != 'GET')
@@ -83,7 +83,7 @@ class Admin extends Base
 	{
 		if (!$this->admin)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to the psrsearch certification administration dashboard.');
 		}
 
 		if (Request::getMethod() != 'GET')
@@ -103,7 +103,7 @@ class Admin extends Base
 	{
 		if (!$this->admin)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to impersonate other members.');
 		}
 
 		if (Request::getMethod() != 'GET')
@@ -125,7 +125,7 @@ class Admin extends Base
 	{
 		if (!$this->admin)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to the psrsearch members administration dashboard.');
 		}
 
 		if (Request::getMethod() != 'GET')
@@ -146,7 +146,7 @@ class Admin extends Base
     {
 		if (!$this->admin)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to the psrsearch administrative member profiles view.');
 		}
 
 		$id = Request::getInt('id', null);
@@ -302,7 +302,7 @@ class Admin extends Base
 	{
 		if (!$this->admin)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to the psrsearch requests administration dashboard.');
 		}
 
 		if ( Request::getMethod() != 'GET' )
@@ -336,7 +336,7 @@ class Admin extends Base
 	{
 		if (!$this->admin)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to the psrsearch schools administration dashboard.');
 		}
 
 		if (Request::getMethod() != 'GET')

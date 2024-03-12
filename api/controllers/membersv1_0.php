@@ -3,6 +3,7 @@
 namespace Components\Psrsearch\Api\Controllers;
 
 use \Components\Psrsearch\Models;
+use Exception;
 
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
 include_once 'base.php';
@@ -13,12 +14,12 @@ class Membersv1_0 extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			throw new Exception('Unauthorized', 401);
 		}
 
 		if (Request::getMethod() != 'GET')
 		{
-			App::abort(404, 'Not Found');
+			throw new Exception('Method Not Allowed', 405);
 		}
 
 		$filters = array();

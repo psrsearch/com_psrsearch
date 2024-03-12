@@ -30,7 +30,7 @@ class Activity extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view psrsearch activity.');
 		}
 
 		$member_id = Request::getCmd('member_id', null);
@@ -49,7 +49,7 @@ class Activity extends Base
 
 		if (!$this->admin && $this->member_id != $member_id && !Models\Teams::canViewMember($this->member_id, $member_id) && !Models\Surveys::canViewMember($this->member_id, $member_id))
 		{
-			App::abort(403, "Forbidden");
+			App::abort(403, 'You do not have permission to view psrsearch activity.');
 		}
 
 		Pathway::append('Activity', "/psrsearch/activity");
@@ -99,7 +99,7 @@ class Activity extends Base
 
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view psrsearch activity plots.');
 		}
 
 		$filter = Request::getCmd('filter', 'all');
@@ -125,7 +125,7 @@ class Activity extends Base
 
 		if (!$this->admin && $this->member_id != $member_id && !Models\Teams::canViewMember($this->member_id, $member_id) && !Models\Surveys::canViewMember($this->member_id, $member_id))
 		{
-			App::abort(403, "Forbidden");
+			App::abort(403, 'You do not have permission to view psrsearch activity plots.');
 		}
 
 		Pathway::append('Activity', "/psrsearch/activity");

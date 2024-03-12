@@ -34,7 +34,7 @@ class Dashboard extends Base
 	{
 		if (!$this->member_id)
 		{
-			App::abort(403, 'Forbidden');
+			App::abort(403, 'You do not have permission to view your psrsearch dashboard.');
 		}
 
 		if (Request::getMethod() != 'GET')

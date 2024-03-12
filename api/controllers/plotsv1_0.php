@@ -12,14 +12,19 @@ class Plotsv1_0 extends Base
 	{
 		$survey_id = Request::getInt('survey_id', null);
 
+		if (!$this->member_id)
+		{
+			throw new Exception('Unauthorized', 401);
+		}
+
 		if (Request::getMethod() != 'GET')
 		{
-			App::abort(404, 'Not Found');
+			throw new Exception('Method Not Allowed', 405);
 		}
 
 		if (!Models\Surveys::isAllowed($this->member_id, $survey_id, 'read'))
 		{
-			App::abort(403, 'Forbidden');
+			throw new Exception('Forbidden', 403);
 		}
 
 		$plot_id = Models\Plots::prev_plot_id($survey_id, $this->member_id);
@@ -38,14 +43,19 @@ class Plotsv1_0 extends Base
 	{
 		$survey_id = Request::getInt('survey_id', null);
 
+		if (!$this->member_id)
+		{
+			throw new Exception('Unauthorized', 401);
+		}
+
 		if (Request::getMethod() != 'GET')
 		{
-			App::abort(404, 'Not Found');
+			throw new Exception('Method Not Allowed', 405);
 		}
 
 		if (!Models\Surveys::isAllowed($this->member_id, $survey_id, 'read'))
 		{
-			App::abort(403, 'Forbidden');
+			throw new Exception('Forbidden', 403);
 		}
 
 		$plot_id = Models\Plots::next_plot_id($survey_id, $this->member_id, $this->team_id);
@@ -64,14 +74,19 @@ class Plotsv1_0 extends Base
 	{
 		$survey_id = Request::getInt('survey_id', null);
 
+		if (!$this->member_id)
+		{
+			throw new Exception('Unauthorized', 401);
+		}
+
 		if (Request::getMethod() != 'GET')
 		{
-			App::abort(404, 'Not Found');
+			throw new Exception('Method Not Allowed', 405);
 		}
 
 		if (!Models\Surveys::isAllowed($this->member_id, $survey_id, 'read'))
 		{
-			App::abort(403, 'Forbidden');
+			throw new Exception('Forbidden', 403);
 		}
 
 		$id = Models\Plots::next_plot_id($survey_id, $this->member_id, $this->team_id);
@@ -92,12 +107,12 @@ class Plotsv1_0 extends Base
 	{
 		if (!$this->member_id)
 		{
-				App::abort(403, 'Forbidden');
+			throw new Exception('Unauthorized', 401);
 		}
 
 		if (Request::getMethod() != 'GET')
 		{
-				App::abort(404, 'Not Found');
+			throw new Exception('Method Not Allowed', 405);
 		}
 
 		$id = Request::getCmd('id', null);
@@ -110,7 +125,7 @@ class Plotsv1_0 extends Base
 		{
 			if ($e->getMessage() == 'Not Found')
 			{
-				App::abort(404, 'Not Found');
+				throw new Exception('Not Found', 404);
 			}
 		}
 
@@ -128,12 +143,12 @@ class Plotsv1_0 extends Base
 	{
 		if (!$this->member_id)
 		{
-				App::abort(403, 'Forbidden');
+			throw new Exception('Unauthorized', 401);
 		}
 
 		if (Request::getMethod() != 'GET')
 		{
-				App::abort(404, 'Not Found');
+			throw new Exception('Method Not Allowed', 405);
 		}
 
 		$id = Request::getCmd('id', null);
@@ -165,15 +180,15 @@ class Plotsv1_0 extends Base
 	{
 		if (!$this->member_id)
 		{
-				App::abort(403, 'Forbidden');
+			throw new Exception('Unauthorized', 401);
 		}
 
 		if (Request::getMethod() != 'GET')
 		{
-				App::abort(404, 'Not Found');
+			throw new Exception('Method Not Allowed', 405);
 		}
 
-        $id = Request::getCmd('id', null);
+        	$id = Request::getCmd('id', null);
 
 		Models\Plots::skip_plot($id, $this->member_id);
 
