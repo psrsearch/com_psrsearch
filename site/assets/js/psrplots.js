@@ -1283,7 +1283,7 @@ function psr_dmcurve_plot(element, lowdm, highdm, rawdata)
 
   console.log(xTickValues);
   var bottomAxisGenerator = fc.axisBottom(x)
-    .ticks(5)
+    .ticks(4)
     //.ticks(25)
     //.tickValues(xTickValues)
     .tickSizeOuter(0)
