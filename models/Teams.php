@@ -829,6 +829,8 @@ class Teams
 
 	static function is_a($member_id, $roles)
 	{
+		$db = Models\Database::getPsrsearchDBO();
+
 		if (!is_array($roles) && !empty($roles))
 		{
 			$roles = array($roles);
