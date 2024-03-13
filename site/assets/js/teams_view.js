@@ -201,8 +201,8 @@ columns: [
                 return "<a href='/psrsearch/teams/" + team_id + "/" + row.member_id + "'>" + row.member + "</a>";
             }
             return data;
-}
-},
+    }
+    },
     { "data": 'created' },
     { "data": "ra",
         "render": function(data, type, row) {
@@ -219,13 +219,13 @@ columns: [
         "render": function(data, type, row) {
             if (type === 'display') {
                 if (row.dec > 0) 
-    {
-        dir = '+';
-    }
-    else
-    {
-        dir = '';
-    }
+                {
+                    dir = '+';
+                }
+                else
+                {
+                    dir = '';
+                }
     
                 dec_hr = padLeadingZeros(row.dec_deg,2);
                 dec_min = padLeadingZeros(row.dec_min,2);
@@ -266,12 +266,12 @@ columns: [
     { "data": "known" },
     { "data": "comment" }
   ],
-paging: true,
-pagingType: 'numbers',
-pageLength: 50,
-searching: false,
-serverSide: true,
-ajax: { url: '/api/psrsearch/datatable/plots?team_id=' + team_id + '&view=' + view },
+    paging: true,
+    pagingType: 'numbers',
+    pageLength: 50,
+    searching: false,
+    serverSide: true,
+    ajax: { url: '/api/psrsearch/datatable/plots?team_id=' + team_id + '&view=' + view },
 });
 
 

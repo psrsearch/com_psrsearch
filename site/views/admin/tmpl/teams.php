@@ -10,14 +10,15 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('admin.j
 <?php Helpers\Html::psrsearch_navbar('admin'); ?>
 
 <div class="contentpane">
-        <div class="content-header">
-                <h2>Admin</h2>
+	<div class="content-header">
+		<h2>Admin</h2>
 		<?php Helpers\Html::admin_navbar('teams') ?>
-        </div>
+	</div>
 
-        <div class="contentpaneopen">
+	<div class="contentpaneopen">
 
 		<section class="flex light column last">
+
 			<div class="row space-between">
 				<h3>Teams</h3>
 			</div>
@@ -44,10 +45,11 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('admin.j
 						<?php endforeach ?>
 					</tbody>
 				</table>
+
 			</div>
 
 		</section>
 
 	</div>
-</div>
 
+</div>

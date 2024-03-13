@@ -818,26 +818,13 @@ class Teams extends Base
 			App::redirect(404, "Not Found");
 		}
 
-		$plotdata = Models\ViewedPlots::viewed_plots($filter, null, $team_id);
-
-		if ($plotdata == array())
-		{
-			$last_activity_date = "None";
-		}
-		else
-		{
-			$last_activity_date = $plotdata[0][1];
-		}
-
 		$this->view
 			->setLayout('teamplots')
-			->set('last_activity_date', $last_activity_date)
 			->set('member_id', $this->member_id)
 			->set('team_id', $team_id)
 			->set('team_name', $team['team_name'])
 			->set('first_name', $this->member['firstname'])
 			->set('last_name', $this->member['lastname'])
-			->set('plotdata', $plotdata)
 			->set('title','Plots')
 			->set('menuitem',$filter)
 			->set('filters',array())
