@@ -385,7 +385,8 @@ function psr_sigma_vs_dm(element, data)
   for (let i = 0; i <= y.domain()[1]; i += .2 ) { if (i >= snr_threshold) { yTickValues.push(i) } }
 
   var leftAxisGenerator = fc.axisLeft(y)
-    .tickValues(yTickValues)
+    //.tickValues(yTickValues)
+    .ticks(6)
     .tickSizeOuter(0)
     .tickSizeInner(-2)
     .tickFormat(d3.format("d"))
@@ -411,8 +412,8 @@ function psr_sigma_vs_dm(element, data)
     .attr("stroke-width", ".5")
     .call(rightAxisGenerator)
 
-  leftAxis.selectAll("text").each(function(d,i) { d3.select(this).attr('transform', 'translate(-5,-1.5) rotate(-90)') })
-  leftAxis.selectAll('.tick text').each(function(d,i){ if (!yTickValues[i].toFixed(1).endsWith(".0")) {  d3.select(this).remove() } })  
+  leftAxis.selectAll("text").each(function(d,i) { d3.select(this).attr('transform', 'translate(-5,-1.7) rotate(-90)') })
+  //leftAxis.selectAll('.tick text').each(function(d,i){ if (!yTickValues[i].toFixed(1).endsWith(".0")) {  d3.select(this).remove() } })  
   rightAxis.selectAll('.tick path').each(function(d,i){ if (!yTickValues[i].toFixed(1).endsWith(".0"))  { d3.select(this).attr('d','M0,0L-1,0') } })
   leftAxis.selectAll('.tick path').each(function(d,i){ if (!yTickValues[i].toFixed(1).endsWith(".0"))  { d3.select(this).attr('d','M0,0L1,0') } })
 
@@ -690,13 +691,6 @@ function psr_profile_plot(element, rawdata)
   var sd =  getStandardDeviation(rawdata)
   var min = y2.domain()[0]
   var max = y2.domain()[1]
-  console.log("min=",min)
-  console.log("max=",max)
-  console.log("avg=",avg)
-  console.log("sd=",sd)
-  console.log("yh="+yh)
-  console.log("dw = " + data.width)
-  console.log("y ="+y2.domain())
 
   var svg = d3.select(element)
     .append("svg")
@@ -774,93 +768,43 @@ function psr_profile_plot(element, rawdata)
     .ticks(25)
     .tickSizeOuter(0)
     .tickSizeInner(-2)
-    .tickFormat( function(x,i) { if (![0,5,10,15,20].includes(i)) { return }  if (x.toFixed(5).endsWith(".00000")) { return parseInt(x) } return x.toFixed(1)})
+    .tickFormat( function(x,i) { if (!(i%5==0)) { return }  if (x.toFixed(5).endsWith(".00000")) { return parseInt(x) } return x.toFixed(1)})
     .tickPadding(5)
 
   var bottomAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr("transform", "translate(0," + (chart.height-1) + ")")
     .attr('stroke-width', '0.5')
     .call(bottomAxisGenerator)
 
-  bottomAxis.selectAll('.tick path').each(function(d,i){ if (![0,5,10,15,20].includes(i)) {  d3.select(this).attr('d','M0,0L0,-1') } })
+  bottomAxis.selectAll('.tick path').each(function(d,i){ if (!(i%5==0)) {  d3.select(this).attr('d','M0,0L0,-1') } })
 
   svg.append("text")
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr("text-anchor", "middle")
     .attr("x", chart.width/2)
     .attr("y", chart.height + 15)
     .text("Phase");
 
   svg.append("text")
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr("text-anchor", "middle")
     .attr("x", chart.width/2)
     .attr("y", 10)
     .text("2 Pulses of Best Profile");
-
-  /*
-  var topAxisGenerator = fc.axisTop(x)
-    .ticks(25)
-    .tickSizeOuter(0)
-    .tickSizeInner(-2)
-    .tickFormat("")
-    .tickPadding(5)
-    
-  var topAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
-    .attr('stroke-width', '0.5')
-    .call(topAxisGenerator)
-
-  topAxis.selectAll('.tick path').each(function(d,i){  if (![0,5,10,15,20].includes(i)) { d3.select(this).attr('d','M0,0L0,1') }})
-
-  var leftAxisGenerator = fc.axisLeft(y)
-    .ticks(0)
-    .tickSizeOuter(0)
-    .tickSizeInner(-2)
-    .tickFormat("")
-    .tickPadding(5)
-
-  var leftAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
-    .attr('transform', 'translate(0,0)')
-    .attr("stroke-width", ".5")
-    .call(leftAxisGenerator)
-
-  svg.append("text")
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
-    .attr("text-anchor", "middle")
-    .attr("transform", "translate(0,0) rotate(-90)")
-    .attr("y", -margin.left+6)
-    .attr("x", -chart.height/2)
-    .text("Intensity");
-
-  var rightAxisGenerator = fc.axisRight(y)
-    .ticks(0)
-    .tickSizeOuter(0)
-    .tickSizeInner(-2)
-    .tickFormat("")
-    .tickPadding(5)
-
-  var rightAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4erm')
-    .attr('transform', 'translate(' + (chart.width-1) + ',0)')
-    .attr('stroke-width','.5')
-    .call(rightAxisGenerator)
-  */
 }
 
+// TvP, subints
 function psr_tvp_plot(element,  rawdata, t, p)
 {
   var plot   = { width: 100, height: 100 }
-  var margin = { top: 9, right: 1, bottom: 16, left: 16 };
+  var margin = { top: 9, right: 2, bottom: 16, left: 16 };
   var chart  = { width: plot.width - margin.right - margin.left, height: plot.height - margin.top - margin.bottom }
   var data = { width: rawdata[0].length, height: rawdata.length, content: [] }
 
@@ -871,8 +815,8 @@ function psr_tvp_plot(element,  rawdata, t, p)
 
   data.width = data.width * 2
 
-  var x2 = d3.scaleLinear().domain( [0, data.width] ).range( [0, chart.width-1] )
-  var y2 = d3.scaleLinear().domain( [0, data.height-1] ).range( [chart.height-1, 0] )
+  var x2 = d3.scaleLinear().domain( [0, data.width] ).range( [0, chart.width] )
+  var y2 = d3.scaleLinear().domain( [0, data.height] ).range( [chart.height, 0] )
   var colormap = d3.scaleLinear().domain(d3.extent(data.content)).range(["white","black"])
   var dx = Math.abs(x2(2)-x2(1))
   var dy = Math.abs(y2(2)-y2(1))
@@ -884,21 +828,35 @@ function psr_tvp_plot(element,  rawdata, t, p)
       .attr("height", "100%")
       .attr("viewBox","0 0 100 100")
       .append("g")
-        .attr("transform", "translate(" + margin.left + "," + margin.top + ")");       
+        .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
 
+  // Draw filled black rectagle where the plot will go
+  // leaving about a 2 pixel border. This fills in the missing
+  // cirbers when 4 axis are used.
+
+  svg.append("rect")
+    .style("fill","black")
+    .attr("height",chart.height+1.5)
+    .attr("width",chart.width+1.5)
+    .attr("x",-0.75)
+    .attr("y",-0.75)
+
+  // Draw matrix of rectangles for each datapoint in array
   svg.selectAll()
     .data(data.content)
     .enter()
     .append("rect")
-      .style("fill", function(d) { return colormap(d)} )
+      .style("fill", function(d) { return colormap(d) } )
       .attr("height", dy)
       .attr("width", dx)
       .attr("x", function(d,i) { return x2(i%data.width) })
-      .attr("y", function(d,i) { return y2(Math.floor(i/data.width)+1) })
+      .attr("y", function(d,i) { return y2(1+Math.floor(i/data.width)) })
 
+  // Draw error bar @TODO Not sure this is correct any more
   xh = x2.domain()[0] + ((x2.domain()[1] - x2.domain()[0])/2.0)
   ye = y2.domain()[0] - 7
   err = 1
+
   svg.append("line")
     .attr("stroke", "black")
     .attr("stroke-width", '.4')
@@ -923,6 +881,67 @@ function psr_tvp_plot(element,  rawdata, t, p)
     .attr("x2",x2(xh)+x2(err))
     .attr("y2",ye+1.5)
 
+  // Top and Bottom axis use a linear scale 0 to p(hase) 
+
+  var x = d3.scaleLinear().domain( [0,p] ).range( [0, chart.width] )
+
+  // Generate bottom axis, display tick label numbers that are close to an integer as an integer
+  var bottomAxisGenerator = fc.axisBottom(x)
+    .ticks(20)
+    .tickSize(-2)
+    .tickSizeOuter(0)
+    .tickFormat( function(x,i) { if (!(i%5==0)) { return }  if (x.toFixed(5).endsWith(".00000")) { return parseInt(x) } return x.toFixed(1)})
+    .tickPadding(5)
+
+  // Draw bottom axis
+  var bottomAxis = svg.append('g')
+    .attr("transform", "translate(0," + (chart.height+0.25) + ")")
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
+    .style("shape-rendering","geometricprecision")
+    .attr("stroke-width", '0.5')
+    .call(bottomAxisGenerator)
+  
+  // Shorten minor ticks on the bottom axis
+  bottomAxis.selectAll('.tick path').each(function(d,i){ if (!(i%5==0)) {  d3.select(this).attr('d','M0,0L0,-1') } })
+
+  // Draw axis label
+  svg.append("text")
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
+    .attr("text-anchor", "middle")
+    .attr("x", chart.width/2)
+    .attr("y", chart.height + 15)
+    .text("Phase");
+
+  // Generate top axis (ticks only, no tick labels)
+  var topAxisGenerator = fc.axisTop(x)
+    .ticks(20)
+    .tickSize(-2)
+    .tickSizeOuter(0)
+    .tickFormat("")
+    .tickPadding(5)
+
+  // Draw top axis
+  var topAxis = svg.append('g')
+    .attr('transform', 'translate(0,-0.5)')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
+    .style("shape-rendering","geometricprecision")
+    .attr('stroke-width', '0.5')
+    .call(topAxisGenerator)
+
+  // Minor ticks should poke above the top axis as well
+  topAxis.selectAll('.tick path').each(function(d,i){  if (!(i%5==0)) { d3.select(this).attr('d','M0,-1L0,1') }})
+  // Major ticks extend further above and below top axis
+  topAxis.selectAll('.tick path').each(function(d,i){  if ((i%5==0)) { d3.select(this).attr('d','M0,-2L0,2') }})
+
+  // Left and Right axis use a linear scale 0 to t(ime)
+
+  // Rescale time/left axis to minutes if more than 999 seconds
   tunit = "s";
 
   if (t > 999)
@@ -930,75 +949,35 @@ function psr_tvp_plot(element,  rawdata, t, p)
       tunit = "min";
       t = t / 60;
   }
-  var x = d3.scaleLinear().domain( [0,p] ).range( [0, chart.width-1] )
-  var y = d3.scaleLinear().domain( [0,t] ).range( [chart.height-1, 0] )
 
-  var bottomAxisGenerator = fc.axisBottom(x)
-    .ticks(25)
-    .tickSizeOuter(0)
-    .tickSizeInner(-2)
-    .tickFormat( function(x,i) { if (![0,5,10,15,20].includes(i)) { return }  if (x.toFixed(5).endsWith(".00000")) { return parseInt(x) } return x.toFixed(1)})
-    .tickPadding(5)
-
-  var bottomAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
-    .attr("transform", "translate(0," + (chart.height-1) + ")")
-    .attr('stroke-width', '0.5')
-    .call(bottomAxisGenerator)
-
-  bottomAxis.selectAll('.tick path').each(function(d,i){ if (![0,5,10,15,20].includes(i)) {  d3.select(this).attr('d','M0,0L0,-1') } })
-  
-  svg.append("text")
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
-    .attr("text-anchor", "middle")
-    .attr("x", chart.width/2)
-    .attr("y", chart.height + 15)
-    .text("Phase");
-
-  var topAxisGenerator = fc.axisTop(x)
-    .ticks(25)
-    .tickSizeOuter(0)
-    .tickSizeInner(-2)
-    .tickFormat("")
-    .tickPadding(5)
-    
-  var topAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
-    .style("shape-rendering","geometricprecision")
-    .attr('stroke-width', '0.5')
-    .attr('transform', 'translate(0,-3)')
-    .call(topAxisGenerator)
-
-    topAxis.selectAll('.tick path').each(function(d,i){  if (![0,5,10,15,20].includes(i)) { d3.select(this).attr('d','M0,-1L0,1') }})
-    topAxis.selectAll('.tick path').each(function(d,i){  if ([5,10,15].includes(i)) { d3.select(this).attr('d','M0,-2L0,2') }})
-    topAxis.selectAll('.tick path').each(function(d,i){  if ([0,20].includes(i)) { d3.select(this).attr('d','M0,-2L0,3') }})
-    topAxis.selectAll('.tick path').each(function(d,i){  if ([20].includes(i)) { d3.select(this).attr('d','M0,0L0,3') }})
+  var y = d3.scaleLinear().domain( [0,t] ).range( [chart.height, 0] )
 
   var leftAxisGenerator = fc.axisLeft(y)
     .ticks(7)
+    .tickSize(-2)
     .tickSizeOuter(0)
-    .tickSizeInner(-2)
-    .tickFormat( function(x,i) { if ([0,2,4].includes(i)) { return x.toFixed(0) } } )
+    .tickFormat( function(x,i) { if ((i%2==0)) { return x.toFixed(0) } } )
     .tickPadding(5)
 
+  // Draw left axis
   var leftAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
-    .attr('transform', 'translate(0,0)')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
+    .style("shape-rendering","geometricprecision")
+    .attr('transform', 'translate(-0.25,0)')
     .attr("stroke-width", ".5")
     .call(leftAxisGenerator)
 
   // rotate/translate all labels on left axis 
   leftAxis.selectAll("text").each(function(d,i) {  d3.select(this).attr('transform', 'translate(-5,-2.5) rotate(-90)') })
   // shorten minor ticks on left axis
-  leftAxis.selectAll('.tick path').each(function(d,i){ if (![0,2,4].includes(i)) { d3.select(this).attr('d','M0,0L1,0') } })
+  leftAxis.selectAll('.tick path').each(function(d,i){ if (!(i%2==0)) { d3.select(this).attr('d','M0,0L1,0') } })
 
   svg.append("text")
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr("text-anchor", "middle")
     .attr("transform", "translate(0,0) rotate(-90)")
     .attr("y", -margin.left+6)
@@ -1006,23 +985,25 @@ function psr_tvp_plot(element,  rawdata, t, p)
     .text("Time (" + tunit + ")");
 
   var rightAxisGenerator = fc.axisRight(y2)
-    .ticks(y2.domain()[1]-y2.domain()[0])
+    .ticks(12)
+    .tickSize(2)
     .tickSizeOuter(0)
-    .tickSizeInner(2)
     .tickFormat("")
     .tickPadding(5)
 
+  // Draw right axis
   var rightAxis = svg.append('g')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .style("shape-rendering","geometricprecision")
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4erm')
-    .attr('transform', 'translate(' + (chart.width-1) + ',0)')
+    .attr('transform', 'translate(' + (chart.width+0.25) + ',0)')
     .attr('stroke-width','.5')
     .call(rightAxisGenerator)
 
   // shorten minor ticks on right axis
-  rightAxis.selectAll('.tick path').each(function(d,i){ if (![0,5,10,15,20,25,30,35,40,45,50].includes(i)) { d3.select(this).attr('d','M0,0L1,0') } })
-    
+  rightAxis.selectAll('.tick path').each(function(d,i){ if (!(i%5==0)) { d3.select(this).attr('d','M0,0L1,0') } })
+
 }
 
 function psr_fvp_plot(element, lowfreq, highfreq, rawdata)
@@ -1070,62 +1051,58 @@ function psr_fvp_plot(element, lowfreq, highfreq, rawdata)
   var y = d3.scaleLinear().domain( [freq.min, freq.max] ).range( [chart.height-1, 0] )
 
   var bottomAxisGenerator = fc.axisBottom(x)
-    .ticks(11)
+    .ticks(10)
     .tickSizeOuter(0)
     .tickSizeInner(2)
-    .tickFormat( function(x,i) { if (![0,2,4,6,8,10].includes(i)) { return }  if (x.toFixed(5).endsWith(".00000")) { return parseInt(x) } return x.toFixed(1)})
+    .tickFormat( function(x,i) { if (!(i%2)==0) { return }  if (x.toFixed(5).endsWith(".00000")) { return parseInt(x) } return x.toFixed(1)})
     .tickPadding(2)
 
   var bottomAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr("transform", "translate(0," + (chart.height-1) + ")")
     .attr('stroke-width', '0.5')
     .call(bottomAxisGenerator)
 
-  bottomAxis.selectAll('.tick path').each(function(d,i){ if (![0,2,4,6,8,10].includes(i)) {  d3.select(this).attr('d','M0,0L0,1') } })
+  bottomAxis.selectAll('.tick path').each(function(d,i){ if (!(i%2)==0) {  d3.select(this).attr('d','M0,0L0,1') } })
 
   svg.append("text")
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr("text-anchor", "middle")
     .attr("x", chart.width/2)
     .attr("y", chart.height + 15)
     .text("Phase");
 
   var topAxisGenerator = fc.axisTop(x)
-    .ticks(11)
+    .ticks(10)
     .tickSizeOuter(0)
     .tickSizeInner(-2)
     .tickFormat("")
     .tickPadding(5)
   
   var topAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr('stroke-width', '0.5')
     .call(topAxisGenerator)
 
-  topAxis.selectAll('.tick path').each(function(d,i){  if (![0,2,4,6,8,10].includes(i)) { d3.select(this).attr('d','M0,0L0,1') }})
-
-  yTickValues = []
-
-  for(let i=y2.domain()[0]; i<y2.domain()[1]; i+=10) {
-    yTickValues.push(i)
-  }
+  topAxis.selectAll('.tick path').each(function(d,i){  if (!(i%2)==0) { d3.select(this).attr('d','M0,0L0,1') }})
 
   var leftAxisGenerator = fc.axisLeft(y2)
-    //.ticks(14)
-    .tickValues(yTickValues)
+    .ticks(15)
     .tickSizeOuter(0)
     .tickSizeInner(2)
-    //.tickFormat("")
-    .tickFormat( function(x,i) { if ([0,5,10].includes(i)) { return x.toFixed(0) } } )
+    .tickFormat( function(x,i) { if (i%5==0) { return x.toFixed(0) } } )
     .tickPadding(5)
   
   var leftAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr('transform', 'translate(0,0)')
     .attr("stroke-width", ".5")
     .call(leftAxisGenerator)
@@ -1133,55 +1110,45 @@ function psr_fvp_plot(element, lowfreq, highfreq, rawdata)
   // rotate/translate all labels on left axis 
   leftAxis.selectAll("text").each(function(d,i) {  d3.select(this).attr('transform', 'translate(-5,-2.5) rotate(-90)') })
   // shorten minor ticks on left axis
-  leftAxis.selectAll('.tick path').each(function(d,i){ if (![0,5,10].includes(i)) { d3.select(this).attr('d','M0,0L-1,0') } })
+  leftAxis.selectAll('.tick path').each(function(d,i){ if (i%5!=0) { d3.select(this).attr('d','M0,0L-1,0') } })
 
   svg.append("text")
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr("text-anchor", "middle")
     .attr("transform", "translate(0,0) rotate(-90)")
-    .attr("y", -margin.left+6)
+    .attr("y", -margin.left+8)
     .attr("x", -chart.height/2)
     .text("Sub-band");
 
-  yTickValues = []
-
-  for(let i=0; i<y.domain()[1]; i+=10) {
-    if (i > y.domain()[0]) {
-      yTickValues.push(i)
-    }
-  }
-
-  yTickValues.push(y.domain()[1])
-
   var rightAxisGenerator = fc.axisRight(y)
-    .ticks(4)
-    //.ticks(22)
-    //.tickValues(yTickValues)
+    .ticks(10)
     .tickSizeOuter(0)
     .tickSizeInner(2)
-    .tickFormat(d3.format("0d"))
-    //.tickFormat( function(d,i) { if ([600,650,700,750,800,850,900,950,1600].includes(d)) { return d.toFixed(0) } } )
+    .tickFormat( function(x,i) { if (i%2==0) { return x.toFixed(0) } } )
     .tickPadding(5)
 
   var rightAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
+    .style('font-family', 'Helvetica')
     .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr('transform', 'translate(' + (chart.width-1) + ',0)')
     .attr('stroke-width','.5')
     .call(rightAxisGenerator)
 
-  // rotate/translate all labels on left axis 
+  // rotate/translate all labels on right axis 
   rightAxis.selectAll("text").each(function(d,i) {  d3.select(this).attr('transform', 'translate(5,5) rotate(-90)') })
   // shorten minor ticks on right axis
-  rightAxis.selectAll('.tick path').each(function(d,i){ if (![600,650,700,750,800,850,900,950].includes(d)) { d3.select(this).attr('d','M0,0L1,0') } })
+  rightAxis.selectAll('.tick path').each(function(d,i){ if (i%2==1) { d3.select(this).attr('d','M0,0L1,0') } })
 
   svg.append("text")
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr("text-anchor", "middle")
     .attr("transform", "translate(0,0) rotate(-90)")
-    .attr("y", 80)
+    .attr("y", 78)
     .attr("x", -chart.height/2)
     .text("Frequency (MHz)");
 }
@@ -1218,7 +1185,7 @@ function getStandardDeviation(numbersArr) {
 function psr_dmcurve_plot(element, lowdm, highdm, rawdata)
 {
   var plot   = { width: 100, height: 100 }
-  var margin = { top: 43, right: 0, bottom: 16, left: 16 };
+  var margin = { top: 43, right:4, bottom: 16, left: 16 };
   var chart  = { width: plot.width - margin.right - margin.left, height: plot.height - margin.top - margin.bottom }
 
   var data = { width: rawdata.length, height: 1, content: rawdata }
@@ -1228,8 +1195,13 @@ function psr_dmcurve_plot(element, lowdm, highdm, rawdata)
 
   maxRedChi2 += maxRedChi2 * .10;
 
+  if (minRedChi2 > 0) 
+    minRedChi2 = 0;
+  else
+    minRedChi2  = Math.floor(minRedChi2)
+
   var x2 = d3.scaleLinear().domain( [0, data.width-1] ).range( [0, chart.width-1] )
-  var y2 = d3.scaleLinear().domain(  [0, maxRedChi2] ).range( [chart.height-1,0] )
+  var y2 = d3.scaleLinear().domain(  [minRedChi2, maxRedChi2] ).range( [chart.height-1,0] )
 
   var svg = d3.select(element)
     .append("svg")
@@ -1250,134 +1222,87 @@ function psr_dmcurve_plot(element, lowdm, highdm, rawdata)
     )
 
   var x = d3.scaleLinear().domain( [lowdm,highdm] ).range( [0, chart.width-1] )
-  var y = d3.scaleLinear().domain(  [0, Math.ceil(maxRedChi2)+.2] ).range( [chart.height-1,0] )
-          
-
-  dmrange = Math.ceil(highdm) - Math.floor(lowdm); // 12
-  // highdm: 1016.616105505789    .... 1017
-  // lowdm: 1005.1838944942109    ... 1005
-  // 1010 1015
-  console.log(dmrange);
-  xTickValues = []
-  if (dmrange <= 4)
-  {
-    dx = 0.2;
+  var y = d3.scaleLinear().domain( [minRedChi2, maxRedChi2] ).range( [chart.height-1,0] )
+ 
+  if (highdm >= 10000) {
+	//myTicks = [lowdm, lowdm+((highdm-lowdm)*.33),lowdm+((highdm-lowdm)*.66), highdm]
+	myTicks = [lowdm+((highdm-lowdm)*.25),lowdm+((highdm-lowdm)*.5),lowdm+((highdm-lowdm)*.75)]
+	myTickFormat = d3.format(".1f")
   }
-  else if (dmrange <= 50)
-  {
-    dx = 2;
+  else if (highdm >= 1000) {
+	//myTicks = [lowdm, lowdm+((highdm-lowdm)*.33),lowdm+((highdm-lowdm)*.66), highdm]
+	myTicks = [lowdm+((highdm-lowdm)*.25),lowdm+((highdm-lowdm)*.5),lowdm+((highdm-lowdm)*.75)]
+	myTickFormat = d3.format(".2f")
   }
-  else
-  {
-    dx = 1;
+  else if (true){
+	myTicks = [lowdm+((highdm-lowdm)*.25),lowdm+((highdm-lowdm)*.5),lowdm+((highdm-lowdm)*.75)]
+	myTickFormat = d3.format(".2f")
   }
-
-  for(let i=Math.floor(lowdm); i<Math.ceil(highdm); i+=dx) {
-      xTickValues.push(i)
+  else {
+	myTicks = [lowdm,lowdm+((highdm-lowdm)*.5),highdm]
+	myTickFormat = d3.format(".2f")
   }
-
-  mxTicks = [0,5,10,15,20];
-  if (Math.floor(lowdm) > 9) { mxTicks.shift(); }
-
-
-
-  console.log(xTickValues);
   var bottomAxisGenerator = fc.axisBottom(x)
-    .ticks(3)
-    //.ticks(25)
-    //.tickValues(xTickValues)
+    .tickValues(myTicks)
     .tickSizeOuter(0)
     .tickSizeInner(-2)
-    //.tickFormat( function(x,i) {  if (!mxTicks.includes(i)) { return }  if (x.toFixed(5).endsWith(".00000")) { return parseInt(x) } return x.toFixed(1)})
     .tickPadding(5)
+    .tickFormat(myTickFormat)
   
   var bottomAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr("transform", "translate(0," + (chart.height-1) + ")")
     .attr('stroke-width', '0.5')
     .call(bottomAxisGenerator)
 
-  bottomAxis.selectAll('.tick path').each(function(d,i){ if (!mxTicks.includes(i)) {  d3.select(this).attr('d','M0,0L0,-1') } })
-  
   svg.append("text")
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr("text-anchor", "middle")
     .attr("x", chart.width/2)
     .attr("y", chart.height + 15)
     .text("DM (pc/cm³)");
   
   var topAxisGenerator = fc.axisTop(x)
-    .ticks(5)
-    //.ticks(25)
-    //.tickValues(xTickValues)
+    .tickValues(myTicks)
     .tickSizeOuter(0)
     .tickSizeInner(-2)
     .tickFormat("")
     .tickPadding(5)
       
   var topAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr('stroke-width', '0.5')
     .call(topAxisGenerator)
   
-  topAxis.selectAll('.tick path').each(function(d,i){  if (![0,5,10,15,20].includes(i)) { d3.select(this).attr('d','M0,0L0,1') }})
-
-  redchi2range = maxRedChi2 - minRedChi2;
-
-  if (redchi2range <= 4)
-  {
-    dy = 0.2;
-  }
-  else if (redchi2range <= 100)
-  {
-    dy = 10;
-  }
-  else
-  {
-    dy = 1;
-  }
-
-
-  yTickValues = []
-
-  for(let i = 0; i <= (Math.ceil(maxRedChi2)); i+=dy) {
-      yTickValues.push(parseFloat(i.toFixed(1)))
-  }
+ // topAxis.selectAll('.tick path').each(function(d,i){  if (![0,5,10,15,20].includes(i)) { d3.select(this).attr('d','M0,0L0,1') }})
 
   var leftAxisGenerator = fc.axisLeft(y)
       .ticks(3)
-      //.ticks(16)
-      //.tickValues(yTickValues)
       .tickSizeOuter(0)
       .tickSizeInner(-2)
-      //.tickFormat("")
-      //.tickFormat( function(x,i) { if ([0,20,40,60,80,100].includes(yTickValues[i])) { return x.toFixed(0) } } )
-      //.tickFormat( function(x,i) { if ([0,8,16].includes(i)) { return x.toFixed(0) } } )
       .tickPadding(5)
+      //.tickFormat( function(x,i) { if (x.toFixed(5).endsWith(".00000")) { return parseInt(x) } return x.toFixed(1)})
   
   var leftAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr('transform', 'translate(0,0)')
     .attr("stroke-width", ".5")
     .call(leftAxisGenerator)
 
-
-  // yoffsets for labels of different lengths so they are centered when rotated, kinda hackish
-  const yofs = [ 0, -1.5, -3.5, -5.5, -7.5, -9.5, -11.5 ];
-
-  // rotate/translate all labels on left axis 
-  //leftAxis.selectAll("text").each(function(d,i) {  ofs = yofs[parseInt(yTickValues[i]).toFixed(0).length]; d3.select(this).attr('transform', 'translate(-5,'+ofs+') rotate(-90)') })
-  // shorten minor ticks on right axis
-  //leftAxis.selectAll('.tick path').each(function(d,i){ if ([1,3,5,7,9,11].includes(i)) { d3.select(this).attr('d','M0,0L1,0') } })
-  //leftAxis.selectAll('.tick path').each(function(d,i){ if (![0,8,16].includes(i)) { d3.select(this).attr('d','M0,0L1,0') } })
+  leftAxis.selectAll("text").each(function(d,i) { d3.select(this).attr('transform', 'translate(-5,-2) rotate(-90)') })
 
   svg.append("text")
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr("text-anchor", "middle")
     .attr("transform", "translate(0,0) rotate(-90)")
     .attr("y", -margin.left+6)
@@ -1386,22 +1311,19 @@ function psr_dmcurve_plot(element, lowdm, highdm, rawdata)
 
   var rightAxisGenerator = fc.axisRight(y)
     .ticks(3)
-    //.ticks(15)
-    //.tickValues(yTickValues)
     .tickSizeOuter(0)
     .tickSizeInner(-2)
     .tickFormat("")
     .tickPadding(5)
   
   var rightAxis = svg.append('g')
-    .style('font-family', 'sans-serif')
-    .style('font-size', '.4rem')
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
     .attr('transform', 'translate(' + (chart.width-1) + ',0)')
     .attr('stroke-width','.5')
     .call(rightAxisGenerator)
 
-  // shorten minor ticks on right axis
-  //rightAxis.selectAll('.tick path').each(function(d,i){ if ([1,3,5,7,9,11].includes(i)) { d3.select(this).attr('d','M0,0L-1,0') } })
 }
 
 function skip_plot(plotid) {
