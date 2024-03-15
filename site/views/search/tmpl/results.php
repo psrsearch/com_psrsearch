@@ -67,7 +67,7 @@ $surveys = implode(', ', $surveys);
 	                </tr>
 					<?php foreach( $this->fftdata as $item): if ($item['plot_type']==1):?>
 					<tr>
-						<td><a href="/psrsearch/plots/grade/<?= $item['plot_id'] ?>"><?= $item['plot_id'] ?></td>
+						<td><a href="/psrsearch/plots/view/<?= $item['plot_id'] ?>"><?= $item['plot_id'] ?></td>
 						<td><?= $item['mjd'] ?></td>
 						<td><?= $item['ra_hr'] ?>:<?= $item['ra_min'] ?></td>
 						<td><?= $item['dec_deg'] ?>:<?= $item['dec_min'] ?></td>
