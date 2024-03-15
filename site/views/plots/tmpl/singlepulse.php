@@ -119,6 +119,12 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 					<div class="row" id="grading-expert-mode">Expert</div>
 				</div>
 				<?php endif; ?>
+				<?php if ($this->task == 'view'): ?>
+				<div class="row">
+					<a href='/psrsearch/plots/grade/<?= $this->plot_id?><?= empty($this->return) ? "" : "?return=" . $this->return?>"  '>Grade</a>
+				</div>
+				<?php endif; ?>
+
 
 					<div id='input-file' class="flex row center"></div>
 				</div>
@@ -383,19 +389,19 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 		<?php endif ?>
 		<?php endif ?>
 	
-		<?php if (($this->task == 'view' || $this->data->data == null) && $this->mode != null): ?>
+		<?php if (($this->task == 'view' || $this->data->data == null) && !empty($this->mode)): ?>
 		<section class="flex dark row center" id="view-buttons">
 			<button id="previous" name="action" value="previous">Previous [<span class="underline">a</span>]</button>
 			<button id="skip" name="action" value="skip">Skip [<span class="underline">d</span>]</button>
 		</section>
 		<?php endif ?>
-		<input type="hidden" name="mode" value="<?=$this->mode?>">
+		<input type="hidden" name="mode" value="<?=empty($this->mode)?"":$this->mode?>">
 		<input type="hidden" name="plot_id" value="<?=$this->plot_id?>">
 
 		<?php echo Html::input('token'); ?>
 		</form>
 
-		<?php if (($this->showAggregate) && $this->aggregate):?>
+		<?php if (!empty($this->showAggregate) && $this->showAggregate): ?>
 		<section id="aggregate" class="flex light wrap space-around">
 			<table>
 				<caption>Aggregate Grade</caption>
@@ -410,7 +416,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 					<th>Count</th>
 					<th>Weighted Count</th>
 				</tr>
-			<?php foreach($this->aggregate as $v): ?>
+			<?php if (!empty($this->aggregate)) foreach($this->aggregate as $v): ?>
 				<tr>
 					<td><?=$v->sub_date?></td>
 					<td><?=$v->profile?></td>
@@ -433,7 +439,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 		</section>
 		<?php endif; ?>
 
-		<?php if ($this->showViews && $this->views): ?>
+		<?php if (!empty($this->showViews) && $this->showViews): ?>
 		<section id="views" class="flex light last wrap space-around">
 			<table>
 				<caption>Individual Grades</caption>
@@ -451,7 +457,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 					<th>Comment</th>
 				</tr>
 
-			<?php foreach($this->views as $v): ?>
+			<?php if (!empty($this->views)) foreach($this->views as $v): ?>
 				<tr>
 					<td><?=$v->created?></td>
 					<td><?=$v->modified?></td>

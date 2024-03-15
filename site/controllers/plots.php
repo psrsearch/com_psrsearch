@@ -487,29 +487,6 @@ class Plots extends Base
 					$expert = false;
 			}
 
-			$views = Models\ViewedPlots::viewed_plots_get($plot_id);
-			$aggregate = Models\FinishedPlots::finished_plots_get($plot_id);
-
-			if (Models\Roles::in_role($this->member_id, array('admin')))
-			{
-				$showViews =  true;
-				$showAggregate = true;
-			}
-			else if (Models\Teams::is_a($this->member_id, array('owner','leader')))
-			{
-				$showViews = true;
-				$showAggregate = true;
-			}
-			else if (Models\Surveys::is_a($this->member_id, array('owner','manager')))
-			{
-				$showViews = true;
-				$showAggregate = true;
-			}
-			else
-			{
-				$showViews = false;
-				$showAggregate = false;
-			}
 
 			$this->view
 				->setLayout($layout)
@@ -535,10 +512,6 @@ class Plots extends Base
 				->set('expertmode', $sm['expertmode'])
 				->set('survey', $survey)
 				->set('return', $return)
-				->set('views', $views)
-				->set('aggregate', $aggregate)
-				->set('showViews', $showViews)
-				->set('showAggregate', $showAggregate)
 				->display();
 
 			return;
@@ -726,6 +699,7 @@ class Plots extends Base
 		}
 
 		$plot_id = Request::getInt('plot_id', null);
+		$return = Request::getCmd('return', null);
 
 		$plot = Models\Plots::plot_data($plot_id);
 
@@ -770,17 +744,43 @@ class Plots extends Base
 
 		$prepfold = Models\Plots::plot_prepfold_exists($plot->plot_id);
 		$json = Models\Plots::plot_json_exists($plot->plot_id);
+		$views = Models\ViewedPlots::viewed_plots_get($plot_id);
+		$aggregate = Models\FinishedPlots::finished_plots_get($plot_id);
+
+		if (Models\Roles::in_role($this->member_id, array('admin')))
+		{
+			$showViews =  true;
+			$showAggregate = true;
+		}
+		else if (Models\Teams::is_a($this->member_id, array('owner','leader')))
+		{
+			$showViews = true;
+			$showAggregate = true;
+		}
+		else if (Models\Surveys::is_a($this->member_id, array('owner','manager')))
+		{
+			$showViews = true;
+			$showAggregate = true;
+		}
+		else
+		{
+			$showViews = false;
+			$showAggregate = false;
+		}
 
 		$this->view
 			->setLayout($layout)
 			->set('task', 'view')
 			->set('data', $plot)
-			->set('survey', $survey)
-			->set('experience', 0)
-			->set('mode', 0)
 			->set('plot_id', $plot_id)
 			->set('prepfold', $prepfold)
 			->set('json', $json)
+			->set('survey', $survey)
+			->set('views', $views)
+			->set('aggregate', $aggregate)
+			->set('showViews', $showViews)
+			->set('showAggregate', $showAggregate)
+			->set('return', $return)
 			->display();
 
 		return;
