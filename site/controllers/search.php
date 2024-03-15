@@ -34,9 +34,7 @@ class Search extends Base
 
 			if ($submit == 'plotid')
 			{
-				$plotid = Request::getCmd('plotid', null);
-
-				$plotid = filter_var($request_plotid, FILTER_VALIDATE_INT);
+				$plotid = Request::getInt('plotid', null);
 
 				$plot = Models\Plots::plot_data($plotid);
 
