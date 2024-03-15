@@ -848,7 +848,7 @@ class Teams
 			}
 		}
 
-		$sql = "SELECT COUNT (*) FROM psrsearch_teams AS t WHERE (0=1 ";
+		$sql = "SELECT COUNT(*) FROM psrsearch_teams_members AS t WHERE (0=1 ";
 
 		if (in_array('member', $roles))
 		{

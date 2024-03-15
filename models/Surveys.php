@@ -1215,12 +1215,14 @@ class Surveys
 
 	static function is_a($member_id, $roles)
 	{
+		$db = Models\Database::getPsrsearchDBO();
+
 		if (!is_array($roles) && !empty($roles))
 		{
 			$roles = array($roles);
 		}
 
-		$sql = "SELECT COUNT (*) FROM psrsearch_surveys AS s WHERE (0=1 ";
+		$sql = "SELECT COUNT(*) FROM psrsearch_surveys_members AS s WHERE (0=1 ";
 
 		if (in_array('member', $roles))
 		{
