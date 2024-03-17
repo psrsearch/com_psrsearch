@@ -129,7 +129,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 					<div id='input-file' class="flex row center"></div>
 				</div>
 
-			<section id="plots" class="flex light space-around" data-expert="<?= $this->expertmode ?>">
+			<section id="plots" class="flex light space-around" data-expert="<?= empty($this->expertmode) ? "" : $this->expertmode ?>">
 
 				<div class="chart column" id="plot1-plot">
 					<div id='chart1'></div>
