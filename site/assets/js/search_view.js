@@ -147,32 +147,61 @@ jQuery(document).ready( function () {
 		{ 
 			data: "noise",
 			name: 'noise',
-			title: "Noise" 
+			title: "Noise",
+			visible: false
 		},
 		{ 
 			data: "rfi",
 			name: 'rfi',
-			title: "RFI"
+			title: "RFI",
+			visible: false
 		},
 		{ 
 			data: "maybe",
 			name: 'maybe',
-			title: "Maybe"
+			title: "Maybe",
+			visible: false
 		},
 		{ 
 			data: "known",
 			name: 'known',
-			title: "Known" 
+			title: "Known",
+			visible: true
 		},
 		{ 
 			data: "new_pulsar",
 			name: 'new',
-			title: "New"
+			title: "New",
+			visible: false
+		},
+		{
+			data: null,
+			name: "Grade",
+			title: "Grade",
+			render:
+				function(data, type, row) {
+					if (row.rfi == '1') {
+					    return "RFI";
+					}
+					if (row.maybe == '1') {
+					    return "Maybe";
+					}
+					if (row.new_pulsar == '1') {
+					    return "New";
+					}
+					if (row.known == '1') {
+					    return "Known";
+					}
+					if (row.noise == '1') {
+					    return "Noise";
+					}
+					return "No Grade";
+				}
 		},
 		{ 
 			data: "grades",
 			name: 'grades',
-			title: "Grade",
+			title: "Grades",
 			render: 
 				function(data, type, row) {
 					if (type == "display") {
