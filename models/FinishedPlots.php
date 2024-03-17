@@ -137,8 +137,8 @@ class FinishedPlots
 				COUNT(plot_id) AS count, 
 				SUM(weight)    AS wcount
 			FROM psrsearch_viewed_plots 
-			GROUP BY plot_id
 			WHERE plot_id=? 
+			GROUP BY plot_id
 			ON DUPLICATE KEY UPDATE 
 				survey_id=VALUES(survey_id),
 				profile=VALUES(profile),
