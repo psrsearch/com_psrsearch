@@ -238,15 +238,15 @@ Dec represents the latitude of the celestial sphere, ranges from -90 to +90 degr
 								<fieldset id="restrict">
 									<legend>Restrict Search To</legend>
 									<div class="row" title="Plots that have received the required number of grades">
-										<input type="checkbox" id="finished_filter" name="gfilter[]" value="finished">
+										<input type="checkbox" id="finished_filter" name="finished" value="1">
 										<label for="finished_filter">Graded Plots (Finished)</label>
 									</div>
 									<div class="row" title="Plots that have received grades, but less than the required number">
-										<input type="checkbox" id="unfinished_filter" name="gfilter[]" value="unfinished">
+										<input type="checkbox" id="unfinished_filter" name="unfinished" value="1">
 										<label for="unfinished_filter">Graded Plots (Unfinished)</label>
 									</div>
 									<div class="row" title="Plots that have received no grades">
-										<input type="checkbox" id="ungraded_filter" name="gfilter[]" value="ungraded">
+										<input type="checkbox" id="ungraded_filter" name="ungraded" value="1">
 										<label for="ungraded_filter">Ungraded Plots</label>
 									</div>
 								</fieldset>

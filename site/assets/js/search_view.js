@@ -166,7 +166,7 @@ jQuery(document).ready( function () {
 			data: "known",
 			name: 'known',
 			title: "Known",
-			visible: true
+			visible: false
 		},
 		{ 
 			data: "new_pulsar",
@@ -189,8 +189,12 @@ jQuery(document).ready( function () {
 					if (row.new_pulsar == '1') {
 					    return "New";
 					}
-					if (row.known == '1') {
-					    return "Known";
+					if (row.known != "0" && row.known != null) {
+						if (row.known == "1") {
+					    	return "Known";
+						} else {
+							return "Known<br>(" + row.known + ")"; 
+						}
 					}
 					if (row.noise == '1') {
 					    return "Noise";

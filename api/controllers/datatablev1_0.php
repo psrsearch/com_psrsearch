@@ -53,7 +53,7 @@ class Datatablev1_0 extends Base
 		$params['order'] = Request::getVar('order', array());
 		$params['search'] = Request::getVar('search', array());
 		$filters['view'] = Request::getCmd('view', null);
-		$finished_plots = Request::getCmd('finished_plots', 0);
+		$finished = Request::getCmd('finished_plots', 0);
 		$viewed_plots = Request::getCmd('viewed_plots', 0);
 		$survey_id = Request::getInt('survey_id', 0);
 
@@ -168,9 +168,9 @@ class Datatablev1_0 extends Base
 		$search->exclude_singlepulse = Request::getCmd('exclude_singlepulse', '');
 		$search->exclude_prepfold = Request::getCmd('exclude_prepfold', '');
 	
-		$search->gfilter_finished = Request::getCmd('gfilter_finished', 0);
-		$search->gfilter_unfinished = Request::getCmd('gfilter_unfinished', 0);
-		$search->gfilter_ungraded = Request::getCmd('gfilter_ungraded', 0);
+		$search->include_finished_graded_plots = Request::getCmd('finished', 0);
+		$search->include_unfinished_graded_plots = Request::getCmd('unfinished', 0);
+		$search->include_ungraded_plots = Request::getCmd('ungraded', 0);
 
 		$search->low_score = Request::getCmd('low_score', null);
 		$search->upp_score = Request::getCmd('upp_score', null);
@@ -211,7 +211,7 @@ class Datatablev1_0 extends Base
 
 		$search->submit = Request::getCmd('submit', null);
 
-		list($data, $count) = $search->search2($params['start'], $params['length']);
+		list($data, $count) = $search->search($params['start'], $params['length']);
 /*
 			$tranche = Models\Plots::plots_tranche_new();
 

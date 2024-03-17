@@ -111,24 +111,11 @@ class Search extends Base
 			$search->end_date = Request::getCmd('end_date', '');
 			$search->exclude_prepfold = Request::getCmd('exclude_prepfold', '');
 			$search->exclude_singlepulse = Request::getCmd('exclude_singlepulse', '');
-
 			$search->min_score = Request::getCmd('min_score', '');
 			$search->submit = Request::getCmd('submit', null);
-
-			$gfilter = Request::getArray('gfilter', array());
-
-			if (in_array('finished', $gfilter))
-			{
-				$search->gfilter_finished = true;
-			}
-			if (in_array('unfinished', $gfilter))
-			{
-				$search->gfilter_unfinished = true;
-			}
-			if (in_array('ungraded', $gfilter))
-			{
-				$search->gfilter_ungraded = true;
-			}
+			$search->finished = Request::getInt('finished', 0);
+			$search->unfinished = Request::getInt('unfinished', 0);
+			$search->ungraded = Request::getInt('ungraded', 0);
 			$search->low_score = Request::getCmd('low_score', null);
 			$search->upp_score = Request::getCmd('upp_score', null);
 			$search->low_profile = Request::getCmd('low_profile', null);
@@ -186,7 +173,7 @@ class Search extends Base
 			*/
 			
 			/*
-			list($fftdata, $spdata) = $search->search2();
+			list($fftdata, $spdata) = $search->search();
 
 			$tranche = Models\Plots::plots_tranche_new();
 
