@@ -101,58 +101,63 @@ class FinishedPlots
 
 		/* Calculate aggregate grade from individual grades of this plot */
 
+		/* 
+			It should be noted that avg() averages all non-null values, which is exactly the behavior expected
+			here. AVG(COALESCE(profile,0)) would count NULL as 0, but that is NOT what we want. If the subplot
+			did not get graded (expert mode) it should not count toward the subplot averages 
+		*/
 
-		/* It should be noted that avg() averages all non-null values, which is exactly the behavior expected
-		   here. AVG(COALESCE(profile,0)) would count NULL as 0, but that is NOT what we want. If the subplot
-		   did not get graded (expert mode) it should not count toward the subplot averages */
+		/*
+		   	Determine consensus of final vote.
 
-		$sql = 'SELECT 	p.plot_id, p.plot_type, p.mjd, p.ra_hr, p.ra_min, p.dec_deg, p.dec_min, p.period, p.dm, p.chi2, avg(vp.profile) AS profile, avg(vp.subints) AS subints, avg(vp.subbands) AS subbands, 
-						avg(vp.DM) AS dmcurve, avg(vp.profile)+avg(vp.subints)+avg(vp.subbands)+avg(vp.DM) AS score, 0 AS known, sum(vp.rfi)>=3 AS rfi, p.filename, 0 AS status, max(vp.created) AS sub_date,
-						count(p.plot_id) AS count, SUM(weight) AS wcount ' .
-		'      FROM     psrsearch_viewed_plots AS vp, ' .
-		'               psrsearch_plots        AS p ' .
-		'      WHERE    vp.plot_id=p.plot_id ' .
-		'      AND      vp.plot_id=? ' .
-		'      GROUP BY vp.plot_id';
+           	Not simply highest vote.
+
+			any new_pulsar votes: aggregatge rating is new pulsar
+			otherwise any known_pulsar votes: aggregate rating is known pulsar
+			otherwise combine rfi and noise votes, noting which was bigger
+			compare rfi+noise to maybe votes, aggregate rating is the higher
+		*/
+
+        $sql = "
+			INSERT INTO psrsearch_finished_plots (plot_id,survey_id,profile,subints,subbands,dmcurve,score,noise,rfi,maybe,known,new_pulsar,sub_date,count,wcount)
+			SELECT 
+				plot_id, 
+				survey_id, 
+				AVG(profile)   AS profile, 
+				AVG(subints)   AS subints, 
+				AVG(subbands)  AS subbands, 
+				AVG(DM)        AS dmcurve, 
+				AVG(profile)+AVG(subints)+AVG(subbands)+AVG(DM) AS score, 
+				SUM(COALESCE(new_pulsar,0)) <= 0 AND SUM( known IS NOT NULL AND known <> '') <= 0 AND SUM(COALESCE(maybe,0))  < (SUM(COALESCE(noise,0)) + SUM(COALESCE(rfi,0))) AND (SUM(COALESCE(rfi,0)) < SUM(COALESCE(noise,0))) AS noise,
+				SUM(COALESCE(new_pulsar,0)) <= 0 AND SUM( known IS NOT NULL AND known <> '') <= 0 AND SUM(COALESCE(maybe,0))  < (SUM(COALESCE(noise,0)) + SUM(COALESCE(rfi,0))) AND (SUM(COALESCE(rfi,0)) >= SUM(COALESCE(noise,0))) AS rfi,
+				SUM(COALESCE(new_pulsar,0)) <= 0 AND SUM( known IS NOT NULL AND known <> '') <= 0 AND SUM(COALESCE(maybe,0)) >= (SUM(COALESCE(noise,0)) + SUM(COALESCE(rfi,0))) AS maybe,
+				SUM(COALESCE(new_pulsar,0)) <= 0 AND SUM( known IS NOT NULL AND known <> '') > 0 AS known,
+				SUM(COALESCE(new_pulsar,0)) > 0 AS new_pulsar,
+				GREATEST(MAX(modified),MAX(created)) AS sub_date,
+				COUNT(plot_id) AS count, 
+				SUM(weight)    AS wcount
+			FROM psrsearch_viewed_plots 
+			GROUP BY plot_id
+			WHERE plot_id=? 
+			ON DUPLICATE KEY UPDATE 
+				survey_id=VALUES(survey_id),
+				profile=VALUES(profile),
+				subints=VALUES(subints),
+				subbands=VALUES(subbands),
+				dmcurve=VALUES(dmcurve),
+				score=VALUES(score),
+				noise=VALUES(noise),
+				rfi=VALUES(rfi),
+				maybe=VALUES(maybe),
+				known=VALUES(known),
+				new_pulsar=VALUES(new_pulsar),
+				sub_date=VALUES(sub_date),
+				count=VALUES(count),
+				wcount=VALUES(wcount);
+			";
 
 		$db->prepare($sql)->bind( array($plot_id));
-		$result = $db->loadAssoc();
-
-		/* If there are no aggregate score then this plot_id has not been graded by anyone and there is nothing to update */
-
-		if (!$result)
-		{
-			$result = array( "profile" => null, "subints" => null, "subbands" => null, "dmcurve" => null, "score" => null, "known" => 0, "rfi" => 0, "count" => 0, "wcount" => 0 );
-		}
-
-		/* Attempt to update existing psrsearch_finished_plots record */
-
-		$sets = array();
-		$keys = array( 'profile', 'subints', 'subbands', 'dmcurve', 'score', 'known', 'rfi', 'count', 'wcount' );
-
-		foreach($keys as $k)
-		{
-			$sets[] = "$k=?";
-			$binds[] = $result[$k];
-		}
-
-		$binds[] = $plot_id;
-
-		$sql = 'UPDATE psrsearch_finished_plots SET ' . implode(',',$sets) . ',sub_date=NOW() WHERE plot_id=?';
-		$db->prepare($sql)->bind( $binds  );
 		$db->execute();
-
-		/* The record did not exist in psrsearch_finished_plots, so create a new record */
-
-		if ($db->getAffectedRows() == 0)
-		{
-			array_pop($binds);
-			array_unshift($binds,$plot_id);
-			$sql =	'INSERT INTO psrsearch_finished_plots ( plot_id, profile, subints, subbands, dmcurve, score, known, rfi, count, wcount) ' .
-			'	VALUE (?,?,?,?,?,?,?,?,?,?)';
-			$db->prepare($sql)->bind( $binds  );
-			$db->execute();
-		}
 	}
 
 	static function finished_plots_get($plot_id)
