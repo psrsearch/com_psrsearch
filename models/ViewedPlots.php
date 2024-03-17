@@ -350,7 +350,7 @@ class ViewedPlots
 	{
         $db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v WHERE v.member_id=? AND NOT rfi AND ( (known IS NULL) OR (known NOT REGEXP '[bBjJ][0-9]')) AND NOT new_pulsar";
+	$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v WHERE v.member_id=? AND noise";
 
 		$db->prepare($sql)->bind( array($member_id));
 
@@ -569,9 +569,9 @@ class ViewedPlots
 
 	static function survey_viewed_plots_known_count($survey_id, $member_id = null)
 	{
-        $db = Models\Database::getPsrsearchDBO();
+		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE survey_id=? AND known REGEXP '[bBjJ][0-9]'";
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE survey_id=? AND (known REGEXP '[bBjJ][0-9]' OR known REGEXP '[a-z][a-z][a-z]\\\+[0-9][0-9]')";
 
 		$binds[] = $survey_id;
 
@@ -590,9 +590,9 @@ class ViewedPlots
 
 	static function member_viewed_plots_known_count($member_id)
 	{
-        $db = Models\Database::getPsrsearchDBO();
+        	$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v WHERE v.member_id=? AND known REGEXP '[bBjJ][0-9]'";
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS v WHERE v.member_id=? AND (known REGEXP '[bBjJ][0-9]' OR known REGEXP '[a-z][a-z][a-z]\\\+[0-9][0-9]')";
 
 		$db->prepare($sql)->bind( array($member_id));
 
@@ -601,8 +601,8 @@ class ViewedPlots
 
 	static function member_viewed_plots_summary($member_id)
 	{
-	    $total = self::member_viewed_plots_total($member_id);
-		$known = self::member_viewed_plots_known_count($member_id);
+	        $total = self::member_viewed_plots_total($member_id); 
+		$known = self::member_viewed_plots_known_count($member_id); 
 		$rfi = self::member_viewed_plots_rfi($member_id);
 		$noise = self::member_viewed_plots_noise($member_id);
 		$newpulsar = self::member_viewed_plots_newpulsar($member_id);
@@ -670,11 +670,11 @@ class ViewedPlots
 		}
 		else if ($filter == 'best')
 		{
-			$filter_clause = " AND (known IS NULL OR NOT known REGEXP '[bBjJ][0-9]') ORDER BY (profile+subints+subbands+v.DM) DESC limit 0, 1000";
+			$filter_clause = " AND 1 ORDER BY (profile+subints+subbands+v.DM) DESC limit 0, 1000";
 		}
 		else if ($filter == 'known' || $filter == 'knownpulsars')
 		{
-			$filter_clause = " AND known REGEXP '[bBjJ][0-9]'";
+			$filter_clause = " AND (known REGEXP '[bBjJ][0-9]' OR known REGEXP '[a-z][a-z][a-z]\\\+[0-9][0-9]')";
 		}
 		else if ($filter == 'new' || $filter == 'newpulsars')
 		{
@@ -691,7 +691,7 @@ class ViewedPlots
 		}
 		else if ($filter == 'noise')
 		{
-			$filter_clause = " AND rfi=0 AND (known IS NULL OR NOT known REGEXP '[bBjJ][0-9]')";
+			$filter_clause = " AND noise=1";
 		}
 		else
 		{

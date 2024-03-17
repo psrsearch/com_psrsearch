@@ -166,8 +166,8 @@ class DataTable
 				}
 				else if ($filters['view'] == 'best')
 				{
-					$view_clause = " (fp.known IS NULL OR NOT fp.known REGEXP '[bBjJ][0-9]') ";
-					$order_clause_default = "(fp.profile+fp.subints+fp.subbands+fp.DMcurve) DESC";
+					$view_clause = ' 1 ';
+					$order_clause_default = "fp.score DESC";
 				}
 				else if ($filters['view'] == 'known' || $filters['view'] == 'knownpulsars' )
 				{
@@ -213,12 +213,12 @@ class DataTable
 				}
 				else if ($filters['view'] == 'best')
 				{
-					$view_clause = " (known IS NULL OR NOT known REGEXP '[bBjJ][0-9]') ";
+					$view_clause = " 1 ";
 					$order_clause_default = "(profile+subints+subbands+DMcurve) DESC";
 				}
 				else if ($filters['view'] == 'known' || $filters['view'] == 'knownpulsars')
 				{
-					$view_clause = " known REGEXP '[bBjJ][0-9]'";
+					$view_clause = " (known REGEXP '[bBjJ][0-9]' OR known REGEXP '[a-zA-Z][a-zA-Z][a-zA-Z]\\\+[0-9][0-9]')";
 		
 				}
 				else if ($filters['view'] == 'new' || $filters['view'] == 'newpulsars')
@@ -236,7 +236,7 @@ class DataTable
 				}
 				else if ($filters['view'] == 'noise')
 				{
-					$view_clause = " rfi=0 AND (known IS NULL OR NOT known REGEXP '[bBjJ][0-9]')";
+					$view_clause = " noise=1";
 				}
 				else
 				{
@@ -509,8 +509,8 @@ class DataTable
 				}
 				else if ($filters['view'] == 'best')
 				{
-					$view_clause = " (fp.known IS NULL OR NOT fp.known REGEXP '[bBjJ][0-9]') ";
-					$order_clause_default = "(fp.profile+fp.subints+fp.subbands+fp.DMcurve) DESC";
+					$view_clause = " 1 ";
+					$order_clause_default = "fp.score DESC";
 				}
 				else if ($filters['view'] == 'known' || $filters['view'] == 'knownpulsars' )
 				{
@@ -556,13 +556,12 @@ class DataTable
 				}
 				else if ($filters['view'] == 'best')
 				{
-					$view_clause = " (known IS NULL OR NOT known REGEXP '[bBjJ][0-9]') ";
+					$view_clause = " 1 ";
 					$order_clause_default = "(profile+subints+subbands+DMcurve) DESC";
 				}
 				else if ($filters['view'] == 'known' || $filters['view'] == 'knownpulsars')
 				{
-					$view_clause = " known REGEXP '[bBjJ][0-9]'";
-		
+					$view_clause = " (known REGEXP '[bBjJ][0-9]' OR known REGEXP '[a-zA-Z][a-zA-Z][a-zA-Z]\\\+[0-9][0-9]')";
 				}
 				else if ($filters['view'] == 'new' || $filters['view'] == 'newpulsars')
 				{
@@ -579,7 +578,7 @@ class DataTable
 				}
 				else if ($filters['view'] == 'noise')
 				{
-					$view_clause = " rfi=0 AND (known IS NULL OR NOT known REGEXP '[bBjJ][0-9]')";
+					$view_clause = " noise=1";
 				}
 				else
 				{
