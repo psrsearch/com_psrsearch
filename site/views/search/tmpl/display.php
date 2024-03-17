@@ -62,7 +62,7 @@ $this->js()->js('chosen.jquery.min.js')->js('search.js');
 							<div class="form-group" title="Surveys to restrict search to">
 								<div class="row align-center">
 									<label for="survey_ids">Choose survey(s):</label>
-									<select name="survey_ids" id="survey_ids" size=4 autocomplete="on" multiple>
+									<select name="survey_ids[]" id="survey_ids" size=4 autocomplete="on" multiple>
 									<?php foreach($this->surveys as $survey): ?>
 	  									<option value="<?= $survey['survey_id']; ?>"> <?= $survey['title'];?> </option>
 									<?php endforeach ?>
