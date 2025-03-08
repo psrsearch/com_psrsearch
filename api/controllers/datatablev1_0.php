@@ -53,7 +53,7 @@ class Datatablev1_0 extends Base
 		$params['order'] = Request::getVar('order', array());
 		$params['search'] = Request::getVar('search', array());
 		$filters['view'] = Request::getCmd('view', null);
-		$finished = Request::getCmd('finished_plots', 0);
+		$finished_plots = Request::getCmd('finished_plots', 0);
 		$viewed_plots = Request::getCmd('viewed_plots', 0);
 		$survey_id = Request::getInt('survey_id', 0);
 
@@ -196,7 +196,7 @@ class Datatablev1_0 extends Base
 		$search->exclude_known = Request::getCmd('exclude_known', null);
 		$search->exclude_new = Request::getCmd('exclude_new', null);
 		$search->known = Request::getCmd('known', null);
-		$search->export_grader = Request::getCmd('expert_grader', null);
+		$search->expert_grader = Request::getCmd('expert_grader', null);
 		$search->team = Request::getCmd('team', null);
 		$search->member = Request::getCmd('member', null);
 		$search->search_aggregate_scores = Request::getCmd('search_aggregate_scores', null);

@@ -966,13 +966,12 @@ class Surveys extends Base
 		{
 			$totals = Models\Surveys::survey_totals($survey['survey_id']);
 
-			$num_plots_reviewed = $totals['plot_count'];
-			$num_new = $totals['new_count'];
-			$num_known = $totals['known_count'];
-			$num_rfi = $totals['rfi_count'];
-			$num_noise = $totals['noise_count'];
-			$num_maybe = $totals['maybe_count'];
-			//var_dump($totals);die();
+			$num_plots_reviewed = $totals ? $totals['plot_count'] : 0;
+			$num_new = $totals ? $totals['new_count'] : 0;
+			$num_known = $totals ? $totals['known_count'] : 0;
+			$num_rfi = $totals ? $totals['rfi_count'] : 0;
+			$num_noise = $totals ? $totals['noise_count'] : 0;
+			$num_maybe = $totals ? $totals['maybe_count'] : 0;
 		}
 
 		$this->view

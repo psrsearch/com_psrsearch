@@ -111,7 +111,6 @@ class Search extends Base
 			$search->end_date = Request::getCmd('end_date', '');
 			$search->exclude_prepfold = Request::getCmd('exclude_prepfold', '');
 			$search->exclude_singlepulse = Request::getCmd('exclude_singlepulse', '');
-			$search->min_score = Request::getCmd('min_score', '');
 			$search->submit = Request::getCmd('submit', null);
 			$search->finished = Request::getInt('finished', 0);
 			$search->unfinished = Request::getInt('unfinished', 0);

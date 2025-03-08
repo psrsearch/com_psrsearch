@@ -786,27 +786,27 @@ class ViewedPlots
 			return '';
 		}
 
-		if ($grade->noise)
+		if (isset($grade->noise) && $grade->noise)
 		{
 			return 'noise';
 		}
 
-		if ($grade->rfi)
+		if (isset($grade->rfi) && $grade->rfi)
 		{
 			return 'rfi';
 		}
 
-		if ($grade->maybe)
+		if (isset($grade->maybe) && $grade->maybe)
 		{
 			return 'maybe';
 		}
 
-		if ($grade->known)
+		if (isset($grade->known) && $grade->known)
 		{
 			return 'known';
 		}
 
-		if ($grade->new)
+		if (isset($grade->new) && $grade->new)
 		{
 			return 'new';
 		}
@@ -848,6 +848,8 @@ class ViewedPlots
 	static function viewed_plots_record_grade($plot_id, $member_id, $grade)
 	{
 		$db = Models\Database::getPsrsearchDBO();
+
+		$survey = Models\Surveys::plot_survey($plot_id);
 
 		if ($grade === null)
 		{
@@ -956,7 +958,6 @@ class ViewedPlots
 		}
 
 		$team_id = Models\Teams::team_id($member_id);
-		$survey = Models\Surveys::plot_survey($plot_id);
 		$survey_member = Models\Surveys::survey_member($survey['survey_id'], $member_id);
 
 		$weight = ($survey_member['experience'] >= $survey['exp_expertview']) ? $survey['grade_expweight'] : 1.0;

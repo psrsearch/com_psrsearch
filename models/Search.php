@@ -77,7 +77,21 @@ class Search
 	public $include_unfinished;
 	public $include_ungraded;
 	public $ordering;
-	
+	public $submit;
+	public $member;
+	public $team;
+	public $expert_grader;
+	public $known;
+	public $filename;
+	public $include_unfinished_graded_plots;
+	public $include_finished_graded_plots;
+	public $include_ungraded_plots;
+	public $id;
+	public $ungraded;
+	public $unfinished;
+	public $finished;
+	public $user_id;
+
 	private function _setter($high, $low)
 	{
 		$high_sign = 0;

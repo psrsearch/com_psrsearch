@@ -1029,7 +1029,7 @@ LIMIT  10;
 			return false;
 		}
 
-		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plots::plots_grade_plot($plot_id, $member_id): psrsearch_viewed_plot recorded at viewed_plot_id $id");
+		Helpers\PsrsearchLog::debug("Psrsearch\Models\Plots::plots_grade_plot($plot_id, $member_id): psrsearch_viewed_plot recorded at viewed_plot_id $plot_id");
 
 		Models\FinishedPlots::finished_plots_viewed_plots_sync($plot_id);
 		Models\UnfinishedPlots::unfinished_plots_viewed_plots_sync($plot_id);

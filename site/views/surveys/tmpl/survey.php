@@ -66,7 +66,7 @@ $this->last_activity_date = 'unkown';
         	     </div>
                <?php endif ?>
 
-               <?php if (!$this->team_id && !$this->membership_pending): ?>
+               <?php if ((!isset($this->team_id) || !$this->team_id) && (isset($this->membership_pending) && !$this->membership_pending)): ?>
                <div class="flex row space-between align-center">
                     <div><p>Please join a pulsar search team in order to analyze pulsar candidate data.</p></div>
                     <div class="flex row space-around align-center">
