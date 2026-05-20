@@ -1,7 +1,7 @@
 <?php
 use \Components\Psrsearch\Helpers;
 
-$this->js("jquery.magnific-popup.min.js")->js("d3.v7.min.js")->js("d3fc.js")->js("mousetrap.min.js")->js("psrplots.js")->js("plots_view.js");
+$this->js("jquery.magnific-popup.min.js")->js("d3.v7.min.js")->js("d3fc.js")->js("mousetrap.min.js")->js("psrplots.js")->js("plots_view.js")->js('json_parseMore.js');
 $this->css('magnific-popup.css')->css();
 
 ?>
@@ -14,7 +14,11 @@ $this->css('magnific-popup.css')->css();
     </div>
 
     <div class="contentpaneopen">
-
+	<?php if ($this->message): ?>
+		<section>
+			<div class="warning"><?= $this->message ?></div>
+		</section>
+	<?php endif; ?>
 		<section id="meta" class="flex light first wrap space-around">
 			<div>
 				<table class="t-meta">
@@ -61,8 +65,9 @@ $this->css('magnific-popup.css')->css();
 					</tr>
 					<?php if ($this->json): ?>
 					<tr>
-						<td>Raw Data</td>
-						<td id='json'><a href="/psrsearch/plots/json/<?= $this->plot_id ?>" onClick="event.preventDefault(); event.stopPropagation(); window.open('/psrsearch/plots/json/<?= $this->plot_id ?>','top','popup');">JSON</a></td>
+						<td>Data</td>
+						<td id='json'><a href="/psrsearch/plots/json/<?= $this->plot_id ?>" onClick="event.preventDefault(); event.stopPropagation(); window.open('/psrsearch/plots/json/<?= $this->plot_id ?>','top','popup');">JSON</a> | 
+						<a href="https://hub.pulsars.nanograv.org/services/nbtemplate/?filename=viewplot_prep-<?= $this->plot_id ?>.ipynb&p.plot_id=<?= $this->plot_id ?>&template=view_prep.ipynb" target="_blank">Notebook</a></td>
 					</tr>
 					<?php endif ?>
 				</table>
@@ -119,7 +124,7 @@ $this->css('magnific-popup.css')->css();
 
 		</section>
 
-		<form id="f-<?=$this->task?>" method="POST">
+		<form id="f-<?=$this->mode?>" method="POST">
 
 			<?php if ($this->data->data == null): ?>
 
@@ -131,7 +136,7 @@ $this->css('magnific-popup.css')->css();
 
 			<div class="row space-between">
 
-				<?php if ($this->task != 'view' && $this->isexpert): ?>
+				<?php if ($this->mode != 'view' && $this->isexpert): ?>
 				<div class="row">
 					<input type="checkbox" name="switch" value="1" id="switch" class="switch" <?php if ($this->expertmode):?> checked <?php endif ?>/>
 					<label for="switch" class="l-switch">Toggle</label>
@@ -139,9 +144,9 @@ $this->css('magnific-popup.css')->css();
 					<div class="row" id="grading-expert-mode">Expert</div>
 				</div>
 				<?php endif; ?>
-				<?php if ($this->task == 'view'): ?>
+				<?php if ($this->mode == 'view'): ?>
 				<div class="row">
-					<a href='/psrsearch/plots/grade/<?= $this->plot_id?><?= empty($this->return) ? "" : "?return=" . $this->return?>"  '>Grade</a>
+					<a href='/psrsearch/plots/grade/plot/<?= $this->plot_id?><?= empty($this->return) ? "" : "?return=" . $this->return?>  '>Grade</a>
 				</div>
 				<?php endif; ?>
 
@@ -153,7 +158,7 @@ $this->css('magnific-popup.css')->css();
 				<div class="chart column" id="plot1-plot">
 					<div id='chart1'></div>
 
-					<?php if ($this->task == 'grade'): ?>
+					<?php if ($this->mode == 'grade'): ?>
 					<div class="flex grades row center" id="grade1">
 
 						<div class="grade-option" id="b-notapulsar1">
@@ -193,7 +198,7 @@ $this->css('magnific-popup.css')->css();
 				<div class="chart column" id="plot2-plot">
 					<div id='chart2'></div>
 
-					<?php if ($this->task == 'grade'): ?>
+					<?php if ($this->mode == 'grade'): ?>
 					<div class="flex grades row center" id="grade2">
 
 						<div class="grade-option" id="b-notapulsar2">
@@ -233,7 +238,7 @@ $this->css('magnific-popup.css')->css();
 				<div class="chart column" id="plot3-plot">
 					<div id='chart3'></div>
 
-					<?php if ($this->task == 'grade'): ?>
+					<?php if ($this->mode == 'grade'): ?>
 					<div class="flex grades row center" id="grade3">
 
 						<div class="grade-option" id="b-notapulsar3">
@@ -273,7 +278,7 @@ $this->css('magnific-popup.css')->css();
 				<div class="chart column" id="plot4-plot">
 					<div id='chart4'></div>
 
-					<?php if ($this->task == 'grade'): ?>
+					<?php if ($this->mode == 'grade'): ?>
 					<div class="flex grades row center" id="grade4">
 
 						<div class="grade-option" id="b-notapulsar4">
@@ -312,7 +317,7 @@ $this->css('magnific-popup.css')->css();
 			</section>
 			<?php endif ?>
 
-			<?php if ($this->task == 'grade'): ?>
+			<?php if ($this->mode == 'grade'): ?>
 			<?php if ($this->data->data !== null): ?>
 			<section class="flex light row nowrap space-between" id="your-grade">
 
@@ -411,21 +416,20 @@ $this->css('magnific-popup.css')->css();
 			<?php endif ?>
 			<?php endif ?>
 	
-			<?php if (($this->task == 'view' || $this->data->data == null) && !empty($this->mode)): ?>
+			<?php if (($this->mode == 'view' || $this->data->data == null)): ?>
 			<section class="flex dark row center" id="view-buttons">
 				<button id="previous" name="action" value="previous">Previous [<span class="underline">a</span>]</button>
 				<button id="skip" name="action" value="skip">Skip [<span class="underline">d</span>]</button>
 			</section>
 			<?php endif ?>
 
-			<input type="hidden" name="mode" value="<?=empty($this->mode) ? "" : $this->mode?>">
 			<input type="hidden" name="plot_id" value="<?=$this->plot_id?>">
 			<input type="hidden" name="return" value="<?=empty($this->return) ? "" : $this->return?>">
 
 			<?php echo Html::input('token'); ?>
 		</form>
 
-		<?php if (!empty($this->showAggregate) && $this->showAggregate): ?>
+		<?php if (0 || (!empty($this->showAggregate) && $this->showAggregate)): ?>
 		<section id="aggregate" class="flex light wrap space-around">
 			<table>
 				<caption>Aggregate Grade</caption>
@@ -463,7 +467,7 @@ $this->css('magnific-popup.css')->css();
 		</section>
 		<?php endif; ?>
 
-		<?php if (!empty($this->showViews) && $this->showViews): ?>
+		<?php if (0 || (!empty($this->showViews) && $this->showViews)): ?>
 		<section id="views" class="flex light last wrap space-around">
 			<table>
 				<caption>Individual Grades</caption>
@@ -536,36 +540,46 @@ function getDataFromElementById(id, extract = false, json = false) {
     return(data)
 }
 
-data = getDataFromElementById('plot-data', extract = true, json = true);
 
 $(document).ready(function () {
-
+	console.log("GETTING DATA FROM ELEMENT");
+	data = getDataFromElementById('plot-data', extract = true, json = true);
+console.log(data);
 ele = document.getElementById('switch');
 
 if (ele) {
 		ele.addEventListener('click', update_form_elements);
 }
-});
 
 if (data.data['meta']) {
+	console.log('HAVE DATA INLINE');
 	update_page(data.data);
 
 }
 
 async function fetchData() {
-	let data = await fetch("/psrsearch/plots/json/<?= $this->plot_id ?>");
+
+	let data = await fetch("/api/psrsearch/plots/<?= $this->plot_id ?>/json");
+
+	// let data = await fetch("/psrsearch/plots/json/<?= $this->plot_id ?>");
 	data= await data.json();
 	return await data;
 }
 
-if (!data.data['meta']) {
-	console.log('DOING ASYNC FETCH');
-	fetchData().then( 
+async function fetchFilteredData() {
+	let data = await fetch("/api/psrsearch/plots/<?= $this->plot_id ?>/json");
+	data= await data.text();
+	return await data;
+}
 
+if (!data.data['meta']) {
+	fetchFilteredData().then( 
 		function(data) {
+			data = JSON.parseMore(data);
 			update_page(data);
 		}
 	);
 }
+});
 
 </script>

@@ -16,7 +16,6 @@ function psr_snr_histo(element, data)
 
   var minSNR = d3.min(data, function(d) { return d[2] })
   var maxSNR = d3.max(data, function(d) { return d[2] })
-
   var x = d3.scaleLinear()
     .domain([snr_threshold, Math.trunc(maxSNR)+3])
     .range([0, chart.width-1])
@@ -677,7 +676,7 @@ function psr_profile_plot(element, rawdata)
   var plot   = { width: 100, height: 100 }
   var margin = { top: 0, right: 1, bottom: 16, left: 6 };
   var chart  = { width: plot.width - margin.right - margin.left, height: plot.height - margin.top - margin.bottom }
-  var data = { width: rawdata.length, height: 1, content: [] }
+  var data = { width: rawdata.length, height: rawdata.length ? 1 : 0, content: [] }
   data.content = rawdata.concat(rawdata);
 
   data.width = data.width * 2
@@ -697,70 +696,84 @@ function psr_profile_plot(element, rawdata)
       .attr("width", "100%")
       .attr("height", "100%")
       .attr("viewBox",`0 0 100 100`)
+      .attr("data-width", data.width)
+      .attr("data-height", data.height) 
     .append("g")
       .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
 
-  svg.append("path")
-    .datum(data.content)
-    .attr("fill", "none")
-    .attr("stroke", "black")
-    .attr("stroke-width", '.7')
-    .attr("d", d3.line()
-      .x(function(d,i) { return x2(i) })
-      .y(function(d) { return y2(d) })
-      )
+  if (data.width) {
+    svg.append("path")
+      .datum(data.content)
+      .attr("fill", "none")
+      .attr("stroke", "black")
+      .attr("stroke-width", '.7')
+      .attr("d", d3.line()
+        .x(function(d,i) { return x2(i) })
+        .y(function(d) { return y2(d) })
+        )
 
-  svg.append("line")
-    .attr("stroke", "black")
-    .attr("stroke-dasharray","1 2")
-    .attr("stroke-width", '.7')
-    .attr("x1",x2(-10))
-    .attr("y1",y2(avg))
-    .attr("x2",x2(105))
-    .attr("y2",y2(avg))
-    
-  xr = 1
+    svg.append("line")
+      .attr("stroke", "black")
+      .attr("stroke-dasharray","1 2")
+      .attr("stroke-width", '.7')
+      .attr("x1",x2(-10))
+      .attr("y1",y2(avg))
+      .attr("x2",x2(105))
+      .attr("y2",y2(avg))
 
-  svg.append("line")
-    .attr("stroke", "black")
-    .attr("stroke-width", '.4')
-    .attr("x1",x2(-5-xr))
-    .attr("y1",y2(avg)-xr)
-    .attr("x2",x2(-5+xr))
-    .attr("y2",y2(avg)+xr)
+    xr = 1
 
-  svg.append("line")
-    .attr("stroke", "black")
-    .attr("stroke-width", '.4')
-    .attr("x1",x2(-5+xr))
-    .attr("y1",y2(avg)-xr)
-    .attr("x2",x2(-5-xr))
-    .attr("y2",y2(avg)+xr)
+    svg.append("line")
+      .attr("stroke", "black")
+      .attr("stroke-width", '.4')
+      .attr("x1",x2(-5-xr))
+      .attr("y1",y2(avg)-xr)
+      .attr("x2",x2(-5+xr))
+      .attr("y2",y2(avg)+xr)
 
-  svg.append("line")
-    .attr("stroke", "black")
-    .attr("stroke-width", '.4')
-    .attr("x1",x2(-5))
-    .attr("y1",y2(avg+sd))
-    .attr("x2",x2(-5))
-    .attr("y2",y2(avg-sd))
+    svg.append("line")
+      .attr("stroke", "black")
+      .attr("stroke-width", '.4')
+      .attr("x1",x2(-5+xr))
+      .attr("y1",y2(avg)-xr)
+      .attr("x2",x2(-5-xr))
+      .attr("y2",y2(avg)+xr)
 
-  svg.append("line")
-    .attr("stroke", "black")
-    .attr("stroke-width", '.4')
-    .attr("x1",x2(-5-xr))
-    .attr("y1",y2(avg+sd))
-    .attr("x2",x2(-5+xr))
-    .attr("y2",y2(avg+sd))
+    svg.append("line")
+      .attr("stroke", "black")
+      .attr("stroke-width", '.4')
+      .attr("x1",x2(-5))
+      .attr("y1",y2(avg+sd))
+      .attr("x2",x2(-5))
+      .attr("y2",y2(avg-sd))
 
-  svg.append("line")
-    .attr("stroke", "black")
-    .attr("stroke-width", '.4')
-    .attr("x1",x2(-5-xr))
-    .attr("y1",y2(avg-sd))
-    .attr("x2",x2(-5+xr))
-    .attr("y2",y2(avg-sd))
+    svg.append("line")
+      .attr("stroke", "black")
+      .attr("stroke-width", '.4')
+      .attr("x1",x2(-5-xr))
+      .attr("y1",y2(avg+sd))
+      .attr("x2",x2(-5+xr))
+      .attr("y2",y2(avg+sd))
 
+    svg.append("line")
+      .attr("stroke", "black")
+      .attr("stroke-width", '.4')
+      .attr("x1",x2(-5-xr))
+      .attr("y1",y2(avg-sd))
+      .attr("x2",x2(-5+xr))
+      .attr("y2",y2(avg-sd))
+  }
+  else
+  {
+    svg.append("text")
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
+    .attr("text-anchor", "middle")
+    .attr("x", chart.width/2)
+    .attr("y", chart.height/2)
+    .text("Data Not Available");
+  }
   var x = d3.scaleLinear().domain( [0,2] ).range( [0, chart.width-1] )
   var y = d3.scaleLinear().domain( d3.extent(rawdata) ).range( [chart.height-1, 0] )
       
@@ -806,7 +819,7 @@ function psr_tvp_plot(element,  rawdata, t, p)
   var plot   = { width: 100, height: 100 }
   var margin = { top: 9, right: 2, bottom: 16, left: 16 };
   var chart  = { width: plot.width - margin.right - margin.left, height: plot.height - margin.top - margin.bottom }
-  var data = { width: rawdata[0].length, height: rawdata.length, content: [] }
+  var data = { width: rawdata.length ? rawdata[0].length : 0, height: rawdata.length, content: [] }
 
   for(let y = 0; y < data.height; y++)  {
       data.content.push.apply(data.content, rawdata[y])
@@ -827,6 +840,8 @@ function psr_tvp_plot(element,  rawdata, t, p)
       .attr("width", "100%")
       .attr("height", "100%")
       .attr("viewBox","0 0 100 100")
+      .attr("data-width", data.width)
+      .attr("data-height", data.height) 
       .append("g")
         .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
 
@@ -835,54 +850,67 @@ function psr_tvp_plot(element,  rawdata, t, p)
   // cirbers when 4 axis are used.
 
   svg.append("rect")
-    .style("fill","black")
+    .style("fill","white")
     .attr("height",chart.height+1.5)
     .attr("width",chart.width+1.5)
     .attr("x",-0.75)
     .attr("y",-0.75)
 
-  // Draw matrix of rectangles for each datapoint in array
-  svg.selectAll()
-    .data(data.content)
-    .enter()
-    .append("rect")
-      .style("fill", function(d) { return colormap(d) } )
-      .attr("height", dy)
-      .attr("width", dx)
-      .attr("x", function(d,i) { return x2(i%data.width) })
-      .attr("y", function(d,i) { return y2(1+Math.floor(i/data.width)) })
+  if (data.width > 0)
+  {
+    // Draw matrix of rectangles for each datapoint in array
+    svg.selectAll()
+      .data(data.content)
+      .enter()
+      .append("rect")
+        .style("fill", function(d) { return colormap(d) } )
+        .attr("height", dy)
+        .attr("width", dx)
+        .attr("x", function(d,i) { return x2(i%data.width) })
+        .attr("y", function(d,i) { return y2(1+Math.floor(i/data.width)) })
 
-  // Draw error bar @TODO Not sure this is correct any more
-  xh = x2.domain()[0] + ((x2.domain()[1] - x2.domain()[0])/2.0)
-  ye = y2.domain()[0] - 7
-  err = 1
+    // Draw error bar @TODO Not sure this is correct any more
+    xh = x2.domain()[0] + ((x2.domain()[1] - x2.domain()[0])/2.0)
+    ye = y2.domain()[0] - 7
+    err = 1
 
-  svg.append("line")
-    .attr("stroke", "black")
-    .attr("stroke-width", '.4')
-    .attr("x1",x2(xh)-x2(err))
-    .attr("y1",ye)
-    .attr("x2",x2(xh)+x2(err))
-    .attr("y2",ye)
-  
-  svg.append("line")
-    .attr("stroke", "black")
-    .attr("stroke-width", '.4')
-    .attr("x1",x2(xh)-x2(err))
-    .attr("y1",ye-1.5)
-    .attr("x2",x2(xh)-x2(err))
-    .attr("y2",ye+1.5)
+    svg.append("line")
+      .attr("stroke", "black")
+      .attr("stroke-width", '.4')
+      .attr("x1",x2(xh)-x2(err))
+      .attr("y1",ye)
+      .attr("x2",x2(xh)+x2(err))
+      .attr("y2",ye)
+    
+    svg.append("line")
+      .attr("stroke", "black")
+      .attr("stroke-width", '.4')
+      .attr("x1",x2(xh)-x2(err))
+      .attr("y1",ye-1.5)
+      .attr("x2",x2(xh)-x2(err))
+      .attr("y2",ye+1.5)
 
-  svg.append("line")
-    .attr("stroke", "black")
-    .attr("stroke-width", '.4')
-    .attr("x1",x2(xh)+x2(err))
-    .attr("y1",ye-1.5)
-    .attr("x2",x2(xh)+x2(err))
-    .attr("y2",ye+1.5)
+    svg.append("line")
+      .attr("stroke", "black")
+      .attr("stroke-width", '.4')
+      .attr("x1",x2(xh)+x2(err))
+      .attr("y1",ye-1.5)
+      .attr("x2",x2(xh)+x2(err))
+      .attr("y2",ye+1.5)
+  }
+  else
+  {
+    svg.append("text")
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
+    .attr("text-anchor", "middle")
+    .attr("x", chart.width/2)
+    .attr("y", chart.height/2)
+    .text("Data Not Available");
+  }
 
   // Top and Bottom axis use a linear scale 0 to p(hase) 
-
   var x = d3.scaleLinear().domain( [0,p] ).range( [0, chart.width] )
 
   // Generate bottom axis, display tick label numbers that are close to an integer as an integer
@@ -1011,7 +1039,8 @@ function psr_fvp_plot(element, lowfreq, highfreq, rawdata)
   var plot   = { width: 100, height: 100 }
   var margin = { top: 0, right: 16, bottom: 16, left: 16 };
   var chart  = { width: plot.width - margin.right - margin.left, height: plot.height - margin.top - margin.bottom }
-  var data = { width: rawdata[0].length, height: rawdata.length, content: [] }
+  //var data = { width: rawdata[0].length, height: rawdata.length, content: [] }
+  var data = { width: rawdata.length ? rawdata[0].length : 0, height: rawdata.length, content: [] }
   var freq = { min: lowfreq, max: highfreq }
 
   for(let y = 0; y < rawdata.length; y++)
@@ -1034,18 +1063,34 @@ function psr_fvp_plot(element, lowfreq, highfreq, rawdata)
       .attr("width", "100%")
       .attr("height", "100%")
       .attr("viewBox",`0 0 100 100`)
+      .attr("data-width", data.width)
+      .attr("data-height", data.height) 
     .append("g")
       .attr("transform", "translate(" + margin.left + "," + margin.top + ")")
 
-  svg.selectAll()
-    .data(data.content)
-      .enter()
-      .append("rect")
-      .style("fill", function(d) { return colormap(d)} )
-      .attr("height", dy)
-      .attr("width", dx)
-      .attr("x", function(d,i) { return x2(i%data.width); })
-      .attr("y", function(d,i) { return y2(Math.floor(i/data.width)+1) })
+  if (data.width > 0)
+  {
+    svg.selectAll()
+      .data(data.content)
+        .enter()
+        .append("rect")
+        .style("fill", function(d) { return colormap(d)} )
+        .attr("height", dy)
+        .attr("width", dx)
+        .attr("x", function(d,i) { return x2(i%data.width); })
+        .attr("y", function(d,i) { return y2(Math.floor(i/data.width)+1) })
+  }
+  else
+  {
+      svg.append("text")
+      .style('font-family', 'Helvetica')
+      .style('font-size', '.3rem')
+      .style('font-weight', 'bold')
+      .attr("text-anchor", "middle")
+      .attr("x", chart.width/2)
+      .attr("y", chart.height/2)
+      .text("Data Not Available");
+  }
 
   var x = d3.scaleLinear().domain( [0,2] ).range( [0, chart.width-1] )
   var y = d3.scaleLinear().domain( [freq.min, freq.max] ).range( [chart.height-1, 0] )
@@ -1154,6 +1199,7 @@ function psr_fvp_plot(element, lowfreq, highfreq, rawdata)
 }
 
 function getAvg(grades) {
+  if (grades.length == 0) { return 0; }
   var total = 0;
   for(var i = 0; i < grades.length; i++) {
       total += grades[i];
@@ -1208,9 +1254,14 @@ function psr_dmcurve_plot(element, lowdm, highdm, rawdata)
       .attr("width", "100%")
       .attr("height", "100%")
       .attr("viewBox",`0 0 100 100`)
+      .attr("data-width", data.width)
+      .attr("data-height", data.height) 
     .append("g")
       .attr("transform", "translate(" + margin.left + "," + margin.top + ")")
 
+      if (data.width > 0)
+      {
+      
   svg.append("path")
     .datum(data.content)
     .attr("fill", "none")
@@ -1220,7 +1271,19 @@ function psr_dmcurve_plot(element, lowdm, highdm, rawdata)
       .x(function(d,i) { return x2(i); })
       .y(function(d) { return y2(d); })
     )
+  }
+  else
+  {
+    svg.append("text")
+    .style('font-family', 'Helvetica')
+    .style('font-size', '.3rem')
+    .style('font-weight', 'bold')
+    .attr("text-anchor", "middle")
+    .attr("x", chart.width/2)
+    .attr("y", chart.height/2)
+    .text("Data Not Available");
 
+  }
   var x = d3.scaleLinear().domain( [lowdm,highdm] ).range( [0, chart.width-1] )
   var y = d3.scaleLinear().domain( [minRedChi2, maxRedChi2] ).range( [chart.height-1,0] )
  
@@ -1393,12 +1456,9 @@ function fetch_plotdata(plotid) {
 
 
 function fetch_gdm(ra, dec, dm, dmmodel) {
-
 	var url = "/api/psrsearch/gdm/compute?ra=" + ra + "&dec=" + dec + "&dm=" + dm + "&dmmodel=" + dmmodel;
 	var xhr = new XMLHttpRequest();
-
   document.getElementById('gdm').innerHTML = '';
-
 	xhr.open("GET", url);
 	xhr.setRequestHeader("Accept", "application/json");
 	xhr.setRequestHeader("Content-Type", "application/json");
@@ -1414,6 +1474,7 @@ function fetch_gdm(ra, dec, dm, dmmodel) {
           maxdm = data.max_dm.value.toFixed(0);
           gdm = "max DM = " + maxdm + " pc/cm<sup>3</sup>";
           document.getElementById('gdm').innerHTML = gdm;
+
         }
       }
     }

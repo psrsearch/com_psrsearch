@@ -199,7 +199,7 @@ class Router extends Base
 			else if (isset($segments[1]) && isset($segments[2]) && isset($segments[3]) && isset($segments[4]) && $segments[2] == 'manage' && $segments[3]=='member')
 			{
 				/* /psrsearch/survey/:survey_id/manage/member/:member_id */
-				$vars['task'] = 'manageMember';
+				$vars['task'] = 'member';
 				$vars['survey'] = $segments[1];
 				$vars['member_id'] = $segments[4];
 
@@ -259,6 +259,11 @@ class Router extends Base
 				$vars['task'] = 'rfi';
 				$vars['survey'] = $segments[1];
 			}
+			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'maybe')
+			{
+				$vars['task'] = 'maybe';
+				$vars['survey'] = $segments[1];
+			}
 			else if (isset($segments[1]) && isset($segments[2]) && $segments[2] == 'noise')
 			{
 				$vars['task'] = 'noise';
@@ -299,9 +304,21 @@ class Router extends Base
 					App::abort(404, "Not Found");
 				}
 			}
+			else if (isset($segments[1]) && isset($segments[2]) && !isset($segments[3]))
+			{
+				$vars['survey'] = $segments[1];
+				$vars['member_id'] = $segments[2];
+				$vars['task'] = 'member';
+
+			//    /psrsearch/surveys/:survey_id/:member_id
+			//    /psrsearch/segment-0/segment-1/segment-2 no segment-3
+			}
 
 			return($vars);
 		}
+
+
+
 		else if (isset($segments[0]) && $segments[0] == 'forum')
 		{
 				$vars['controller'] = $segments[0];
@@ -382,8 +399,66 @@ class Router extends Base
 			// https://dev.psc.aws.hubzero.org/psrsearch/plots/grade/33333
 
 			$vars['controller'] = $segments[0];
+			
+			if ($segments[1] == 'grade' || $segments[1] == 'view')
+			{
+				if ($segments[2] == 'search')
+				{
+					$vars['task'] = $segments[1] . 'Search';
 
-			if ($segments[1] == 'post')
+					if (isset($segments[3]))
+					{
+						if (is_numeric($segments[3]))
+						{
+							$vars['plot_id'] = $segments[3];
+						}
+						else
+						{
+							$vars['action'] = $segments[3];
+						}
+					}
+				}
+				else if ($segments[2] == 'psc-survey')
+				{
+					$vars['task'] = $segments[1] . 'PscSurvey';
+
+					if (isset($segments[3]))
+					{
+						$vars['survey_id'] = $segments[3];
+					}
+
+					if (isset($segments[4]))
+					{
+						if (is_numeric($segments[4]))
+						{
+							$vars['plot_id'] = $segments[4];
+						}
+						else
+						{
+							$vars['action'] = $segments[4];
+						}
+					}
+				}
+				else if ($segments[2] == 'plot')
+				{
+					$vars['task'] = $segments[1] . 'Plot';
+
+					if (isset($segments[3]))
+					{
+						$vars['plot_id'] = $segments[3];
+					}
+				}
+				else
+				{
+					$vars['task'] = $segments[1] . 'Plot';
+
+					if (isset($segments[2]))
+					{
+						$vars['plot_id'] = $segments[2];
+					}
+				}
+			}
+			else if ($segments[1] == 'post')
 			{
 				if (isset($segments[1]) && isset($segments[2]) && ctype_digit($segments[2]) && !isset($segments[3]))
 				{
@@ -419,7 +494,7 @@ class Router extends Base
 			{
 				if (isset($segments[2]) && ctype_digit($segments[2]) && !isset($segments[3]))
 				{
-					$vars['task'] = 'view';
+					$vars['task'] = 'viewPlot';
 					$vars['plot_id'] = $segments[2];
 				}
 				else

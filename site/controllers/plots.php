@@ -13,6 +13,7 @@ use \Components\Psrsearch\Models;
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Plots.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Surveys.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'ViewedPlots.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'PlotsTranche.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 include 'base.php';
 
@@ -23,6 +24,7 @@ use Components\Forum\Models\Section;
 use Components\Forum\Models\Category;
 use Components\Forum\Models\Post;
 use Components\Forum\Models\Attachment;
+
 
 class Plots extends Base
 {
@@ -35,10 +37,15 @@ class Plots extends Base
 
 		if (Request::getMethod() != 'GET')
 		{
-			App::abort(404, 'Not Found');
+			App::abort(405, 'Method Not Allowed');
 		}
 
-		$plot_id = Request::getInt('plot_id', 0);
+		$plot_id = Request::getInt('plot_id', -1);
+
+		if ($plot_id == -1)
+		{
+			App::abort(404, 'Not Found');
+		}
 
 		$plot = Models\Plots::plot($plot_id);
 
@@ -95,16 +102,15 @@ class Plots extends Base
 		$imagick->setImageFormat( "png" );
 		$imagick = $imagick->mergeImageLayers(\Imagick::LAYERMETHOD_FLATTEN);
 		$png = $imagick->getImageBlob();
+
+		while(ob_get_level())
+			ob_end_clean();
+
+		header_remove(null);
+
 		header("Content-Type: image/png");
 		header("Content-Length: " . strlen($png));
         header('Content-Disposition: inline;' . ' filename=' . $filename . ".png");
-
-        $depth = ob_get_level();
-
-		for ($i=0; $i < $depth; $i++)
-        {
-            ob_end_clean();
-        }
 
 		echo $png;
 
@@ -163,113 +169,453 @@ class Plots extends Base
 		}
 	}
 
-	public function gradePscTask()
+	public function viewSearchTask()
 	{
-		if (Request::getMethod() != 'GET')
+		$this->_displaySearchResult('view');
+	}
+
+	public function gradeSearchTask()
+	{
+		$this->_displaySearchResult('grade');
+	}
+
+	private function _displaySearchResult($mode = 'view')
+	{
+		if (!in_array(Request::getMethod(), array('GET','POST')))
 		{
-			App::abort(404, 'Not Found');
+			App::abort(405, 'Method Not Allowed');
 		}
 
-		if (!$this->member_id || !$this->team_id)
+		if (!$this->member_id)
 		{
-			App::abort(403, 'You do not have permission to grade this PSC plot.');
+			App::abort(403, 'You are not a member of the PSRsearch project and therefore do not have permission to grade this plot search result.');
 		}
 
-		$survey_id = Request::getCmd('survey_id', null);
+		if (!$this->team_id)
+		{
+			App::abort(403, 'You are not a member of a PSRsearch team and therefore do not have permission to grade this plot search result.');
+		}
+
+		$tranche = Models\PlotsTranche::getInstance($this->member_id, 0);
+
+		if (!$tranche)
+		{
+			$tranche = new Models\PlotsTranche($this->member_id, 0);
+		}
+
+		$plot_id = Request::getCmd('plot_id', '');
+		$action  = Request::getCmd('action', '');
+		$return  = Request::getCmd('return', '');
+
+		if ($tranche->current() != $plot_id)
+		{
+			$index = $tranche->find($plot_id);
+
+			if ($index !== null)
+			{
+				$tranche->offset($index);
+			}
+			else
+			{
+				Request::setVar('message', "This plot is not part of the current search result set.");					
+			}
+		}
+
+		if (Request::getMethod() == 'POST')
+		{
+			if ($action == 'skip')
+			{
+				$tranche->next();
+				$plot_id = $tranche->current();
+				$tranche->save();
+
+				App::redirect("/psrsearch/plots/$mode/search/$plot_id");
+			}
+			else if ($action == 'previous')
+			{
+				$tranche->prev();
+				$plot_id = $tranche->current();
+				$tranche->save();
+
+				App::redirect("/psrsearch/plots/$mode/search/$plot_id");
+			}
+			else if ($action == 'cancel')
+			{
+				$return = $return ? base64_decode($return) : '/psrsearch/plots/$mode/search';
+
+				App::redirect($return);
+			}
+			else if ($action == 'grade')
+			{
+				if ($this->_grade($mode))
+				{
+					$tranche->next();
+					$plot_id = $tranche->current();
+					$tranche->save();
+				}
+
+				App::redirect("/psrsearch/plots/$mode/search/$plot_id");
+			}
+			else if ($action == 'ungrade')
+			{
+				if ($this->_grade($mode))
+				{
+					Notify::success('Your grade of this plot has been removed');
+				}
+
+				App::redirect("/psrsearch/plots/$mode/search/$plot_id");
+			}
+			else
+			{
+				App::abort(404, 'Not Found.');
+			}
+		}
+		else if (Request::getMethod() == 'GET')
+		{
+			if ($action == "current")
+			{
+				$plot_id = $tranche->current();
+				App::redirect("/psrsearch/plots/$mode/search/$plot_id");
+			}
+			else if ($action == "first")
+			{
+				$tranche->rewind();
+				$plot_id = $tranche->current();
+				$tranche->save();
+
+				App::redirect("/psrsearch/plots/$mode/search/$plot_id");
+			}
+			else if ($action == "last")
+			{
+				$tranche->end();
+				$plot_id = $tranche->current();
+				$tranche->save();
+
+				App::redirect("/psrsearch/plots/$mode/search/$plot_id");
+			}
+			else if ($plot_id == "" && $action == "")
+			{
+				$plot_id = $tranche->current();
+
+				if ($plot_id)
+				{
+					App::redirect("/psrsearch/plots/$mode/search/$plot_id");
+				}
+
+				$this->view
+					->setLayout('searchresults')
+					->set('tranche', $tranche)
+					->set('mode', $mode)
+					->set('member_id', $this->member_id)
+					->set('team_id', $this->team_id)
+					->display();
+
+				return;
+			}
+			else if ($plot_id != "")
+			{
+				Pathway::append('Analyze Search Result: ' . $plot_id);
+				
+				$this->_grade($mode);
+
+				return;
+			}
+			else
+			{
+				App::abort(404, "Not Found");
+			}
+		}
+
+		App::abort(400, 'Bad Request');
+	}
+
+	public function viewPscSurveyTask()
+	{
+		$this->_displayPscSurveyResult('view');
+	}
+
+	public function gradePscSurveyTask()
+	{
+		$this->_displayPscSurveyResult('grade');
+	}
+
+	private function _displayPscSurveyResult($mode = 'view')
+	{
+		if (!in_array(Request::getMethod(), array('GET','POST')))
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
+		if (!$this->member_id)
+		{
+			App::abort(403, 'You are not a member of the PSRsearch project and therefore do not have permission to grade this plot search result.');
+		}
+
+		if (!$this->team_id)
+		{
+			App::abort(403, 'You are not a member of a PSRsearch team and therefore do not have permission to grade this plot search result.');
+		}
+
+		$survey_id = Request::getCmd('survey_id');
 
 		if (!$survey_id)
 		{
-			App::abort(404, 'Not Found');
+			App::abort(403, "No survey was specified");
 		}
 
 		$survey = Models\Surveys::survey($survey_id);
 
 		if (!$survey)
 		{
-			App::abort(404, 'Not Found');
+			App::abort(404, 'This survey does not exist.');
 		}
 
-		$plot_id = Models\Plots::current_psc_plot_id($survey['survey_id'], $this->member_id, $this->team_id);
+		$tranche = Models\PlotsTranche::getInstance($this->member_id, $survey['survey_id']);
 
-		if (!$plot_id)
+		if (!$tranche)
 		{
-			$plot_id = Models\Plots::next_psc_plot_id($survey['survey_id'], $this->member_id, $this->team_id);
+			$tranche = new Models\PlotsTranche($this->member_id, $survey_id);
 		}
 
-		if ($plot_id)
+		$plot_id   = Request::getCmd('plot_id', '');
+		$action    = Request::getCmd('action', '');
+		$return    = Request::getCmd('return', '');
+
+		if ($tranche->current() != $plot_id)
 		{
-			App::redirect( Route::url('index.php?option=com_psrsearch&controller=plots&task=grade&mode=psc&plot_id=' . $plot_id) );
-		}
+			$index = $tranche->find($plot_id);
 
-		App::abort(404, "Not Found");
+			if ($index !== null)
+			{
+				$tranche->offset($index);
+			}
+			else
+			{
+				Request::setVar('message', "This plot is not part of your current PSC survey result set.");					
+			}
+		}
+		
+		if (Request::getMethod() == 'POST')
+		{
+			if ($action == 'skip')
+			{
+				$plot_id = Models\Plots::next_psc_plot_id($survey['survey_id'], $this->member_id,  $this->team_id);
+
+				App::redirect("/psrsearch/plots/$mode/psc-survey/$survey_id/$plot_id");
+			}
+			else if ($action == 'previous')
+			{
+				$tranche->prev();
+				$plot_id = $tranche->current();
+				$tranche->save();
+
+				App::redirect("/psrsearch/plots/$mode/psc-survey/$survey_id/$plot_id");
+			}
+			else if ($action == 'cancel')
+			{
+				$return = $return ? base64_decode($return) : "/psrsearch/plots/$mode/psc-survey/$survey_id";
+
+				App::redirect($return);
+			}
+			else if ($action == 'grade')
+			{
+				if ($this->_grade($mode))
+				{
+					$plot_id = Models\Plots::next_psc_plot_id($survey['survey_id'], $this->member_id,  $this->team_id);
+				}
+
+				App::redirect("/psrsearch/plots/$mode/psc-survey/$survey_id/$plot_id");
+			}
+			else if ($action == 'ungrade')
+			{
+				if ($this->_grade($mode))
+				{
+					Notify::success('Your grade of this plot has been removed');
+				}
+
+				App::redirect("/psrsearch/plots/$mode/psc-survey/$survey_id/$plot_id");
+			}
+			else
+			{
+				App::abort(404, 'Not Found.');
+			}
+		}
+		else if (Request::getMethod() == 'GET')
+		{
+			if ($action == "current")
+			{
+				$plot_id = $tranche->current();
+				App::redirect("/psrsearch/plots/$mode/psc-survey/$survey_id/$plot_id");
+			}
+			else if ($action == "first")
+			{
+				$tranche->rewind();
+				$plot_id = $tranche->current();
+				$tranche->save();
+
+				App::redirect("/psrsearch/plots/$mode/psc-survey/$survey_id/$plot_id");
+			}
+			else if ($action == "last")
+			{
+				$tranche->end();
+				$plot_id = $tranche->current();
+				$tranche->save();
+
+				App::redirect("/psrsearch/plots/$mode/psc-survey/$survey_id/$plot_id");
+			}
+			else if ($plot_id == '' && $action == '')
+			{
+				if ($tranche->eot() || $tranche->count() == 0)
+				{
+					$plot_id = Models\Plots::next_psc_plot_id($survey['survey_id'], $this->member_id,  $this->team_id);
+				}
+				else
+				{
+					$plot_id = $tranche->current();
+				}
+
+				if ($plot_id)
+				{
+					App::redirect("/psrsearch/plots/$mode/psc-survey/$survey_id/$plot_id");
+				}
+
+				$this->view
+					->setLayout('psc-survey')
+					->set('mode', $mode)
+					->set('survey_id', $survey_id)
+					->set('survey_alias', $survey['alias'])
+					->set('tranche', $tranche)
+					->set('member_id', $this->member_id)
+					->set('team_id', $this->team_id)
+					->display();
+
+				return;
+			}
+			else if ($plot_id != "")
+			{
+				Pathway::append('Analyze PSC Survey Selection: ' . $plot_id);
+
+				$this->_grade($mode);
+
+				return;
+			}
+			else
+			{
+				App::abort(404, "Not found");
+			}
+		}
 	}
 
-	public function gradeSearchResultsTask()
+	public function viewPlotTask()
 	{
-		if (Request::getMethod() != 'GET')
-		{
-			App::abort(404, 'Not Found');
-		}
-
-		if (!$this->member_id || !$this->team_id)
-		{
-			App::abort(403, 'You do not have permission to grade this plot search result.');
-		}
-
-		$plot_id = Models\Plots::current_sr_plot_id($this->member_id);
-
-		if (!$plot_id)
-		{
-			$plot_id = Models\Plots::next_sr_plot_id($this->member_id);
-		}
-
-		if ($plot_id)
-		{
-			App::redirect( Route::url('index.php?option=com_psrsearch&controller=plots&task=grade&mode=sr&plot_id=' . $plot_id) );
-		}
-
-		App::abort(404, "Not Found");
+		$this->_displayPlot('view');
 	}
 
-	public function gradeTask()
+	public function gradePlotTask()
 	{
-		if (!$this->member_id || !$this->team_id)
+		$this->_displayPlot('grade');
+	}
+
+	private function _displayPlot($mode = 'view')
+	{
+		if (!in_array(Request::getMethod(), array('GET','POST')))
 		{
-			App::abort(403, 'You do not have permission to grade this plot.');
+			App::abort(405, 'Method Not Allowed');
 		}
 
+		if (!$this->member_id)
+		{
+			App::abort(403, 'You are not a member of the PSRsearch project and therefore do not have permission to grade this plot search result.');
+		}
+
+		if (!$this->team_id)
+		{
+			App::abort(403, 'You are not a member of a PSRsearch team and therefore do not have permission to grade this plot search result.');
+		}
+
+		$plot_id   = Request::getCmd('plot_id', '');
+		$action    = Request::getCmd('action', '');
+		$return    = Request::getCmd('return', '');
+
+		if (Request::getMethod() == 'POST')
+		{
+			if ($action == 'cancel')
+			{
+				$return = $return ? base64_decode($return) : "/psrsearch/plots/$mode/psc-survey/$survey_id";
+
+				App::redirect($return);
+			}
+			else if ($action == 'grade')
+			{
+				$this->_grade($mode);
+
+				$return = $return ? base64_decode($return) : "/psrsearch/plots/$mode/psc-survey/$survey_id";
+
+				App::redirect($return);
+			}
+			else if ($action == 'ungrade')
+			{
+				$this->_grade($mode);
+				Notify::success('Your grade of this plot has been removed');
+				App::redirect("/psrsearch/plots/$mode/plot/$plot_id");
+			}
+			else
+			{
+				App::abort(404, 'Not Found.');
+			}
+		}
+		else if (Request::getMethod() == 'GET')
+		{
+			$this->_grade($mode);
+		}
+
+		return;
+	}
+
+	private function _grade($mode = 'view')
+	{
 		$plot_id = Request::getInt('plot_id', null);
 
-		//$plot = Models\Plots::plot_data($plot_id);
 		$plot = Models\Plots::plot($plot_id);
 
 		if (!$plot)
 		{
-			App::abort(404, 'Not Found');
+			App::abort(404, 'This plot does not exist.');
 		}
 
+		$survey_id = Request::getCmd('survey_id', null);
+
+		if ($survey_id)
+		{
+			$survey = Models\Surveys::survey($survey_id);
+
+			if ($survey)
+			{
+				if ($survey['survey_id'] != $plot->survey_id)
+				{
+					Notify::error("Plot $plot_id is not part of survey " . $survey['title'] . ".");
+					App::redirect('/psrsearch/surveys/' . $survey['alias']);
+				}
+			}
+		}
+
+		
 		$plot->data = array(1);
 
 		$survey = Models\Surveys::survey($plot->survey_id);
 
 		if (!$survey)
 		{
-			App::abort(404, 'Not Found');
+			App::abort(404, 'The survey this plot belongs to does not exist.');
 		}
 
-/*
 		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'grade') && !$this->admin)
 		{
 			Notify::error('You do not have permission to grade plots in this survey (not a member, manager or owner of survey).');
-			App::redirect('/psrsearch/surveys/' . $survey['survey_id']);
-		}
-*/
-		if (!Models\Surveys::isAllowed($this->member_id, $plot->survey_id, 'grade'))
-		{
-			App::abort(403, 'You do not have permission to grade this plot.');
+			App::redirect('/psrsearch/surveys/' . $survey['alias']);
 		}
 
-		if (!Models\Roles::in_role($this->member_id, 'psc-certified') && $survey['cert_required'])
+		if (!Models\Roles::in_role($this->member_id, 'psc-certified') && $survey['cert_required'] && !$this->admin)
 		{
 			App::abort(403, 'You do not have permission to grade this plot.');
 		}
@@ -278,12 +624,144 @@ class Plots extends Base
 		{
 			Request::checkToken();
 
-			$mode = Request::getCmd('mode', null);
-			$task = Request::getCmd('task', null);
-			$action = Request::getCmd('action',null);
-			$switch = Request::getInt('switch', 0);
-			$return = Request::getCmd('return', null);
+			$action = Request::getCmd('action',null);  // grade, ungrade, previous, skip/next, cancel
+			$switch = Request::getInt('switch', 0);    // true=swith to expert mode, false=switch to non-expert mode
+			$return = Request::getCmd('return', null); // url to return to if cancel action
+
+			$sm = Models\Surveys::survey_member($survey['survey_id'], $this->member_id);
+
+			if ($sm['experience'] < $survey['exp_expertview'] && $switch)
+			{
+				Notify::error('Experience level too low to submit an expert-mode grade');
+				App::redirect(Request::getString("REQUEST_URI", "", "server"));
+			}
+
+			if ($sm['expertmode'] != $switch)
+			{
+				Models\Surveys::set_surveymember_expertmode($survey['survey_id'], $this->member_id, $switch);
+			}
+
+			if ($action == 'ungrade')
+			{
+				return Models\Plots::grade_plot($plot_id, $this->member_id, null);
+			}
+			else if ($action == 'grade')
+			{
+				$grade = new \stdClass();
 	
+				$grade->plot1 = Request::getInt('plot1',null);
+				$grade->plot2 = Request::getInt('plot2',null);
+				$grade->plot3 = Request::getInt('plot3',null);
+				$grade->plot4 = Request::getInt('plot4',null);
+				$grade->plotType = Request::getInt('plotType',null);
+				$grade->known = Request::getString('known',null);
+				$grade->comment = Request::getString('comment',null);
+				$grade->expert = Request::getInt('switch', null);
+
+				return Models\Plots::grade_plot($plot_id, $this->member_id, $grade);
+			}
+	
+			App::abort(404, "Not Found");
+		}
+		else if (Request::getMethod() == "GET")
+		{
+			$return          = Request::getString('return', base64_encode('/psrsearch/dashboard'));
+			$layout          = ($plot->plot_type == 1) ? 'prepfold' : 'singlepulse';
+			$prepfold        = Models\Plots::plot_prepfold_exists($plot->plot_id);
+			$json            = Models\Plots::plot_json_exists($plot->plot_id);
+			$mygrade         = Models\ViewedPlots::viewed_plot_get_grade($plot->plot_id, $this->member_id);
+			$sm              = Models\Surveys::survey_member($survey['survey_id'], $this->member_id);
+			$showSkipBtn     = ($mode != 'plot');
+			$showCancelBtn   = ($mode == 'plot');
+			$showPreviousBtn = ($mode != 'plot');
+			$showGradeBtn    = true;
+			$showUngradeBtn  = true;
+			$expert          = ($sm['experience'] >= $survey['exp_expertview']);
+			$showViews       = false;
+			$showAggregate   = false;
+			$message         = Request::getString('message','');
+			$views 		 = array();
+			$aggregate	 = array();
+
+			if (Models\Roles::in_role($this->member_id, array('admin')))
+			{
+				$showViews =  true;
+				$showAggregate = true;
+				$views = Models\ViewedPlots::viewed_plots_get($plot_id);
+				$aggregate = Models\FinishedPlots::finished_plots_get($plot_id);
+			}
+
+			$this->view
+				->setLayout($layout)
+				->set('mode', $mode)
+				->set('data', $plot)
+				->set('plot_id', $plot_id)
+				->set('prepfold', $prepfold)
+				->set('json', $json)
+				->set('showViews', $showViews)
+				->set('showAggregate', $showAggregate)
+				->set('views', $views)
+				->set('aggregate', $aggregate)
+				->set('showSkipBtn', $showSkipBtn)
+				->set('showCancelBtn', $showCancelBtn)
+				->set('showPreviousBtn', $showPreviousBtn)
+				->set('showGradeBtn', $showGradeBtn)
+				->set('showUngradeBtn', $showUngradeBtn)
+				->set('plot1', $mygrade ? $mygrade->plot1 : null)
+				->set('plot2', $mygrade ? $mygrade->plot2 : null)
+				->set('plot3', $mygrade ? $mygrade->plot3 : null)
+				->set('plot4', $mygrade ? $mygrade->plot4 : null)
+				->set('plotType', $mygrade ? $mygrade->plotType : null)
+				->set('known', $mygrade ? $mygrade->known : null)
+				->set('comment', $mygrade ? $mygrade->comment : null)
+				->set('isexpert', $expert)
+				->set('expertmode', $sm['expertmode'])
+				->set('survey', $survey)
+				->set('return', $return)
+				->set('message', $message)
+				->display();
+		}
+	}
+	
+	private function _view()
+	{
+		$plot_id = Request::getInt('plot_id', null);
+
+		$plot = Models\Plots::plot($plot_id);
+
+		if (!$plot)
+		{
+			App::abort(404, 'This plot does not exist.');
+		}
+
+		$plot->data = array(1);
+
+		$survey = Models\Surveys::survey($plot->survey_id);
+
+		if (!$survey)
+		{
+			App::abort(404, 'The survey this plot belongs to does not exist.');
+		}
+
+		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'view') && !$this->admin)
+		{
+			Notify::error('You do not have permission to view plots in this survey (not a member, manager or owner of survey).');
+			App::redirect('/psrsearch/surveys/' . $survey['survey_alias']);
+		}
+
+		if (!Models\Roles::in_role($this->member_id, 'psc-certified') && $survey['cert_required'] && !$this->admin)
+		{
+			App::abort(403, 'You do not have permission to view this plot.');
+		}
+
+		if (Request::getMethod() == "POST")
+		{
+			Request::checkToken();
+
+			$action = Request::getCmd('action',null);  // grade, ungrade, previous, skip/next, cancel
+			$switch = Request::getInt('switch', 0);    // true=swith to expert mode, false=switch to non-expert mode
+			$return = Request::getCmd('return', null); // url to return to if cancel action
+
 			$sm = Models\Surveys::survey_member($survey['survey_id'], $this->member_id);
 
 			if ($sm['experience'] < $survey['exp_expertview'] && $switch)
@@ -301,201 +779,43 @@ class Plots extends Base
 			{
 				$return = $return ? base64_decode($return) : '/psrsearch/dashboard';
 				App::redirect($return);
-			}
-			
-			if (($action == 'skip') || ($action == 'next'))
-			{
-				if ($mode == 'psc')
-				{
-					$plot_id = Models\Plots::next_psc_plot_id($survey['survey_id'], $this->member_id,  $this->team_id);
-
-					if (!$plot_id)
-					{
-						Notify::error('The plot autoselector for survey [' . $survey['title'] . '] was unable to find a suitable plot for you to grade');
-						App::redirect('/psrsearch/dashboard');
-
-					}
-					App::redirect( Route::url('index.php?option=com_psrsearch&controller=plots&task=' . $task . '&mode=' . $mode . '&plot_id=' . $plot_id) );
-				}
-				else if ($mode == 'sr')
-				{
-					$plot_id = Models\Plots::next_sr_plot_id($this->member_id);
-					App::redirect( Route::url('index.php?option=com_psrsearch&controller=plots&task=' . $task . '&mode=' . $mode . '&plot_id=' . $plot_id) );
-				}
-
-				App::abort(404, 'Not Found');
-			}
-			else if ($action == 'previous')
-			{
-				if ($mode == 'psc')
-				{
-					$plot_id = Models\Plots::previous_psc_plot_id($survey['survey_id'], $this->member_id, $this->team_id);
-					App::redirect( Route::url('index.php?option=com_psrsearch&controller=plots&task=' . $task . '&mode=' . $mode . '&plot_id=' . $plot_id) );
-				}
-				else if ($mode == 'sr')
-				{
-					$plot_id = Models\Plots::previous_sr_plot_id($this->member_id);
-					App::redirect( Route::url('index.php?option=com_psrsearch&controller=plots&task=' . $task . '&mode=' . $mode . '&plot_id=' . $plot_id) );
-				}
-
-				App::abort(404, 'Not Found');
-			}
-			else if ($action == 'ungrade')
-			{
-				if (Models\Plots::grade_plot($plot_id, $this->member_id, null))
-				{
-					if ($mode == 'psc')
-					{
-						//$plot_id = Models\Plots::next_psc_plot_id($survey['survey_id'], $this->member_id, $this->team_id);
-						Notify::success('Your grade of this plot has been removed');
-						App::redirect( Route::url('index.php?option=com_psrsearch&controller=plots&task=' . $task . '&mode=' . $mode . '&plot_id=' . $plot_id) );
-					}
-					else if ($mode == 'sr')
-					{
-						$plot_id = Models\Plots::next_sr_plot_id($this->member_id);
-						App::redirect( Route::url('index.php?option=com_psrsearch&controller=plots&task=' . $task . '&mode=' . $mode . '&plot_id=' . $plot_id) );
-					}
-					else if ($mode == 'plot')
-					{
-						App::redirect(Request::getString("REQUEST_URI", "", "server"));
-					}
-
-					App::abort(404, 'Not Found');
-				}
-
-				Notify::error('Unable to save grade');
-				App::redirect(Request::getString("REQUEST_URI", "", "server"));
-			}
-			else if ($action == 'grade')
-			{
-				$grade = new \stdClass();
-	
-				$grade->plot1 = Request::getInt('plot1',null);
-				$grade->plot2 = Request::getInt('plot2',null);
-				$grade->plot3 = Request::getInt('plot3',null);
-				$grade->plot4 = Request::getInt('plot4',null);
-				$grade->plotType = Request::getInt('plotType',null);
-				$grade->known = Request::getString('known',null);
-				$grade->comment = Request::getString('comment',null);
-				$grade->expert = Request::getInt('switch', null);
-
-				if (Models\Plots::grade_plot($plot_id, $this->member_id, $grade))
-				{
-					if ($mode == 'psc')
-					{
-						$plot_id = Models\Plots::next_psc_plot_id($survey['survey_id'], $this->member_id, $this->team_id);
-						App::redirect( Route::url('index.php?option=com_psrsearch&controller=plots&task=' . $task . '&mode=' . $mode . '&plot_id=' . $plot_id) );
-					}
-					else if ($mode == 'sr')
-					{
-						$plot_id = Models\Plots::next_sr_plot_id($this->member_id);
-						App::redirect( Route::url('index.php?option=com_psrsearch&controller=plots&task=' . $task . '&mode=' . $mode . '&plot_id=' . $plot_id) );
-					}
-					else if ($mode == 'plot')
-					{
-						$return = $return ? base64_decode($return) : '/psrsearch/dashboard';
-						App::redirect($return);		
-					}
-					else
-					{
-						App::abort(404, 'Not Found');
-					}
-				}
-
-				Notify::error('Unable to save grade');
-				App::redirect(Request::getString("REQUEST_URI", "", "server"));
-			}
+			}	
 	
 			App::abort(404, "Not Found");
 		}
 		else if (Request::getMethod() == "GET")
 		{
-			$mode = Request::getCmd('mode', null);
-			$task = Request::getCmd('task', null);
-			$return = Request::getString('return',  null);
-			
-			if ($return == 'null')
-			{
-				$return = base64_encode('/psrsearch/dashboard');
-			}
+			$return          = Request::getString('return', base64_encode('/psrsearch/dashboard'));
+			$layout          = ($plot->plot_type == 1) ? 'prepfold' : 'singlepulse';
+			$prepfold        = Models\Plots::plot_prepfold_exists($plot->plot_id);
+			$json            = Models\Plots::plot_json_exists($plot->plot_id);
+			$mygrade         = Models\ViewedPlots::viewed_plot_get_grade($plot->plot_id, $this->member_id);
+			$sm              = Models\Surveys::survey_member($survey['survey_id'], $this->member_id);
+			$showSkipBtn     = ($mode != 'plot');
+			$showCancelBtn   = ($mode == 'plot');
+			$showPreviousBtn = ($mode != 'plot');
+			$showGradeBtn    = true;
+			$showUngradeBtn  = true;
+			$expert          = ($sm['experience'] >= $survey['exp_expertview']);
+			$showViews       = false;
+			$showAggregate   = false;
+			$message         = Request::getString('message','');
 
-			if ($mode == 'sr')
+			if (Models\Roles::in_role($this->member_id, array('admin')))
 			{
-				$index = Models\Plots::plots_tranche_set_plot_id($this->member_id, 0, $plot_id);
-
+				$showViews =  true;
+				$showAggregate = true;
 			}
-			// Update breadcrumbs
-
-			if ($task == 'grade' && $mode == null)
-			{
-				Pathway::append('Grade: ' . $plot_id);
-			}
-			else if ($task == 'grade' && $mode == 'sr')
-			{
-				Pathway::append('Analyze Search Result: ' . $plot_id);
-			}
-			else if ($task == 'grade' && $mode == 'psc')
-			{
-				Pathway::append('Analyze PSC Selection: ' . $plot_id);
-			}
-			else if ($task == 'view' && $mode == null)
-			{
-				Pathway::append('View: ' . $plot_id);
-			}
-			else if ($task == 'view' && $mode == 'sr')
-			{
-				Pathway::append('View Search Results: ' . $plot_id);
-			}
-			else if ($task == 'view' && $mode == 'psc')
-			{
-				Pathway::append('View PSC Selection: ' . $plot_id);
-			}
-
-			if ($plot->plot_type == 1)
-			{
-				$layout = 'prepfold';
-			}
-			else if ($plot->plot_type == 2)
-			{
-				$layout = 'singlepulse';
-			}
-
-			$prepfold = Models\Plots::plot_prepfold_exists($plot->plot_id);
-			$json = Models\Plots::plot_json_exists($plot->plot_id);
-			$mygrade = Models\ViewedPlots::viewed_plot_get_grade($plot->plot_id, $this->member_id);
-			$sm = Models\Surveys::survey_member($survey['survey_id'], $this->member_id);
-
-			$showSkipBtn = true;
-			$showCancelBtn = false;
-			$showPreviousBtn = true;
-			$showGradeBtn = true;
-			$showUngradeBtn = true;
-
-			if ($mode == 'plot')
-			{
-				$showCancelBtn = true;
-				$showSkipBtn = false;
-				$showPreviousBtn = false;
-			}
-
-			if ($sm['experience'] >= $survey['exp_expertview'])
-			{
-					$expert = true;
-			}
-			else
-			{
-					$expert = false;
-			}
-
 
 			$this->view
 				->setLayout($layout)
-				->set('task', $task)
-				->set('mode', $mode)
+				->set('task', 'grade')
 				->set('data', $plot)
 				->set('plot_id', $plot_id)
 				->set('prepfold', $prepfold)
 				->set('json', $json)
+				->set('showViews', $showViews)
+				->set('showAggregate', $showAggregate)
 				->set('showSkipBtn', $showSkipBtn)
 				->set('showCancelBtn', $showCancelBtn)
 				->set('showPreviousBtn', $showPreviousBtn)
@@ -512,14 +832,11 @@ class Plots extends Base
 				->set('expertmode', $sm['expertmode'])
 				->set('survey', $survey)
 				->set('return', $return)
+				->set('message', $message)
 				->display();
-
-			return;
 		}
-
-		App::redirect(404, "Not Found");
 	}
-	
+
 	public function postTask()
 	{
 		/* 
@@ -693,9 +1010,14 @@ class Plots extends Base
 			App::abort(404, 'Not Found');
 		}
 
-		if (!$this->member_id || !$this->team_id)
+		if (!$this->member_id)
 		{
-			App::abort(403, 'You do not have permission to view this plot.');
+			App::abort(403, 'You do not have permission to view this plot, you do not appear to be logged in');
+		}
+
+		if (!$this->team_id)
+		{
+			App::abort(403, 'You do not have permission to view this plot because you are not a team member.');
 		}
 
 		$plot_id = Request::getInt('plot_id', null);
@@ -715,9 +1037,9 @@ class Plots extends Base
 			App::abort(404, 'Not Found');
 		}
 
-		if (!Models\Surveys::isAllowed($this->member_id, $plot->survey_id, 'read'))
+		if (!Models\Surveys::isAllowed($this->member_id, $plot->survey_id, 'read') && !$this->admin)
 		{
-			App::abort(403, 'You do not have permission to view this plot.');
+			App::abort(403, 'You do not have permission to view plots that are part of this survey.');
 		}
 
 		if (!Models\Roles::in_role($this->member_id, 'psc-certified') && $survey['cert_required'])
@@ -731,7 +1053,7 @@ class Plots extends Base
 		//Pathway::append($survey['alias'], "/psrsearch/surveys/" . $survey['alias']);
 		//Pathway::append('Plot');
 		//Pathway::append('View');
-		Pathway::append('View Plot ' . $plot_id, "/psrsearch/plots/view" . $plot_id );
+		Pathway::append('View Plot ' . $plot_id, "/psrsearch/plots/$mode/" . $plot_id );
 
 		if ($plot->plot_type == 1)
 		{

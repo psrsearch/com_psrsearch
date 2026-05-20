@@ -130,8 +130,18 @@ function update_page(data) {
     document.getElementById('r-newpulsar').addEventListener('click', onclick_grade);
 
 
-    document.getElementById('skip').onclick= function() { skip_plot(data['id']); };
-    document.getElementById('plot-type').onclick = function() { focus_grade('plotType'); };
+    skip = document.getElementById('skip');
+    
+    if (skip)
+    {
+            skip.onclick= function() { skip_plot(data['id']); };
+    }
+
+    plot_type = document.getElementById('plot-type');
+    if (plot_type)
+    {
+        plot_type.onclick = function() { focus_grade('plotType'); };
+    }
 
     /* add focus events */
 
@@ -156,8 +166,15 @@ function update_page(data) {
     document.getElementById('comment').addEventListener('focus', onfocus_grade);
     document.getElementById('grade').addEventListener('focus', onfocus_grade);
     document.getElementById('ungrade').addEventListener('focus', onfocus_grade);
-    document.getElementById('skip').addEventListener('focus', onfocus_grade);
-    document.getElementById('previous').addEventListener('focus', onfocus_grade);
+    if (skip)
+        {skip.addEventListener('focus', onfocus_grade);
+        }
+
+    previous = document.getElementById('previous');
+    if (previous)
+        {
+            previous.addEventListener('focus', onfocus_grade);
+        }
 
     /* add blur events */
 
@@ -182,8 +199,8 @@ function update_page(data) {
     document.getElementById('comment').addEventListener('blur', onblur_grade);
     document.getElementById('grade').addEventListener('blur', onblur_grade);
     document.getElementById('ungrade').addEventListener('blur', onblur_grade);
-    document.getElementById('skip').addEventListener('blur', onblur_grade);
-    document.getElementById('previous').addEventListener('blur', onblur_grade);
+    if (skip) { skip.addEventListener('blur', onblur_grade); }
+    if (previous) { previous.addEventListener('blur', onblur_grade); }
 
     /* add input events */
 
@@ -624,14 +641,16 @@ function update_form_elements()
     var expert_mode = document.getElementById('switch').checked;
     var grade = document.getElementById('grade');
     var known = document.getElementById("known");
+    var plot_type = document.getElementById("plot_type]");
     var plot1 = document.querySelector('input[name="plot1"]:checked');
     var plot2 = document.querySelector('input[name="plot2"]:checked');
     var plot3 = document.querySelector('input[name="plot3"]:checked');
     var plot4 = document.querySelector('input[name="plot4"]:checked');  
     var plotType = document.querySelector('input[name="plotType"]:checked');
+    var chart1 = document.querySelector('#chart1 svg');
+    var has_data = chart1.getAttribute('data-width') != 0;
 
-
-	if (expert_mode)
+	if (expert_mode || !has_data)
 	    visibility = 'hidden';
 	else
 	    visibility = 'visible';
@@ -641,18 +660,8 @@ function update_form_elements()
     document.getElementById('grade3').style.visibility = visibility;
     document.getElementById('grade4').style.visibility = visibility;
 
-
-
-
-    console.log("expert_mode " + expert_mode);
-    console.log("plot1 " + plot1);
-    console.log("plot2 " + plot2);
-    console.log("plot3 " + plot3);
-    console.log("plot4 " + plot4);
-
-    if (!expert_mode && (!plot1 || !plot2 || !plot3 || !plot4)) {
+    if (!has_data  || !expert_mode && (!plot1 || !plot2 || !plot3 || !plot4)) {
         grade.disabled = 1;
-        console.log('DISABLED')
     }
     else if (plotType && ((plotType.value == 1) || (plotType.value == 2) || (plotType.value == 3) || (plotType.value == 5))) {
         grade.disabled= 0;
@@ -663,11 +672,25 @@ function update_form_elements()
         grade.disabled = 1;
     }
 
-    if (plotType && (plotType.value == 4)) {
+    if (has_data && plotType && (plotType.value == 4)) {
         document.getElementById('knownpulsar').style.visibility = 'visible';
     } else {
         document.getElementById('knownpulsar').style.visibility = 'hidden';
         document.getElementById('known').value = '';
+   }
+
+   if (!has_data)
+   {
+	document.getElementById('grade1').style.visibility = 'hidden';
+    document.getElementById('grade2').style.visibility = 'hidden';
+    document.getElementById('grade3').style.visibility = 'hidden';
+    document.getElementById('grade4').style.visibility = 'hidden';
+    document.getElementById('plot-type').style.visibility = 'hidden';
+    document.getElementById('comments').style.visibility = 'hidden';
+    document.getElementById('knownpulsar').style.visibility = 'hidden';
+    document.getElementById('grade').disabled = true;
+    document.getElementById('ungrade').disabled = true;
+
    }
 }
 
@@ -713,7 +736,6 @@ function COPYSIGN(a,b) {
 }
 
 function nice_output_2(val, err) {
-
     /* Generates a string in "output" of length len with "val" rounded  */
     /*   to the appropriate decimal place and the error in parenthesis  */
     /*   as in scientific journals.  The error has 2 decimal places.    */
@@ -770,10 +792,10 @@ function nice_output_2(val, err) {
         if (tmp < 2) {
             if (tmp == 0) {
                 //sprintf(temp, "% .1f(%d.%d)x10^%d", outmant / 10, errval / 10, errval % 10, outexp + 1);
-                temp = ((outmant<0) ? '' : ' ') + (outmant / 10).toFixed(1) + '(' + (errval / 10) + '.' + (errval % 10) + ')x10<sup>' + (outexp + 1) + '</sup>'
+                temp = ((outmant<0) ? '' : ' ') + (outmant / 10).toFixed(1) + '(' + Math.floor(errval / 10) + '.' + (errval % 10) + ')x10<sup>' + (outexp + 1) + '</sup>'
             } else {
                 //sprintf(temp, "% .1f(%d.%d)x10^%d", outmant, errval / 10, errval % 10, outexp);
-                temp = ((outmant<0) ? '' : ' ') + (outmant).toFixed(1) + '(' + parseInt(errval / 10) + '.' + (errval % 10) + ')x10<sup>' + (outexp) + '</sup>'
+                temp = ((outmant<0) ? '' : ' ') + (outmant).toFixed(1) + '(' + Math.floor(errval / 10) + '.' + (errval % 10) + ')x10<sup>' + (outexp) + '</sup>'
             }
         } else {
             // sprintf(temp, "% .*f(%.2d)x10^%d", tmp, outmant, errval, outexp);
@@ -782,38 +804,40 @@ function nice_output_2(val, err) {
     }
     else if (errexp - valexp > 1 && (errexp != 0 && errexp != 1)) {
         // sprintf(temp, "0.0(%d.%d)x10^%d", errval / 10, errval % 10, errexp);
-        temp = '0.0(' + (errval/10) + '.' + (errval%10) + ')x10<sup>' + errexp + '</sup>';
+        temp = '0.0(' + Math.floor(errval/10) + '.' + (errval%10) + ')x10<sup>' + errexp + '</sup>';
     } else if (errexp == 0) {
         if (Math.abs(rndval) < 0.1) {
             rndval = Math.abs(rndval);
         }
         //sprintf(temp, "% .1f(%d.%d)", rndval, errval / 10, errval % 10);
-        temp = ((rndval<0) ? '' : ' ') + rndval.toFixed(1) + '(' + (errval / 10) + '.' + (errval % 10) + ')';
+        temp = ((rndval<0) ? '' : ' ') + rndval.toFixed(1) + '(' + Math.floor(errval / 10) + '.' + (errval % 10) + ')';
     } else if (errexp < 0) {
         if (Math.abs(rndval) * Math.pow(10.0, (-errexp + 1)) < 0.1) {
             rndval = Math.abs(rndval);
         }        
         if (Math.abs(rndval) <= 1e-14 && errexp < -4) {
             //sprintf(temp, "0.0(%d.%d)x10^%d", errval / 10, errval % 10, errexp);
-            temp = '0.0(' + parseInt(errval / 10) + '.' + (errval % 10) + ')x10<sup>' + errexp + '</sup>'
+            temp = '0.0(' + Math.floor(errval / 10) + '.' + (errval % 10) + ')x10<sup>' + errexp + '</sup>'
         } else {
             //sprintf(temp, "% .*f(%.2d)", -errexp + 1, rndval, errval);
             temp = ((rndval<0) ? '' : ' ') + rndval.toFixed(-errexp + 1) + '(' + errval.toPrecision(2) + ')'
         }
     } else if (errexp - outexp == 0) {
+
         if (errexp == 1) {
             // sprintf(temp, "% d(%.2d)", (int) rndval, errval);
             temp = ((rndval<0) ? '' : ' ') + rndval + '(' + errval.toPrecision(2) + ')'
         } else {
             // sprintf(temp, "% .1f(%d.%d)x10^%d", outmant, errval / 10, errval % 10, errexp);
-            temp = ((outmant<0) ? '' : ' ') + outmant.toFixed(1) + '(' + (errval / 10) + '.' + (errval % 10) + ')x10<sup>' + errexp + '</sup>'
+            temp = ((outmant<0) ? '' : ' ') + outmant.toFixed(1) + '(' + Math.floor(errval / 10) + '.' + (errval % 10) + ')x10<sup>' + errexp + '</sup>'
         }
     } else if (errexp - outexp == 1) {
+
         if (Math.abs(outmant) < 0.99999999999999) {
             outmant = Math.abs(outmant);
         }
         // sprintf(temp, "% .1f(%d.%d)x10^%d", outmant / 10.0, errval / 10, errval % 10, errexp);
-        temp = ((outmant<0) ? '' : ' ') + (outmant / 10.0).toFixed(1) + '(' + (errval / 10) + '.' + (errval % 10) + ')x10<sup>' + errexp + '</sup>'
+        temp = ((outmant<0) ? '' : ' ') + (outmant / 10.0).toFixed(1) + '(' + Math.floor(errval / 10) + '.' + (errval % 10) + ')x10<sup>' + errexp + '</sup>'
     } else if ((errexp > 1 && outexp > 1) && errexp - outexp <= -1) {
         // sprintf(temp, "% .*f(%.2d)x10^%d", outexp - errexp + 1, outmant, errval, outexp);
         temp = ((outmant<0) ? '' : ' ') + outmant.toFixed(outexp - errexp + 1) + '(' + errval.toPrecision(2) + ')x10<sup>' + outexp + '</sup>'
@@ -863,7 +887,7 @@ function psr_meta(element, meta, id) {
     document.getElementById('odate').innerHTML = year + "-" + padLeadingZeros(month, 2) + "-" + padLeadingZeros(day, 2)
 
     if ('MJD' in meta) {
-        document.getElementById('mjd').innerHTML = meta['MJD'].toPrecision(16);
+        document.getElementById('mjd').innerHTML = meta['MJD'].toPrecision(11);
     }
 
     if ('period' in meta) {
@@ -873,9 +897,12 @@ function psr_meta(element, meta, id) {
             console.log(meta['perioderr']);
             [PEcoefficient,PEexponent] = parseFloat(meta['perioderr']).toExponential(20).split('e').map(Number);
             perr = Math.round(PEcoefficient*10.0)
+            document.getElementById('period').innerHTML = nice_output_2(meta['period']*1000,meta['perioderr']) + ' ms';
         }
-
-        document.getElementById('period').innerHTML = nice_output_2(meta['period']*1000,meta['perioderr']) + ' ms';
+        else
+        {
+            document.getElementById('period').innerHTML = meta['period']*1000 + ' ms';
+        }
     }
 
     if ('pdot' in meta) {
@@ -892,9 +919,14 @@ function psr_meta(element, meta, id) {
             } else {
                 perr = (PEcoefficient*10.0).toPrecision(2)
             }
+
+            document.getElementById('pdot').innerHTML = nice_output_2(meta['pdot'],meta['pdoterr']) + ' s/s';
+        }
+        else
+        {
+            document.getElementById('pdot').innerHTML = meta['pdot'] + ' s/s';
         }
 
-        document.getElementById('pdot').innerHTML = nice_output_2(meta['pdot'],meta['pdoterr']) + ' s/s';
     }
 
     if ('input_file' in meta) {
@@ -922,12 +954,12 @@ function psr_meta(element, meta, id) {
     if ('T_sample' in meta) {
         tsample = document.getElementById('tsample');
         if (tsample) {
-            tsample.innerHTML = meta['T_sample']; // .toPrecision(4);
+            tsample.innerHTML = meta['T_sample']*1000000 + " &micro;s"; // .toPrecision(4);
         }
     }
 
     if ('cfreq' in meta) {
-        document.getElementById('cfreq').innerHTML = meta['cfreq']; // .toPrecision(4);
+        document.getElementById('cfreq').innerHTML = meta['cfreq'] + " MHz"; // .toPrecision(4);
     }
 
     if (e = document.getElementById('plotid')) { e.innerHTML = id; }
@@ -936,7 +968,13 @@ function psr_meta(element, meta, id) {
         document.getElementById('score').innerHTML = meta['peace_score'].toPrecision(4);
     }
 
-    fetch_gdm(meta['ra_d'], meta['dec_d'], meta['bestdm'], 'ymw16');
+    if ('bestdm' in meta) {
+        fetch_gdm(meta['ra_d'], meta['dec_d'], meta['bestdm'], 'ymw16');
+    }
+    else if ('dm_max' in meta && 'dm_min' in meta)
+    {
+        fetch_gdm(meta['ra_d'], meta['dec_d'], (meta['dm_max']-meta['dm_min'])/2.0, 'ymw16');
+    }
     fetch_pss(meta['ra_d'], meta['dec_d'], "2.0", meta['bestdm'], '10.0');
 }
 

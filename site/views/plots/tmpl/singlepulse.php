@@ -1,7 +1,7 @@
 <?php
 use \Components\Psrsearch\Helpers;
 
-$this->js("jquery.magnific-popup.min.js")->js("d3.v7.min.js")->js("d3fc.js")->js("mousetrap.min.js")->js("psrplots.js")->js("plots_view.js");
+$this->js("jquery.magnific-popup.min.js")->js("d3.v7.min.js")->js("d3fc.js")->js("mousetrap.min.js")->js("psrplots.js")->js("plots_view.js")->js('json_parseMore.js');
 $this->css('magnific-popup.css')->css();
 
 ?>
@@ -62,7 +62,8 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 				<?php if ($this->json): ?>
 				<tr>
 					<td>Raw Data</td>
-					<td id='json'><a href="/psrsearch/plots/json/<?= $this->plot_id ?>" onClick="event.preventDefault(); event.stopPropagation(); window.open('/psrsearch/plots/json/<?= $this->plot_id ?>','top','popup');">JSON</a></td>
+					<td id='json'><a href="/psrsearch/plots/json/<?= $this->plot_id ?>" onClick="event.preventDefault(); event.stopPropagation(); window.open('/psrsearch/plots/json/<?= $this->plot_id ?>','top','popup');">JSON</a> | 
+				    <a href="https://hub.pulsars.nanograv.org/services/nbtemplate/?filename=viewplot_sp-<?= $this->plot_id ?>.ipynb&p.plot_id=<?= $this->plot_id ?>&template=view_sp.ipynb" target="_blank">Notebook</a></td>
 				</tr>
                 <?php endif ?>
 			</table></div>
@@ -103,7 +104,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 
 		</section>
 
-		<form id="f-<?=$this->task?>" method="POST">
+		<form id="f-<?=$this->mode?>" method="POST">
 
 			<?php if ($this->data->data == null): ?>
 			<section id="nodata" class="flex light space-around"?>
@@ -111,7 +112,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 			</section>
 			<?php else: ?>
 				<div class="row space-between">
-				<?php if ($this->task != 'view' && $this->isexpert): ?>
+				<?php if ($this->mode != 'view' && $this->isexpert): ?>
 				<div class="row">
 					<input type="checkbox" name="switch" value="1" id="switch" class="switch" <?php if ($this->expertmode):?> checked <?php endif ?>/>
 					<label for="switch" class="l-switch">Toggle</label>
@@ -119,9 +120,9 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 					<div class="row" id="grading-expert-mode">Expert</div>
 				</div>
 				<?php endif; ?>
-				<?php if ($this->task == 'view'): ?>
+				<?php if ($this->mode == 'view'): ?>
 				<div class="row">
-					<a href='/psrsearch/plots/grade/<?= $this->plot_id?><?= empty($this->return) ? "" : "?return=" . $this->return?>"  '>Grade</a>
+					<a href='/psrsearch/plots/grade/<?= $this->plot_id?><?= empty($this->return) ? "" : "?return=" . $this->return?>  '>Grade</a>
 				</div>
 				<?php endif; ?>
 
@@ -133,7 +134,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 
 				<div class="chart column" id="plot1-plot">
 					<div id='chart1'></div>
-					<?php if ($this->task == 'grade'): ?>
+					<?php if ($this->mode == 'grade'): ?>
 					<div class="flex grades row center" id="grade1">
 
 						<div class="grade-option" id="b-notapulsar1">
@@ -172,7 +173,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 			
 			<div class="chart column" id="plot2-plot">
 				<div id='chart2'></div>
-				<?php if ($this->task == 'grade'): ?>
+				<?php if ($this->mode == 'grade'): ?>
 				<div class="flex grades row center" id="grade2">
 
 					<div class="grade-option" id="b-notapulsar2">
@@ -211,7 +212,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 
 			<div class="chart column" id="plot3-plot">
 				<div id='chart3'></div>
-				<?php if ($this->task == 'grade'): ?>
+				<?php if ($this->mode == 'grade'): ?>
 				<div class="flex grades row center" id="grade3">
 
 					<div class="grade-option" id="b-notapulsar3">
@@ -253,7 +254,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 				<input type="checkbox" id="export-mode">
 				<?php endif ?>
 				<div id='chart4'></div>
-				<?php if ($this->task == 'grade'): ?>
+				<?php if ($this->mode == 'grade'): ?>
 				<div class="flex grades row center" id="grade4">
 
 					<div class="grade-option" id="b-notapulsar4">
@@ -293,7 +294,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 		</section>
 		<?php endif ?>
 
-		<?php if ($this->task == 'grade'): ?>
+		<?php if ($this->mode == 'grade'): ?>
 		<?php if ($this->data->data !== null): ?>
 
 			<section class="flex light row nowrap space-between" id="your-grade">
@@ -389,7 +390,7 @@ celestial sphere. RA represents the longitude of the celestial sphere, ranges fr
 		<?php endif ?>
 		<?php endif ?>
 	
-		<?php if (($this->task == 'view' || $this->data->data == null) && !empty($this->mode)): ?>
+		<?php if (($this->mode == 'view' || $this->data->data == null) && !empty($this->mode)): ?>
 		<section class="flex dark row center" id="view-buttons">
 			<button id="previous" name="action" value="previous">Previous [<span class="underline">a</span>]</button>
 			<button id="skip" name="action" value="skip">Skip [<span class="underline">d</span>]</button>
@@ -535,10 +536,17 @@ async function fetchData() {
 	return await data;
 }
 
+async function fetchFilteredData() {
+	let data = await fetch("/api/psrsearch/plots/<?= $this->plot_id ?>/json");
+	data= await data.text();
+	return await data;
+}
+
 if (!data.data['meta']) {
-	fetchData().then( 
+	fetchFilteredData().then( 
 
 		function(data) {
+			data = JSON.parseMore(data);
 			console.log("Fetched data length: " + data['spp'].length)
 			data['spp'] = data['spp'].filter(function(d) {  return d[2] >= snr_threshold;});
 			data['spp'] = ntake( data['spp'], data['spp'].length/50000 );
