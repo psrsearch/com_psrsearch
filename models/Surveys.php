@@ -173,7 +173,7 @@ class Surveys
 
 	static function isAllowed($member_id, $survey_id, $action)
 	{
-		if ( !(is_int($member_id) || ctype_digit($member_id)) || !(is_int($survey_id) || ctype_digit($survey_id)) )
+		if ( $member_id == null || $survey_id == null|| !(is_int($member_id) || ctype_digit($member_id)) || !(is_int($survey_id) || ctype_digit($survey_id)) )
 		{
 			return false;
 		}
@@ -907,12 +907,12 @@ class Surveys
 
 		if ($survey_id)
 		{
-			$sql = "SELECT * FROM psrsearch_surveys_total_rollup WHERE survey_id=?";
+			$sql = "SELECT *, plot_count-new_count-known_count-maybe_count-rfi_count-noise_count AS ungraded_count FROM psrsearch_surveys_total_rollup WHERE survey_id=?";
 			$db->prepare($sql)->bind( array($survey_id) );
 		}
 		else
 		{
-			$sql = "SELECT * FROM psrsearch_surveys_total_rollup;";
+			$sql = "SELECT *, plot_count-new_count-known_count-maybe_count-rfi_count-noise_count AS ungraded_count FROM psrsearch_surveys_total_rollup;";
 			$db->prepare($sql)->bind();
 		}
 

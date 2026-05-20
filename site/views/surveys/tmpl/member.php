@@ -12,7 +12,8 @@ $this->js()->js('moment.min.js')->js('daterangepicker.min.js')->js('chart.min.js
         <form method="POST" id="profile">
             <section class="flex light column space-between first">
 
-               <fieldset>
+				<?php if ($this->manager || $this->self): ?>
+               	<fieldset>
                     <legend>Survey Member Profile [<?= $this->member['id'] ?>]</legend>
                     <table>
                         <tr>
@@ -31,7 +32,8 @@ $this->js()->js('moment.min.js')->js('daterangepicker.min.js')->js('chart.min.js
                         </tr>
                     </table>
                 </fieldset>
-
+				<?php endif; ?>
+				<?php if ($this->manager): ?>
 				<fieldset>
                         <legend>Roles</legend>
 
@@ -57,9 +59,10 @@ $this->js()->js('moment.min.js')->js('daterangepicker.min.js')->js('chart.min.js
                         <option value="5" <?php if ($this->member['exp_leveloverride'] == 5): ?>selected<?php endif ?>>Expert</option>
                     </select>
                 </fieldset>
-
+				<?php endif; ?>
 	    	</section>
 
+			<?php if ($this->manager): ?>
 		    <section class="flex dark first">
                 <div class="flex row nomargin">
                     <div id="ph"></div>
@@ -69,7 +72,7 @@ $this->js()->js('moment.min.js')->js('daterangepicker.min.js')->js('chart.min.js
             </section>
 			
             <?php echo Html::input('token'); ?>
-
+			<?php endif; ?>
 		</form>
 
 		<section class="flex light column">
@@ -82,6 +85,7 @@ $this->js()->js('moment.min.js')->js('daterangepicker.min.js')->js('chart.min.js
 					<th class="l-cell summary-hdr" scope="col" align="center">Plots Graded</th>
 					<th class="r-cell summary-hdr" scope="col" align="center">Noise</th>
 					<th class="r-cell summary-hdr" scope="col" align="center">RFI</th>
+					<th class="r-cell summary-hdr" scope="col" align="center">Maybe</th>
 					<th class="m-cell summary-hdr" scope="col" align="center">Known Pulsars</th>
 					<th class="m-cell summary-hdr" scope="col" align="center">New Pulsars</th>
 				</tr>
@@ -89,6 +93,7 @@ $this->js()->js('moment.min.js')->js('daterangepicker.min.js')->js('chart.min.js
 					<td class="l-cell summary-data" align="center"><a href="/psrsearch/surveys/<?= $this->survey_id ?>/<?= $this->member_id ?>/plots/all"><?= $this->num_plots_reviewed ?></a></td>
 					<td class="m-cell summary-data" align="center"><a href="/psrsearch/surveys/<?= $this->survey_id ?>/<?= $this->member_id ?>/plots/noise"><?= $this->num_noise ?></a></td>
 					<td class="m-cell summary-data" align="center"><a href="/psrsearch/surveys/<?= $this->survey_id ?>/<?= $this->member_id ?>/plots/rfi"><?= $this->num_rfi ?></a></td>
+					<td class="m-cell summary-data" align="center"><a href="/psrsearch/surveys/<?= $this->survey_id ?>/<?= $this->member_id ?>/plots/maybe"><?= $this->num_maybe ?></a></td>
 					<td class="m-cell summary-data" align="center"><a href="/psrsearch/surveys/<?= $this->survey_id ?>/<?= $this->member_id ?>/plots/knownpulsars"><?= $this->num_known ?></a></td>
 					<td class="r-cell summary-data" align="center"><a href="/psrsearch/surveys/<?= $this->survey_id ?>/<?= $this->member_id ?>/plots/newpulsars"><?= $this->num_newpulsar ?></a></td>
 				</tr>

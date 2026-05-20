@@ -19,6 +19,7 @@ include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Requests.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Plots.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
+include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Mail.php';
 include_once 'base.php';
 
 use Components\Forum\Models\Manager;
@@ -422,7 +423,7 @@ class Surveys extends Base
 		App::abort(404, 'Not Found');
 	}
 
-	public function manageMemberTask()
+	public function memberTask()
 	{
 		if (!$this->member_id)
 		{
@@ -443,12 +444,6 @@ class Surveys extends Base
 			App::abort(404, 'Not Found');
 		}
 
-		if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'manage') && !$this->admin)
-		{
-			Notify::error('You do not have permission to manage members of this survey (not a manager or the owner).');
-			App::redirect('/psrsearch/surveys/' . $survey['survey_id']);
-		}
-
 		$member_id = Request::getInt('member_id', null);
 
 		if (!$member_id)
@@ -467,6 +462,12 @@ class Surveys extends Base
 		{
 			Request::checkToken();
 
+			if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'manage') && !$this->admin)
+			{
+				Notify::error('You do not have permission to manage members of this survey (not a manager or the owner).');
+				App::redirect('/psrsearch/surveys/' . $survey['survey_id']);
+			}
+	
 			$action = Request::getCmd('action', null);
 
 			if ($action == 'cancel')
@@ -509,17 +510,35 @@ class Surveys extends Base
 		{
 			Pathway::append("Surveys", 'index.php?option=com_psrsearch&controller=surveys');
 			Pathway::append($survey['alias'], 'index.php?option=com_psrsearch&controller=surveys&survey=' . $survey['alias']);
-			Pathway::append("Manage Members", 'index.php?option=com_psrsearch&controller=surveys&alias=' . $survey['alias'] . '&task=manage');
 			Pathway::append($survey_member['firstname'] . ' ' . $survey_member['lastname'], 'index.php?option=com_psrsearch&controller=surveys&alias=' . $survey['alias'] . '&task=manageMember');
 
 			$num_plots_reviewed = Models\ViewedPlots::survey_viewed_plots_total($survey['survey_id'], $member_id);
 			$num_known = Models\ViewedPlots::survey_viewed_plots_known_count($survey['survey_id'], $member_id);
 			$num_rfi = Models\ViewedPlots::survey_viewed_plots_rfi($survey['survey_id'], $member_id);
 			$num_noise = Models\ViewedPlots::survey_viewed_plots_noise($survey['survey_id'], $member_id);
+			$num_maybe = Models\ViewedPlots::survey_viewed_plots_maybe($survey['survey_id'], $member_id);
 			$num_newpulsar = Models\ViewedPlots::survey_viewed_plots_newpulsar($survey['survey_id'], $member_id);
 
 			$viewed_data = Models\ViewedPlots::survey_total_viewed_plots_by_month($survey['survey_id'], $member_id);
 
+			if (!Models\Surveys::isAllowed($this->member_id, $survey['survey_id'], 'manage') && !$this->admin)
+			{
+				$manager = false;
+			}
+			else
+			{
+				$manager = true;
+			}
+
+			if ($this->member_id == $member_id)
+			{
+				$self = true;
+			}
+			else
+			{
+				$self = false;
+			}
+	
 			$this->view
 				->setLayout('member')
 				->set('survey', $survey)
@@ -536,12 +555,15 @@ class Surveys extends Base
 				->set('num_plots_reviewed', $num_plots_reviewed)
 				->set('num_known', $num_known)
 				->set('num_rfi', $num_rfi)
+				->set('num_maybe', $num_maybe)
 				->set('num_noise', $num_noise)
 				->set('num_newpulsar', $num_newpulsar)
 				//->set('last_seen', $last_seen)
 				//->set('certified', $certified)
 				//->set('neoteric_level', $neoteric_level)
 				//->set('legacy_level', $legacy_level)
+				->set('manager', $manager)
+				->set('self', $self)
 				->set('viewed_data', $viewed_data)
 				->display();
 				
@@ -987,6 +1009,7 @@ class Surveys extends Base
 			->set('num_rfi', $num_rfi)
 			->set('num_noise', $num_noise)
 			->set('num_maybe', $num_maybe)
+			->set('num_ungraded', $totals['ungraded_count'])
 			->set('roles', $this->roles)
 			->setLayout('survey')
 			->display();
@@ -1074,7 +1097,7 @@ class Surveys extends Base
 
 		$filter = Request::getCmd('filter','all');
 
-		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise')))
+		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise','maybe','ungraded')))
 		{
 			App::redirect(404, "Not Found");
 		}
@@ -1117,7 +1140,7 @@ class Surveys extends Base
 		{
 			Pathway::append('Plots - ' . ucfirst($filter));
 		}
-		
+
 		$this->view
 			->setLayout('surveyplots')
 			->set('last_activity_date', $last_activity_date)
@@ -1173,7 +1196,7 @@ class Surveys extends Base
 		Models\Plots::stage_unfinished_plots($survey['survey_id'],20000);
 		Notify::success('Staged unfinished plots for survey ' . $survey['alias']);
 
-		App::redirect('/psrsearch/surveys/' . $survey_alias);
+		App::redirect('/psrsearch/surveys/' . $survey['alias']);
 	}
 
 	public function memberPlotsTask()
@@ -1224,7 +1247,7 @@ class Surveys extends Base
 
 		$filter = Request::getCmd('filter','all');
 
-		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise')))
+		if (!in_array($filter,array('all','best','newpulsars','knownpulsars','rfi','noise','maybe')))
 		{
 			App::redirect(404, "Not Found");
 		}
@@ -1387,7 +1410,7 @@ class Surveys extends Base
 					$member = $this->member;
 					$message2 = "I would like to join your pulsar search survey.  Could you please approve the request on the PSRsearch site?\r\n\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
 					$message2 = wordwrap($message2, 70, "\r\n");
-					self::rmail($owner_email, "Request to join survey - PSRsearch", $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
+					Helpers\Mail::rmail($owner_email, "Request to join survey - PSRsearch", $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
 				}
 
 				Models\Requests::make_request('survey','member',$survey_id,$this->member_id,$comment);

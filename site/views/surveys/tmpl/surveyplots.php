@@ -12,7 +12,7 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('survey_
 <div class="contentpane">
 
 	<header id="content-header">
-		<h2>Survey Plots (finished): <u><?= $this->survey_alias ?></u></h2>
+		<h2>Survey Plots (<?=$this->view?>): <u><?= $this->survey_alias ?></u></h2>
 
 		<div id="content-header-extra">
 				<p>
@@ -43,9 +43,13 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('survey_
 						<th title="Period (ms)">Period</th>
 						<th title="Dispersion Measure (pcc)">DM</th>
 						<th>X<sup>2</sup></th>
-						<th>Score</th>
-						<th>RFI</th>
-						<th>Known</th>
+						<th>Subplot 1</th>
+						<th>Subplot 2</th>
+						<th>Subplot 3</th>
+						<th>Subplot 4</th>
+						<th>Subplot Score</th>
+						<th>Grade</th>
+						<th>Count</th>
 					</tr>
 				</thead>
 			</table>

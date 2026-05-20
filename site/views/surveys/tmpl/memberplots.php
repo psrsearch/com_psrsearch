@@ -3,7 +3,7 @@
 use \Components\Psrsearch\Helpers;
 
 $this->css()->css('jquery.ui.css','system')->css('dataTables.jqueryui.min.css');
-$this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('teams_view.js');
+$this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('survey_view.js');
 
 ?>
 
@@ -42,12 +42,12 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('teams_v
 						<th title="Period (ms)">Period</th>
 						<th title="Dispersion Measure (pcc)">DM</th>
 						<th>X<sup>2</sup></th>
-						<th>P1</th>
-						<th>P2</th>
-						<th>P3</th>
-						<th>P4</th>
-						<th>RFI</th>
-						<th>Known</th>
+						<th>Subplot 1</th>
+						<th>Subplot 2</th>
+						<th>Subplot 3</th>
+						<th>Subplot 4</th>
+						<th>Subplot Score</th>
+						<th>Grade</th>
 						<th>Comment</th>
 					</tr>
 				</thead>
@@ -60,6 +60,7 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('teams_v
 </div>
 
 <script type="application/json" id="filters"><?= json_encode($this->filters, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?></script>
+<script type="application/json" id="survey_id"><?= json_encode($this->survey_id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?></script>
 <script type="application/json" id="survey_alias"><?= json_encode($this->survey_alias, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?></script>
 <script type="application/json" id="member_id"><?= json_encode($this->member_id, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?></script>
 <script type="application/json" id="view"><?= json_encode($this->view, JSON_HEX_TAG | JSON_UNESCAPED_SLASHES) ?></script>

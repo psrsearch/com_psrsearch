@@ -114,29 +114,23 @@ class ViewedPlots
 
 		$db->transactionStart();
 
-		$sql = "REPLACE INTO psrsearch_surveys_total_rollup (survey_id, plot_count, known_count, rfi_count, noise_count, maybe_count, new_count, created, modified) 
+		$sql = "REPLACE INTO psrsearch_surveys_total_rollup (survey_id, plot_count, finished_count, known_count, rfi_count, noise_count, maybe_count, new_count, created, modified) 
   			SELECT 
 				p.survey_id, 
-          		COUNT(p.plot_id), 
-          		SUM(fp.known<>''), 
-          		SUM(fp.rfi<>0),
-          		SUM(fp.noise<>0),
-          		SUM(fp.maybe<>0),
-          		SUM(fp.new_pulsar<>0),
+          		SUM(p.data_type IN (1,3,10)),
+				SUM(p.data_type IN (3)),  
+          		SUM(fp.known), 
+          		SUM(fp.rfi),
+          		SUM(fp.noise),
+          		SUM(fp.maybe),
+          		SUM(fp.new_pulsar),
           		CURRENT_TIMESTAMP,
           		CURRENT_TIMESTAMP
-        	FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp ON fp.plot_id=p.plot_id
+        	FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp ON fp.plot_id=p.plot_id WHERE p.data_type IN (1,3,10)
         	GROUP BY p.survey_id";
 
 		$db->setQuery($sql);
 
-		$db->execute();
-
-		$sql = "UPDATE psrsearch_surveys_total_rollup AS r JOIN 
-			(SELECT p.survey_id, SUM(p.data_type=3) AS finished_count, SUM(p.data_type=1) AS plot_count FROM psrsearch_plots AS p GROUP BY p.survey_id) AS p ON r.survey_id=p.survey_id 
-			SET r.finished_count=p.finished_count, r.plot_count=p.plot_count, r.modified=NOW();";
-
-		$db->setQuery($sql);
 		$db->execute();
 
 		$db->transactionCommit();
@@ -406,6 +400,27 @@ class ViewedPlots
 		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE team_id=? AND rfi=1';
 
 		$binds[] = $team_id;
+
+		if ($member_id)
+		{
+			$sql .= ' AND member_id=?';
+			$binds[] = $member_id;
+		}
+
+		$db->prepare($sql)->bind( $binds );
+
+		$result = $db->loadResult();
+
+		return ($result);
+	}
+
+	static function survey_viewed_plots_maybe($survey_id, $member_id = null)
+	{
+        $db = Models\Database::getPsrsearchDBO();
+
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE survey_id=? AND maybe=1';
+
+		$binds[] = $survey_id;
 
 		if ($member_id)
 		{

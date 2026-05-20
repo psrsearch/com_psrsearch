@@ -90,7 +90,7 @@ $this->last_activity_date = 'unkown';
                     </div>
      	          <div class="flex row space-around align-center">
                          <div class="button" id="d-join-survey">
-                              <a href="/psrsearch/surveys/<?= $this->survey['alias']?>/grade">Grade next available plot</a>
+                              <a href="/psrsearch/plots/grade/psc-survey/<?= $this->survey['alias']?>">Grade next available plot</a>
                          </div>
 		          </div>
         	     </div>
@@ -136,6 +136,7 @@ $this->last_activity_date = 'unkown';
                <table>
                         <tr>
                                 <th class="l-cell summary-hdr" scope="col" align="center">Plots</th>
+                                <th class="l-cell summary-hdr" scope="col" align="center">Ungraded</th>
                                 <th class="m-cell summary-hdr" scope="col" align="center">New Pulsars</th>
                                 <th class="m-cell summary-hdr" scope="col" align="center">Known Pulsars</th>
                                 <th class="m-cell summary-hdr" scope="col" align="center">Maybe A Pulsar</th>
@@ -144,6 +145,7 @@ $this->last_activity_date = 'unkown';
                         </tr>
                         <tr>
                                 <td class="l-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/plots/all'><?= $this->num_plots_reviewed ?></a></td>
+                                <td class="l-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/plots/ungraded'><?= $this->num_ungraded ?></a></td>
                                 <td class="m-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/plots/newpulsars'><?= $this->num_new ?></a></td>
                                 <td class="m-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/plots/knownpulsars'><?= $this->num_known ?></a></td>
                                 <td class="m-cell summary-data" align="center"><a href='/psrsearch/surveys/<?= $this->survey['alias'] ?>/plots/maybe'><?= $this->num_maybe ?></a></td>
