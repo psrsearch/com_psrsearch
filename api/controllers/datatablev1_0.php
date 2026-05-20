@@ -87,7 +87,8 @@ class Datatablev1_0 extends Base
 			$params['draw'] = $draw;
 		}
 
-		$this->send(Models\DataTable::plots($params, $filters));
+		$result = Models\DataTable::plots($params, $filters);
+		$this->send($result);
 	}
 
 	public function searchTask()
@@ -157,6 +158,8 @@ class Datatablev1_0 extends Base
 		$search->upp_ubc_ai = Request::getCmd('upp_ubc_ai', null);
 		$search->low_ubc_ai_v2 = Request::getCmd('low_ubc_ai_v2', null);
 		$search->upp_ubc_ai_v2 = Request::getCmd('upp_ubc_ai_v2', null);
+		$search->low_peace = Request::getCmd('low_peace', null);
+		$search->upp_peace = Request::getCmd('upp_peace', null);
 		$search->low_phase_wiggle_time = Request::getCmd('low_phase_wiggle_time', null);
 		$search->upp_phase_wiggle_time = Request::getCmd('upp_phase_wiggle_time', null);
 		$search->low_phase_wiggle_freq = Request::getCmd('low_phase_wiggle_freq', null);
@@ -168,9 +171,9 @@ class Datatablev1_0 extends Base
 		$search->exclude_singlepulse = Request::getCmd('exclude_singlepulse', '');
 		$search->exclude_prepfold = Request::getCmd('exclude_prepfold', '');
 	
-		$search->include_finished_graded_plots = Request::getCmd('finished', 0);
-		$search->include_unfinished_graded_plots = Request::getCmd('unfinished', 0);
-		$search->include_ungraded_plots = Request::getCmd('ungraded', 0);
+		$search->include_finished = Request::getCmd('include_finished', 0);
+		$search->include_unfinished = Request::getCmd('include_unfinished', 0);
+		$search->include_ungraded = Request::getCmd('include_ungraded', 0);
 
 		$search->low_score = Request::getCmd('low_score', null);
 		$search->upp_score = Request::getCmd('upp_score', null);
@@ -204,7 +207,7 @@ class Datatablev1_0 extends Base
 
 		foreach($params['order'] as $order)
 		{
-			$search->orders[] = array( $params['columns'][$order['column']]['data'], $order['dir']);
+			$search->ordering[] = array( $params['columns'][$order['column']]['data'], $order['dir']);
 		}
 
 		//$search->score_filter; // aggregate scores, individual scores, no scores

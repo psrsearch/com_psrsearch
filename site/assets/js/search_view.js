@@ -18,7 +18,7 @@ jQuery(document).ready( function () {
 			render: 
 				function(data, type, row) {
 					if (type === 'display') {
-						return "<a href='/psrsearch/plots/view/" + row.plot_id + "?return=" + btoa('/psrsearch/search') + "'>" + row.plot_id + "</a>";
+						return "<a href='/psrsearch/plots/grade/search/" + row.plot_id + "'>" + row.plot_id + "</a>";
 					}
 					return data;
 				}
@@ -82,7 +82,7 @@ jQuery(document).ready( function () {
 			title: "Period",
 			render: 
 				function(data, type, row) {
-					return parseFloat(row.period).toFixed(5);
+					return parseFloat(row.period).toFixed(6).slice(0, -1);
 				} 
 		},
 		{ 
@@ -175,7 +175,7 @@ jQuery(document).ready( function () {
 			visible: false
 		},
 		{
-			data: null,
+			data: "grade",
 			name: "Grade",
 			title: "Grade",
 			render:

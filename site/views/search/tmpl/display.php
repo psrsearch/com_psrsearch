@@ -7,7 +7,7 @@ $this->js()->js('chosen.jquery.min.js')->js('search.js');
 
 <?php Helpers\Html::psrsearch_navbar('search'); ?>
 
-<div class="contentpane">               
+	<div class="contentpane">               
         <div class="content-header">    
                 <h2 class="light">Pulsar Candidate Search</h2>
         </div>                          
@@ -142,6 +142,12 @@ Dec represents the latitude of the celestial sphere, ranges from -90 to +90 degr
 								<input type="text" id="low_ubc_ai_v2" name="low_ubc_ai_v2" placeholder="Min Value">
 						    </div>
 							<?php /* End UI element for UBC_AI_V2 min */ ?> 
+							<?php /* Adding UI element for PEACE min */ ?>
+							<div class="form-group row align-center">
+								<label for="low_peace">PEACE Score:</label>
+								<input type="text" id="low_peace" name="low_peace" placeholder="Min Value">
+						    </div>
+							<?php /* End UI element for PEACE min */ ?> 
 						</div>
 
 						<div class="column start" id="column-2a">
@@ -210,7 +216,13 @@ Dec represents the latitude of the celestial sphere, ranges from -90 to +90 degr
 								<label for="upp_ubc_ai_v2">ubc_ai_v2:</label>
 								<input type="text" id="upp_ubc_ai_v2" name="upp_ubc_ai_v2" placeholder="Max Value">
 						    </div>
-							<?php /* End UI element for UBC_AI_V2 max */ ?> 
+							<?php /* End UI element UBC_AI_V2 max */ ?> 
+							<?php /* Adding UI element for PEACE max */ ?>
+							<div class="form-group row align-center">
+								<label for="upp_peace">PEACE Score:</label>
+								<input type="text" id="upp_peace" name="upp_peace" placeholder="Max Value">
+						    </div>
+							<?php /* End UI element for PEACE max */ ?> 
 						</div>
 					</div>
 
@@ -238,15 +250,15 @@ Dec represents the latitude of the celestial sphere, ranges from -90 to +90 degr
 								<fieldset id="restrict">
 									<legend>Restrict Search To</legend>
 									<div class="row" title="Plots that have received the required number of grades">
-										<input type="checkbox" id="finished_filter" name="finished" value="1">
+										<input type="checkbox" id="finished_filter" name="include_finished" value="1">
 										<label for="finished_filter">Graded Plots (Finished)</label>
 									</div>
 									<div class="row" title="Plots that have received grades, but less than the required number">
-										<input type="checkbox" id="unfinished_filter" name="unfinished" value="1">
+										<input type="checkbox" id="unfinished_filter" name="include_unfinished" value="1">
 										<label for="unfinished_filter">Graded Plots (Unfinished)</label>
 									</div>
 									<div class="row" title="Plots that have received no grades">
-										<input type="checkbox" id="ungraded_filter" name="ungraded" value="1">
+										<input type="checkbox" id="ungraded_filter" name="include_ungraded" value="1">
 										<label for="ungraded_filter">Ungraded Plots</label>
 									</div>
 								</fieldset>
@@ -508,23 +520,23 @@ Dec represents the latitude of the celestial sphere, ranges from -90 to +90 degr
 										</div>
 									</fieldset>
 
-							</fieldset>
+								</fieldset>
+							</div>
 						</div>
 					</div>
-				</div>
 
-				<div class="row">
-       		       	<div class="column">
-  			       		<div class="row align-center">
-							 <button id="complexsearch" name="submit" value="plotsearch">Search Plots</button>
+					<div class="row">
+						<div class="column">
+							<div class="row align-center">
+								<button id="complexsearch" name="submit" value="plotsearch">Search Plots</button>
+							</div>
 						</div>
 					</div>
-				</div>
 
 				<?php echo Html::input('token'); ?>
-			</form>
-		</section>
+				</form>
+			</section>
+
+		</div>
 
 	</div>
-
-</div>

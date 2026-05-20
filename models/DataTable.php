@@ -42,9 +42,12 @@ class DataTable
 
 		foreach($order as $def)
 		{
-			$field = $db->quoteName( $columns[ $def['column'] ]['data'] );
-			$dir = $def['dir'];
-			$parts[] = $field . " " . $dir;
+			if ( $columns[ $def['column'] ]['data'] != '' )
+			{
+				$field = $db->quoteName( $columns[ $def['column'] ]['data'] );
+				$dir = $def['dir'];
+				$parts[] = $field . " " . $dir;
+			}
 		}
 
 		$clause = implode(",",$parts);
@@ -80,8 +83,12 @@ class DataTable
 			'subbands' => 'vp.subbands AS subbands',
 			'DMcurve' => 'vp.DM AS DMcurve',
 			'rfi' => 'vp.rfi AS rfi',
+			'noise' => 'vp.noise AS noise',
+			'maybe' => 'vp.maybe AS maybe',
+			'new_pulsar' => 'vp.new_pulsar AS new_pulsar',
 			'known' => 'vp.known AS known',
-			'comment' => 'vp.comment AS comment'
+			'comment' => 'vp.comment AS comment',
+			'score' => 'vp.profile+vp.subints+vp.subbands+vp.DM as score'
 		);
 
 		$finishedplot_field_lookup = array(
@@ -90,10 +97,13 @@ class DataTable
 			'subbandsavg' => 'fp.subbands AS subbandsavg',
 			'DMcurveavg' => 'fp.dmcurve AS DMcurveavg',
 			'scoreavg' => 'fp.score AS scoreavg',
-			'rfiavg' => 'fp.rfi AS rfiavg',
-			'knownavg' => 'fp.known AS knownavg',
+			'maybe_grade' => 'fp.maybe AS maybe_grade',
+			'new_grade' => 'fp.new_pulsar AS new_grade',
+			'noise_grade' => 'fp.noise AS noise_grade',
+			'rfi_grade' => 'fp.rfi AS rfi_grade',
+			'known_grade' => 'fp.known AS known_grade',
+			'count' => 'fp.count AS count'
 		);
-
 		/*
 			SELECT <> FROM psrsearch_plots AS p
 			SELECT <> FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id
@@ -146,9 +156,9 @@ class DataTable
 		   we only return results in plots JOIN finished_plots
 		*/
 
-		foreach($filters as $k => $v)
+		foreach($columns as $c)
 		{
-			if (isset($finishedplot_field_lookup[$k]))
+			if (isset($finishedplot_field_lookup[$c['data']]))
 			{
 				$filters['finished_plots'] = 1;
 			}
@@ -189,6 +199,10 @@ class DataTable
 				else if ($filters['view'] == 'maybe')
 				{
 					$view_clause = " fp.maybe=1";
+				}
+				else if ($filters['view'] == 'ungraded')
+				{
+					$view_clause = " (fp.count=0 OR fp.count IS NULL)";
 				}
 				else
 				{
@@ -251,12 +265,11 @@ class DataTable
 		}
 
 		$search_fields = array();
-			
+
 		$filter_clause = '';
 		$select_clause = implode(', ',$fields);
 		$search_clause = implode(' OR ', $search_fields);
 		$order_clause = self::order($db, $order,$columns);
-
 		if (isset($filters['member_id']))
 		{
 			$select_clause = ' CONCAT(m.firstname," ",m.lastname) AS member, vp.member_id AS member_id, ' . $select_clause;
@@ -271,19 +284,19 @@ class DataTable
 		}
 		else if (isset($filters['viewed_plots']))
 		{
-			$select_clause = ' CONCAT(m.firstname," ",m.lastname) AS member, vp.member_id AS member_id, ' . $select_clause;
+			$select_clause = ' CONCAT(m.firstname," ",m.lastname) AS member, vp.member_id AS member_id, vp.profile+vp.subbands+vp.subints+vp.dmcurve AS score ' . $select_clause;
 			$sql = "SELECT " . $select_clause . " FROM psrsearch_plots AS p JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id JOIN psrsearch_members AS m ON vp.member_id=m.member_id";
 		}
 		else if (isset($filters['finished_plots']))
 		{
-			$sql = "SELECT " .  $select_clause . " FROM psrsearch_plots AS p JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id ";
+			$sql = "SELECT " .  $select_clause . " FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id ";
 		}
 		else
 		{
 			$sql = "SELECT " .  $select_clause . " FROM psrsearch_plots AS p";
 		}
 
-		$sql .= " WHERE 1 ";
+		$sql .= " WHERE data_type IN (1,3,10,30) ";
 
 		if (isset($filters['survey_id']))
 		{
@@ -323,7 +336,6 @@ class DataTable
 		{
 			$sql .= ' AND ' . $search_clause;
 		}
-
 		$sql .= ' ORDER BY ' . (($order_clause) ? $order_clause : $order_clause_default);
 		$sql .= ' LIMIT ' . intval($start) . ',' . intval($length);
 
@@ -339,7 +351,7 @@ class DataTable
 		{
 			$db->prepare($sql);
 		}
-
+\Log::debug("DATATABLE SEARCH $sql");
 		$result['data'] = $db->loadAssocList();
 
 		if (isset($filters['member_id']))
@@ -356,13 +368,13 @@ class DataTable
 		}
 		else if (isset($filters['finished_plots']))
 		{
-			$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id ";
+			$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp ON p.plot_id=fp.plot_id ";
 		}
 		else
 		{
 			$sql = "SELECT COUNT(*) FROM psrsearch_plots AS p ";
 		}
-		$sql .= " WHERE 1 ";
+		$sql .= " WHERE data_type IN (1,3,10,30) ";
 
 		if ($view_clause)
 		{
@@ -381,6 +393,10 @@ class DataTable
 		else if (isset($filters['team_id']))
 		{
 			$db->prepare($sql)->bind( array($filters['team_id']));
+		}
+		else
+		{
+			$db->prepare($sql);
 		}
 		$result['recordsTotal'] = $db->loadResult();
 		$result['recordsFiltered'] = $result['recordsTotal'];
@@ -433,8 +449,11 @@ class DataTable
 			'subbandsavg' => 'fp.subbands AS subbandsavg',
 			'DMcurveavg' => 'fp.dmcurve AS DMcurveavg',
 			'scoreavg' => 'fp.score AS scoreavg',
-			'rfiavg' => 'fp.rfi AS rfiavg',
-			'knownavg' => 'fp.known AS knownavg',
+			'maybe_grade' => 'fp.maybe AS maybe_grade',
+			'new_grade' => 'fp.new_pulsar AS new_grade',
+			'noise_grade' => 'fp.noise AS noise_grade',
+			'rfi_grade' => 'fp.rfi AS rfi_grade',
+			'known_grade' => 'fp.known AS known_grade',
 		);
 
 		/*

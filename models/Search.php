@@ -63,6 +63,8 @@ class Search
 	public $upp_ubc_ai;
 	public $low_ubc_ai_v2;
 	public $upp_ubc_ai_v2;
+	public $low_peace;
+	public $upp_peace;
 	public $low_phase_wiggle_freq;
 	public $upp_phase_wiggle_freq;
 	public $low_phase_wiggle_time;
@@ -148,7 +150,7 @@ class Search
 		$limit_clause = "LIMIT " . intval($start) . ',' . intval($tranche_length);
 
 		if (!empty($this->ordering))
-		{
+		{ 
 			if (!is_array($this->ordering))
 			{
 				$this->ordering = array($this->ordering);
@@ -216,13 +218,26 @@ class Search
 				{
 					$order[0] = 'count';
 				}
-				else if ($order[0] == 'ra')
+
+				if ($order[0] == 'ra')
 				{
 					$orderstr = " RA_hr " . $order[1] . ",RA_min " . $order[1] . ",RA_sec " . $order[1];
 				}
 				else if ($order[0] == 'dec')
 				{
 					$orderstr = " DEC_deg " . $order[1] . ",DEC_min " . $order[1] . ",DEC_sec " . $order[1];
+				}
+				else if ($order[0] == 'grade')
+				{
+					if ($this->search_individual_scores)
+					{
+						$orderstr = "(vp.noise + vp.rfi*2 + vp.maybe*4 + ((vp.known IS NOT NULL) AND (vp.known != ''))*8 + vp.new_pulsar*16) " . $order[1];;
+						//$orderstr = "(vp.noise + vp.rfi*2 + vp.maybe*4 + vp.new_pulsar*16) " . $order[1];;
+					}
+					else
+					{
+						$orderstr = "(fp.noise + fp.rfi*2 + fp.maybe*4 + fp.known*8 + fp.new_pulsar*16) " . $order[1];;
+					}
 				}
 				else if ($order[0] == 'score')
 				{
@@ -238,7 +253,7 @@ class Search
 
 			if ($order_clause)
 			{
-				$order_clause = "ORDER BY " . substr($order_clause,2);
+				$order_clause = "ORDER BY " . substr($order_clause,2) . " ";
 			}
 		}
 
@@ -270,12 +285,19 @@ class Search
 
 		if (!empty($this->upp_mjd))
 		{
-			$where_clause .= ' AND p.mjd <= ' . $db->Quote($this->upp_mjd);
+			if (strpos($this->upp_mjd,".") !== false)
+			{
+				$where_clause .= ' AND p.mjd <= ' . $db->Quote($this->upp_mjd);
+			}
+			else
+			{
+				$where_clause .= ' AND p.mjd < ' . $db->Quote($this->upp_mjd + 1);
+			}
 		}
 
 		if (!empty($this->low_dm))
 		{
-			$where_clause = ' AND p.dm >= ' . $db->Quote($this->low_dm);
+			$where_clause .= ' AND p.dm >= ' . $db->Quote($this->low_dm);
 		}
 
 		if (!empty($this->upp_dm))
@@ -321,6 +343,16 @@ class Search
 		if (!empty($this->upp_ubc_ai_v2))
 		{
 			$where_clause .= ' AND p.ubc_ai_v2 <= ' . $db->Quote($this->upp_ubc_ai_v2);
+		}
+
+		if (!empty($this->upp_peace))
+		{
+			$where_clause .= ' AND p.peace_score <= ' . $db->Quote($this->upp_peace);
+		}
+
+		if (!empty($this->low_peace))
+		{
+			$where_clause .= ' AND p.peace_score >= ' . $db->Quote($this->low_peace);
 		}
 
 		if (!empty($this->low_phase_wiggle_time))
@@ -550,35 +582,35 @@ class Search
 
 		if (!$this->include_finished && !$this->include_unfinished && !$this->include_ungraded)
 		{
-			$where_clause .= ' AND (data_type=3 OR data_type=1) ';
+			$where_clause .= ' AND (data_type=3 OR data_type=1 OR data_type=30 OR data_type=10) ';
 		} 
 		else if (!$this->include_finished && !$this->include_unfinished && $this->include_ungraded)
 		{
-			$where_clause = ' AND (data_type=1 AND (count IS NULL or count=0)) ';
+			$where_clause .= ' AND ((data_type=1 OR data_type=10) AND (count IS NULL or count=0)) ';
 		}
 		else if (!$this->include_finished && $this->include_unfinished && !$this->include_ungraded)
 		{
-			$where_clause = ' AND (data_type=1 AND (count IS NOT NULL AND count>0)) ';
+			$where_clause .= ' AND ((data_type=1 OR data_type=10) AND (count IS NOT NULL AND count>0)) ';
 		}
 		else if (!$this->include_finished && $this->include_unfinished && $this->include_ungraded)
 		{
-			$where_clause = ' AND (data_type=1) ';
+			$where_clause .= ' AND (data_type=1 OR data_type=10) ';
 		}
 		else if ($this->include_finished && !$this->include_unfinished && !$this->include_ungraded)
 		{
-			$where_clause = ' AND (data_type=3) ';
+			$where_clause .= ' AND (data_type=3 OR data_type=30) ';
 		}
 		else if ($this->include_finished && !$this->include_unfinished && $this->include_ungraded)
 		{
-			$where_clause = ' AND ((data_type=3) OR (data_type=1 AND (count IS NULL or count=0))) ';
+			$where_clause .= ' AND ((data_type=3 OR data_type=30) OR ((data_type=1 OR data_type=10) AND (count IS NULL or count=0))) ';
 		}
 		else if ($this->include_finished && $this->include_unfinished && !$this->include_ungraded)
 		{
-			$where_clause = ' AND ((data_type=3) OR (data_type=1 AND (count IS NOT NULL AND count>0))) ';
+			$where_clause .= ' AND ((data_type=3 OR data_type=30) OR ((data_type=1 OR data_typer=10) AND (count IS NOT NULL AND count>0))) ';
 		} 
 		else if ($this->include_finished && $this->include_unfinished && $this->include_ungraded)
 		{
-			$where_clause = ' AND (data_type=3 OR data_type=1) ';
+			$where_clause .= ' AND (data_type=3 OR data_type=1 OR data_type=10 OR data_type=30) ';
 		} 
 
 		if ($this->ra_hr || $this->ra_min)
@@ -644,7 +676,7 @@ class Search
 		
 				$this->dec_range = $this->dec_range / 2;
 
-				$dec = $this->_setter($dec_deg, $dec_min);
+				$dec = $this->_setter($this->dec_deg, $this->dec_min);
 		
 				if($negative)
 				{
@@ -710,11 +742,11 @@ class Search
 		}
 		else if ($this->search_individual_scores)
 		{
-			$select = " SELECT p.*, vp.*, vp.DM AS dmcurve, s.alias AS survey_alias, 0 as score, m.*, t.*, fp.count, fp.wcount";
+			$select = " SELECT p.*, vp.*, vp.DM AS dmcurve, s.alias AS survey_alias, 0 as score, m.*, t.*, fp.count, fp.wcount, p.DM as DM";
 			$from = " FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp ON fp.plot_id=p.plot_id JOIN psrsearch_viewed_plots AS vp ON p.plot_id=vp.plot_id JOIN psrsearch_surveys AS s ON s.survey_id=p.survey_id JOIN psrsearch_teams AS t ON vp.team_id=t.team_id JOIN psrsearch_members AS m ON m.member_id=vp.member_id ";
 		}
 		
-		\Log::debug("SEARCH: " . $select . $from . $where_clause . $order_clause . $limit_clause);
+		\Log::debug("SEARCH-IT: " . $select . $from . $where_clause . $order_clause . $limit_clause);
 
 		$db->setQuery($select . $from . $where_clause . $order_clause . $limit_clause);
 		$result = $db->loadAssocList();
@@ -751,8 +783,9 @@ class Search
 				}
 		}
 
-		if (!!empty($this->member))
+		if (!empty($this->member))
 		{
+			Models\Plots::plots_tranche_delete($this->member_id, 0);
 			Models\Plots::plots_tranche_save($tranche, $this->member_id, 0);
 		}
 

@@ -107,14 +107,16 @@ class Search extends Base
 			$search->upp_ubc_ai = Request::getCmd('upp_ubc_ai', null);
 			$search->low_ubc_ai_v2 = Request::getCmd('low_ubc_ai_v2', null);
 			$search->upp_ubc_ai_v2 = Request::getCmd('upp_ubc_ai_v2', null);
+			$search->low_peace = Request::getCmd('low_peace', null);
+			$search->upp_peace = Request::getCmd('upp_peace', null);
 			$search->start_date = Request::getCmd('start_date', '');
 			$search->end_date = Request::getCmd('end_date', '');
 			$search->exclude_prepfold = Request::getCmd('exclude_prepfold', '');
 			$search->exclude_singlepulse = Request::getCmd('exclude_singlepulse', '');
 			$search->submit = Request::getCmd('submit', null);
-			$search->finished = Request::getInt('finished', 0);
-			$search->unfinished = Request::getInt('unfinished', 0);
-			$search->ungraded = Request::getInt('ungraded', 0);
+			$search->include_finished = Request::getInt('include_finished', 0);
+			$search->include_unfinished = Request::getInt('include_unfinished', 0);
+			$search->include_ungraded = Request::getInt('include_ungraded', 0);
 			$search->low_score = Request::getCmd('low_score', null);
 			$search->upp_score = Request::getCmd('upp_score', null);
 			$search->low_profile = Request::getCmd('low_profile', null);
@@ -143,7 +145,7 @@ class Search extends Base
 			$search->member = Request::getCmd('member', null);
 
 			$search_scores = Request::getCmd('search_scores', null);
-			
+
 			if ($search_scores == 'aggregate')
 			{
 				$search->search_aggregate_scores = 1;
@@ -231,7 +233,7 @@ class Search extends Base
 		}
 
 		$plot_id = Models\Plots::current_sr_plot_id($this->member_id, $this->team_id);
-	
+
 		if (!$plot_id)
 		{
 			$plot_id = Models\Plots::next_sr_plot_id($this->member_id, $this->team_id);
