@@ -31,7 +31,7 @@ class Teams extends Base
 	}
 
 	public function teamsTask()
-	{
+	{	
 		if (Request::getMethod() != 'GET')
 		{
 			App::abort(404, 'Not Found');
@@ -725,9 +725,11 @@ class Teams extends Base
 
 			if ($approve)
 			{
-				Notify::success('User has been added to group');
+				Notify::success('User has been added to team');
 				Models\Teams::grant_member_access($team['team_id'], $approve);
 				Models\Requests::accept_request('team','member', $team['team_id'], $approve);
+				$message = "You have been added to PSRsearch team: " . $team['team_name'] . "\r\n";
+				//$message .= "https://You have been added to PSRsearch team: " . $team['team_name'] . "\r\n";
 				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 
@@ -889,9 +891,9 @@ class Teams extends Base
 		Pathway::append($team['team_name'], "/psrsearch/teams/" . $team_id);
 		Pathway::append($member['firstname'] . ' ' . $member['lastname'], "/psrsearch/teams/" . $team_id . "/" . $member_id);
 		Pathway::append('Plots - ' . ucfirst($filter), "/psrsearch/teams/" . $team_id . "/" . $member_id . "/" . "plots/" . $filter);
+	
+		$plotdata = array();
 
-		$plotdata = Models\ViewedPlots::viewed_plots($filter, $member_id, $team_id);
-		
 		if ($plotdata == array())
 		{
 			$last_activity_date = "None";

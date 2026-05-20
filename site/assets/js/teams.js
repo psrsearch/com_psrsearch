@@ -226,6 +226,7 @@ $('#myrequests').DataTable( {
     info: false
 } );
 
-$('#team_list').DataTable( {    });
+$('#team_list').DataTable( {    
+} );
 
 })

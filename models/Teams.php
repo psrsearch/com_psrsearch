@@ -877,7 +877,128 @@ class Teams
 	}
 
 
+	static function team_member_counts()
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		
+		$sql = "SELECT t.team_id, COUNT(member_id) AS member_count FROM psrsearch_teams AS t LEFT JOIN psrsearch_teams_members AS tm ON t.team_id=tm.team_id GROUP BY t.team_id";
+		$db->prepare($sql);
 
+		$data = $db->loadAssocList();
 
+		$result = array();
 
+		foreach($data as $item)
+		{
+			$result[ $item['team_id'] ] = $item['member_count'];
+		}
+
+		return $result;
+	}
+
+	static function delete($team_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT t.*, COUNT(member_id) AS member_count FROM psrsearch_teams AS t LEFT JOIN psrsearch_teams_members AS tm ON t.team_id=tm.team_id WHERE t.team_id=? GROUP BY t.team_id";
+		$db->prepare($sql)->bind(array($team_id));
+		$data = $db->loadAssocList();
+
+		if ($data === false || $data['member_count'] > 0)
+		{
+			return false;
+		}
+
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_viewed_plots AS vp WHERE vp.team_id=?";
+		$db->prepare($sql)->bind(array($team_id));
+		$count = $db->loadResult();
+
+		if ($count === false || $count > 0)
+		{
+			return false;
+		}
+
+		$sql = "SELECT COUNT(plot_id) FROM psrsearch_unfinished_plots AS up WHERE up.team_id=?";
+		$db->prepare($sql)->bind(array($team_id));
+		$count = $db->loadResult();
+
+		if ($count === false || $count > 0)
+		{
+			return false;
+		}
+
+		$sql = "DELETE FROM psrsearch_requests WHERE category='team' AND target_id=?";
+		$db->prepare($sql)->bind(array($team_id));
+		$result = $db->execute();
+
+		if (!$result)
+		{
+			return false;
+		}
+		
+		$sql = "DELETE FROM psrsearch_teams_members WHERE team_id=?";
+		$db->prepare($sql)->bind(array($team_id));
+		$result = $db->execute();
+
+		if (!$result)
+		{
+			return false;
+		}
+		
+		$sql = "DELETE FROM psrsearch_surveys_teams WHERE team_id=?";
+		$db->prepare($sql)->bind(array($team_id));
+		$result = $db->execute();
+
+		if (!$result)
+		{
+			return false;
+		}
+
+		$sql = "DELETE FROM psrsearch_teams_monthly_rollup WHERE team_id=?";
+		$db->prepare($sql)->bind(array($team_id));
+		$result = $db->execute();
+
+		if (!$result)
+		{
+			return false;
+		}
+
+		$sql = "DELETE FROM psrsearch_teams_total_rollup WHERE team_id=?";
+		$db->prepare($sql)->bind(array($team_id));
+		$result = $db->execute();
+
+		if (!$result)
+		{
+			return false;
+		}
+
+		$sql = "DELETE FROM psrsearch_teams_weekly_rollup WHERE team_id=?";
+		$db->prepare($sql)->bind(array($team_id));
+		$result = $db->execute();
+
+		if (!$result)
+		{
+			return false;
+		}
+
+		$sql = "DELETE FROM psrsearch_teams_yearly_rollup WHERE team_id=?";
+		$db->prepare($sql)->bind(array($team_id));
+		$result = $db->execute();
+
+		if (!$result)
+		{
+			return false;
+		}
+
+		$sql ="DELETE FROM psrsearch_teams WHERE team_id=?";
+		$db->prepare($sql)->bind(array($team_id));
+		$result = $db->execute();
+
+		if ($result)
+		{
+			return $data;
+		}
+
+		return false;
+	}
 }

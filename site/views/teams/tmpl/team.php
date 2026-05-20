@@ -2,8 +2,8 @@
 
 use \Components\Psrsearch\Helpers;
 
-$this->css()->css('jquery-confirm.css');
-$this->js()->js('teams.js')->js('jquery-confirm.js');
+$this->css()->css('jquery-confirm.css')->css('jquery.ui.css','system')->css('dataTables.jqueryui.min.css');
+$this->js()->js('teams_view.js')->js('jquery-confirm.js')->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js');
 
 ?>
 
@@ -182,9 +182,11 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
 				<h3>Team Member Summary</h3>
 			</div>
 	                <div class="divider"></div>
-			<table>
+				<table id="team_member_summary">
+				<thead>
 				<tr>
-                        		<th scope="col"></th>
+								<th scope="col">First name</th>
+								<th scope="col">Last name</th>
                         		<th scope="col" align="center">Plots Graded</th>
         	                	<th scope="col" align="center">Noise</th>
         	                	<th scope="col" align="center">RFI</th>
@@ -192,9 +194,12 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
 	                        	<th scope="col" align="center">Known Pulsars</th>
 	                        	<th scope="col" align="center">New Pulsars</th>
 				</tr>
+				</thead>
+				<tbody>
 				<?php foreach($this->team_summary as $item): ?>
                 <tr>
-					<td><a href="/psrsearch/teams/<?=$this->team['team_id'] ?>/<?= $item['member_id'] ?>"><?= $item['firstname'] ?> <?= $item['lastname'] ?></a></td>
+					<td><a href="/psrsearch/teams/<?=$this->team['team_id'] ?>/<?= $item['member_id'] ?>"><?= $item['firstname'] ?> </a></td>
+					<td><a href="/psrsearch/teams/<?=$this->team['team_id'] ?>/<?= $item['member_id'] ?>"><?= $item['lastname'] ?></a></td>
                 	<td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/all"><?= $item['total'] ?></a></td>
 					<td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/noise"><?= $item['noise'] ?></a></td>
                     <td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/rfi"><?= $item['rfi'] ?></a></td>
@@ -203,7 +208,7 @@ $this->js()->js('teams.js')->js('jquery-confirm.js');
 					<td align="center"><a href="/psrsearch/teams/<?= $this->team['team_id'] ?>/<?= $item['member_id']?>/plots/newpulsars"><?= $item['newpulsar'] ?></a></td>
 	                        </tr>
 				<?php endforeach ?>
-
+				</tbody>
 			</table>
 	    </section>
 		<?php endif ?>

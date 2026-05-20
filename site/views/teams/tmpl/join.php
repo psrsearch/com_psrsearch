@@ -172,6 +172,7 @@ foreach($this->myteams_acl as $team)
                                                         <option value="<?= $item['school_id'] ?>"><?= $item['schoolname'] ?></option>
                                                         <?php endforeach; ?>
                                                 </select>
+                                                <input type="hidden" name="return" value=<?= base64_encode("/psrsearch/teams/") ?>>
                                         </div>
 
                                         <div class="flex row nomargin">
@@ -192,6 +193,8 @@ foreach($this->myteams_acl as $team)
                                                         <div class="label">Team</div>
                                                         <div class="value"><?= $this->team_acl[$this->team_id]['team_name'] ?></div>
                                                  </div>
+                                                 <input type="hidden" name="team_id" value="<?=$this->team_id?>">
+                                                 <input type="hidden" name="return" value=<?= base64_encode("/psrsearch/teams/" . $this->team_id) ?>>
                                         </div>
                                         <?php endif ?>
 
@@ -230,7 +233,6 @@ foreach($this->myteams_acl as $team)
                                         </div>
                                 </div>
                                 <input type="hidden" name="category" value="team">
-                                <input type="hidden" name="return" value=<?= base64_encode("/psrsearch/teams") ?>>
                                 <?php echo Html::input('token'); ?>
 			</form>                
                 </section>
