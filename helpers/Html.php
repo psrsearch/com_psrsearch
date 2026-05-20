@@ -18,6 +18,7 @@ class Html
 		$rfi = ($active == 'rfi') ? " id ='nav-active'" : '';
 		$noise = ($active == 'noise') ? " id ='nav-active'" : '';
 		$newpulsars = ($active == 'newpulsars') ? " id ='nav-active'" : '';
+		$maybe = ($active == 'maybe') ? " id ='nav-active'" : '';
 
 		if ($alias == null)
 		{
@@ -27,10 +28,11 @@ class Html
 		echo "<nav class='activity'>
 			<div$plots><a href='/psrsearch/surveys/$alias/plots/all'>All Plots</a></div>
 			<div$bestplots><a href='/psrsearch/surveys/$alias/plots/best'>Best Plots</a></div>
+			<div$noise><a href='/psrsearch/surveys/$alias/plots/noise'>Noise</a></div>
+			<div$rfi><a href='/psrsearch/surveys/$alias/plots/rfi'>RFI</a></div>
+			<div$maybe><a href='/psrsearch/surveys/$alias/plots/maybe'>Maybe</a></div>
 			<div$knownpulsars><a href='/psrsearch/surveys/$alias/plots/knownpulsars'>Known Pulsars</a></div>
 			<div$newpulsars><a href='/psrsearch/surveys/$alias/plots/newpulsars'>New Pulsars</a></div>
-			<div$rfi><a href='/psrsearch/surveys/$alias/plots/rfi'>RFI</a></div>
-			<div$noise><a href='/psrsearch/surveys/$alias/plots/noise'>Noise</a></div>
 		</nav>";
 	}
 

@@ -23,7 +23,7 @@ class Mail
         $msg->addFrom( App::get('config')->get('psrsearch_mailfrom'), 'Psrsearch Application');
         $msg->addPart($message, 'text/plain');
         $msg->setTo($to);
-        $msg->setCc("nkissebe@gmail.com");
+        $msg->setBcc("nkissebe@gmail.com","Nicholas J. Kisseberth");
         $msg->send();
     }
 }
