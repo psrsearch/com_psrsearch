@@ -13,12 +13,12 @@ class ViewedPlotsv1_0 extends Base
 	{
 		if (!$this->member_id)
 		{
-			throw new Exception('Unauthorized', 401);
+			throw new \Exception('Unauthorized', 401);
 		}
 
 		if (Request::getMethod() != 'GET')
 		{
-			throw new Exception('Method Not Allowed', 405);
+			throw new \Exception('Method Not Allowed', 405);
 		}
 
 		$survey_id = Request::getInt('survey_id', null);

@@ -16,12 +16,12 @@ class Pssv1_0 extends Base
 	{
 		if (!$this->member_id)
 		{
-			throw new Exception('Unauthorized', 401);
+			throw new \Exception('Unauthorized', 401);
 		}
 
 		if (Request::getMethod() != 'GET')
 		{
-			throw new Exception('Method Not Allowed', 405);
+			throw new \Exception('Method Not Allowed', 405);
 		}
 
 		$ra = Request::getVar('ra',null);
@@ -32,7 +32,7 @@ class Pssv1_0 extends Base
 
 		if (!$ra || !$dec || !$radius || !$dm || !$dmtol)
 		{
-			throw new Exception('Not Found', 404);
+			throw new \Exception('Not Found', 404);
 		}
 
 		$client = new \GuzzleHttp\Client();

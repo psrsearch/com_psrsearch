@@ -86,7 +86,7 @@ class Plotsv1_0 extends Base
 
 		if (!Models\Surveys::isAllowed($this->member_id, $survey_id, 'read'))
 		{
-			throw new Exception('Forbidden', 403);
+			throw new \Exception('Forbidden', 403);
 		}
 
 		$id = Models\Plots::next_plot_id($survey_id, $this->member_id, $this->team_id);
@@ -190,8 +190,103 @@ class Plotsv1_0 extends Base
 
         	$id = Request::getCmd('id', null);
 
-		Models\Plots::skip_plot($id, $this->member_id);
+		Models\Plots::skip_psc_plot_id($id, $this->member_id);
 
 		$this->send(true);
 	}
+
+	public function jsonTask()
+	{
+		if (!$this->member_id)
+		{
+			//App::abort(403, 'You do not have permission to view this json plot plot data.');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		$plot_id = Request::getInt('id', 0);
+
+		$plot = Models\Plots::plot($plot_id);
+
+		if (!$plot)
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		if (!Models\Surveys::isAllowed($this->member_id, $plot->survey_id, 'read'))
+		{
+			//App::abort(403, 'You do not have permission to view this json plot plot data.');
+		}
+
+		$path_parts = pathinfo($plot->filename);
+
+		$filename = $path_parts['filename'];
+
+		$filename = $plot->directory . '/' . $filename . ".json";
+
+		if (!file_exists($filename))
+		{
+			if ($plot->plot_type == 2)
+			{
+				$data = array("meta" => [], "spp" => [] );
+				$data['meta']['telescope'] = strval($plot->telescope);
+				$data['meta']['MJD'] = floatval($plot->mjd);
+				$data['meta']['ra_hms'] = $plot->RA_hr . ":" . $plot->RA_min . ":" . $plot->RA_sec;
+				$data['meta']['dec_dms'] = $plot->Dec_deg . ":" . $plot->Dec_min . ":" . $plot->Dec_sec;
+				$data['meta']['ra_d'] = $plot->ra ? floatval($plot->ra) : floatval($plot->RA_hr) + floatval($plot->RA_min) / 60.0 + floatval($plot->RA_sec) / 3600.0;
+				$data['meta']['dec_d'] = $plot->dec ? floatval($plot->dec) : floatval($plot->Dec_deg) + floatval($plot->Dec_min) / 60.0 + floatval($plot->Dec_sec) / 3600.0;
+				$data['meta']['input_file'] = $plot->filename;
+			}
+			else
+			{
+				$data = array("meta" => [], "TvP" => [], "FvP" => [], "profile" => [], "DMc" => [] );
+				$data['meta']['telescope'] = strval($plot->telescope);
+				$data['meta']['period'] = floatval($plot->period);
+				if ($plot->pdot)
+					$data['meta']['pdot'] = floatval($plot->pdot);
+				$data['meta']['bestdm'] = floatval($plot->DM);
+				$data['meta']['redchisqr'] = floatval($plot->chi2);
+				$data['meta']['MJD'] = floatval($plot->mjd);
+				$data['meta']['ra_hms'] = $plot->RA_hr . ":" . $plot->RA_min . ":" . $plot->RA_sec;
+				$data['meta']['dec_dms'] = $plot->Dec_deg . ":" . $plot->Dec_min . ":" . $plot->Dec_sec;
+				$data['meta']['ra_d'] = $plot->ra ? floatval($plot->ra) : floatval($plot->RA_hr) + floatval($plot->RA_min) / 60.0 + floatval($plot->RA_sec) / 3600.0;
+				$data['meta']['dec_d'] = $plot->dec ? floatval($plot->dec) : floatval($plot->Dec_deg) + floatval($plot->Dec_min) / 60.0 + floatval($plot->Dec_sec) / 3600.0;
+				$data['meta']['dm_min'] = floatval($plot->lowdm);
+				$data['meta']['dm_max'] = floatval($plot->highdm);
+				$data['meta']['input_file'] = $plot->filename;
+
+				if ($plot->peace_score)
+					$data['meta']['peace_score'] = floatval($plot->peace_score);
+			}
+
+			while(ob_get_level())
+				ob_end_clean();
+
+			header_remove(null);
+
+			header("Content-Type: application/json");
+        	header('Content-Disposition: inline;' . ' filename=' . $filename . ".json");
+
+			echo json_encode( $data );
+			exit;
+		}
+
+		// Initiate a new content server and serve up the file
+		
+		$xserver = new \Hubzero\Content\Server();
+		$xserver->filename($filename);
+		$xserver->disposition('inline');
+		$xserver->acceptranges(true);
+		$xserver->setContentType('application/json');
+
+		if (!$xserver->serve())
+		{
+			// Should only get here on error
+			App::abort(500, 'Server Error');
+		}
+	}
+
 }

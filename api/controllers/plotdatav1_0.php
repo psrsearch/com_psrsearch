@@ -37,7 +37,7 @@ class Plotdatav1_0 extends Base
                         {
                         	throw new Exception('Forbidden', 403);
                         }
-
+                        $result = str_ireplace("-Infinity","0",$result);
 			$this->send($result);
 		}
 		catch(Exception $e)

@@ -112,6 +112,7 @@ class Router extends Base
 			// /psrsearch/api/plots/:id/data
 			// /psrsearch/api/plots/:id/grade
 			// /psrsearch/api/plots/:id/skip
+
 			if ($nsegments == 3)
 			{
 				if ($segments[1] == 'next')
@@ -148,7 +149,11 @@ class Router extends Base
 				{
 					$vars['id'] = $segments[1];
 
-					if ($segments[2] == 'data')
+					if ($segments[2] == 'json')
+					{
+						$vars['task'] = 'json';
+					}
+					else if ($segments[2] == 'data')
 					{
 						$vars['task'] = 'plotsData';
 					}
