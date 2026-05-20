@@ -54,7 +54,7 @@ class Register extends Base
 		}
         $msg->addPart($message, 'text/plain');
 		$msg->setTo($to);
-		$msg->setCc("nkissebe@gmail.com");
+		$msg->setBcc("nkissebe@gmail.com");
 		$msg->send();
 	}
 

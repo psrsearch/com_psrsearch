@@ -59,6 +59,7 @@ class Dashboard extends Base
 			$data['num_known'] = Models\ViewedPlots::team_viewed_plots_known_count($team['team_id']);
 			$data['num_new'] = Models\ViewedPlots::team_viewed_plots_newpulsar($team['team_id']);
 			$data['num_rfi'] = Models\ViewedPlots::team_viewed_plots_rfi($team['team_id']);
+			$data['num_maybe'] = Models\ViewedPlots::team_viewed_plots_maybe($team['team_id']);
 			$data['num_noise'] = Models\ViewedPlots::team_viewed_plots_noise($team['team_id']);
 			$data['requests_pending'] = count( Models\Teams::pending_teammember_requests($team['team_id']) );
 			$data['survey_requests_pending'] = count( Models\Teams::pending_survey_requests($team['team_id']) );
@@ -123,6 +124,7 @@ class Dashboard extends Base
 			$num_plots_reviewed = Models\ViewedPlots::member_viewed_plots_total($this->member_id);
 			$num_known = Models\ViewedPlots::member_viewed_plots_known_count($this->member_id);
 			$num_new = Models\ViewedPlots::member_viewed_plots_newpulsar($this->member_id);
+			$num_maybe = Models\ViewedPlots::member_viewed_plots_maybe($this->member_id);
 			$num_rfi = Models\ViewedPlots::member_viewed_plots_rfi($this->member_id);
 			$num_noise = Models\ViewedPlots::member_viewed_plots_noise($this->member_id);
 			$activitydata = Models\EventLog::member_events($this->member_id);
@@ -144,6 +146,7 @@ class Dashboard extends Base
 			->set('num_rfi', $num_rfi)
 			->set('num_new', $num_new)
 			->set('num_noise', $num_noise)
+			->set('num_maybe', $num_maybe)
 			->set('teams', $teams)
 			->set('certification_status', $certification_status)
 			->set('surveys', $surveys)

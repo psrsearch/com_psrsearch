@@ -141,6 +141,7 @@ td.nowrap { white-space: nowrap; }
                                         <th class="l-cell summary-hdr" scope="col" align="center">Plots</th>
                                         <th class="m-cell summary-hdr" scope="col" align="center">New Pulsars</th>
                                         <th class="m-cell summary-hdr" scope="col" align="center">Known Pulsars</th>
+                                        <th class="r-cell summary-hdr" scope="col" align="center">Maybe</th>
                                         <th class="r-cell summary-hdr" scope="col" align="center">RFI</th>
                                         <th class="r-cell summary-hdr" scope="col" align="center">Noise</th>
                                 </tr>
@@ -148,6 +149,7 @@ td.nowrap { white-space: nowrap; }
                                         <td class="l-cell summary-data" align="center"><a href="/psrsearch/activity/all"><?= $this->num_plots_reviewed ?></a></td>
                                         <td class="m-cell summary-data" align="center"><a href="/psrsearch/activity/newpulsars"><?= $this->num_new ?></a></td>
                                         <td class="m-cell summary-data" align="center"><a href="/psrsearch/activity/knownpulsars"><?= $this->num_known ?></a></td>
+                                        <td class="r-cell summary-data" align="center"><a href="/psrsearch/activity/maybe"><?= $this->num_maybe ?></a></td>
                                         <td class="r-cell summary-data" align="center"><a href="/psrsearch/activity/rfi"><?= $this->num_rfi ?></a></td>
                                         <td class="r-cell summary-data" align="center"><a href="/psrsearch/activity/noise"><?= $this->num_noise ?></td>
                                 </tr>
@@ -209,7 +211,7 @@ td.nowrap { white-space: nowrap; }
                                         
                                         <td align="center">
                                                 <?php if (in_array('psc-certified', $this->roles) && $this->team_id): ?>
-                                                        <div class="button" id="d-next"><a href="/psrsearch/surveys/<?=$survey['alias']?>/grade">Grade next available plot</a></div>
+                                                        <div class="button" id="d-next"><a href="/psrsearch/plots/grade/psc-survey/<?=$survey['alias']?>">Grade next available plot</a></div>
                                                 <?php endif ?>
                                         </td>
                                         
@@ -240,6 +242,7 @@ td.nowrap { white-space: nowrap; }
                                 <th align="center"scope="col">Plots</th>
                                 <th align="center"scope="col">New Pulsars</th>
                                 <th align="center"scope="col">Known Pulsars</th>
+                                <th align="center"scope="col">Maybe</th>
                                 <th align="center"scope="col">RFI</th>
                                 <th align="center"scope="col">Noise</th>
                         </tr>
@@ -264,6 +267,7 @@ td.nowrap { white-space: nowrap; }
                                 <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/all"><?=$team['num_plots_reviewed']?></a></td>
                                 <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/new"><?=$team['num_new']?></a></td>
                                 <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/known"><?=$team['num_known']?></a></td>
+                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/maybe"><?=$team['num_maybe']?></a></td>
                                 <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/rfi"><?=$team['num_rfi']?></a></td>
                                 <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/plots/noise"><?=$team['num_noise']?></a></td>
 

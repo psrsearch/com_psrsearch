@@ -676,6 +676,7 @@ div#singlepulse-view #plot3-plot div.grades.row.center  { width: 85%; margin: 0 
 div#singlepulse-view #plot4-plot div.grades.row.center  { width: 42.5%; margin: 0 0 0 3%; }
 
 div.grades.row.bottom-border.center { margin-left: 15%; margin-right: 0%; justify-content: center;} 
+div.button.sr { margin-left: 1%; margin-right: 0%; justify-content: center;} 
 
 div.grade-option {
     display: flex;
@@ -753,6 +754,8 @@ button#simplesearch { text-align: right; margin-left: 5vw; margin-bottom: 15px;}
 
 form#advancedSearch { padding-top: 1vw; }
 form#advancedSearch label { width: 6.5vw; text-align: left; white-space: normal; }
+form#advancedSearch #restrict label { width: auto }
+
 form#advancedSearch ::placeholder { color: lightgray; }
 form#advancedSearch div#surveys { margin-bottom: 2vw; }
 form#advancedSearch div.form-group { margin-bottom: 0.4vw;}

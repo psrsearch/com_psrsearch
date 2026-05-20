@@ -697,7 +697,7 @@ class Members
 		return($result);
 	}
 
-	function change_name($member_id, $firstname = null, $lastname = null)
+	static function change_name($member_id, $firstname = null, $lastname = null)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 

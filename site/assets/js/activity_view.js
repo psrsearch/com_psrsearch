@@ -57,20 +57,58 @@ $(document).ready( function () {
     		{ "data": "period",
                 "render": function(data, type, row) {
                      if (type === 'display') { 
+                        if (row.period == null)
+                        {
+                            return ""
+                        }
+
                         return parseFloat(row.period).toFixed(5);
                     }
                     return data;
                 } },
     		{ "data": "DM" },
     		{ "data": "chi2" },
-    		{ "data": "profile" },
-    		{ "data": "subints" },
-    		{ "data": "subbands" },
-    		{ "data": "DMcurve" },
-    		{ "data": "rfi" },
-    		{ "data": "known" },
-    		{ "data": "comment" }
-  		],
+            { "data": "score",
+                render:
+                    function(data, type, row) {
+                        if (type === 'display') {
+                            if (row.score > 0)
+                            {
+                                return row.score + " (" + row.profile + "+" + row.subbands + "+" + row.subints + "+" + row.DMcurve + ")"
+                            }
+                        }
+                        return data;
+    
+                    } 
+            },
+            { "data": null,
+                name: "Grade",
+                render:
+                    function(data, type, row) {
+                        if (row.rfi == '1') {
+                            return "RFI";
+                        }
+                        if (row.maybe == '1') {
+                            return "Maybe";
+                        }
+                        if (row.new_pulsar == '1') {
+                            return "New";
+                        }
+                        if (row.known != "0" && row.known != null) {
+                            if (row.known == "1") {
+                                return "Known";
+                            } else {
+                                return "Known<br>(" + row.known + ")"; 
+                            }
+                        }
+                        if (row.noise == '1') {
+                            return "Noise";
+                        }
+                        return "No Grade";
+                    }
+            },
+            { "data": "comment" }
+        ],
 		paging: true,
         pagingType: 'numbers',
         pageLength: 50,

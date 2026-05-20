@@ -42,13 +42,9 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('activit
 						<th title="Period (ms)">Period</th>
 						<th title="Dispersion Measure (pcc)">DM</th>
 						<th>X2</th>
-						<th>P1</th>
-						<th>P2</th>
-						<th>P3</th>
-						<th>P4</th>
-						<th>RFI</th>
-						<th>Known</th>
-						<th>Comment</th>
+						<th>My Score</th>
+						<th>My Grade</th>
+						<th>My Comment</th>
 					</tr>
 				</thead>
 			</table>
