@@ -98,6 +98,7 @@ $this->css();
                                 <th align="center"scope="col">Plots</th>
                                 <th align="center"scope="col">New Pulsars</th>
                                 <th align="center"scope="col">Known Pulsars</th>
+                                <th align="center"scope="col">Maybe</th>
                                 <th align="center"scope="col">RFI</th>
                                 <th align="center"scope="col">Noise</th>
                         </tr>
@@ -115,6 +116,7 @@ $this->css();
                                 <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/all"><?=$survey['num_plots_reviewed']?></a></td>
                                 <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/newpulsars"><?=$survey['num_new']?></a></td>
                                 <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/knownpulsars"><?=$survey['num_known']?></a></td>
+                                <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/maybe"><?=$survey['num_maybe']?></a></td>
                                 <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/rfi"><?=$survey['num_rfi']?></a></td>
                                 <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/noise"><?=$survey['num_noise']?></a></td>
                         </tr>
@@ -141,6 +143,7 @@ $this->css();
                                 <th align="center"scope="col">Plots</th>
                                 <th align="center"scope="col">New Pulsars</th>
                                 <th align="center"scope="col">Known Pulsars</th>
+                                <th align="center"scope="col">Maybe</th>
                                 <th align="center"scope="col">RFI</th>
                                 <th align="center"scope="col">Noise</th>
                         </tr>
@@ -156,6 +159,7 @@ $this->css();
                                 <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/all"><?=$team['num_plots_reviewed']?></a></td>
                                 <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/newpulsars"><?=$team['num_new']?></a></td>
                                 <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/knownpulsars"><?=$team['num_known']?></a></td>
+                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/maybe"><?=$team['num_maybe']?></a></td>
                                 <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/rfi"><?=$team['num_rfi']?></a></td>
                                 <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/noise"><?=$team['num_noise']?></a></td>
                         </tr>

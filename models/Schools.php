@@ -11,15 +11,24 @@ use \Components\Psrsearch\Models;
 
 include_once __DIR__ . DS . 'Database.php';
 
+
+
+  
+
 class Schools
 {
 	static function all()
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-        $sql = "SELECT * FROM psrsearch_schools ORDER BY schoolname;";
+        $sql = "SELECT s.*, COUNT(team_id) AS team_count, GROUP_CONCAT(team_id) AS team_ids FROM psrsearch_schools AS s LEFT JOIN psrsearch_teams AS t ON s.school_id=t.school_id GROUP BY s.school_id ORDER BY schoolname;";
 
-        $db->setQuery($sql);
+		$sql = "SELECT s.*,team_count,team_ids,member_count FROM psrsearch_schools AS s LEFT JOIN
+		(SELECT s.school_id,count(team_id) AS team_count, GROUP_CONCAT(Team_id) AS team_ids FROM psrsearch_schools AS s LEFT JOIN psrsearch_teams AS t ON s.school_id=t.school_id GROUP BY s.school_id HAVING COUNT(team_id)) AS st ON s.school_id=st.school_id LEFT JOIN  
+		(SELECT s.school_id,count(member_id) AS member_count FROM psrsearch_schools AS s LEFT JOIN psrsearch_members AS m ON s.school_id=m.school_id GROUP BY s.school_id HAVING COUNT(member_id)) AS sm
+		ON sm.school_id=s.school_id;";
+
+		$db->setQuery($sql);
 
         return $db->loadAssocList();
 	}
@@ -81,12 +90,37 @@ class Schools
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = 	"SELECT s.* FROM psrsearch_schools AS s WHERE s.school_id=?;";
+        $sql = "SELECT s.*, COUNT(team_id) AS team_count, GROUP_CONCAT(team_id) AS team_ids FROM psrsearch_schools AS s LEFT JOIN psrsearch_teams AS t ON s.school_id=t.school_id WHERE s.school_id=? GROUP BY s.school_id";
 
 		$db->prepare($sql)->bind( array($school_id) );
 
 		$result = $db->loadAssoc();
 
 		return $result;
+	}
+
+	static function delete($school_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$school = self::school($school_id);
+
+		if ($school['team_count'] <= 0)
+		{
+			$sql = 	"DELETE FROM psrsearch_schools WHERE school_id=?";
+
+			$db->prepare($sql)->bind( array($school_id) );
+		
+			$result = $db->execute();
+
+			if ($result)
+			{
+				return $school;
+			}
+
+			return false;
+		}
+
+		return false;
 	}
 }

@@ -53,10 +53,27 @@ class Admin extends Base
 			App::abort(403, 'You do not have permission to the psrsearch teams administration dashboard.');
 		}
 
-		if (Request::getMethod() != 'GET')
+		if (Request::getMethod() == 'POST')
 		{
-			App::abort(404, 'Not Found');
+			$team_id = Request::getInt('team_id');
+				
+			$result = Models\Teams::delete($team_id);
+
+			if ($result)
+			{
+				Notify::success("Team [#" . $result['team_id'] . "] <strong>" . $result['team_name'] . "</strong> has been deleted (no teams were orphaned)");
+			}
+			else
+			{
+				Notify::error("Unable to delete team [#" . $team_id . "] for some reason");
+			}
+			
 		}
+		else if (Request::getMethod() != 'GET')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
 
 		$month_name = date("F");
 		$WeekDayNumber = date('w');
@@ -70,11 +87,13 @@ class Admin extends Base
 		*/
 
 		$teamdata = Models\ViewedPlots::team_summaries(date("o"), date("n"), date("W"));
+		$membercounts = Models\Teams::team_member_counts();
 
 		$this->view
 			->set('week_name', $week_name)
 			->set('month_name', $month_name)
 			->set('teamdata', $teamdata)
+			->set('teammembercounts', $membercounts)
 			->setLayout('teams')
 			->display();
 	}
@@ -153,6 +172,11 @@ class Admin extends Base
 
 		$member = Models\Members::member($id);
 		$roles = Models\Roles::roles($id);
+
+		if ($member == false)
+		{
+			App::abort(404, "Member not found");
+		}
 
 		$member_type = $member['member_type'];
 		$isactivated = $member['activated'];
@@ -240,6 +264,7 @@ class Admin extends Base
 				$data['num_plots_reviewed'] = Models\ViewedPlots::team_viewed_plots_total($team['team_id'], $member['member_id']);
 				$data['num_known'] = Models\ViewedPlots::team_viewed_plots_known_count($team['team_id'], $member['member_id']);
 				$data['num_new'] = Models\ViewedPlots::team_viewed_plots_newpulsar($team['team_id'], $member['member_id']);
+				$data['num_maybe'] = Models\ViewedPlots::team_viewed_plots_maybe($team['team_id'], $member['member_id']);
 				$data['num_rfi'] = Models\ViewedPlots::team_viewed_plots_rfi($team['team_id'], $member['member_id']);
 				$data['num_noise'] = Models\ViewedPlots::team_viewed_plots_noise($team['team_id'], $member['member_id']);
 				$data['num_activated_members'] = Models\Teams::activated_member_count($team['team_id'], $member['member_id']);
@@ -267,6 +292,7 @@ class Admin extends Base
 				$data['num_plots_reviewed'] = Models\ViewedPlots::survey_viewed_plots_total($survey['survey_id'], $member['member_id']);
 				$data['num_known'] = Models\ViewedPlots::survey_viewed_plots_known_count($survey['survey_id'], $member['member_id']);
 				$data['num_new'] = Models\ViewedPlots::survey_viewed_plots_newpulsar($survey['survey_id'], $member['member_id']);
+				$data['num_maybe'] = Models\ViewedPlots::survey_viewed_plots_maybe($survey['survey_id'], $member['member_id']);
 				$data['num_rfi'] = Models\ViewedPlots::survey_viewed_plots_rfi($survey['survey_id'], $member['member_id']);
 				$data['num_noise'] = Models\ViewedPlots::survey_viewed_plots_noise($survey['survey_id'], $member['member_id']);
 				$data['survey_id'] = $survey['survey_id'];
@@ -339,10 +365,27 @@ class Admin extends Base
 			App::abort(403, 'You do not have permission to the psrsearch schools administration dashboard.');
 		}
 
-		if (Request::getMethod() != 'GET')
+		if (Request::getMethod() == 'POST')
 		{
-			App::abort(404, 'Not Found');
+			$school_id = Request::getInt('school_id');
+			
+			$result = Models\Schools::delete($school_id);
+			
+			if ($result)
+			{
+				Notify::success("School [#" . $result['school_id'] . "] <strong>" . $result['school_name'] . "</strong> has been deleted (no teams were orphaned)");
+			}
+			else
+			{
+				Notify::error("Unable to delete school [#" . $school_id . "] for some reason");
+			}
+			
 		}
+		else if (Request::getMethod() != 'GET')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
 
 		$schools = Models\Schools::all();
 
