@@ -131,43 +131,64 @@ class Surveys
 		return !!$result;
 	}
 
+	/**
+	 * Is $member_id one of the given roles on survey $survey_id?
+	 *
+	 * $role is a single role name or an array; the roles are composed with
+	 * OR. Recognised names are 'owner', 'manager', 'member' (which matches
+	 * either the `member` or `team_member` flag on psrsearch_surveys_members).
+	 * Unknown role names are ignored.
+	 *
+	 * Returns the survey_id (a truthy int) when the member matches at least
+	 * one of the requested roles, otherwise an empty array (falsy).
+	 */
 	static function in_role($survey_id, $member_id, $role)
-    {
-        if (!$role || $survey_id)
-        {
-            return array();
-        }
+	{
+		if (!$role || !$survey_id)
+		{
+			return array();
+		}
 
-        if (!is_array($role))
-        {
-            $role = array($role);
-        }
+		if (!is_array($role))
+		{
+			$role = array($role);
+		}
 
-        $db = Models\Database::getPsrsearchDBO();
+		$conditions = array();
 
-		$sql = "SELECT * FROM psrsearch_surveys AS s, psrsearch_surveys_members AS sm WHERE sm.survey_id=s.survey_id AND s.survey_id=? AND member_id=? ";
-
-        foreach($role AS $r)
-        {
+		foreach ($role as $r)
+		{
 			if ($r == 'member')
 			{
-				$sql .= 'AND (member=1 OR team_member=1)';
+				$conditions[] = '(sm.member = 1 OR sm.team_member = 1)';
 			}
 			else if ($r == 'manager')
 			{
-				$sql .= 'AND manager=1 ';
+				$conditions[] = 'sm.manager = 1';
 			}
 			else if ($r == 'owner')
 			{
-				$sql .= 'AND owner=1 ';
+				$conditions[] = 'sm.owner = 1';
 			}
-        }
+			// Unknown role names are ignored (fail closed, don't OR-in TRUE).
+		}
 
-		$db->prepare($sql)->bind( array($survey_id, $member_id));
+		if (!$conditions)
+		{
+			return array();
+		}
 
-        $result = $db->loadResult();
+		$db = Models\Database::getPsrsearchDBO();
 
-        return $result;
+		$sql = "SELECT s.survey_id FROM psrsearch_surveys AS s
+		        INNER JOIN psrsearch_surveys_members AS sm ON sm.survey_id = s.survey_id
+		        WHERE s.survey_id = ? AND sm.member_id = ?
+		          AND (" . implode(' OR ', $conditions) . ")
+		        LIMIT 1";
+
+		$db->prepare($sql)->bind( array($survey_id, $member_id) );
+
+		return $db->loadResult();
 	}
 
 
