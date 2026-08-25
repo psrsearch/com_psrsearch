@@ -95,9 +95,64 @@ class FinishedPlots
 		the base controller. 
 	*/
 
+	/**
+	 * Map a finished_plots row's boolean verdict columns to the corresponding
+	 * suffix used in psrsearch_surveys_total_rollup:
+	 *
+	 *   new_pulsar => "new"    known => "known"    maybe => "maybe"
+	 *   rfi       => "rfi"     noise => "noise"    (none set) => null
+	 *
+	 * The columns are mutually exclusive by construction (see the
+	 * priority-ordered CASE in finished_plots_viewed_plots_sync). Returns null
+	 * for rows that have no truthy verdict yet.
+	 */
+	private static function verdictName($row)
+	{
+		if (!$row) return null;
+		if (!empty($row['new_pulsar'])) return 'new';
+		if (!empty($row['known']))      return 'known';
+		if (!empty($row['maybe']))      return 'maybe';
+		if (!empty($row['rfi']))        return 'rfi';
+		if (!empty($row['noise']))      return 'noise';
+		return null;
+	}
+
+	/**
+	 * Adjust psrsearch_surveys_total_rollup after a plot's consensus verdict
+	 * transitions from $old to $new. Either side may be null (plot had no
+	 * consensus yet, or the plot is being removed from the finished set).
+	 *
+	 * Idempotency is not attempted; the next rollupSurveyTotals() tick
+	 * corrects any drift from lost updates or races.
+	 */
+	private static function adjust_survey_rollup($survey_id, $old, $new)
+	{
+		if (!$survey_id || $old === $new) return;
+
+		$sets = array();
+		if ($old !== null) $sets[] = "`{$old}_count` = GREATEST(`{$old}_count` - 1, 0)";
+		if ($new !== null) $sets[] = "`{$new}_count` = `{$new}_count` + 1";
+		if (!$sets) return;
+
+		$db = Models\Database::getPsrsearchDBO();
+		$sql = 'UPDATE psrsearch_surveys_total_rollup SET ' . implode(', ', $sets)
+		     . ' WHERE survey_id = ?';
+		$db->prepare($sql)->bind(array($survey_id));
+		$db->execute();
+	}
+
 	static function finished_plots_viewed_plots_sync($plot_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
+
+		// Snapshot the current consensus verdict (may be null if this plot
+		// has never had one) so we can adjust the survey rollup for any
+		// verdict transition after the write below.
+		$sql = 'SELECT survey_id, noise, rfi, maybe, known, new_pulsar
+		        FROM psrsearch_finished_plots WHERE plot_id = ?';
+		$db->prepare($sql)->bind(array($plot_id));
+		$old_row     = $db->loadAssoc();
+		$old_verdict = self::verdictName($old_row);
 
 		/* Calculate aggregate grade from individual grades of this plot */
 
@@ -158,6 +213,18 @@ class FinishedPlots
 
 		$db->prepare($sql)->bind( array($plot_id));
 		$db->execute();
+
+		// Read the new consensus and, if it changed, adjust the corresponding
+		// per-verdict column in psrsearch_surveys_total_rollup. Any drift is
+		// corrected by the next ViewedPlots::rollupSurveyTotals() tick.
+		$sql = 'SELECT survey_id, noise, rfi, maybe, known, new_pulsar
+		        FROM psrsearch_finished_plots WHERE plot_id = ?';
+		$db->prepare($sql)->bind(array($plot_id));
+		$new_row     = $db->loadAssoc();
+		$new_verdict = self::verdictName($new_row);
+		$survey_id   = $new_row['survey_id'] ?? ($old_row['survey_id'] ?? null);
+
+		self::adjust_survey_rollup($survey_id, $old_verdict, $new_verdict);
 	}
 
 	static function finished_plots_get($plot_id)

@@ -108,29 +108,51 @@ class ViewedPlots
 		return $db->execute();
 	}
 
+	/**
+	 * Recompute psrsearch_surveys_total_rollup from ground truth. Run every
+	 * few minutes by cron. Also acts as a safety net for the incremental
+	 * writers in viewed_plots_record_grade / finished_plots_viewed_plots_sync /
+	 * plots_viewed_plots_sync: if any of them drift, the next cron tick
+	 * corrects the row.
+	 *
+	 * viewed_plots rows are pre-aggregated in a derived table so that plots
+	 * with multiple graders do not multiply the consensus SUMs from
+	 * finished_plots (naive multi-join bug).
+	 */
 	static function rollupSurveyTotals()
 	{
-        $db = Models\Database::getPsrsearchDBO();
+		$db = Models\Database::getPsrsearchDBO();
 
 		$db->transactionStart();
 
-		$sql = "REPLACE INTO psrsearch_surveys_total_rollup (survey_id, plot_count, finished_count, known_count, rfi_count, noise_count, maybe_count, new_count, created, modified) 
-  			SELECT 
-				p.survey_id, 
-          		SUM(p.data_type IN (1,3,10)),
-				SUM(p.data_type IN (3)),  
-          		SUM(fp.known), 
-          		SUM(fp.rfi),
-          		SUM(fp.noise),
-          		SUM(fp.maybe),
-          		SUM(fp.new_pulsar),
-          		CURRENT_TIMESTAMP,
-          		CURRENT_TIMESTAMP
-        	FROM psrsearch_plots AS p LEFT JOIN psrsearch_finished_plots AS fp ON fp.plot_id=p.plot_id WHERE p.data_type IN (1,3,10)
-        	GROUP BY p.survey_id";
+		$sql = "REPLACE INTO psrsearch_surveys_total_rollup
+				(survey_id, plot_count, finished_count, view_count,
+				 known_count, rfi_count, noise_count, maybe_count, new_count,
+				 created, modified)
+			SELECT
+				p.survey_id,
+				SUM(p.data_type IN (1,3,10)),
+				SUM(p.data_type = 3),
+				COALESCE(SUM(vp.view_count), 0),
+				SUM(COALESCE(fp.known, 0)),
+				SUM(COALESCE(fp.rfi, 0)),
+				SUM(COALESCE(fp.noise, 0)),
+				SUM(COALESCE(fp.maybe, 0)),
+				SUM(COALESCE(fp.new_pulsar, 0)),
+				CURRENT_TIMESTAMP,
+				CURRENT_TIMESTAMP
+			FROM psrsearch_plots AS p
+			LEFT JOIN psrsearch_finished_plots AS fp
+				ON fp.plot_id = p.plot_id
+			LEFT JOIN (
+				SELECT plot_id, COUNT(*) AS view_count
+				FROM psrsearch_viewed_plots
+				GROUP BY plot_id
+			) AS vp ON vp.plot_id = p.plot_id
+			WHERE p.data_type IN (1,3,10)
+			GROUP BY p.survey_id";
 
 		$db->setQuery($sql);
-
 		$db->execute();
 
 		$db->transactionCommit();
@@ -829,34 +851,28 @@ class ViewedPlots
 		return '';
 	}
 
-	static function update_survey_rollup($survey_id, $plot_id, $member_id, $grade)
+	/**
+	 * Incrementally maintain psrsearch_surveys_total_rollup.view_count in step
+	 * with psrsearch_viewed_plots. Consensus verdict counts (known/rfi/…) are
+	 * NOT touched here — those follow finished_plots consensus, and are
+	 * adjusted in FinishedPlots::finished_plots_viewed_plots_sync. This split
+	 * mirrors what rollupSurveyTotals() derives from ground truth, so a drift
+	 * (from a lost update, a race, etc.) is corrected by the next cron tick.
+	 *
+	 * $delta is +1 on a new grade, -1 on an ungrade. Not called for regrades.
+	 */
+	private static function bump_view_count($survey_id, $delta)
 	{
+		if (!$survey_id || !$delta) return;
+
 		$db = Models\Database::getPsrsearchDBO();
 
-		$old_grade = self::viewed_plot_get_grade($plot_id, $member_id);
-
-		$old = self::gradeName($old_grade);
-		$new = self::gradeName($grade);
-
-		if ($old == $new)
-		{
-			return;
-		}
-
-		if ($old == '')
-		{
-			$sql = "UPDATE psrsearch_surveys_total_rollup SET view_count=view_count+1, {$new}_count={$new}_count+1 WHERE survey_id=?";
-		}
-		else if ($new == '')
-		{
-			$sql = "UPDATE psrsearch_surveys_total_rollup SET view_count=view_count-1, {$old}_count={$old}_count-1  WHERE survey_id=?";
-		}
-		else
-		{
-			$sql = "UPDATE psrsearch_surveys_total_rollup SET {$new}_count={$new}_count+1, {$old}_count={$old}_count-1  WHERE survey_id=?";
-		}
-
-		$db->prepare($sql)->bind(array($survey_id));
+		// GREATEST guards against underflow if the rollup row is temporarily
+		// stale (cron creates rows lazily on its first tick for new surveys).
+		$sql = "UPDATE psrsearch_surveys_total_rollup
+		        SET view_count = GREATEST(view_count + ?, 0)
+		        WHERE survey_id = ?";
+		$db->prepare($sql)->bind(array((int) $delta, $survey_id));
 		$db->execute();
 	}
 
@@ -868,7 +884,12 @@ class ViewedPlots
 
 		if ($grade === null)
 		{
-			self::update_survey_rollup($survey['survey_id'], $plot_id, $member_id, $grade);
+			// Ungrade path. Decrement view_count only if a row actually exists
+			// to remove — otherwise the DELETE below is a no-op and we would
+			// wrongly under-count.
+			$sql = 'SELECT viewed_plot_id FROM psrsearch_viewed_plots WHERE plot_id=? AND member_id=?';
+			$db->prepare($sql)->bind( array($plot_id, $member_id) );
+			$had_row = (bool) $db->loadResult();
 
 			$sql =	'DELETE FROM psrsearch_viewed_plots WHERE plot_id=? AND member_id=?';
 			$db->prepare($sql)->bind( array($plot_id, $member_id) );
@@ -877,7 +898,12 @@ class ViewedPlots
 			$sql = 'UPDATE psrsearch_surveys_members SET nplots=nplots-1 WHERE survey_id=? AND member_id=?';
 			$db->prepare($sql)->bind(array($survey['survey_id'], $member_id));
 			$db->execute();
-				
+
+			if ($had_row)
+			{
+				self::bump_view_count($survey['survey_id'], -1);
+			}
+
 			return true;
 		}
 
@@ -977,6 +1003,16 @@ class ViewedPlots
 
 		$weight = ($survey_member['experience'] >= $survey['exp_expertview']) ? $survey['grade_expweight'] : 1.0;
 
+		// Detect whether this INSERT will be a new row vs an update to an
+		// existing grade, so we only bump view_count on true new inserts.
+		// The lookup is not perfectly race-free against a concurrent grade by
+		// the same member for the same plot, but that pair is prevented from
+		// double-INSERTing by the unique key on (plot_id, member_id) anyway,
+		// and any drift is corrected by rollupSurveyTotals().
+		$sql = 'SELECT viewed_plot_id FROM psrsearch_viewed_plots WHERE plot_id=? AND member_id=?';
+		$db->prepare($sql)->bind( array($plot_id, $member_id) );
+		$is_new_grade = !((bool) $db->loadResult());
+
 		$sql =	'INSERT INTO psrsearch_viewed_plots ' .
 			'	(viewed_plot_id, plot_id, survey_id, profile, subints, subbands, dm, noise, rfi, maybe, known, member_id, team_id, comment, new_pulsar, created, modified,weight	) ' .
 			'VALUE	(NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(),NOW(),?) ON DUPLICATE KEY UPDATE survey_id=?,profile=?,subints=?,subbands=?,dm=?,noise=?, rfi=?,maybe=?,known=?,team_id=?,comment=?,new_pulsar=?,modified=NOW(),weight=?';
@@ -990,9 +1026,14 @@ class ViewedPlots
 		$sql = 'UPDATE psrsearch_surveys_members SET nplots=nplots+1 WHERE survey_id=? AND member_id=?';
 		$db->prepare($sql)->bind(array($survey['survey_id'], $member_id));
 		$db->execute();
-		
 
-		self::update_survey_rollup($survey['survey_id'], $plot_id, $member_id, $grade);
+		if ($is_new_grade)
+		{
+			self::bump_view_count($survey['survey_id'], +1);
+		}
+		// Consensus verdict counts (known/rfi/…) are adjusted in
+		// FinishedPlots::finished_plots_viewed_plots_sync, which the caller
+		// (Plots::grade_plot) runs immediately after this returns.
 
 		return $viewed_plot_id;
 	}

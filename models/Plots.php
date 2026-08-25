@@ -974,16 +974,17 @@ LIMIT  10;
 			$nmembers = 5;
 		}
 
-		// Get list of viewed_plots entries for $plot_id
-
+		// Get total grade weight for this plot.
+		// (Was previously loadColumn(0), which returns an ARRAY — array >= int
+		// is always true, so every plot was silently promoted to data_type=3
+		// regardless of the vote count. loadResult() returns the scalar.)
 		$sql = 'SELECT SUM(weight) AS wcount FROM psrsearch_viewed_plots WHERE plot_id=?';
 		$db->prepare($sql)->bind( array($plot_id) );
-		$wcount = $db->loadColumn(0);
+		$wcount = (float) $db->loadResult();
 
 		$data_type = ($wcount >= $nmembers) ? 3 : 1;
 
 		// Update data_type state in plots table to match state of viewed_plots
-				
 		$sql = 'UPDATE psrsearch_plots SET data_type=? WHERE plot_id=? AND data_type!=? AND data_type IN (3,1)';
 		$db->prepare($sql)->bind( array($data_type, $plot_id, $data_type) );
 		$db->execute();
@@ -992,11 +993,13 @@ LIMIT  10;
 		{
 			if ($data_type == 3)
 			{
-				$sql = "UPDATE psrsearch_surveys_total_rollup SET finished_count=finished_count+1 WHERE survey_id=?";
+				$sql = "UPDATE psrsearch_surveys_total_rollup SET finished_count = finished_count + 1 WHERE survey_id=?";
 			}
 			else
 			{
-				$sql = "UPDATE psrsearch_surveys_total_rollup SET finished_count=finished_count-1 WHERE survey_id=?";
+				// GREATEST guards against underflow if the rollup row is
+				// temporarily stale — rollupSurveyTotals() heals any drift.
+				$sql = "UPDATE psrsearch_surveys_total_rollup SET finished_count = GREATEST(finished_count - 1, 0) WHERE survey_id=?";
 			}
 			$db->prepare($sql)->bind( array($survey['survey_id']) );
 			$db->execute();
