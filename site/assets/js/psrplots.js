@@ -1393,20 +1393,28 @@ function skip_plot(plotid) {
 
   var url = "/api/psrsearch/plots/" + plotid + "/skip";
   var xhr = new XMLHttpRequest();
-	var data = '';
 
-  xhr.open("GET", url);
+  xhr.open("POST", url);
   xhr.setRequestHeader("Accept", "application/json");
-  xhr.setRequestHeader("Content-Type", "application/json");
-  
-  xhr.onreadystatechange = function () {
+  xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
 
+  xhr.onreadystatechange = function () {
     if (xhr.readyState === 4) {
-		  fetch_nextplot();
+      fetch_nextplot();
     }
   }
 
-  xhr.send();
+  // HubZero CSRF: the token NAME is the per-session hash from
+  // Session::getFormToken(), the value is any non-empty alphanumeric string.
+  // The view template (prepfold.php / singlepulse.php) emits both as meta
+  // tags. Without this the API returns 403 JINVALID_TOKEN.
+  var tokenName = document.querySelector('meta[name="hz-form-token"]');
+  var tokenValue = document.querySelector('meta[name="hz-form-token-value"]');
+  if (tokenName && tokenValue) {
+    xhr.send(encodeURIComponent(tokenName.content) + '=' + encodeURIComponent(tokenValue.content));
+  } else {
+    xhr.send();  // fall through; server will 403 if a token is required.
+  }
 }
 
 function fetch_nextplot() {

@@ -110,8 +110,7 @@ class Router extends Base
 			// /psrsearch/api/plots/next/id
 			// /psrsearch/api/plots/next/data
 			// /psrsearch/api/plots/:id/data
-			// /psrsearch/api/plots/:id/grade
-			// /psrsearch/api/plots/:id/skip
+			// /psrsearch/api/plots/:id/skip     (POST + CSRF token)
 
 			if ($nsegments == 3)
 			{
@@ -157,10 +156,8 @@ class Router extends Base
 					{
 						$vars['task'] = 'plotsData';
 					}
-					else if ($segments[2] == 'grade')
-					{
-						$vars['task'] = 'plotsGrade';
-					}
+					// /plots/:id/grade retired: grading is done through the
+					// site controller, never through the API. See BUGS.md F11.
 					else if ($segments[2] == 'skip')
 					{
 						$vars['task'] = 'plotsSkip';

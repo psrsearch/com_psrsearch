@@ -143,50 +143,26 @@ class Plotsv1_0 extends Base
 		$this->send($data->data);
 	}
 
-        /**
-         * Record plot grades
-         *
-         * @apiMethod POST
-         * @apiUri    /plots/:id/grade
-         */
-
-	public function plotsGradeTask()
-	{
-		if (!$this->member_id)
-		{
-			throw new Exception('Unauthorized', 401);
-		}
-
-		if (Request::getMethod() != 'GET')
-		{
-			throw new Exception('Method Not Allowed', 405);
-		}
-
-		$id = Request::getCmd('id', null);
-
-		$grade = new stdClass();
-
-		$grade->profile = Request::getInt('profile',null);		// 1=Not, 2=Maybe, 3=Pulsar
-		$grade->subints = Request::getInt('subints',null);		// 1=Not, 2=Maybe, 3=Pulsar
-		$grade->subplots = Request::getInt('subplots',null);		// 1=Not, 2=Maybe, 3=Pulsar
-		$grade->DM = Request::getInt('DM',null);			// 1=Not, 2=Maybe, 3=Pulsar
-		$grade->rfi = Request::getInt('rfi',null);			// 1=rfi
-		$grade->known = Request::getVar('known',null);			// text
-		$grade->comment = Request::getVar('comment',null);		// text
-		$grade->new_pulsar = Request::getInt('new_pulsar', null);	// 1=new pulsar
-		
-		$result = Models\Plots::plots_grade($id, $grade);
-
-		$this->send( $result == true );
-	}
+	// plotsGradeTask: DELETED — this endpoint has never worked (it called a
+	// non-existent method Plots::plots_grade — the real method is grade_plot,
+	// with a different signature). Grading happens through the site
+	// controller Plots\displayTask → Plots::grade_plot, never through the
+	// API. The /plots/:id/grade router mapping has been removed too. See
+	// BUGS.md F11.
 
 	/**
-	 * Skip plot
+	 * Skip the caller's current plot.
 	 *
 	 * @apiMethod POST
 	 * @apiUri    /plots/:id/skip
+	 *
+	 * POST-only + CSRF token: this is a state change on the caller's own
+	 * work queue (marks the plot state=1 → state=2 in
+	 * psrsearch_unfinished_plots for the caller's member_id). The
+	 * server-side WHERE clause pins it to the caller so there is no IDOR,
+	 * but requiring a CSRF token stops <img src="…/skip"> and similar
+	 * cross-site vectors from silently skipping the victim's current plot.
 	 */
-
 	public function plotsSkipTask()
 	{
 		if (!$this->member_id)
@@ -194,12 +170,14 @@ class Plotsv1_0 extends Base
 			throw new Exception('Unauthorized', 401);
 		}
 
-		if (Request::getMethod() != 'GET')
+		if (Request::getMethod() != 'POST')
 		{
 			throw new Exception('Method Not Allowed', 405);
 		}
 
-        	$id = Request::getCmd('id', null);
+		\Request::checkToken();
+
+		$id = Request::getCmd('id', null);
 
 		Models\Plots::skip_psc_plot_id($id, $this->member_id);
 

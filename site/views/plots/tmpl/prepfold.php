@@ -5,6 +5,9 @@ $this->js("jquery.magnific-popup.min.js")->js("d3.v7.min.js")->js("d3fc.js")->js
 $this->css('magnific-popup.css')->css();
 
 ?>
+<meta name="hz-form-token" content="<?php echo Session::getFormToken(); ?>">
+<meta name="hz-form-token-value" content="1">
+
 
 <?php Helpers\Html::psrsearch_navbar('plots'); ?>
 
@@ -67,7 +70,7 @@ $this->css('magnific-popup.css')->css();
 					<tr>
 						<td>Data</td>
 						<td id='json'><a href="/psrsearch/plots/json/<?= $this->plot_id ?>" onClick="event.preventDefault(); event.stopPropagation(); window.open('/psrsearch/plots/json/<?= $this->plot_id ?>','top','popup');">JSON</a> | 
-						<a href="https://hub.pulsars.nanograv.org/services/nbtemplate/?filename=viewplot_prep-<?= $this->plot_id ?>.ipynb&p.plot_id=<?= $this->plot_id ?>&template=view_prep.ipynb" target="_blank">Notebook</a></td>
+						<a href="https://hub.pulsars.nanograv.org/services/nbtemplate/?filename=viewplot_prep-<?= $this->plot_id ?>.ipynb&p.plot_id=<?= $this->plot_id ?>&template=view_prep.ipynb" target="_blank">Plot</a> | <a href="https://hub.pulsars.nanograv.org/services/nbtemplate/?filename=viewplot_prep-<?= $this->plot_id ?>.ipynb&p.plot_id=<?= $this->plot_id ?>&template=Pulsar_Data_Sonification.ipynb" target="_blank">Listen</a>
 					</tr>
 					<?php endif ?>
 				</table>

@@ -5,6 +5,9 @@ $this->js("jquery.magnific-popup.min.js")->js("d3.v7.min.js")->js("d3fc.js")->js
 $this->css('magnific-popup.css')->css();
 
 ?>
+<meta name="hz-form-token" content="<?php echo Session::getFormToken(); ?>">
+<meta name="hz-form-token-value" content="1">
+
 
 <?php Helpers\Html::psrsearch_navbar('plots'); ?>
 
