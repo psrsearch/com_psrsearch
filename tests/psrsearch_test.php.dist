@@ -1,0 +1,19 @@
+<?php
+/**
+ * Sample credentials for the com_psrsearch PHPUnit test database.
+ *
+ * Copy to app/config/psrsearch_test.php (that directory is gitignored) and
+ * fill in the password you chose when creating the test user. See README.md
+ * for the full setup steps.
+ *
+ * The 'psrsearch_test' MariaDB user MUST have NO grants on the production
+ * psrsearch DB — tests can only read/write psrsearch_test.
+ */
+return array(
+    'psrsearch_dbtype'     => 'mariadb',
+    'psrsearch_dbhost'     => 'localhost',
+    'psrsearch_db'         => 'psrsearch_test',
+    'psrsearch_dbuser'     => 'psrsearch_test',
+    'psrsearch_dbpassword' => 'CHANGE_ME',
+    'psrsearch_dbprefix'   => 'psrsearch_',
+);
