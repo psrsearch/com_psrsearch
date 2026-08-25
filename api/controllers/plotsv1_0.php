@@ -195,13 +195,20 @@ class Plotsv1_0 extends Base
 		$this->send(true);
 	}
 
+	/**
+	 * Return plot metadata as JSON — INTENTIONALLY PUBLIC (no auth required).
+	 *
+	 * A JupyterLab notebook app running on another host fetches plot metadata
+	 * by id through this endpoint. It has no PSRsearch session cookie and no
+	 * OAuth token, so this endpoint MUST NOT gate on $this->member_id or on
+	 * Surveys::isAllowed. Do not re-add auth here without coordinating with
+	 * the notebook client. See BUGS.md F5.
+	 *
+	 * Contrast this with the sibling plotdatav1_0::plotDataTask, which serves
+	 * bulk plot data files and IS auth-gated.
+	 */
 	public function jsonTask()
 	{
-		if (!$this->member_id)
-		{
-			//App::abort(403, 'You do not have permission to view this json plot plot data.');
-		}
-
 		if (Request::getMethod() != 'GET')
 		{
 			App::abort(404, 'Not Found');
@@ -214,11 +221,6 @@ class Plotsv1_0 extends Base
 		if (!$plot)
 		{
 			App::abort(404, 'Not Found');
-		}
-
-		if (!Models\Surveys::isAllowed($this->member_id, $plot->survey_id, 'read'))
-		{
-			//App::abort(403, 'You do not have permission to view this json plot plot data.');
 		}
 
 		$path_parts = pathinfo($plot->filename);
