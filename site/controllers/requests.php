@@ -383,6 +383,11 @@ class Requests extends Base
         {
 		if (Request::getMethod() == 'POST')
                 {
+                        // F7 — every state-changing POST must present a valid
+                        // CSRF token, matching the pattern used across
+                        // admin.php / register.php / plots.php / surveys.php.
+                        Request::checkToken();
+
                         $request_id = Request::getInt('request_id', null);
                         $return = Request::getCmd('return', null);
                         $action = Request::getCmd('action', null);
@@ -426,7 +431,13 @@ class Requests extends Base
                         }
                         else if ($request['category'] == 'role')
                         {
-                                $manager = Models\Roles::in_role($this->member_id, array('team-creator','survey-creator'));
+                                // F6 — only admins may approve role requests
+                                // (which include requests for the admin role
+                                // itself). Matches the GET branch below at
+                                // Roles::in_role(..., array('admin')); the
+                                // previous team-creator/survey-creator gate
+                                // was a self-approval hole.
+                                $manager = Models\Roles::in_role($this->member_id, array('admin'));
                         }
 
                         // Update request accordingly
