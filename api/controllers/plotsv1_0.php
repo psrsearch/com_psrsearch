@@ -103,13 +103,20 @@ class Plotsv1_0 extends Base
          * @apiUri    /plots/:id/data
          */
 
+	/**
+	 * Return raw plot data by id — INTENTIONALLY PUBLIC (no auth required).
+	 *
+	 * A JupyterLab notebook app running on another host reads plot data
+	 * through this endpoint. It has no PSRsearch session cookie and no OAuth
+	 * token, so this endpoint MUST NOT gate on $this->member_id. Do not
+	 * re-add auth here without coordinating with the notebook client. See
+	 * BUGS.md F10 (paired with F5, which does the same thing for metadata).
+	 *
+	 * Contrast this with the sibling plotdatav1_0::plotDataTask, which serves
+	 * bulk plot data files and IS auth-gated.
+	 */
 	public function plotsDataTask()
 	{
-		if (!$this->member_id)
-		{
-			throw new Exception('Unauthorized', 401);
-		}
-
 		if (Request::getMethod() != 'GET')
 		{
 			throw new Exception('Method Not Allowed', 405);
@@ -127,6 +134,10 @@ class Plotsv1_0 extends Base
 			{
 				throw new Exception('Not Found', 404);
 			}
+
+			// Any other error is unexpected — surface it as a 500 rather
+			// than silently returning stale/undefined $data below.
+			throw new Exception('Internal Server Error', 500);
 		}
 
 		$this->send($data->data);
