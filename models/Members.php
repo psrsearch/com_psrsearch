@@ -646,15 +646,19 @@ class Members
 		$order_clause = self::order($db, $order,$columns);
 		$usearch_clause = '1';
 		$msearch_clause = '1';
-		if ($search)
+		$binds = array();
+		if ($search && isset($search['value']) && $search['value'] !== '')
 		{
-			$usearch_clause = "( u.surname  LIKE '%{$search['value']}%' OR " . 
-				"  u.givenName LIKE '%${search['value']}%' OR " . 
-				"  u.email     LIKE '%${search['value']}%' ) ";
-
-			$msearch_clause = "( m.lastname  LIKE '%{$search['value']}%' OR " . 
-				"  m.firstname LIKE '%${search['value']}%' OR " . 
-				"  m.email     LIKE '%${search['value']}%' ) ";
+			// Parameterised LIKE. addcslashes neutralises the LIKE
+			// metacharacters '%' and '_' (and '\' as the escape char) so a
+			// user-supplied value cannot inject wildcards or SQL.
+			$like = '%' . addcslashes((string) $search['value'], '\\%_') . '%';
+			// SQL below has $msearch_clause first (in the psrsearch_members
+			// UNION arm) and $usearch_clause second (in the jos_users arm),
+			// so binds must land in that order.
+			$msearch_clause = "( m.lastname LIKE ? OR m.firstname LIKE ? OR m.email LIKE ? )";
+			$usearch_clause = "( u.surname LIKE ? OR u.givenName LIKE ? OR u.email LIKE ? )";
+			$binds = array($like, $like, $like, $like, $like, $like);
 		}
 
 		$sql = "SELECT m.*, u.user_id, GROUP_CONCAT(mr.role) AS roles FROM psrsearch_members AS m, psrsearch_members_roles AS mr LEFT JOIN  psrsearch_usermap AS u ON u.member_id = mr.member_id WHERE  m.member_id=mr.member_id GROUP BY mr.member_id";
@@ -675,21 +679,21 @@ class Members
 		$sql .= ' ORDER BY ' . (($order_clause) ? $order_clause : $order_clause_default);
 		$sql .= ' LIMIT ' . intval($start) . ',' . intval($length);
 
-		$db->prepare($sql)->bind( array() );
+		$db->prepare($sql)->bind( $binds );
 		$result['data'] = $db->loadAssocList();
 
-		
-		$sql = "SELECT COUNT(*) AS name FROM  psrsearch_members AS m WHERE 1";
 
-		if ($search)
+		$sql = "SELECT COUNT(*) AS name FROM  psrsearch_members AS m WHERE 1";
+		$count_binds = array();
+
+		if ($search && isset($search['value']) && $search['value'] !== '')
 		{
-			$sql .= " AND " . 
-				"( m.lastname  LIKE '%{$search['value']}%' OR " . 
-				"  m.firstname LIKE '%${search['value']}%' OR " . 
-				"  m.email     LIKE '%${search['value']}%' ) ";
+			$like = '%' . addcslashes((string) $search['value'], '\\%_') . '%';
+			$sql .= " AND ( m.lastname LIKE ? OR m.firstname LIKE ? OR m.email LIKE ? ) ";
+			$count_binds = array($like, $like, $like);
 		}
 
-		$db->prepare($sql)->bind( array() );
+		$db->prepare($sql)->bind( $count_binds );
 
 		$result['recordsTotal'] = $db->loadResult();
 		$result['recordsFiltered'] = $result['recordsTotal'];

@@ -372,23 +372,32 @@ class Surveys
 		$order_clause = self::order($db, $order,$columns);
 
 		$sql = "SELECT sm.*,TRIM(CONCAT(m.firstname,' ',m.lastname)) AS name,m.email FROM psrsearch_surveys_members AS sm, psrsearch_members AS m where sm.member_id=m.member_id AND survey_id=?";
+		$binds = array($survey_id);
 
-		if ($search)
+		if ($search && isset($search['value']) && $search['value'] !== '')
 		{
-			$sql .= " AND m.lastname LIKE '%" . $search['value'] . "%' ";
+			// Parameterised LIKE. addcslashes neutralises the LIKE
+			// metacharacters '%' and '_' (and '\' as the escape char) so a
+			// user-supplied value cannot inject wildcards or SQL.
+			$like = '%' . addcslashes((string) $search['value'], '\\%_') . '%';
+			$sql .= " AND m.lastname LIKE ? ";
+			$binds[] = $like;
 		}
 		$sql .= ' ORDER BY ' . (($order_clause) ? $order_clause : $order_clause_default);
 		$sql .= ' LIMIT ' . intval($start) . ',' . intval($length);
 
-		$db->prepare($sql)->bind( array($survey_id) );
+		$db->prepare($sql)->bind( $binds );
 		$result['data'] = $db->loadAssocList();
 
 		$sql = "SELECT COUNT(*) FROM psrsearch_surveys_members AS sm, psrsearch_members AS m where sm.member_id=m.member_id AND survey_id=?";
-		if ($search)
+		$binds = array($survey_id);
+		if ($search && isset($search['value']) && $search['value'] !== '')
 		{
-			$sql .= " AND m.lastname LIKE '%" . $search['value'] . "%' ";
+			$like = '%' . addcslashes((string) $search['value'], '\\%_') . '%';
+			$sql .= " AND m.lastname LIKE ? ";
+			$binds[] = $like;
 		}
-		$db->prepare($sql)->bind( array($survey_id) );
+		$db->prepare($sql)->bind( $binds );
 
 		$result['recordsTotal'] = $db->loadResult();
 		$result['recordsFiltered'] = $result['recordsTotal'];
