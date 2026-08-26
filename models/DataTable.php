@@ -36,18 +36,46 @@ https://dev.psc.aws.hubzero.org/api/psrsearch/datatable/plots?member_id=4703&dra
 */
 class DataTable
 {
+	/**
+	 * Normalise a client-supplied ORDER BY direction to strictly 'ASC' or 'DESC'.
+	 * Anything else — including injection payloads like "ASC, (SELECT SLEEP(5))"
+	 * — collapses to 'ASC'.
+	 */
+	public static function normalize_dir($dir): string
+	{
+		if (is_string($dir) && strcasecmp(trim($dir), 'desc') === 0) {
+			return 'DESC';
+		}
+		return 'ASC';
+	}
+
+	/**
+	 * True when $name looks like a plain (optionally dotted) SQL identifier.
+	 * quoteName() would happily wrap an attacker-supplied blob in backticks;
+	 * we drop it entirely instead so a bogus column name cannot syntax-error
+	 * the whole query.
+	 */
+	public static function is_safe_identifier($name): bool
+	{
+		return is_string($name) && preg_match('/^[A-Za-z_][A-Za-z0-9_.]*$/', $name) === 1;
+	}
+
 	public static function order($db, $order, $columns)
 	{
 		$parts = array();
 
 		foreach($order as $def)
 		{
-			if ( $columns[ $def['column'] ]['data'] != '' )
+			$col = $columns[ $def['column'] ]['data'] ?? '';
+
+			if ($col === '' || !self::is_safe_identifier($col))
 			{
-				$field = $db->quoteName( $columns[ $def['column'] ]['data'] );
-				$dir = $def['dir'];
-				$parts[] = $field . " " . $dir;
+				continue;   // silently drop unsafe / empty entries
 			}
+
+			$field = $db->quoteName($col);
+			$dir   = self::normalize_dir($def['dir']);
+			$parts[] = $field . " " . $dir;
 		}
 
 		$clause = implode(",",$parts);

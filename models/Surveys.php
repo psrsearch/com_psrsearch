@@ -337,18 +337,9 @@ class Surveys
 
     static function order($db, $order, $columns)
 	{
-		$parts = array();
-
-		foreach($order as $def)
-		{
-			$field = $db->quoteName( $columns[ $def['column'] ]['data'] );
-			$dir = $def['dir'];
-			$parts[] = $field . " " . $dir;
-		}
-
-		$clause = implode(",",$parts);
-
-		return $clause;
+		// Delegates to the shared DataTable helper — direction is whitelisted
+		// to ASC/DESC and unsafe column names are dropped. See BUGS.md F4.
+		return DataTable::order($db, $order, $columns);
 	}
 
     static function members($params = array(), $filters = array())

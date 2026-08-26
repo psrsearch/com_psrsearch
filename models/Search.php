@@ -219,33 +219,43 @@ class Search
 					$order[0] = 'count';
 				}
 
+				// F4 — direction and column are attacker-controlled DataTables
+				// input. Normalise the direction to ASC/DESC and reject any
+				// column name that is not a plain SQL identifier.
+				$dir = DataTable::normalize_dir($order[1]);
+
 				if ($order[0] == 'ra')
 				{
-					$orderstr = " RA_hr " . $order[1] . ",RA_min " . $order[1] . ",RA_sec " . $order[1];
+					$orderstr = " RA_hr " . $dir . ",RA_min " . $dir . ",RA_sec " . $dir;
 				}
 				else if ($order[0] == 'dec')
 				{
-					$orderstr = " DEC_deg " . $order[1] . ",DEC_min " . $order[1] . ",DEC_sec " . $order[1];
+					$orderstr = " DEC_deg " . $dir . ",DEC_min " . $dir . ",DEC_sec " . $dir;
 				}
 				else if ($order[0] == 'grade')
 				{
 					if ($this->search_individual_scores)
 					{
-						$orderstr = "(vp.noise + vp.rfi*2 + vp.maybe*4 + ((vp.known IS NOT NULL) AND (vp.known != ''))*8 + vp.new_pulsar*16) " . $order[1];;
-						//$orderstr = "(vp.noise + vp.rfi*2 + vp.maybe*4 + vp.new_pulsar*16) " . $order[1];;
+						$orderstr = "(vp.noise + vp.rfi*2 + vp.maybe*4 + ((vp.known IS NOT NULL) AND (vp.known != ''))*8 + vp.new_pulsar*16) " . $dir;
 					}
 					else
 					{
-						$orderstr = "(fp.noise + fp.rfi*2 + fp.maybe*4 + fp.known*8 + fp.new_pulsar*16) " . $order[1];;
+						$orderstr = "(fp.noise + fp.rfi*2 + fp.maybe*4 + fp.known*8 + fp.new_pulsar*16) " . $dir;
 					}
 				}
 				else if ($order[0] == 'score')
 				{
-					$orderstr = "(profile + subints + subbands + dmcurve) " . $order[1];;
+					$orderstr = "(profile + subints + subbands + dmcurve) " . $dir;
+				}
+				else if (DataTable::is_safe_identifier($order[0]))
+				{
+					$orderstr = $db->quoteName($order[0]) . " " . $dir;
 				}
 				else
 				{
-					$orderstr =  $order[0] . " " . $order[1];
+					// Unknown/unsafe column — silently drop this ordering
+					// entry rather than let it inject SQL.
+					continue;
 				}
 
 				$order_clause .= ", " . $orderstr;
