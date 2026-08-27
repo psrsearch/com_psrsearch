@@ -22,15 +22,16 @@ class Membersv1_0 extends Base
 			throw new Exception('Method Not Allowed', 405);
 		}
 
+		// F13: this returns every member's name + email (COPPA-relevant — many
+		// members are minors). Its only consumer is the admin members page, so
+		// restrict it to admins.
+		if (!$this->admin)
+		{
+			throw new Exception('Forbidden', 403);
+		}
+
 		$filters = array();
 		$params = array();
-
-		/*
-			@SECURITY @TODO
-
-			It's not clear how much security should be placed here and what kind.
-
-		*/
 
 		$draw = Request::getInt('draw', null);
 		$params['start'] = Request::getInt('start', null);

@@ -3,6 +3,7 @@
 namespace Components\Psrsearch\Api\Controllers;
 
 use \Components\Psrsearch\Models;
+use Exception;
 
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
 include_once 'base.php';
@@ -21,19 +22,19 @@ class Surveysv1_0 extends Base
 			throw new Exception('Method Not Allowed', 405);
 		}
 
-		$filters = array();
-		$params = array();
-
-		/*
-			@SECURITY @TODO
-
-			It's not clear how much security should be placed here and what kind.
-
-		*/
-
 		$team_id = Request::getInt('team_id', null);
 		$member_id = Request::getInt('member_id', null);
 		$survey_id = Request::getInt('survey_id', null);
+
+		// F13: this returns the survey's members with their emails
+		// (COPPA-relevant). Its only consumer is the survey manage page, so
+		// require the caller to be an owner/manager of the survey (the same
+		// gate manageTask enforces) or an admin.
+		if (!$this->admin
+			&& !Models\Surveys::isAllowed($this->member_id, $survey_id, 'manage'))
+		{
+			throw new Exception('Forbidden', 403);
+		}
 
 		$draw = Request::getInt('draw', null);
 		$params['start'] = Request::getInt('start', null);
