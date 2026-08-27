@@ -44,7 +44,7 @@ $this->css('magnific-popup.css')->css();
 					<tr>
 					<tr title="Post a discussion topic in the survey forum about this candidate plot">
 						<td>Discuss</td>
-						<td id='discuss'><a href="/psrsearch/plots/post/<?= $this->plot_id ?>" onClick="event.preventDefault(); event.stopPropagation(); window.open('/psrsearch/plots/post/<?= $this->plot_id ?>','top','popup');">Post</a></td>
+						<td id='discuss'><form method="POST" action="/psrsearch/plots/post/<?= $this->plot_id ?>" target="psrpost" style="display:inline" onClick="event.stopPropagation();" onSubmit="window.open('','psrpost','popup');"><?php echo Html::input('token'); ?><button type="submit">Post</button></form></td>
 					</tr>
 				</table>
 			</div>

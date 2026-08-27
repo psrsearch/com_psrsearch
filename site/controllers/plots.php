@@ -839,20 +839,16 @@ class Plots extends Base
 
 	public function postTask()
 	{
-		/* 
-			@TODO @SECURITY
-
-	    	This task has a side effect so should be triggered by a POST rather than GET.
-			Simply making the link a button/form post would take care of this.
-
-	    	This is already behind being logged in so isn't particularly critical, the usual
-			risk would be bots triggering the action.  *njk* 10/3/2022
-		*/
-
-		if (Request::getMethod() != 'GET')
+		// State-changing (creates a forum thread authored by the caller), so
+		// require POST + a CSRF token. Previously a GET, which let
+		// <img src="/psrsearch/plots/post/ID"> forge a post as whoever viewed
+		// the page. The "Post" trigger is now a token-bearing POST form.
+		if (Request::getMethod() != 'POST')
 		{
 			App::abort(404, 'Not Found');
 		}
+
+		Request::checkToken();
 
 		if (!$this->member_id || !$this->team_id)
 		{
