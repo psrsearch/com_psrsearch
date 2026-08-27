@@ -56,9 +56,9 @@ class EventLog
 
 		$sql = "UPDATE psrsearch_event_log SET logout=? WHERE event_id = ?";
 
-                $db->prepare($sql)->bind( array($mysqldata, $event_id) );
+                $db->prepare($sql)->bind( array($mysqldate, $event_id) );
 
-                return $db->loadResult();
+                return $db->execute();
 	}
 
         static function last_seen($event_id, $phpdate, $mysqldate)
@@ -69,6 +69,6 @@ class EventLog
 
                 $db->prepare($sql)->bind( array($phpdate, $mysqldate, $event_id) );
 
-                return $db->loadResult();
+                return $db->execute();
 	}
 }
