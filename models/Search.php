@@ -387,7 +387,7 @@ class Search
 
 		if (!empty($this->low_dm0_chisqr_comparison))
 		{
-			$where_clause .= 'AND p.dm0_chisqr_comparison >= ' . $db->Quote($this->low_dm0_chisqr_comparison);
+			$where_clause .= ' AND p.dm0_chisqr_comparison >= ' . $db->Quote($this->low_dm0_chisqr_comparison);
 		}
 
 		if (!empty($this->upp_dm0_chisqr_comparison))
@@ -616,7 +616,7 @@ class Search
 		}
 		else if ($this->include_finished && $this->include_unfinished && !$this->include_ungraded)
 		{
-			$where_clause .= ' AND ((data_type=3 OR data_type=30) OR ((data_type=1 OR data_typer=10) AND (count IS NOT NULL AND count>0))) ';
+			$where_clause .= ' AND ((data_type=3 OR data_type=30) OR ((data_type=1 OR data_type=10) AND (count IS NOT NULL AND count>0))) ';
 		} 
 		else if ($this->include_finished && $this->include_unfinished && $this->include_ungraded)
 		{
