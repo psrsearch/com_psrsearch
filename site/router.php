@@ -936,6 +936,10 @@ class Router extends Base
 				{
 					$vars['task'] = 'members_create';
 				}
+				else if ($segments[1] == 'members' && $segments[2] == 'unimpersonate')
+				{
+					$vars['task'] = 'unimpersonate';
+				}
 				else if ($segments[1] == 'members')
 				{
 					$vars['task'] = 'profile';

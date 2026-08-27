@@ -19,6 +19,10 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('admin.j
 		<section class="flex light column">
 			<div class="row space-between">
 				<h3>Members</h3>
+				<form method="POST" action="/psrsearch/admin/members/unimpersonate" style="display:inline">
+					<?php echo Html::input('token'); ?>
+					<button type="submit" title="Clear any active impersonation">Stop Impersonating</button>
+				</form>
 			</div>
 
 			<div class="divider"></div>

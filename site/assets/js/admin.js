@@ -1,3 +1,32 @@
+// Return the page's CSRF hidden field (rendered by Html::input('token'),
+// whose name is a 32-char hex hash and value "1"), so JS-built POSTs can
+// carry a valid token.
+function pscCsrfField() {
+    var fields = document.querySelectorAll('input[type=hidden]');
+    for (var i = 0; i < fields.length; i++) {
+        if (/^[a-f0-9]{32}$/i.test(fields[i].name)) {
+            var inp = document.createElement('input');
+            inp.type = 'hidden';
+            inp.name = fields[i].name;
+            inp.value = fields[i].value;
+            return inp;
+        }
+    }
+    return null;
+}
+
+// Impersonate a member via a detached POST form (avoids nesting a <form> in
+// the table's wrapping form, and keeps the CSRF token off the URL).
+function pscImpersonate(memberId) {
+    var f = document.createElement('form');
+    f.method = 'POST';
+    f.action = '/psrsearch/admin/members/impersonate/' + memberId;
+    var tok = pscCsrfField();
+    if (tok) { f.appendChild(tok); }
+    document.body.appendChild(f);
+    f.submit();
+}
+
 $(document).ready( function () {
     jQuery.fn.dataTableExt.afnFiltering.push(
         function( oSettings, aData, iDataIndex ) {
@@ -72,7 +101,9 @@ $(document).ready( function () {
                 orderable: false,
                 "render": function(data, type, row) {
                     if (type === 'display') {
-                        return  "<a href='/psrsearch/admin/members/impersonate/" + row.member_id + "'> Impersonate </a>"
+                        // POST + CSRF token (built in a detached form on click) so
+                        // impersonation can't be triggered cross-site via a GET.
+                        return "<button type='button' onclick='pscImpersonate(" + row.member_id + ")'>Impersonate</button>";
                     }
                     return 'other';
                 }

@@ -129,10 +129,15 @@ class Admin extends Base
 			App::abort(403, 'You do not have permission to impersonate other members.');
 		}
 
-		if (Request::getMethod() != 'GET')
+		// State-changing (pins this admin's session to another member).
+		// Require POST + CSRF token so it can't be set cross-site via
+		// <img src=".../impersonate/1">.
+		if (Request::getMethod() != 'POST')
 		{
 			App::abort(404, 'Not Found');
 		}
+
+		Request::checkToken();
 
 		$member_id = Request::getInt('member_id', null);
 
@@ -140,6 +145,25 @@ class Admin extends Base
 		{
 			Session::set('impersonate', $member_id);
 		}
+
+		App::redirect("/psrsearch/admin/members");
+	}
+
+	public function unimpersonateTask()
+	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'You do not have permission to impersonate other members.');
+		}
+
+		if (Request::getMethod() != 'POST')
+		{
+			App::abort(404, 'Not Found');
+		}
+
+		Request::checkToken();
+
+		Session::set('impersonate', null);
 
 		App::redirect("/psrsearch/admin/members");
 	}
