@@ -35,7 +35,7 @@ class UnfinishedPlots
 		$db->execute();
 		$affectedRows = $db->getAffectedRows();
 
-		return $asffectedRows;
+		return $affectedRows;
 	}
 
 	static function unfinished_plots_delete($plot_id)
@@ -81,7 +81,10 @@ class UnfinishedPlots
 
 		$survey = Models\Surveys::plot_survey($plot_id);
 
-		$nmembers = isset($survey['nmembers']) ? $survey['nmembers'] : 5;
+		// The vote threshold is the survey's grade_nmembers. (The column is
+		// grade_nmembers, not 'nmembers' — the old key never existed, so this
+		// silently defaulted to 5 for every survey.)
+		$nmembers = isset($survey['grade_nmembers']) ? $survey['grade_nmembers'] : 5;
 
 		if ($nmembers < 1 || $nmembers > 100)
 		{
@@ -90,9 +93,13 @@ class UnfinishedPlots
 
 		// Get list of viewed_plots entries for $plot_id
 
+		// loadResult() returns the scalar SUM. (Was loadColumn(0), which
+		// returns an ARRAY; in PHP an array is always "greater than" an int,
+		// so the threshold check below was always true and the work queue was
+		// wiped on every grade.) SUM over no rows is NULL → cast to 0.
 		$sql = 'SELECT SUM(weight) AS wcount FROM psrsearch_viewed_plots WHERE plot_id=?';
 		$db->prepare($sql)->bind( array($plot_id) );
-		$wcount = $db->loadColumn(0);
+		$wcount = (float) $db->loadResult();
 
 		// If we have reached the autoselect limit of $plot_id then
 		// we can just delete the plot from unfinished_plots and be done.
