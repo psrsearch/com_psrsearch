@@ -76,7 +76,24 @@ abstract class DatabaseTestCase extends TestCase
 
 	protected function tearDown(): void
 	{
+		// Drop the cached connection, but re-assert the bootstrap's test
+		// override afterward. A bare reset() clears the override too, which
+		// would let a later plain-TestCase test fall through to the
+		// production App::get() config path (fatal in the CLI test context).
 		Database::reset();
+
+		if (isset($GLOBALS['PSRSEARCH_TEST_CONFIG'])) {
+			$c = $GLOBALS['PSRSEARCH_TEST_CONFIG'];
+			Database::setTestOverride([
+				'driver'   => $c['psrsearch_dbtype'],
+				'host'     => $c['psrsearch_dbhost'],
+				'user'     => $c['psrsearch_dbuser'],
+				'password' => $c['psrsearch_dbpassword'],
+				'database' => $c['psrsearch_db'],
+				'prefix'   => $c['psrsearch_dbprefix'],
+			]);
+		}
+
 		parent::tearDown();
 	}
 
