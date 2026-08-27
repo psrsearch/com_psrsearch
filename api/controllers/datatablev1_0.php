@@ -57,6 +57,35 @@ class Datatablev1_0 extends Base
 		$viewed_plots = Request::getCmd('viewed_plots', 0);
 		$survey_id = Request::getInt('survey_id', 0);
 
+		// F12: authorize the client-supplied filters. Without this, any logged-in
+		// user could enumerate another survey/team/member's plots simply by
+		// changing these query parameters. The rules mirror what the site
+		// controllers already enforce (see com_psrsearch activity/survey/team):
+		//   - survey_id: caller must be allowed to read that survey.
+		//   - member_id: caller must be that member, an admin, or a team
+		//     mentor/leader or survey manager who may view them.
+		//   - team_id:   caller must belong to that team.
+		// Admins bypass all three.
+		if ($survey_id && !$this->admin
+			&& !Models\Surveys::isAllowed($this->member_id, $survey_id, 'read'))
+		{
+			throw new Exception('Forbidden', 403);
+		}
+
+		if ($member_id && !$this->admin
+			&& $this->member_id != $member_id
+			&& !Models\Teams::canViewMember($this->member_id, $member_id)
+			&& !Models\Surveys::canViewMember($this->member_id, $member_id))
+		{
+			throw new Exception('Forbidden', 403);
+		}
+
+		if ($team_id && !$this->admin
+			&& !array_key_exists($team_id, Models\Teams::teams_acl($this->member_id)))
+		{
+			throw new Exception('Forbidden', 403);
+		}
+
 		if ($finished_plots)
 		{
 			$filters['finished_plots'] = $finished_plots;

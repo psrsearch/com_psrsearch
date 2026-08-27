@@ -126,7 +126,9 @@ class Surveys
 		// @TODO add team acl check
         $sql = "SELECT t.survey_id FROM psrsearch_surveys_members m, psrsearch_surveys_members t WHERE m.member_id=? AND t.member_id=? AND (m.owner=1 OR m.manager=1) AND m.survey_id=t.survey_id";
         $db->prepare($sql)->bind( array($viewer, $target));
-		$result = $db->loadColumns();
+		// loadColumn() (singular); loadColumns() does not exist and was
+		// swallowed by Driver::__call to null, making this always return false.
+		$result = $db->loadColumn();
 
 		return !!$result;
 	}

@@ -221,7 +221,9 @@ class Teams
 
         $sql = "SELECT t.team_id FROM psrsearch_teams_members m, psrsearch_teams_members t WHERE m.member_id=? AND t.member_id=? AND (m.mentor=1 OR m.leader=1) AND m.team_id=t.team_id";
         $db->prepare($sql)->bind( array($viewer, $target));
-		$result = $db->loadColumns();
+		// loadColumn() (singular); loadColumns() does not exist and was
+		// swallowed by Driver::__call to null, making this always return false.
+		$result = $db->loadColumn();
 
 		return !!$result;
 	}
