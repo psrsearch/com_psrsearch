@@ -335,15 +335,23 @@ class Requests
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT category, COUNT(*) FROM psrsearch_requests WHERE state=1 GROUP BY category;";
+		$sql = "SELECT category, COUNT(*) AS cnt FROM psrsearch_requests WHERE state=1 GROUP BY category;";
+
+		$db->setQuery($sql);
 
 		$result = $db->loadAssocList();
 
 		$counts = array('role' =>0, 'survey' => 0, 'team' => 0);
 
-		foreach($result as $key => $value)
+		// $result is a list of rows: [['category'=>'team','cnt'=>3], ...].
+		// Key by the row's category (guarding against any unexpected value so
+		// the returned shape stays role/survey/team).
+		foreach($result as $row)
 		{
-			$counts[$key] = $value;
+			if (isset($counts[$row['category']]))
+			{
+				$counts[$row['category']] = (int) $row['cnt'];
+			}
 		}
 
 		return $counts;
