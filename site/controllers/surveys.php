@@ -834,10 +834,14 @@ class Surveys extends Base
 
 	public function cancelTask()
 	{
-		if (Request::getMethod() != 'GET')
+		// State-changing: require POST + CSRF token so it can't be triggered
+		// cross-site via <img>/GET.
+		if (Request::getMethod() != 'POST')
 		{
 			App::abort(404, 'Not Found');
 		}
+
+		Request::checkToken();
 
 		if (!$this->member_id)
 		{
@@ -868,10 +872,14 @@ class Surveys extends Base
 
 	function leaveTask()
 	{
-		if (Request::getMethod() != 'GET')
+		// State-changing: require POST + CSRF token so it can't be triggered
+		// cross-site via <img>/GET.
+		if (Request::getMethod() != 'POST')
 		{
 			App::abort(404, 'Not Found');
 		}
+
+		Request::checkToken();
 
 		if (!$this->member_id)
 		{
@@ -1159,10 +1167,15 @@ class Surveys extends Base
 
 	public function reloadTask()
 	{
-		if (Request::getMethod() != 'GET')
+		// State-changing and expensive (stages up to 20k rows). Require POST +
+		// CSRF token so it can't be triggered cross-site via <img>/GET — that
+		// vector let any page force the 20k-row staging job on each view.
+		if (Request::getMethod() != 'POST')
 		{
 			App::abort(404, 'Not Found');
 		}
+
+		Request::checkToken();
 
 		if (!$this->member_id)
 		{

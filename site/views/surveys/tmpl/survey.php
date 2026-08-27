@@ -60,7 +60,10 @@ $this->last_activity_date = 'unkown';
                     </div>
      	          <div class="flex row space-around align-center">
                          <div class="button" id="d-join-survey">
-                              <a href='/psrsearch/surveys/<?= $this->survey['alias']?>/cancel'>Cancel Request</a>
+                              <form method="POST" action="/psrsearch/surveys/<?= $this->survey['alias']?>/cancel" style="display:inline">
+                                   <?php echo Html::input('token'); ?>
+                                   <button type="submit">Cancel Request</button>
+                              </form>
                          </div>
 		          </div>
         	     </div>
@@ -116,7 +119,10 @@ $this->last_activity_date = 'unkown';
                     </div>
      	          <div class="flex row space-around align-center">
                          <div class="button" id="d-join-survey">
-                              <a href="/psrsearch/surveys/<?= $this->survey['alias']?>/reload">Reload</a>
+                              <form method="POST" action="/psrsearch/surveys/<?= $this->survey['alias']?>/reload" style="display:inline">
+                                   <?php echo Html::input('token'); ?>
+                                   <button type="submit">Reload</button>
+                              </form>
                          </div>
 		          </div>
         	     </div>
