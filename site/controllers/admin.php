@@ -55,8 +55,12 @@ class Admin extends Base
 
 		if (Request::getMethod() == 'POST')
 		{
+			// The admin/teams delete form already renders Html::input('token');
+			// validate it so a cross-site auto-POST can't wipe teams.
+			Request::checkToken();
+
 			$team_id = Request::getInt('team_id');
-				
+
 			$result = Models\Teams::delete($team_id);
 
 			if ($result)
@@ -367,8 +371,12 @@ class Admin extends Base
 
 		if (Request::getMethod() == 'POST')
 		{
+			// The admin/schools delete form already renders Html::input('token');
+			// validate it so a cross-site auto-POST can't wipe schools.
+			Request::checkToken();
+
 			$school_id = Request::getInt('school_id');
-			
+
 			$result = Models\Schools::delete($school_id);
 			
 			if ($result)
