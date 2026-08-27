@@ -38,8 +38,11 @@ if (!defined('DS')) {
 	define('DS', DIRECTORY_SEPARATOR);
 }
 
-// Test DB credentials live in app/config/ (gitignored).
-$configPath = __DIR__ . '/../../../config/psrsearch_test.php';
+// Test DB credentials live next to this bootstrap (gitignored). They MUST NOT
+// live in app/config/ — that directory is auto-loaded and merged into the live
+// application config, so a psrsearch_test.php there would override the
+// production psrsearch DB for every real request.
+$configPath = __DIR__ . '/psrsearch_test.php';
 if (!is_readable($configPath)) {
 	fwrite(STDERR, "[bootstrap] Missing test DB config at {$configPath}\n");
 	exit(1);
