@@ -821,7 +821,7 @@ var_dump($affectedRows);
 
 			if ($add_count[1] > $plots_count[1])
 			{
-				$add_count[2] += $add_count[1] - $plot_count[1];
+				$add_count[2] += $add_count[1] - $plots_count[1];
 				$add_count[1]  = $plots_count[1];
 			}
 
@@ -829,7 +829,7 @@ var_dump($affectedRows);
 
 			if ($add_count[2] > $plots_count[2])
 			{
-				$add_count[1] += $add_count[2] - $plot_count[2];
+				$add_count[1] += $add_count[2] - $plots_count[2];
 
 				if ($add_count[1] > $plots_count[1])
 				{
