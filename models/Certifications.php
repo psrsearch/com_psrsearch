@@ -410,4 +410,171 @@ class Certifications
 	{
 		return array('correct' => false, 'category' => 'warning', 'feedback' => $feedback);
 	}
+
+	/* ===================================================================
+	 * Certification content administration (CRUD).
+	 *
+	 * The editable content of the certification training:
+	 *   certifications        the 5 levels (title/description)
+	 *   certification_plot    the questions + answer key (flags, jname, hint,
+	 *                         plot image path)
+	 *   certification_sets    which plots belong to which level
+	 *
+	 * Used by the admin cert-content editor. All SQL here.
+	 * =================================================================== */
+
+	/** The editable columns of a certification_plot (whitelist for save). */
+	private static $plot_columns = array(
+		'pulsar', 'rfi', 'noise', 'jname', 'new', 'hint_text',
+		'hint_image_name', 'hint_image_path', 'plot_type', 'plot_path', 'plot_filename',
+	);
+
+	/** All certifications (the level ladder) with how many plots each holds. */
+	static function certifications_with_counts()
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT c.id, c.cert_type, c.cert_name, c.cert_title, c.cert_description, " .
+			"COUNT(cs.cert_plot_id) AS plot_count " .
+			"FROM psrsearch_certifications c " .
+			"LEFT JOIN psrsearch_certification_sets cs ON cs.cert_id = c.id " .
+			"GROUP BY c.id, c.cert_type, c.cert_name, c.cert_title, c.cert_description " .
+			"ORDER BY c.cert_type";
+		$db->setQuery($sql);
+
+		return $db->loadAssocList();
+	}
+
+	/** One certification (level) by its id. */
+	static function certification($cert_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("SELECT id, cert_type, cert_name, cert_title, cert_description FROM psrsearch_certifications WHERE id=?")
+			->bind(array($cert_id));
+
+		$row = $db->loadAssoc();
+
+		return $row ?: null;
+	}
+
+	/** Edit a level's title and description. */
+	static function update_certification($cert_id, $title, $description)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("UPDATE psrsearch_certifications SET cert_title=?, cert_description=? WHERE id=?")
+			->bind(array((string) $title, (string) $description, $cert_id));
+		$db->execute();
+	}
+
+	/** The plots (questions) belonging to a certification, with their answer keys. */
+	static function plots_for_certification($cert_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT cp.* FROM psrsearch_certification_plot cp " .
+			"JOIN psrsearch_certification_sets cs ON cs.cert_plot_id = cp.id " .
+			"WHERE cs.cert_id = ? ORDER BY cp.id";
+		$db->prepare($sql)->bind(array($cert_id));
+
+		return $db->loadAssocList();
+	}
+
+	/** One certification_plot (question + answer key) by id. */
+	static function plot($plot_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("SELECT * FROM psrsearch_certification_plot WHERE id=?")->bind(array($plot_id));
+
+		$row = $db->loadAssoc();
+
+		return $row ?: null;
+	}
+
+	/**
+	 * Insert or update a certification_plot. With a positive $data['id'] it
+	 * updates that row; otherwise it inserts a new one. Only whitelisted
+	 * columns are written; flags are coerced to 0/1 and text to strings (so no
+	 * NULLs are bound).
+	 *
+	 * @return  int  the plot's id
+	 */
+	static function save_plot(array $data)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$flags = array('pulsar', 'rfi', 'noise', 'new');
+		$values = array();
+		foreach (self::$plot_columns as $col)
+		{
+			$raw = $data[$col] ?? ($col === 'jname' || strpos($col, 'hint') === 0 || strpos($col, 'plot') === 0 ? '' : 0);
+			$values[$col] = in_array($col, $flags) ? (int) (bool) $raw : (string) $raw;
+		}
+
+		$id = isset($data['id']) ? (int) $data['id'] : 0;
+
+		if ($id > 0)
+		{
+			$set = implode(', ', array_map(function ($c) { return "`$c`=?"; }, self::$plot_columns));
+			$bind = array_values($values);
+			$bind[] = $id;
+			$db->prepare("UPDATE psrsearch_certification_plot SET $set WHERE id=?")->bind($bind);
+			$db->execute();
+
+			return $id;
+		}
+
+		$cols = '`' . implode('`, `', self::$plot_columns) . '`';
+		$placeholders = implode(', ', array_fill(0, count(self::$plot_columns), '?'));
+		$db->prepare("INSERT INTO psrsearch_certification_plot ($cols) VALUES ($placeholders)")
+			->bind(array_values($values));
+		$db->execute();
+
+		return (int) $db->insertid();
+	}
+
+	/** Delete a plot and remove it from every certification set. */
+	static function delete_plot($plot_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("DELETE FROM psrsearch_certification_sets WHERE cert_plot_id=?")->bind(array($plot_id));
+		$db->execute();
+
+		$db->prepare("DELETE FROM psrsearch_certification_plot WHERE id=?")->bind(array($plot_id));
+		$db->execute();
+	}
+
+	/** Add a plot to a certification's set (idempotent). */
+	static function assign_plot($cert_id, $plot_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("INSERT IGNORE INTO psrsearch_certification_sets (cert_id, cert_plot_id) VALUES (?, ?)")
+			->bind(array($cert_id, $plot_id));
+		$db->execute();
+	}
+
+	/** Remove a plot from a certification's set. */
+	static function unassign_plot($cert_id, $plot_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("DELETE FROM psrsearch_certification_sets WHERE cert_id=? AND cert_plot_id=?")
+			->bind(array($cert_id, $plot_id));
+		$db->execute();
+	}
+
+	/** The certification ids a plot belongs to. */
+	static function plot_certifications($plot_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("SELECT cert_id FROM psrsearch_certification_sets WHERE cert_plot_id=? ORDER BY cert_id")
+			->bind(array($plot_id));
+
+		return $db->loadColumn();
+	}
 }
