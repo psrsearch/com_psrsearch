@@ -226,24 +226,28 @@ class Members
 
         //$sql = "SELECT m.*, u.user_id, GROUP_CONCAT(mr.role) AS roles FROM psrsearch_members AS m LEFT JOIN  psrsearch_usermap AS u ON u.member_id = m.member_id JOIN psrsearch_members_roles AS mr GROUP BY mr.member_id";
 
-		$sql = "SELECT m.*, u.user_id, GROUP_CONCAT(mr.role) AS roles FROM psrsearch_members AS m, psrsearch_members_roles AS mr LEFT JOIN  psrsearch_usermap AS u ON u.member_id = mr.member_id WHERE  m.member_id=mr.member_id GROUP BY mr.member_id";
+		$sql = "SELECT m.*, u.user_id, GROUP_CONCAT(mr.role) AS roles FROM psrsearch_members AS m, psrsearch_members_roles AS mr LEFT JOIN  psrsearch_usermap AS u ON u.member_id = mr.member_id WHERE  m.member_id=mr.member_id";
 
+		$binds = array();
+
+		// Fold the name search into the base WHERE (before GROUP BY), bound and
+		// with LIKE wildcards escaped so a '%' or '_' in the term is literal.
 		if ($search)
 		{
-			$search = $db->escape($search);
-
-			$sql .= "WHERE CONCAT_WS(' ', firstname, lastname) LIKE '%" . $search . "%' ";
+			$sql .= " AND CONCAT_WS(' ', firstname, lastname) LIKE ?";
+			$binds[] = '%' . addcslashes($search, '\\%_') . '%';
 		}
+
+		$sql .= " GROUP BY mr.member_id";
 
 		if ($limit)
 		{
 			$sql .= " LIMIT ?,?";
-	        $db->prepare($sql)->bind( array($offset,$limit));
+			$binds[] = $offset;
+			$binds[] = $limit;
 		}
-		else
-		{
-	        $db->prepare($sql)->bind( array());
-		}
+
+		$db->prepare($sql)->bind($binds);
 
         $result = $db->loadAssocList();
 
