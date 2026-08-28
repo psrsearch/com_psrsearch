@@ -49,8 +49,13 @@ class Search extends Base
 					Notify::error('Plot #' . $plotid . " belongs to survey you do not have permission to access.");
 					App::redirect('/psrsearch/search');
 				}
-		
-				if (!Models\Roles::in_role($this->member_id, 'psc-certified') && $survey['cert_required'])
+
+				// Load the plot's survey so cert_required is checked against a
+				// real value ($survey was never defined here, so the check
+				// silently evaluated false and never blocked non-certified users).
+				$survey = Models\Surveys::survey($plot->survey_id);
+
+				if (!Models\Roles::in_role($this->member_id, 'psc-certified') && $survey && $survey['cert_required'])
 				{
 					Notify::error('Plot #' . $plotid . " belongs to a survey that requires you to be PSC Certified in order to view.");
 					App::redirect('/psrsearch/search');
