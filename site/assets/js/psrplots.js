@@ -1417,6 +1417,24 @@ function skip_plot(plotid) {
   }
 }
 
+// Parse an expected-JSON XHR safely. Returns the parsed object, or null if the
+// response wasn't a successful JSON payload (e.g. an expired-session HTML
+// redirect, a 403, or a 500). Callers MUST handle null rather than let
+// JSON.parse throw — an unhandled throw here used to brick the grade page until
+// a full reload.
+function parsePlotJson(xhr) {
+  if (xhr.status !== 200) { return null; }
+  try { return JSON.parse(xhr.responseText); }
+  catch (e) { return null; }
+}
+
+// Log a failed grade-page fetch without throwing. A common cause is an expired
+// session returning the login HTML instead of JSON.
+function plotAjaxError(xhr) {
+  console.error('psrsearch: expected JSON but got status ' + xhr.status +
+    ' — your session may have expired; please reload the page.');
+}
+
 function fetch_nextplot() {
 
   var url = "/api/psrsearch/plots/next/data";
@@ -1433,8 +1451,9 @@ function fetch_nextplot() {
   xhr.onreadystatechange = function () {
 
     if (xhr.readyState === 4) {
-      data = JSON.parse(xhr.responseText);
-			update_page(data);
+      data = parsePlotJson(xhr);
+      if (data === null) { plotAjaxError(xhr); return; }
+      update_page(data);
     }
   }
 
@@ -1454,8 +1473,9 @@ function fetch_plotdata(plotid) {
   xhr.onreadystatechange = function () {
 
     if (xhr.readyState === 4) {
-      data = JSON.parse(xhr.responseText);
-		  update_page(data);
+      data = parsePlotJson(xhr);
+      if (data === null) { plotAjaxError(xhr); return; }
+      update_page(data);
     }
   }
 
@@ -1463,7 +1483,14 @@ function fetch_plotdata(plotid) {
 }
 
 
+// Generation counters: rapid next/previous can start a new fetch before the
+// previous one returns. Only the most recent request's response is applied, so
+// a slow older response can't overwrite the cell with data for the wrong plot.
+var _gdmGen = 0;
+var _pssGen = 0;
+
 function fetch_gdm(ra, dec, dm, dmmodel) {
+	var gen = ++_gdmGen;
 	var url = "/api/psrsearch/gdm/compute?ra=" + ra + "&dec=" + dec + "&dm=" + dm + "&dmmodel=" + dmmodel;
 	var xhr = new XMLHttpRequest();
   document.getElementById('gdm').innerHTML = '';
@@ -1474,16 +1501,18 @@ function fetch_gdm(ra, dec, dm, dmmodel) {
 	xhr.onreadystatechange = function () {
 
 	  if (xhr.readyState === 4) {
-      if (xhr.responseText != "") {
-			  data = JSON.parse(xhr.responseText);
-        if (data.code != 404)
-        {
-          distance = data.computed_d.value;
-          maxdm = data.max_dm.value.toFixed(0);
-          gdm = "max DM = " + maxdm + " pc/cm<sup>3</sup>";
-          document.getElementById('gdm').innerHTML = gdm;
+      if (gen !== _gdmGen) { return; }   // a newer request superseded this one
+      if (xhr.status !== 200 || xhr.responseText == "") { return; }
+      var data;
+      try { data = JSON.parse(xhr.responseText); }
+      catch (e) { return; }
+      if (data.code != 404)
+      {
+        distance = data.computed_d.value;
+        maxdm = data.max_dm.value.toFixed(0);
+        gdm = "max DM = " + maxdm + " pc/cm<sup>3</sup>";
+        document.getElementById('gdm').innerHTML = gdm;
 
-        }
       }
     }
   }
@@ -1493,6 +1522,7 @@ function fetch_gdm(ra, dec, dm, dmmodel) {
 
 function fetch_pss(ra, dec, radius, dm, dmtol) {
 
+	var gen = ++_pssGen;
 	var url = "/api/psrsearch/pss/search?ra=" + ra + "&dec=" + dec + "&radius=" + radius + "&dm=" + dm + "&dmtol=" + dmtol;
 	var xhr = new XMLHttpRequest();
 
@@ -1505,15 +1535,18 @@ function fetch_pss(ra, dec, radius, dm, dmtol) {
 	xhr.onreadystatechange = function () {
 
 		if (xhr.readyState === 4) {
+      if (gen !== _pssGen) { return; }   // a newer request superseded this one
 			pss = '';
-      if (xhr.responseText != "") {
-  			data = JSON.parse(xhr.responseText);
-	  		for (var key in data) {
-		  		value = data[key];
-			  	if (value.dec) {
-				  	pss = pss + key + ' [' + value.dm.value + ' pc/cc]' + ' [' + value.period.value + ' ms]' + '<br>';
-				  }
-			  }
+      if (xhr.status === 200 && xhr.responseText != "") {
+        var data;
+        try { data = JSON.parse(xhr.responseText); }
+        catch (e) { data = null; }
+        for (var key in data) {
+          value = data[key];
+          if (value.dec) {
+            pss = pss + key + ' [' + value.dm.value + ' pc/cc]' + ' [' + value.period.value + ' ms]' + '<br>';
+          }
+        }
       }
 
       if (pss == '') { pss = 'No matches'}

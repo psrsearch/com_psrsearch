@@ -638,10 +638,11 @@ function focus_block(name) {
 
 function update_form_elements()
 {
-    var expert_mode = document.getElementById('switch').checked;
+    var switchEl = document.getElementById('switch');
+    var expert_mode = switchEl ? switchEl.checked : false;
     var grade = document.getElementById('grade');
     var known = document.getElementById("known");
-    var plot_type = document.getElementById("plot_type]");
+    var plot_type = document.getElementById("plot_type");
     var plot1 = document.querySelector('input[name="plot1"]:checked');
     var plot2 = document.querySelector('input[name="plot2"]:checked');
     var plot3 = document.querySelector('input[name="plot3"]:checked');
@@ -853,21 +854,28 @@ function nice_output_2(val, err) {
 
 function psr_meta(element, meta, id) {
 
-    [year, month, day, hour, minute, secondsf] = mjd_to_datetime(meta['MJD']);
+    // Only compute the date when MJD is present, and guard every DOM write:
+    // some elements (telescope, odate, mjd, ...) don't exist on the
+    // single-pulse layout, and an unguarded getElementById(...).innerHTML on a
+    // missing element threw and aborted the rest of this setup.
+    var haveMjd = ('MJD' in meta);
+    if (haveMjd) {
+        [year, month, day, hour, minute, secondsf] = mjd_to_datetime(meta['MJD']);
+    }
     if ('survey' in meta) {
         if (e = document.getElementById('survey')) { e.innerHTML = meta['survey']; }
     }
 
     if ('telescope' in meta) {
-        document.getElementById('telescope').innerHTML = meta['telescope'];
+        if (e = document.getElementById('telescope')) { e.innerHTML = meta['telescope']; }
     }
 
     if ('ra_hms' in meta) {
         arr = meta['ra_hms'].split(':');
         ra_h = $.trim(arr[0]) + ":";
         ra_m = $.trim(arr[1]) + ":";
-        ra_s =  parseFloat($.trim(arr[2])) ;   
-        document.getElementById('ra').innerHTML = ra_h + ra_m + padLeadingZeros(ra_s,2);
+        ra_s =  parseFloat($.trim(arr[2])) ;
+        if (e = document.getElementById('ra')) { e.innerHTML = ra_h + ra_m + padLeadingZeros(ra_s,2); }
     }
 
     if ('dec_dms' in meta) {
@@ -875,19 +883,21 @@ function psr_meta(element, meta, id) {
         dec_d = $.trim(arr[0]) + ":";
         dec_m = $.trim(arr[1]) + ":";
         dec_s = parseFloat($.trim(arr[2]));
-        document.getElementById('dec').innerHTML = dec_d + dec_m + padLeadingZeros(dec_s,2);
+        if (e = document.getElementById('dec')) { e.innerHTML = dec_d + dec_m + padLeadingZeros(dec_s,2); }
     }
 
     if ('sigma' in meta) {
       pnoise = meta['pnoise']
-      sigma = meta['sigma']; 
-      document.getElementById('sigma').innerHTML = '< &nbsp;' + pnoise + " &nbsp;&nbsp;(" + sigma + "&sigma;)";
+      sigma = meta['sigma'];
+      if (e = document.getElementById('sigma')) { e.innerHTML = '< &nbsp;' + pnoise + " &nbsp;&nbsp;(" + sigma + "&sigma;)"; }
     }
 
-    document.getElementById('odate').innerHTML = year + "-" + padLeadingZeros(month, 2) + "-" + padLeadingZeros(day, 2)
+    if (haveMjd && (e = document.getElementById('odate'))) {
+        e.innerHTML = year + "-" + padLeadingZeros(month, 2) + "-" + padLeadingZeros(day, 2);
+    }
 
-    if ('MJD' in meta) {
-        document.getElementById('mjd').innerHTML = meta['MJD'].toPrecision(11);
+    if (haveMjd && (e = document.getElementById('mjd'))) {
+        e.innerHTML = meta['MJD'].toPrecision(11);
     }
 
     if ('period' in meta) {
