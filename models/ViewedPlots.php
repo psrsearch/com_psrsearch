@@ -187,11 +187,11 @@ class ViewedPlots
 
 		if ($member_id)
 		{
-			$sql .= "AND member_id=?";
+			$sql .= " AND member_id=?";
 			$binds[] = $member_id;
 		}
 
-		$db->prepare($sql)->bind( array($team_id));
+		$db->prepare($sql)->bind( $binds );
 
 		return $db->loadResult();
 	}
@@ -208,32 +208,32 @@ class ViewedPlots
 
 		if ($member_id)
 		{
-			$sql .= "AND member_id=?";
+			$sql .= " AND member_id=?";
 			$binds[] = $member_id;
 		}
 
-		$db->prepare($sql)->bind( array($team_id));
+		$db->prepare($sql)->bind( $binds );
 
 		return $db->loadResult();
 	}
 
-	static function team_viewed_plots_this_week($team_id)
+	static function team_viewed_plots_this_week($team_id, $member_id = null)
 	{
         $db = Models\Database::getPsrsearchDBO();
 
 		$binds = array();
 
-		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE created >= CURDATE()- INTERVAL (DAYOFWEEK(CURDATE())-1) DAY AND team_id = ?';        
+		$sql = 'SELECT COUNT(plot_id) FROM psrsearch_viewed_plots WHERE created >= CURDATE()- INTERVAL (DAYOFWEEK(CURDATE())-1) DAY AND team_id = ?';
 
 		$binds[] = $team_id;
 
 		if ($member_id)
 		{
-			$sql .= "AND member_id=?";
+			$sql .= " AND member_id=?";
 			$binds[] = $member_id;
 		}
 
-		$db->prepare($sql)->bind( array($team_id));
+		$db->prepare($sql)->bind( $binds );
 
 		return $db->loadResult();
 	}
@@ -654,7 +654,7 @@ class ViewedPlots
 	{
 	    $total = self::team_viewed_plots_total($team_id, $member_id);
 		$known = self::team_viewed_plots_known_count($team_id, $member_id);
-		$rfi = self::team_viewed_plots_rfi($tean_id, $member_id);
+		$rfi = self::team_viewed_plots_rfi($team_id, $member_id);
 		$noise = self::team_viewed_plots_noise($team_id, $member_id);
 		$newpulsar = self::team_viewed_plots_newpulsar($team_id, $member_id);
 		$maybe = self::team_viewed_plots_maybe($team_id, $member_id);
