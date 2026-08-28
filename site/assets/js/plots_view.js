@@ -253,8 +253,12 @@ function set_grade(grade) {
 
     if (grade == 'known') {        
         document.getElementById('r-knownpulsar').click()
-        // if done synchronously it will fail when first making box visible
-        setTimeout("document.getElementById('known').focus()",100);
+        // if done synchronously it will fail when first making box visible.
+        // Function form (not a string) so it doesn't rely on eval and is CSP-safe.
+        setTimeout(function() {
+            var el = document.getElementById('known');
+            if (el) { el.focus(); }
+        }, 100);
         return;
     }
 
@@ -277,134 +281,71 @@ function set_grade(grade) {
         return;
     }
 
-    profile = document.getElementById('plot1-plot');
+    // For each of the four plots: if the active element is inside that plot,
+    // toggle its rating radio and advance focus to the next plot. (Each block
+    // previously had a duplicate `getElementById('plotN-plot')` sibling that
+    // re-tested the identical condition — dead, unreachable code — now removed.
+    // Locals are var-declared so they don't leak to the global scope.)
+    var profile = document.getElementById('plot1-plot');
 
     if (profile && profile.contains(document.activeElement)) {
 
-        r = document.getElementById('r-' + grade + 'apulsar1')
-        
-        if (r.checked) {
-            r.click();
+        var r1 = document.getElementById('r-' + grade + 'apulsar1')
+
+        if (r1.checked) {
+            r1.click();
         } else {
-            r.click();
+            r1.click();
             focus_grade('plot2');
         }
 
         return;
     }
 
-    snr_histo = document.getElementById('plot1-plot');
-
-    if (snr_histo && snr_histo.contains(document.activeElement)) {
-
-        if (grade == 'not') {
-            document.getElementById('r-notapulsar1').click()
-        } else if (grade == 'maybe') {
-            document.getElementById('r-maybeapulsar1').click()
-        } else if ( grade == 'is') {
-            document.getElementById('r-isapulsar1').click()
-        }
-
-        focus_grade('plot2');
-        
-        return;
-    }
-
-    plot2 = document.getElementById('plot2-plot');
+    var plot2 = document.getElementById('plot2-plot');
 
     if (plot2 && plot2.contains(document.activeElement)) {
 
-        r = document.getElementById('r-' + grade + 'apulsar2')
-        
-        if (r.checked) {
-            r.click();
+        var r2 = document.getElementById('r-' + grade + 'apulsar2')
+
+        if (r2.checked) {
+            r2.click();
         } else {
-            r.click();
+            r2.click();
             focus_grade('plot3');
         }
 
         return;
     }
 
-    dm_histo = document.getElementById('plot2-plot');
-
-    if (dm_histo && dm_histo.contains(document.activeElement)) {
-
-        if (grade == 'not') {
-            document.getElementById('r-notapulsar2').click()
-        } else if (grade == 'maybe') {
-            document.getElementById('r-maybeapulsar2').click()
-        } else if ( grade == 'is') {
-            document.getElementById('r-isapulsar2').click()
-        }
-
-        focus_grade('plot3');     
-
-        return;
-    }
-
-    plot3 = document.getElementById('plot3-plot');
+    var plot3 = document.getElementById('plot3-plot');
 
     if (plot3 && plot3.contains(document.activeElement)) {
 
-        r = document.getElementById('r-' + grade + 'apulsar3')
-        
-        if (r.checked) {
-            r.click();
+        var r3 = document.getElementById('r-' + grade + 'apulsar3')
+
+        if (r3.checked) {
+            r3.click();
         } else {
-            r.click();
+            r3.click();
             focus_grade('plot4');
         }
 
         return;
     }
-    
-    snr_dm = document.getElementById('plot3-plot');
 
-    if (snr_dm && snr_dm.contains(document.activeElement)) {
-
-        if (grade == 'not') {
-            document.getElementById('r-notapulsar3').click()
-        } else if (grade == 'maybe') {
-            document.getElementById('r-maybeapulsar3').click()
-        } else if ( grade == 'is') {
-            document.getElementById('r-isapulsar3').click()
-        }
-
-        focus_grade('plot4');     
-
-        return;
-    }
-
-    plot4 = document.getElementById('plot4-plot');
+    var plot4 = document.getElementById('plot4-plot');
 
     if (plot4 && plot4.contains(document.activeElement)) {
 
-        r = document.getElementById('r-' + grade + 'apulsar4')
-        
-        if (r.checked) {
-            r.click();
+        var r4 = document.getElementById('r-' + grade + 'apulsar4')
+
+        if (r4.checked) {
+            r4.click();
         } else {
-            r.click();
+            r4.click();
             focus_grade('plotType');
         }
-
-        return;
-    }
-
-    dm_time = document.getElementById('plot4-plot');
-
-    if (dm_time && dm_time.contains(document.activeElement)) {
-
-        if (grade == 'not') {
-            document.getElementById('r-notapulsar4').click()
-        } else if (grade == 'maybe') {
-            document.getElementById('r-maybeapulsar4').click()
-        } else if ( grade == 'is') {
-            document.getElementById('r-isapulsar4').click()
-        }
-
-        focus_grade('plotType');
 
         return;
     }
