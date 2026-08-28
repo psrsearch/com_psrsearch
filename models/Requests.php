@@ -186,7 +186,7 @@ class Requests
 
 		if ($target_id !== null)
 		{
-			$sql .= "AND COLESCE(r.target_id,0)=? ";
+			$sql .= "AND COALESCE(r.target_id,0)=? ";
 			$binds[] = $target_id;
 		}
 
