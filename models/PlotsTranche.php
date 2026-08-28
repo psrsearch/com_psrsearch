@@ -49,7 +49,7 @@ class PlotsTranche implements \ArrayAccess, \Countable
 
         $sql = "DELETE FROM psrsearch_plots_tranche WHERE tranche_id=?";
 
-        $db->prepare($sql)->bind($this->tranche_id);
+        $db->prepare($sql)->bind(array($this->tranche_id));
         $db->execute();
     }
 
@@ -140,7 +140,7 @@ class PlotsTranche implements \ArrayAccess, \Countable
         {
             if ($offset < -1 || $offset > $this->count)
             {
-                throw OutOfBoundsException;
+                throw new \OutOfBoundsException('PlotsTranche offset out of range');
             }
 
             $this->current = $offset;
@@ -239,7 +239,7 @@ class PlotsTranche implements \ArrayAccess, \Countable
         }
         else
         {
-            throw OutOfBoundsException;
+            throw new \OutOfBoundsException('PlotsTranche offset out of range');
         }
 
         $this->count = count($this->data);
