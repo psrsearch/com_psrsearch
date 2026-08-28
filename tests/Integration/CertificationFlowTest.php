@@ -217,4 +217,21 @@ class CertificationFlowTest extends DatabaseTestCase
 		$this->assertSame('pulsar', $cert['cert_name']);
 		$this->assertSame(self::CERT_ID, (int) $cert['id']);
 	}
+
+	// ---- mark_certified --------------------------------------------------
+
+	public function testMarkCertifiedSetsStatusAndGrantsRole(): void
+	{
+		$this->insertRow('members', [
+			'member_id' => self::MEMBER, 'user_name' => 'u42', 'member_type' => 3,
+			'lastname' => 'Tester', 'firstname' => 'Cert', 'activated' => 1, 'status' => 0,
+		]);
+
+		Certifications::mark_certified(self::MEMBER);
+
+		$this->assertSame(2, (int) $this->scalar(
+			'SELECT status FROM psrsearch_members WHERE member_id = ?', [self::MEMBER]));
+		$this->assertSame(1, $this->countRows('members_roles',
+			"member_id = ? AND role = 'psc-certified'", [self::MEMBER]));
+	}
 }

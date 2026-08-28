@@ -10,6 +10,7 @@ namespace Components\Psrsearch\Models;
 use \Components\Psrsearch\Models;
 
 include_once __DIR__ . DS . 'Database.php';
+include_once __DIR__ . DS . 'Roles.php';
 
 class Certifications
 {
@@ -275,6 +276,22 @@ class Certifications
 		$db->prepare("DELETE FROM psrsearch_completed_certifications WHERE member_id=?")
 			->bind(array($member_id));
 		$db->execute();
+	}
+
+	/**
+	 * Mark a member fully certified: set members.status = 2 (the Flask app's
+	 * signal that all levels are passed) and grant the psc-certified role so
+	 * cert-required surveys open immediately. Idempotent.
+	 */
+	static function mark_certified($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("UPDATE psrsearch_members SET status=2 WHERE member_id=?")
+			->bind(array($member_id));
+		$db->execute();
+
+		Models\Roles::add_to_role($member_id, 'psc-certified');
 	}
 
 	/**

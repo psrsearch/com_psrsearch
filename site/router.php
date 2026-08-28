@@ -140,6 +140,31 @@ class Router extends Base
 
 		$nsegments = count($segments);
 
+		// /psrsearch/training[/<module>[/<name-or-action>]]
+		// The certification (and future training) module, ported from the
+		// standalone Flask app. Placed first so its routing is unambiguous.
+		if (isset($segments[0]) && $segments[0] == 'training')
+		{
+			$vars['controller'] = 'training';
+			$vars['module']     = isset($segments[1]) ? $segments[1] : 'certification';
+
+			if (!isset($segments[2]))
+			{
+				$vars['task'] = 'overview';
+			}
+			else if (in_array($segments[2], array('start', 'grade', 'reset')))
+			{
+				$vars['task'] = $segments[2];
+			}
+			else
+			{
+				$vars['task']       = 'level';
+				$vars['level_name'] = $segments[2];
+			}
+
+			return $vars;
+		}
+
 		if (isset($segments[0]) && $segments[0] == 'requests')
 		{
 			$vars['controller'] = 'requests';
