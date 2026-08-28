@@ -431,7 +431,6 @@ function psr_sigma_vs_dm(element, data)
   const context = canvasChart.node().getContext('2d');
 
   function updateCanvas() { 
-    console.log('Start SNR updateCanvas');
 
     e = document.getElementById('chart3');
     leftAxis = document.querySelector('#chart3 > svg > g > g:nth-child(4) > path');
@@ -467,7 +466,6 @@ function psr_sigma_vs_dm(element, data)
       context.fill();
     })
 
-    console.log('End updateCanvas');
   }
 
   window.addEventListener('resize', updateCanvas);
@@ -613,7 +611,6 @@ function psr_dm_vs_time(element, data)
   const context = canvasChart.node().getContext('2d');
 
   function updateCanvas() { 
-    console.log('Start updateCanvas');
     
     e = document.getElementById('chart4');
     leftAxis = document.querySelector('#chart4 > svg > g > g:nth-child(4) > path');
@@ -651,7 +648,6 @@ function psr_dm_vs_time(element, data)
       context.fill();
     })
 
-    console.log('End updateCanvas');
   }
 
   window.addEventListener('resize', updateCanvas);

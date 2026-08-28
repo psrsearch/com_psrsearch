@@ -29,7 +29,7 @@ $(document).ready( function () {
     		{ "data": "dec",
                 "render": function(data, type, row) {
                     if (type === 'display') {
-                        if (row.dec_hr > 0) 
+                        if (row.dec > 0)
 			{
 				dir = '+';
 			}
@@ -126,19 +126,13 @@ function padLeadingZeros(num, size) {
 }
 
 function getDataFromElementById(id, extract = false, json = false) {
-    console.log("id="+id);
     var element = document.getElementById(id);
-    console.log(element);
     if (element == null) return null;
     var string = element.textContent || element.innerText; // fallback for IE ≤ 8
-    console.log("string=" +string);
     if (string == "") return "";
     data = JSON.parse(string);
-    console.log("data="+data);
     if (extract) { element.innerHTML = ''; }
-    console.log('cp1');
     if (json) { data = JSON.parse(data); }
-    console.log('cp2');
     return(data)
 }
 

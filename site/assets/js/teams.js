@@ -126,11 +126,9 @@ function joinTeam() {
     student_input();
 }
 
-function back_or_dashboard()
+function back_or_dashboard(event)
 {
-    event.preventDefault();
-    console.log('HHEHEHEHEH');
-    location.href = '/psrsearch/dashboard';
+    if (event) { event.preventDefault(); }
 
     if (window.history.length > 0) {
         window.history.go(-1);

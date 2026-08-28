@@ -145,10 +145,10 @@ function survey_input(evt) {
     if (s_survey) {
         survey_id = s_survey.value;
     } else if (surveys_ele.dataset.survey_id) {
-        team_id = JSON.parse(surveys_ele.dataset.survey_id);
+        survey_id = JSON.parse(surveys_ele.dataset.survey_id);
     }
     else {
-        team_id = 0;
+        survey_id = 0;
     }
 
     console.log('data = '); console.log(data);
