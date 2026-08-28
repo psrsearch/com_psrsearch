@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Identity &amp; membership | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Identity &amp; membership</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Database schema</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link is-active" href="index.html">Identity &amp; membership</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#members">`members`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#members-roles">`members_roles`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#usermap">`usermap`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#schools">`schools`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#teams">`teams`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#teams-members">`teams_members`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#surveys">`surveys`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#surveys-members">`surveys_members`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#surveys-teams">`surveys_teams`</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../02-plots-and-grading/index.html">Plots &amp; grading</a></li>
+<li><a class="chapter-nav__link" href="../03-workflow-and-caches/index.html">Workflow &amp; caches</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Identity &amp; membership</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">Identity &amp; membership</p>
+        </header>
+        <div class="prose">
+<p>The people side of the schema: who a grader is (<code>members</code>, <code>members_roles</code>, <code>usermap</code>), the
+organizations they belong to (<code>schools</code>, <code>teams</code>, <code>teams_members</code>), and the corpora they grade
+(<code>surveys</code>, <code>surveys_members</code>, <code>surveys_teams</code>).</p>
+<h2 id="members"><code>members</code></h2>
+<p>One row per grader. <code>member_id</code> is the internal identity used everywhere else in the schema;
+the link to the HubZero account is via <a href="#usermap"><code>usermap</code></a>.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>member_id</code></td>
+<td>int, <strong>PK</strong></td>
+<td>internal grader id</td>
+</tr>
+<tr>
+<td><code>user_name</code></td>
+<td>varchar(45)</td>
+<td>login-style name, ORCID-derived (<code>u0000_0001_…</code>)</td>
+</tr>
+<tr>
+<td><code>email</code></td>
+<td>varchar(100)</td>
+<td>contact email (may be absent — ORCID doesn't always expose one)</td>
+</tr>
+<tr>
+<td><code>member_type</code></td>
+<td>int</td>
+<td><code>1</code> admin · <code>2</code> astronomer · <code>3</code> student · <code>4</code> teacher · <code>5</code> mentor</td>
+</tr>
+<tr>
+<td><code>lastname</code></td>
+<td>varchar(45)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>firstname</code></td>
+<td>varchar(45)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>school_id</code></td>
+<td>int</td>
+<td>→ <code>schools.school_id</code></td>
+</tr>
+<tr>
+<td><code>rank</code></td>
+<td>int</td>
+<td>ordering/experience rank</td>
+</tr>
+<tr>
+<td><code>activated</code></td>
+<td>tinyint(1)</td>
+<td>account activated</td>
+</tr>
+<tr>
+<td><code>status</code></td>
+<td>int</td>
+<td>member status; drives certified-role reconciliation</td>
+</tr>
+<tr>
+<td><code>certified</code>, <code>plots</code></td>
+<td>int</td>
+<td>cached convenience counters</td>
+</tr>
+<tr>
+<td><code>sub_test1</code>, <code>sub_test2</code>, <code>_team_id</code>, <code>dupe</code>, <code>mapped</code></td>
+<td>int</td>
+<td>legacy/maintenance columns</td>
+</tr>
+</tbody>
+</table>
+<h2 id="members-roles"><code>members_roles</code></h2>
+<p>A member's coarse roles — one row per role held. Composite primary key <code>(member_id, role)</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>member_id</code></td>
+<td>int, <strong>PK</strong></td>
+<td>→ <code>members.member_id</code></td>
+</tr>
+<tr>
+<td><code>role</code></td>
+<td>varchar(25), <strong>PK</strong></td>
+<td><code>member</code>, <code>admin</code>, <code>psc-certified</code>, <code>student</code>, <code>educator</code>, …</td>
+</tr>
+</tbody>
+</table>
+<p><code>Roles::in_role($member_id, $role)</code> tests membership; <code>admin</code> grants the psrsearch console (and
+is distinct from a HubZero super-user). See <a href="../../design/02-identity-and-auth/index.html#roles">Design → Identity</a>.</p>
+<h2 id="usermap"><code>usermap</code></h2>
+<p>The one-to-one bridge between a HubZero user and a psrsearch member.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>user_id</code></td>
+<td>int, <strong>PK</strong></td>
+<td>HubZero <code>jos_users.id</code></td>
+</tr>
+<tr>
+<td><code>member_id</code></td>
+<td>int</td>
+<td>→ <code>members.member_id</code></td>
+</tr>
+</tbody>
+</table>
+<p>A logged-in HubZero user with no <code>usermap</code> row is not yet a member and is routed to
+registration. This indirection is deliberate — see
+<a href="../../design/02-identity-and-auth/index.html#the-usermap-bridge">Design → Identity</a>.</p>
+<h2 id="schools"><code>schools</code></h2>
+<p>The parent organization of a team.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>school_id</code></td>
+<td>int, <strong>PK</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>schoolname</code></td>
+<td>varchar(45), UNIQUE</td>
+<td></td>
+</tr>
+<tr>
+<td><code>address</code></td>
+<td>varchar(45)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="teams"><code>teams</code></h2>
+<p>A working group that grades together, belonging to one school.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>team_id</code></td>
+<td>int, <strong>PK</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>school_id</code></td>
+<td>int</td>
+<td>→ <code>schools.school_id</code></td>
+</tr>
+<tr>
+<td><code>owner</code></td>
+<td>int</td>
+<td>owning <code>member_id</code></td>
+</tr>
+<tr>
+<td><code>alias</code></td>
+<td>varchar(64), UNIQUE</td>
+<td>url-safe id</td>
+</tr>
+<tr>
+<td><code>team_name</code></td>
+<td>varchar(45), UNIQUE</td>
+<td>display name</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>join_policy</code></td>
+<td>int</td>
+<td>whether members may self-join</td>
+</tr>
+<tr>
+<td><code>discoverability</code></td>
+<td>int</td>
+<td>whether the team is listed/browsable</td>
+</tr>
+<tr>
+<td><code>plots</code></td>
+<td>int</td>
+<td>cached graded-plot counter</td>
+</tr>
+</tbody>
+</table>
+<h2 id="teams-members"><code>teams_members</code></h2>
+<p>Team membership, one row per <code>(team, member)</code>, with the role flags.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>int, <strong>PK</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>member_id</code></td>
+<td>int</td>
+<td>→ <code>members.member_id</code></td>
+</tr>
+<tr>
+<td><code>team_id</code></td>
+<td>int</td>
+<td>→ <code>teams.team_id</code></td>
+</tr>
+<tr>
+<td><code>leader</code></td>
+<td>tinyint(1)</td>
+<td>team leader (may manage the team, view members' activity)</td>
+</tr>
+<tr>
+<td><code>mentor</code></td>
+<td>int</td>
+<td>mentor (may view members' activity)</td>
+</tr>
+<tr>
+<td><code>member</code></td>
+<td>int</td>
+<td>ordinary team member</td>
+</tr>
+</tbody>
+</table>
+<p><code>Teams::canViewMember($viewer, $target)</code> returns true when <code>$viewer</code> is a <code>leader</code>/<code>mentor</code> of a
+team <code>$target</code> belongs to — the relationship that authorizes viewing another member's data.</p>
+<h2 id="surveys"><code>surveys</code></h2>
+<p>A named corpus of candidate plots plus its grading policy.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>survey_id</code></td>
+<td>int, <strong>PK</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>alias</code></td>
+<td>varchar(100), UNIQUE</td>
+<td>url-safe id (<code>AO327</code>, <code>gbt350</code>)</td>
+</tr>
+<tr>
+<td><code>title</code></td>
+<td>varchar(100)</td>
+<td>display name</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>text</td>
+<td></td>
+</tr>
+<tr>
+<td><code>public</code>, <code>hidden</code>, <code>archived</code></td>
+<td>int</td>
+<td>visibility</td>
+</tr>
+<tr>
+<td><code>grade_nmembers</code></td>
+<td>tinyint</td>
+<td><strong>weighted-vote threshold to finish a plot</strong> (default 5)</td>
+</tr>
+<tr>
+<td><code>grade_nteams</code></td>
+<td>tinyint</td>
+<td>team-count parameter</td>
+</tr>
+<tr>
+<td><code>grade_expweight</code></td>
+<td>float</td>
+<td>experience-weighting parameter</td>
+</tr>
+<tr>
+<td><code>cert_required</code></td>
+<td>int</td>
+<td><code>1</code> ⇒ grader must hold <code>psc-certified</code></td>
+</tr>
+<tr>
+<td><code>exp_default</code></td>
+<td>int</td>
+<td>default experience level</td>
+</tr>
+<tr>
+<td><code>exp_numplots</code>, <code>exp_numplots_grants</code>, <code>exp_cert_grants</code>, <code>exp_teamleader_grants</code></td>
+<td>int</td>
+<td>experience-grant policy</td>
+</tr>
+<tr>
+<td><code>exp_periodicity</code>, <code>exp_singlepulse</code>, <code>exp_expertview</code></td>
+<td>int</td>
+<td>expert-mode toggles</td>
+</tr>
+<tr>
+<td><code>join_policy</code>, <code>discoverability</code></td>
+<td>int</td>
+<td>joining / listing</td>
+</tr>
+</tbody>
+</table>
+<h2 id="surveys-members"><code>surveys_members</code></h2>
+<p>A member's per-survey standing — the ACL that <a href="../../design/02-identity-and-auth/index.html#the-survey--team-acl"><code>Surveys::isAllowed</code></a>
+resolves.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>int, <strong>PK</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>survey_id</code></td>
+<td>int</td>
+<td>→ <code>surveys.survey_id</code></td>
+</tr>
+<tr>
+<td><code>member_id</code></td>
+<td>int</td>
+<td>→ <code>members.member_id</code></td>
+</tr>
+<tr>
+<td><code>owner</code></td>
+<td>int</td>
+<td>survey owner (outranks managers; cannot be demoted by a manager)</td>
+</tr>
+<tr>
+<td><code>manager</code></td>
+<td>int</td>
+<td>survey manager</td>
+</tr>
+<tr>
+<td><code>member</code></td>
+<td>int</td>
+<td>joined the survey directly</td>
+</tr>
+<tr>
+<td><code>team_member</code></td>
+<td>int</td>
+<td>in the survey by virtue of their team joining it</td>
+</tr>
+<tr>
+<td><code>experience</code>, <code>expertmode</code>, <code>exp_leveloverride</code></td>
+<td>int</td>
+<td>per-member experience/expert state</td>
+</tr>
+<tr>
+<td><code>nplots</code></td>
+<td>int</td>
+<td>cached graded-plot counter</td>
+</tr>
+<tr>
+<td><code>created</code> / <code>created_by</code> / <code>modified</code> / <code>modified_by</code></td>
+<td></td>
+<td>audit</td>
+</tr>
+</tbody>
+</table>
+<p><code>Surveys::canViewMember($viewer, $target)</code> returns true when <code>$viewer</code> is an <code>owner</code>/<code>manager</code>
+of a survey <code>$target</code> belongs to.</p>
+<h2 id="surveys-teams"><code>surveys_teams</code></h2>
+<p>Which teams have joined which surveys.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>int, <strong>PK</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>survey_id</code></td>
+<td>int</td>
+<td>→ <code>surveys.survey_id</code></td>
+</tr>
+<tr>
+<td><code>team_id</code></td>
+<td>int</td>
+<td>→ <code>teams.team_id</code></td>
+</tr>
+<tr>
+<td><code>created</code> / <code>created_by</code> / <code>modified</code> / <code>modified_by</code></td>
+<td></td>
+<td>audit</td>
+</tr>
+</tbody>
+</table>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

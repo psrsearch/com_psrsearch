@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Requests &amp; approvals | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Requests &amp; approvals</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Administration</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-console/index.html">The admin console</a></li>
+<li><a class="chapter-nav__link" href="../02-teams-and-schools/index.html">Teams &amp; schools</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">Requests &amp; approvals</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#what-a-request-is">What a request is</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#where-you-see-them">Where you see them</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#resolving-a-request">Resolving a request</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#who-can-approve-what">Who can approve what</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../04-queues-and-cron/index.html">Queues &amp; cron</a></li>
+<li><a class="chapter-nav__link" href="../05-certification/index.html">Certification</a></li>
+<li><a class="chapter-nav__link" href="../06-operations/index.html">Operations &amp; troubleshooting</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Requests &amp; approvals</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">Requests &amp; approvals</p>
+        </header>
+        <div class="prose">
+<p>Joining teams and surveys, and being promoted, go through a small <strong>request</strong> workflow. This
+chapter is for the people who approve them — team leaders and survey managers/owners (and
+admins, who see everything).</p>
+<h2 id="what-a-request-is">What a request is</h2>
+<p>A request (<code>psrsearch_requests</code>) records that a member wants something that needs approval:</p>
+<ul>
+<li>a <strong>category</strong> — <code>team</code>, <code>survey</code>, or <code>role</code>;</li>
+<li>a <strong>type</strong> — e.g. <code>member</code> (join as a grader) or <code>team_member</code>;</li>
+<li>the <strong>target</strong> — which team or survey;</li>
+<li>the <strong>requester</strong> — the member;</li>
+<li>a <strong>state</strong> — <strong>pending</strong> (<code>1</code>) until someone resolves it, then <strong>resolved</strong> (<code>0</code>) with an
+<strong>action</strong> of <code>accepted</code>, <code>rejected</code>, or <code>cancelled</code>.</li>
+</ul>
+<h2 id="where-you-see-them">Where you see them</h2>
+<ul>
+<li><strong>Team leaders</strong> see their team's pending join requests on the team management page.</li>
+<li><strong>Survey managers/owners</strong> see their survey's pending requests on the survey management page.</li>
+<li><strong>Admins</strong> see the whole queue in the console at <code>/psrsearch/admin/requests</code>, filterable by
+category.</li>
+</ul>
+<p>The queue is read through the typed helpers (<code>Requests::team_requests()</code>,
+<code>survey_requests()</code>, <code>role_requests()</code>), each filtered to pending state.</p>
+<h2 id="resolving-a-request">Resolving a request</h2>
+<p>For each pending request you can:</p>
+<ul>
+<li><strong>Accept</strong> — grant the request. The corresponding ACL flag is set: a team join adds the
+<code>member</code> flag in <code>teams_members</code>; a survey join adds <code>member</code>/<code>team_member</code> in
+<code>surveys_members</code>; a role grant sets that role. The request moves to <code>state=0</code>,
+<code>action=accepted</code>.</li>
+<li><strong>Reject</strong> — decline it (<code>state=0</code>, <code>action=rejected</code>); no access is granted.</li>
+</ul>
+<p>A requester can also <strong>cancel</strong> their own pending request (<code>action=cancelled</code>).</p>
+<p>Each of these is a <strong>token-protected POST</strong> — approving or rejecting is a state change, so it
+can't be triggered by a stray link or a cross-site request; you act from the button in the
+management UI.</p>
+<h2 id="who-can-approve-what">Who can approve what</h2>
+<p>Authority is relational, not global:</p>
+<ul>
+<li>a <strong>team leader</strong> approves join requests for <em>their</em> team;</li>
+<li>a <strong>survey manager/owner</strong> approves requests for <em>their</em> survey, and may promote members
+within it — but a manager <strong>cannot</strong> demote or remove the survey <strong>owner</strong> (the owner
+outranks managers);</li>
+<li>an <strong>admin</strong> can resolve anything.</li>
+</ul>
+<p>If a request is stuck, check that the approver actually holds the right standing on that
+specific team/survey — a common cause of &quot;my join request was never approved&quot; is that the
+intended approver isn't a leader/manager of the right group.</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

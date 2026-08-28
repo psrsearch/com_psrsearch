@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Authorization &amp; hardening | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Authorization &amp; hardening</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Developer guide</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-models-and-flow/index.html">Models &amp; the request flow</a></li>
+<li><a class="chapter-nav__link" href="../02-database/index.html">The database connection</a></li>
+<li><a class="chapter-nav__link" href="../03-datatables-api/index.html">The DataTables API</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">Authorization &amp; hardening</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#the-primitives">The primitives</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#rule-1-authorize-every-client-supplied-id">Rule 1 — authorize every client-supplied id</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#rule-2-state-changes-are-post-csrf-token">Rule 2 — state changes are POST + CSRF token</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#rule-3-restrict-pii">Rule 3 — restrict PII</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#rule-4-respect-the-owner-hierarchy">Rule 4 — respect the owner hierarchy</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-public-exceptions-by-design">The public exceptions — by design</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#when-in-doubt">When in doubt</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../05-testing/index.html">Testing</a></li>
+<li><a class="chapter-nav__link" href="../06-overlay-and-deploy/index.html">The app overlay &amp; deploy</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Authorization &amp; hardening</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">Authorization &amp; hardening</p>
+        </header>
+        <div class="prose">
+<p>Authorization here is <strong>relational</strong> — it depends on the caller's standing in a specific survey
+or team, not a global role — and it must be re-checked on every sensitive action. This chapter
+is the rules a contributor has to follow, and the primitives to do it with.</p>
+<h2 id="the-primitives">The primitives</h2>
+<p>All in the identity/membership models, all usable from both site and API controllers:</p>
+<pre><code class="language-php">Roles::in_role($member_id, 'admin')                         // coarse role test
+Surveys::isAllowed($member_id, $survey_id, $action)         // read | grade | search | create | update | delete | manage
+Teams::teams_acl($member_id)                                // [team_id =&gt; {member,mentor,leader}] the member is in
+Surveys::surveys_acl($member_id)                            // per-survey {owner,manager,member,team_member}
+Teams::canViewMember($viewer, $target)                      // viewer is mentor/leader of a team target is in
+Surveys::canViewMember($viewer, $target)                    // viewer is owner/manager of a survey target is in
+Surveys::owner($survey_id)                                  // the survey's owner member_id
+</code></pre>
+<p><code>$this-&gt;admin</code> (set by <code>base.php</code>) short-circuits all of these: an admin may do anything. An
+admin is the psrsearch <code>admin</code> role <strong>or</strong> a HubZero <code>core.admin</code>/<code>core.manage</code> grant — check
+both (the API base does).</p>
+<h2 id="rule-1-authorize-every-client-supplied-id">Rule 1 — authorize every client-supplied id</h2>
+<p>If a task takes a <code>survey_id</code>, <code>team_id</code>, or <code>member_id</code> from the request, it must verify the
+caller is entitled to it. &quot;Logged in&quot; is not authorization.</p>
+<pre><code class="language-php">// survey data
+if (!$this-&gt;admin &amp;&amp; !Surveys::isAllowed($this-&gt;member_id, $survey_id, 'read')) { /* 403 */ }
+
+// another member's data (activity, grade history, monthly totals)
+if ($member_id != $this-&gt;member_id &amp;&amp; !$this-&gt;admin
+    &amp;&amp; !Teams::canViewMember($this-&gt;member_id, $member_id)
+    &amp;&amp; !Surveys::canViewMember($this-&gt;member_id, $member_id)) { /* 403 */ }
+
+// a team's data
+if (!$this-&gt;admin &amp;&amp; !array_key_exists($team_id, Teams::teams_acl($this-&gt;member_id))) { /* 403 */ }
+</code></pre>
+<p>This exact pattern is used in <code>activity.php</code>, <code>surveys.php</code> (member plots), <code>datatable/plots</code>,
+and <code>viewedplots/totalsByMonth</code>. Omitting it is an <strong>IDOR</strong> — the class of bug where changing an
+id in a URL exposes someone else's data. Several were fixed here; match the established rule.</p>
+<h2 id="rule-2-state-changes-are-post-csrf-token">Rule 2 — state changes are POST + CSRF token</h2>
+<p>Anything that writes — deleting a team/school, approving/rejecting/cancelling a request,
+impersonating, re-staging a survey queue, skipping a plot, creating a forum post — must:</p>
+<ul>
+<li>require <code>POST</code> (reject other methods), and</li>
+<li>validate the CSRF token: <code>Request::checkToken()</code> in the controller, with the view rendering
+<code>Html::input('token')</code> in the form (or the <code>hz-form-token</code> meta pair for a JS/<code>fetch</code> POST).</li>
+</ul>
+<p>A GET side-effect is exploitable by a cross-site <code>&lt;img src=&quot;...&quot;&gt;</code> or a crawler. This is why the
+survey &quot;reload,&quot; the admin &quot;impersonate,&quot; the forum &quot;post,&quot; and the survey cancel/leave actions
+are all POST forms, not links — each was a GET hole that was closed.</p>
+<p><code>Request::checkToken()</code> aborts with <code>403 JINVALID_TOKEN</code> on a missing/wrong token. (HubZero
+renders that 403 body inside a 200 page in some paths — verify the <em>effect</em> didn't happen, not
+just the status code, when testing.)</p>
+<h2 id="rule-3-restrict-pii">Rule 3 — restrict PII</h2>
+<p>Endpoints/pages that expose member <strong>emails</strong> (the member directory, a survey roster) are
+admin- or survey-manager-only. Many members are minors; treat their contact info and activity as
+sensitive.</p>
+<h2 id="rule-4-respect-the-owner-hierarchy">Rule 4 — respect the owner hierarchy</h2>
+<p>A survey <strong>owner</strong> outranks its managers. A <code>manage</code>-authorized manager can promote/demote
+members — but must not be able to demote or remove the <strong>owner</strong>. Guard owner-targeting actions:
+allow only the owner acting on themselves, or an admin (compare the target against
+<code>Surveys::owner($survey_id)</code>).</p>
+<h2 id="the-public-exceptions-by-design">The public exceptions — by design</h2>
+<p>Two things are deliberately open and must stay that way:</p>
+<ul>
+<li>the <strong>plot-by-id / plot-data API</strong> (<code>api/plots</code>) — unauthenticated so external notebooks can
+fetch candidate data (candidate science only, no PII);</li>
+<li>the <strong>JupyterHub session cookies</strong> minted at login — a cross-domain SSO bridge, not a hole.</li>
+</ul>
+<p>Document any new deliberate exception the same way; don't leave it looking like an oversight.</p>
+<h2 id="when-in-doubt">When in doubt</h2>
+<p>Copy the closest existing enforced example rather than inventing a new check. The site's
+<code>activity.php</code> (cross-member read), <code>admin.php</code> (impersonate + destructive delete), and
+<code>surveys.php</code> (manage, reload, cancel/leave) are the canonical patterns; the API's
+<code>datatablev1_0.php</code> and <code>viewedplotsv1_0.php</code> are the canonical filter-authorization patterns.</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The grading pipeline | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">The grading pipeline</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Design</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-architecture/index.html">Architecture</a></li>
+<li><a class="chapter-nav__link" href="../02-identity-and-auth/index.html">Identity &amp; authorization</a></li>
+<li><a class="chapter-nav__link" href="../03-domain-model/index.html">The domain model</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">The grading pipeline</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#1-candidates-arrive-psrsearch-plots">1. Candidates arrive: `psrsearch_plots`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#2-the-work-queue-the-autoselector-unfinished-plots">2. The work queue: the autoselector → `unfinished_plots`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#3-voting-the-plot-viewer-psrsearch-viewed-plots">3. Voting: the plot viewer → `psrsearch_viewed_plots`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#4-consensus-psrsearch-finished-plots">4. Consensus: `psrsearch_finished_plots`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#keeping-the-derived-data-honest">Keeping the derived data honest</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../05-rollups-and-cron/index.html">Rollups &amp; cron</a></li>
+<li><a class="chapter-nav__link" href="../06-api-and-integrations/index.html">API &amp; integrations</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>The grading pipeline</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">The grading pipeline</p>
+        </header>
+        <div class="prose">
+<p>This is the heart of the system: how a candidate plot goes from &quot;just loaded&quot; to &quot;graded by
+consensus.&quot; Four tables carry it — <code>plots</code>, <code>unfinished_plots</code>, <code>viewed_plots</code>,
+<code>finished_plots</code> — and the movement between them is the pipeline.</p>
+<h2 id="1-candidates-arrive-psrsearch-plots">1. Candidates arrive: <code>psrsearch_plots</code></h2>
+<p>Pulsar-search pipelines (running elsewhere) produce diagnostic plots for candidate signals and
+load them into <code>psrsearch_plots</code> — ~11.6M rows. Each row is one candidate: a <code>filename</code> /
+<code>directory</code> for the diagnostic image, the measured parameters (<code>period</code>, <code>DM</code>, <code>chi2</code>, <code>mjd</code>,
+sky position as both <code>RA_*</code>/<code>Dec_*</code> and decimal <code>ra</code>/<code>dec</code>, <code>l</code>/<code>b</code>, S/N-related fields, AI
+scores like <code>ubc_ai</code> and <code>peace_score</code>), a <code>telescope</code>, a <code>survey_id</code>, and two important
+classifiers:</p>
+<ul>
+<li><strong><code>plot_type</code></strong> — the kind of candidate: prepfold (a folded-profile candidate, <code>plot_type=1</code>)
+or single-pulse (<code>plot_type=2</code>). The viewer and the queue treat the two differently.</li>
+<li><strong><code>data_type</code></strong> — the plot's lifecycle/handling state (an ungraded candidate is <code>data_type=1</code>;
+finished and other states use other values). The autoselector only draws ungraded candidates.</li>
+</ul>
+<h2 id="2-the-work-queue-the-autoselector-unfinished-plots">2. The work queue: the autoselector → <code>unfinished_plots</code></h2>
+<p>A member does not grade arbitrary plots; they grade from a <strong>staged work queue</strong>. For each
+survey, <code>Plots::stage_unfinished_plots($survey_id, $total)</code> fills <code>psrsearch_unfinished_plots</code>
+with candidates that still need votes, up to a target size, <strong>proportioned across plot types</strong>
+so graders see a representative mix of prepfold and single-pulse candidates rather than a run of
+one kind.</p>
+<p>The proportioning works from live counts: it measures how many ungraded prepfold vs.
+single-pulse plots exist and how many of each are already queued, computes target counts that
+preserve that ratio (bounded by what is actually available), and inserts the shortfall. Because
+the target is always capped by the available pool, the queue can never ask for more of a scarce
+type than exists.</p>
+<p>Each <code>unfinished_plots</code> row is a queued candidate for a member/team with a <code>state</code>
+(<code>3</code> = to be graded, <code>2</code> = skipped) and a <code>weight</code>. The queue is maintained <strong>insert-only</strong>
+during staging (<code>INSERT … ON DUPLICATE KEY UPDATE</code>), and re-staged regularly by cron — so it is
+self-healing: transient skew corrects on the next run, and nothing is lost.</p>
+<h2 id="3-voting-the-plot-viewer-psrsearch-viewed-plots">3. Voting: the plot viewer → <code>psrsearch_viewed_plots</code></h2>
+<p>A member opens the <strong>plot viewer</strong> on the next queued candidate. The viewer renders the
+diagnostic image plus interactive charts (for prepfold: the four sub-plots — profile, subints,
+subbands, DM curve; for single-pulse: the S/N and DM histograms), the candidate's parameters,
+and — as reference context fetched from public services — a galactic-DM estimate and matches
+against known-pulsar catalogs.</p>
+<p>The member records a judgment. A grade is one row per <code>(plot, member)</code> in <code>viewed_plots</code>:</p>
+<ul>
+<li>the four prepfold sub-ratings (<code>profile</code>, <code>subints</code>, <code>subbands</code>, <code>DM</code>) when applicable;</li>
+<li>the overall classification flags — <code>noise</code>, <code>rfi</code>, <code>maybe</code>, <code>new_pulsar</code>, and <code>known</code> (with
+the known source name);</li>
+<li>a free-text <code>comment</code>;</li>
+<li>the <code>team_id</code> the member graded under, and a <strong><code>weight</code></strong>.</li>
+</ul>
+<p>The <strong>weight</strong> is the mechanism that lets experience matter: a certified or expert grader's
+vote can count for more than a novice's, so consensus is not simply one-member-one-vote. The
+write is idempotent — grading the same plot again updates the existing row
+(<code>INSERT … ON DUPLICATE KEY UPDATE</code> keyed on <code>plot_id</code>+<code>member_id</code>) rather than adding a second
+vote. A member may also <strong>skip</strong> a plot (advancing without voting; the queue row is marked
+<code>state=2</code>) or <strong>ungrade</strong> (retract a vote).</p>
+<h2 id="4-consensus-psrsearch-finished-plots">4. Consensus: <code>psrsearch_finished_plots</code></h2>
+<p>A candidate is <strong>finished</strong> when the summed weight of its votes reaches the survey's
+<code>grade_nmembers</code> threshold. At that point:</p>
+<ul>
+<li>a row is written to <code>psrsearch_finished_plots</code> holding the <strong>consensus verdict</strong> — the
+agreed <code>noise</code> / <code>rfi</code> / <code>maybe</code> / <code>known</code> / <code>new_pulsar</code> classification — together with the
+aggregate sub-scores and the vote tallies (<code>count</code>, <code>wcount</code>) and a <code>score</code>;</li>
+<li>the candidate is removed from the work queue (<code>unfinished_plots</code>), so no one is asked to
+grade an already-decided plot.</li>
+</ul>
+<p><code>finished_plots</code> is the durable, per-candidate outcome of the whole exercise — the answer to
+&quot;what did the collaboration decide about this candidate.&quot; New-pulsar decisions here are the
+scientific product: candidates the crowd flagged as likely real pulsars, for expert follow-up.</p>
+<h2 id="keeping-the-derived-data-honest">Keeping the derived data honest</h2>
+<p>Two derived stores follow from votes, and both are kept consistent incrementally <em>and</em> by a
+periodic full recompute:</p>
+<ul>
+<li><strong><code>finished_plots</code></strong> is synced from <code>viewed_plots</code> as votes cross (or fall back below) the
+threshold — a grade can finish a plot, an ungrade can unfinish it.</li>
+<li><strong>the rollup caches</strong> (<code>surveys_total_rollup</code>, the team rollups) hold denormalized counts
+(how many finished, how many new pulsars, …) for dashboards; they are bumped on each grade
+and fully re-derived from ground truth by cron.</li>
+</ul>
+<p>Because the incremental writers can occasionally get a count wrong under concurrency, the design
+leans on the cron's periodic recompute as the backstop — &quot;keep it correct as we go, but a
+nightly job fixes it up if we slip.&quot; See <a href="../05-rollups-and-cron/index.html">rollups &amp; cron</a>.</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

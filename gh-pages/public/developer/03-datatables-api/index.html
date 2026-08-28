@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The DataTables API | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">The DataTables API</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Developer guide</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-models-and-flow/index.html">Models &amp; the request flow</a></li>
+<li><a class="chapter-nav__link" href="../02-database/index.html">The database connection</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">The DataTables API</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#the-protocol">The protocol</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-endpoints">The endpoints</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#adding-or-changing-a-grid-the-checklist">Adding or changing a grid — the checklist</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-public-plot-endpoints-leave-them-public">The public plot endpoints — leave them public</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#front-end-glue">Front-end glue</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../04-authorization/index.html">Authorization &amp; hardening</a></li>
+<li><a class="chapter-nav__link" href="../05-testing/index.html">Testing</a></li>
+<li><a class="chapter-nav__link" href="../06-overlay-and-deploy/index.html">The app overlay &amp; deploy</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>The DataTables API</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">The DataTables API</p>
+        </header>
+        <div class="prose">
+<p>Most API endpoints back <a href="https://datatables.net/">DataTables</a> grids in the UI. They speak the
+<strong>server-side</strong> protocol: the browser asks for one page of rows and the server does the sorting,
+filtering, and pagination in SQL. This chapter is how to add or change one safely.</p>
+<h2 id="the-protocol">The protocol</h2>
+<p>A DataTables server-side request sends (as query params):</p>
+<table>
+<thead>
+<tr>
+<th>Param</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>draw</code></td>
+<td>an opaque sequence number; echo it back unchanged</td>
+</tr>
+<tr>
+<td><code>start</code>, <code>length</code></td>
+<td>pagination offset and page size</td>
+</tr>
+<tr>
+<td><code>columns[i][data]</code>, <code>columns[i][name]</code></td>
+<td>the columns, in order</td>
+</tr>
+<tr>
+<td><code>order[i][column]</code>, <code>order[i][dir]</code></td>
+<td>which column(s) to sort by and the direction</td>
+</tr>
+<tr>
+<td><code>search[value]</code></td>
+<td>the global search box text</td>
+</tr>
+</tbody>
+</table>
+<p>The response is JSON: <code>{ draw, recordsTotal, recordsFiltered, data: [ ...rows ] }</code>.</p>
+<h2 id="the-endpoints">The endpoints</h2>
+<table>
+<thead>
+<tr>
+<th>Endpoint</th>
+<th>Backs</th>
+<th>Model call</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>api/psrsearch/datatable/plots</code></td>
+<td>survey/team/activity plot grids</td>
+<td><code>DataTable::plots()</code></td>
+</tr>
+<tr>
+<td><code>api/psrsearch/datatable/search</code></td>
+<td>the diagnostic-parameter search results</td>
+<td><code>Search</code></td>
+</tr>
+<tr>
+<td><code>api/psrsearch/members/list</code></td>
+<td>the admin member directory</td>
+<td><code>Members::membersList()</code></td>
+</tr>
+<tr>
+<td><code>api/psrsearch/surveys/&lt;id&gt;/members</code></td>
+<td>a survey's member roster</td>
+<td><code>Surveys::members()</code></td>
+</tr>
+</tbody>
+</table>
+<p>The <code>DataTable</code> model holds the shared server-side helpers — building the <code>LIMIT</code>, translating
+<code>order[]</code> into a safe <code>ORDER BY</code>, applying <code>search[value]</code>.</p>
+<h2 id="adding-or-changing-a-grid-the-checklist">Adding or changing a grid — the checklist</h2>
+<ol>
+<li><strong>Whitelist the sort.</strong> Translate <code>order[i][column]</code> → a known-safe column name and
+<code>order[i][dir]</code> → <code>ASC</code>/<code>DESC</code> through the <code>DataTable</code> helpers. Never interpolate the client's
+column or direction string into SQL. (Unwhitelisted <code>ORDER BY</code> was a real SQLi hole here.)</li>
+<li><strong>Bind the search.</strong> Put <code>search[value]</code> into a bound <code>LIKE ?</code>, and escape its wildcards
+(<code>addcslashes($term, '\\%_')</code>) so <code>%</code> doesn't match everything.</li>
+<li><strong>Authorize the filters.</strong> If the endpoint accepts <code>survey_id</code> / <code>team_id</code> / <code>member_id</code>,
+gate each one — this is not optional:
+<ul>
+<li><code>survey_id</code> → <code>Surveys::isAllowed($this-&gt;member_id, $survey_id, 'read')</code> (or admin);</li>
+<li><code>member_id</code> → self, or admin, or <code>Teams::canViewMember</code> / <code>Surveys::canViewMember</code>;</li>
+<li><code>team_id</code> → membership in that team (<code>Teams::teams_acl</code>), or admin.
+Without these, the grid is an IDOR — a member can read another survey/team/member's data by
+editing an id. (This was fixed across <code>datatable/plots</code> and <code>viewedplots/totalsByMonth</code>.)</li>
+</ul>
+</li>
+<li><strong>Restrict PII endpoints.</strong> Anything returning member emails (the member directory, a survey
+roster) is admin- or manager-only, not &quot;any logged-in member.&quot; Many members are minors.</li>
+<li><strong>Echo <code>draw</code>, count correctly.</strong> Return <code>recordsTotal</code> (unfiltered) and <code>recordsFiltered</code>
+(after search) so paging works.</li>
+<li><strong>GET for reads only.</strong> These are reads, so GET is fine — but any <em>state-changing</em> API task
+(e.g. skip, which marks a queue row) must be POST + CSRF token; see
+<a href="../04-authorization/index.html">authorization</a>.</li>
+</ol>
+<h2 id="the-public-plot-endpoints-leave-them-public">The public plot endpoints — leave them public</h2>
+<p><code>api/psrsearch/plots/...</code> and the plot-data endpoints are <strong>intentionally unauthenticated</strong> so
+Jupyter notebooks on other hosts can fetch candidate data by id. Don't add an auth check to
+those — it's a documented integration point (see
+<a href="../../design/06-api-and-integrations/index.html#intentionally-public-plot-endpoints">Design → API &amp; integrations</a>).
+They expose candidate science data only, never member PII.</p>
+<h2 id="front-end-glue">Front-end glue</h2>
+<p>The grids are wired in <code>site/assets/js/*_view.js</code> (e.g. <code>survey_view.js</code>, <code>teams_view.js</code>,
+<code>activity_view.js</code>), which configure a DataTable with <code>serverSide: true</code> and the <code>ajax.url</code>
+pointing at the endpoint, passing the relevant <code>survey_id</code>/<code>team_id</code>/<code>member_id</code>. When you
+change an endpoint's params, update its <code>*_view.js</code> caller to match.</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

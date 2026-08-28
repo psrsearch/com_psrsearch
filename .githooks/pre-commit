@@ -1,0 +1,25 @@
+#!/bin/sh
+# Keep the committed docs site (gh-pages/public/) in sync with its sources.
+#
+# Whenever a commit touches a site input -- docs/ or the gh-pages/ build script / config /
+# templates / assets -- rebuild the site and re-stage gh-pages/public/ so the committed
+# output never drifts from the source it was generated from. Commits that touch nothing
+# site-related skip the rebuild entirely.
+#
+# Enable once per clone:  git config core.hooksPath .githooks
+
+set -e
+
+if git diff --cached --name-only \
+    | grep -Eq '^(docs/|gh-pages/(build_site\.py|site\.json|templates/|assets/))'; then
+
+    if ! python3 -c 'import markdown_it' 2>/dev/null; then
+        echo "pre-commit: markdown-it-py not installed -- skipping docs rebuild." >&2
+        echo "            (pip install markdown-it-py; CI rebuilds regardless)" >&2
+        exit 0
+    fi
+
+    echo "pre-commit: rebuilding docs site ..." >&2
+    python3 gh-pages/build_site.py >/dev/null
+    git add gh-pages/public
+fi

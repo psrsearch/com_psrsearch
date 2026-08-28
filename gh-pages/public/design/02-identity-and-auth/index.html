@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Identity &amp; authorization | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Identity &amp; authorization</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Design</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-architecture/index.html">Architecture</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">Identity &amp; authorization</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#orcid-is-the-authoritative-login">ORCID is the authoritative login</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-usermap-bridge">The usermap bridge</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#roles">Roles</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-survey-team-acl">The survey / team ACL</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#impersonation">Impersonation</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../03-domain-model/index.html">The domain model</a></li>
+<li><a class="chapter-nav__link" href="../04-grading-pipeline/index.html">The grading pipeline</a></li>
+<li><a class="chapter-nav__link" href="../05-rollups-and-cron/index.html">Rollups &amp; cron</a></li>
+<li><a class="chapter-nav__link" href="../06-api-and-integrations/index.html">API &amp; integrations</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Identity &amp; authorization</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">Identity &amp; authorization</p>
+        </header>
+        <div class="prose">
+<p>Two questions are answered on every request: <strong>who is this</strong> (identity) and <strong>what may they
+do</strong> (authorization). Identity is bridged from HubZero; authorization is a per-survey,
+per-team ACL derived from role flags.</p>
+<h2 id="orcid-is-the-authoritative-login">ORCID is the authoritative login</h2>
+<p>Members sign in with <a href="https://orcid.org/">ORCID</a> — the researcher-identity provider — through
+HubZero's ORCID authentication plugin. There is no local password for grading accounts; the
+ORCID iD <em>is</em> the identity. The HubZero username for a psrsearch member is derived from their
+ORCID iD (<code>u</code> followed by the iD with dashes turned to underscores, e.g.
+<code>u0000_0001_7697_7422</code>), and their name comes from ORCID.</p>
+<p>This has one wrinkle worth knowing: ORCID's public API only returns an email address if the
+member marked it public, so the login flow tolerates a missing email — a first-time login with
+no ORCID email is carried through a registration-completion step rather than being rejected.
+The username hint offered on that form is always derived from the ORCID iD (never from the
+email local-part, which may contain characters that are not valid in a login name).</p>
+<h2 id="the-usermap-bridge">The usermap bridge</h2>
+<p>The grading system and the CMS keep <strong>separate identifiers</strong>:</p>
+<ul>
+<li>HubZero identifies a person by <code>jos_users.id</code> (a <code>user_id</code>).</li>
+<li>psrsearch identifies a grader by <code>psrsearch_members.member_id</code>.</li>
+</ul>
+<p>The <code>psrsearch_usermap</code> table is the one-to-one bridge between them:</p>
+<pre><code>usermap:  user_id  ─────────►  member_id
+          (HubZero)            (psrsearch)
+</code></pre>
+<p><code>Usermap::member_id($user_id)</code> and <code>Usermap::user_id($member_id)</code> translate in each direction.
+A logged-in HubZero user with <strong>no</strong> usermap row is not yet a member — the base controller
+sends them into registration, where completing the form creates the <code>members</code> row and the
+<code>usermap</code> link. This indirection is why a member record can exist and be graded against even
+if the HubZero account is later changed, and why the two id spaces must never be conflated in
+code.</p>
+<h2 id="roles">Roles</h2>
+<p>A member's coarse capabilities are <strong>roles</strong>, stored one-row-per-role in
+<code>psrsearch_members_roles</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Role</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>member</code></td>
+<td>an ordinary grader</td>
+</tr>
+<tr>
+<td><code>admin</code></td>
+<td>full psrsearch administration (the console, survey/team/school management, impersonation)</td>
+</tr>
+<tr>
+<td><code>psc-certified</code></td>
+<td>has passed certification; may grade cert-required surveys</td>
+</tr>
+<tr>
+<td><code>student</code>, <code>educator</code>, …</td>
+<td>descriptive member-type roles</td>
+</tr>
+</tbody>
+</table>
+<p><code>Roles::in_role($member_id, 'admin')</code> is the test. Note that a psrsearch <code>admin</code> is distinct
+from a HubZero super-user — the two are checked independently, and most psrsearch admins are
+<strong>not</strong> HubZero super-users. Both the site base controller and the API base controller treat
+either as admin.</p>
+<h2 id="the-survey-team-acl">The survey / team ACL</h2>
+<p>Fine-grained authority is <strong>relational</strong>, not a global role: it depends on the member's
+standing <em>in a particular survey or team</em>. Two tables carry the flags:</p>
+<ul>
+<li><code>psrsearch_surveys_members</code> — per <code>(survey, member)</code>: <code>owner</code>, <code>manager</code>, <code>member</code>,
+<code>team_member</code>.</li>
+<li><code>psrsearch_teams_members</code> — per <code>(team, member)</code>: <code>leader</code>, <code>mentor</code>, <code>member</code>.</li>
+</ul>
+<p>The central predicate is:</p>
+<pre><code class="language-php">Surveys::isAllowed($member_id, $survey_id, $action)   // $action: read | grade | manage | ...
+</code></pre>
+<p>Its rules, in short:</p>
+<ul>
+<li>an <strong>owner</strong> of the survey may do anything;</li>
+<li>a <strong>member</strong>, <strong>team_member</strong>, <strong>manager</strong>, or <strong>owner</strong> may <code>read</code>/<code>grade</code>/<code>search</code>;</li>
+<li>only a <strong>manager</strong> or <strong>owner</strong> may <code>create</code>/<code>update</code>/<code>delete</code>/<code>manage</code>.</li>
+</ul>
+<p>Reading another member's data (their grade history, their monthly activity) is governed by a
+separate relationship test rather than a survey action:</p>
+<pre><code class="language-php">Teams::canViewMember($viewer, $target)     // $viewer is a mentor/leader of a team the target is in
+Surveys::canViewMember($viewer, $target)   // $viewer is an owner/manager of a survey the target is in
+</code></pre>
+<p>A member may always view themselves; an admin may view anyone; otherwise one of the two
+<code>canViewMember</code> relationships must hold. The site pages (activity, per-survey member plots) and
+the API endpoints (<code>datatable/plots</code>, <code>viewedplots/totalsByMonth</code>) all gate a client-supplied
+<code>member_id</code> through exactly this rule, so a grader cannot enumerate another student's history by
+editing an id in a URL.</p>
+<h2 id="impersonation">Impersonation</h2>
+<p>An admin can <strong>impersonate</strong> another member — act with that member's <code>member_id</code> for the rest
+of the session — to reproduce a problem or check what a student sees. The impersonation target
+is held in the session (<code>Session::set('impersonate', $member_id)</code>), read at the top of
+<code>Usermap::member_id()</code> so the whole request behaves as the impersonated member. Because it is a
+state change that alters authority, impersonation is a token-protected POST, with an explicit
+&quot;stop impersonating&quot; control; it is never a bare GET link (which a cross-site <code>&lt;img&gt;</code> could
+otherwise trigger).</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

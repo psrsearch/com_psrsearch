@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ site_name }} | Pulsar Search Database &amp; candidate viewer</title>
+  <meta name="description" content="{{ site_description }}">
+  <link rel="stylesheet" href="{{ stylesheet }}">
+</head>
+<body class="site-home">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header">
+      <a class="brand" href="index.html">
+        <img class="brand__icon" src="{{ logo_href }}" alt="" aria-hidden="true">
+        <span class="brand__name">{{ site_name }}</span>{{ status_badge }}
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="{{ docs_href }}">Docs</a>
+        <a href="{{ github_href }}">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="main-content" tabindex="-1">
+      <section class="hero">
+        <div class="hero__copy">
+          <h1>The Pulsar Search Database<span class="hero__sub">A HubZero component for distributed pulsar-candidate grading</span></h1>
+          {{ attribution_hero }}
+          <p class="hero__lede">{{ site_description }}</p>
+          <div class="hero__actions">
+            <a class="button button--primary" href="{{ primary_href }}">Read the docs</a>
+            <a class="button" href="{{ secondary_href }}">System design</a>
+          </div>
+        </div>
+        <div class="hero__visual" role="img" aria-label="The psrsearch grading pipeline, top to bottom: pulsar-search pipelines load candidate plots into the plots table; the autoselector stages a per-member work queue (unfinished_plots) proportioned across plot types; members grade candidates through the plot viewer, recording votes into viewed_plots; when a plot collects enough weighted votes it is finalized into finished_plots with a consensus verdict; per-survey and per-team totals are rolled up for dashboards.">
+          <div class="flow">
+            <div class="flow__node"><span>Candidate plots</span><strong><code>psrsearch_plots</code> — 11.6M rows</strong><small class="flow__tech">loaded by the search pipelines · prepfold &amp; single-pulse candidates</small></div>
+            <div class="flow__arrow" aria-hidden="true">↓</div>
+            <div class="flow__node"><span>Work queue</span><strong>the autoselector → <code>unfinished_plots</code></strong><small class="flow__tech">per-member queue · proportioned across plot types · refilled by cron</small></div>
+            <div class="flow__arrow" aria-hidden="true">↓</div>
+            <div class="flow__node flow__node--hub"><span>Grading</span><strong>the plot viewer → <code>viewed_plots</code></strong><small class="flow__tech">weighted votes · noise / RFI / known / new pulsar · comments</small></div>
+            <div class="flow__arrow" aria-hidden="true">↓</div>
+            <div class="flow__node"><span>Consensus</span><strong><code>finished_plots</code> + rollups</strong><small class="flow__tech">verdict once weighted votes ≥ threshold · survey / team totals</small></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="feature-strip" aria-label="Core ideas">
+        <article>
+          <h2>Surveys, teams &amp; members</h2>
+          <p>Work is organized into <strong>surveys</strong> (a corpus of candidate plots) that <strong>teams</strong> — classrooms, clubs, research groups — join to grade. A member's access is an ACL of roles (<code>owner</code>, <code>manager</code>, <code>member</code>, team <code>leader</code>/<code>mentor</code>) resolved on every request, and identity is bridged from the HubZero user through <code>usermap</code>.</p>
+        </article>
+        <article>
+          <h2>Weighted consensus grading</h2>
+          <p>Each candidate is graded independently by several members; votes carry an experience <strong>weight</strong>. When a plot's summed weight reaches the survey's threshold it is finalized into <code>finished_plots</code> with a consensus verdict — new pulsar, known, RFI, or noise — and dropped from the work queue. A nightly cron reconciles rollups and re-stages queues.</p>
+        </article>
+        <article>
+          <h2>Two databases, one component</h2>
+          <p>The component runs inside HubZero but keeps its science data in a dedicated <code>psrsearch</code> MariaDB, connected separately from the CMS <code>jos_*</code> database. ORCID is the authoritative login; a public API (DataTables-backed) and a JupyterHub bridge expose plots to notebooks on other hosts.</p>
+        </article>
+      </section>
+
+      <section class="docs-panel">
+        <div class="section-heading">
+          <p class="eyebrow">Documentation</p>
+          <h2>Schema, design, and guides for admins, users &amp; developers.</h2>
+        </div>
+        <div class="doc-grid">
+{{ docs_cards }}
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>© {{ year }} {{ copyright }} · <a href="{{ home_href }}">{{ site_name }}</a> is <a href="{{ license_href }}">MIT-licensed</a>.</p>
+      {{ attribution }}
+    </footer>
+  </div>
+</body>
+</html>

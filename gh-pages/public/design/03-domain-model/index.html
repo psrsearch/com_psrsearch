@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The domain model | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">The domain model</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Design</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-architecture/index.html">Architecture</a></li>
+<li><a class="chapter-nav__link" href="../02-identity-and-auth/index.html">Identity &amp; authorization</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">The domain model</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#members-teams-schools">Members, teams, schools</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#surveys">Surveys</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#registration-and-linking">Registration and linking</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#requests-joining-and-role-changes">Requests: joining and role changes</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../04-grading-pipeline/index.html">The grading pipeline</a></li>
+<li><a class="chapter-nav__link" href="../05-rollups-and-cron/index.html">Rollups &amp; cron</a></li>
+<li><a class="chapter-nav__link" href="../06-api-and-integrations/index.html">API &amp; integrations</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>The domain model</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">The domain model</p>
+        </header>
+        <div class="prose">
+<p>The people-and-work side of the system is four entities — <strong>members</strong>, <strong>teams</strong>, <strong>schools</strong>,
+<strong>surveys</strong> — plus a <strong>request</strong> flow that mediates joining and role changes.</p>
+<h2 id="members-teams-schools">Members, teams, schools</h2>
+<pre><code>  school ──&lt; team ──&lt; team member (member + flags: leader / mentor / member)
+                            │
+                            └──► member ──(usermap)──► HubZero user
+</code></pre>
+<ul>
+<li>A <strong>school</strong> (<code>psrsearch_schools</code>) is the parent organization of a team — a university,
+a high school, an institution. Minimal: an id, a name, an address. A team belongs to exactly
+one school.</li>
+<li>A <strong>team</strong> (<code>psrsearch_teams</code>) is the working group that actually grades together — a
+classroom, a club, a research group. It has an <code>owner</code>, an <code>alias</code> and display name, a
+<code>join_policy</code> and <code>discoverability</code> (whether members may self-join and whether the team is
+listed). Membership is <code>psrsearch_teams_members</code>, one row per <code>(team, member)</code> carrying the
+<code>leader</code> / <code>mentor</code> / <code>member</code> flags.</li>
+<li>A <strong>member</strong> (<code>psrsearch_members</code>) is a grader: name, email, <code>member_type</code> (student, teacher,
+mentor, astronomer, admin — see below), a <code>school_id</code>, and status flags. The member is linked
+to a HubZero user via <a href="../02-identity-and-auth/index.html#the-usermap-bridge"><code>usermap</code></a>.</li>
+</ul>
+<p><code>member_type</code> is a small enumeration (<code>1</code> admin, <code>2</code> astronomer, <code>3</code> student, <code>4</code> teacher,
+<code>5</code> mentor); <code>Members::to_member_type()</code> / <code>to_member_type_id()</code> convert between the code and
+the name.</p>
+<h2 id="surveys">Surveys</h2>
+<p>A <strong>survey</strong> (<code>psrsearch_surveys</code>) is a named corpus of candidate plots to be graded — for
+example <code>AO327</code>, <code>gbt350</code>, <code>gbt820</code>. It carries the grading policy for its plots:</p>
+<ul>
+<li><code>grade_nmembers</code> — the weighted-vote threshold at which a plot is considered <em>finished</em>
+(its default is 5).</li>
+<li><code>grade_nteams</code>, <code>grade_expweight</code> — team-count and experience-weighting parameters.</li>
+<li><code>cert_required</code> — whether a grader must hold <code>psc-certified</code> to view/grade this survey.</li>
+<li>a family of <code>exp_*</code> fields — the experience/expert-mode policy (default level, plot-count
+grants, single-pulse and expert-view toggles).</li>
+<li><code>public</code>, <code>hidden</code>, <code>archived</code>, <code>join_policy</code>, <code>discoverability</code> — visibility and joining.</li>
+</ul>
+<p>Teams join surveys through <code>psrsearch_surveys_teams</code> (a <code>(survey, team)</code> link), and individual
+members gain per-survey standing through <code>psrsearch_surveys_members</code> — the <code>owner</code> / <code>manager</code> /
+<code>member</code> / <code>team_member</code> ACL flags described in <a href="../02-identity-and-auth/index.html#the-survey--team-acl">identity &amp; authorization</a>.
+The distinction between <code>member</code> and <code>team_member</code> is whether the member joined the survey
+directly or by virtue of their team having joined it.</p>
+<h2 id="registration-and-linking">Registration and linking</h2>
+<p>A logged-in HubZero user becomes a psrsearch member by <strong>registering</strong>. The site's registration
+controller offers two roles up front — <strong>Team Member</strong> (join an existing team) and <strong>Team
+Leader</strong> (create and lead a team) — and, for students and teachers, a school/team selection.
+Completing it:</p>
+<ol>
+<li>creates the <code>psrsearch_members</code> row (name, email, member_type, school), and</li>
+<li>creates the <code>psrsearch_usermap</code> link from the HubZero <code>user_id</code> to the new <code>member_id</code>.</li>
+</ol>
+<p>If a matching member already exists (e.g. imported ahead of time, or a returning person), the
+flow instead <em>links</em> the HubZero account to that existing member record rather than creating a
+duplicate. Because the base controller routes any logged-in-but-unmapped user to registration,
+a broken <code>usermap</code> link presents as &quot;everyone is asked to register&quot; — a symptom worth
+recognizing (it was, once, the signature of the component being pointed at the wrong database).</p>
+<h2 id="requests-joining-and-role-changes">Requests: joining and role changes</h2>
+<p>Changes that need approval are <strong>requests</strong> (<code>psrsearch_requests</code>), a small generic workflow
+used for joining teams and surveys and for role grants. A request has:</p>
+<ul>
+<li>a <strong>category</strong> (<code>role</code>, <code>survey</code>, <code>team</code>) and a <strong>type</strong> (e.g. <code>member</code>, <code>team_member</code>),</li>
+<li>a <strong>target_id</strong> (the survey or team it concerns) and the <strong>member_id</strong> making it,</li>
+<li>a <strong>state</strong>: <code>1</code> = pending, <code>0</code> = resolved, with an <strong>action</strong> recording the resolution
+(<code>accepted</code>, <code>rejected</code>, <code>cancelled</code>).</li>
+</ul>
+<p>A member asks to join a team or survey, or to be promoted; the request sits <code>state=1</code> until a
+manager/owner (or team leader) approves or rejects it, at which point it moves to <code>state=0</code>
+with the action recorded and the corresponding ACL flag granted. The admin console and the
+survey/team management pages surface the pending queue; see the
+<a href="../../admin/03-requests/index.html">administration guide</a>. The typed helpers
+<code>Requests::team_requests()</code>, <code>survey_requests()</code>, <code>role_requests()</code> read the queue filtered by
+category and state.</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Administration | psrsearch</title>
+  <meta name="description" content="For survey owners, team leaders and site admins: managing surveys, teams and schools, approving join and role requests, roles and the ACL, certification sets, staging and reloading work queues, and the cron jobs that keep the data consistent.">
+  <link rel="stylesheet" href="../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../index.html">
+        <img class="brand__icon" src="../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Administration</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home is-active" href="index.html">Administration</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="01-console/index.html">The admin console</a></li>
+<li><a class="chapter-nav__link" href="02-teams-and-schools/index.html">Teams &amp; schools</a></li>
+<li><a class="chapter-nav__link" href="03-requests/index.html">Requests &amp; approvals</a></li>
+<li><a class="chapter-nav__link" href="04-queues-and-cron/index.html">Queues &amp; cron</a></li>
+<li><a class="chapter-nav__link" href="05-certification/index.html">Certification</a></li>
+<li><a class="chapter-nav__link" href="06-operations/index.html">Operations &amp; troubleshooting</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Administration</h1>
+          <p class="docs-article__summary">For survey owners, team leaders and site admins: managing surveys, teams and schools, approving join and role requests, roles and the ACL, certification sets, staging and reloading work queues, and the cron jobs that keep the data consistent.</p>
+          <p class="docs-article__source">Administration</p>
+        </header>
+        <div class="prose">
+<p>This guide is for the people who <strong>run</strong> things: survey owners and managers, team leaders, and
+site administrators. It covers the admin console, managing the survey/team/school domain,
+approving requests, roles and the ACL, certification sets, and the queue/cron machinery that
+keeps the data healthy.</p>
+<p>There are three overlapping levels of authority — know which one a given task needs:</p>
+<table>
+<thead>
+<tr>
+<th>You are…</th>
+<th>You can…</th>
+<th>Set by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>a <strong>team leader</strong></td>
+<td>manage your team's membership; view your members' activity</td>
+<td><code>teams_members.leader</code></td>
+</tr>
+<tr>
+<td>a <strong>survey manager/owner</strong></td>
+<td>manage a survey's membership, approve its join/role requests, re-stage its queue</td>
+<td><code>surveys_members.manager</code> / <code>owner</code></td>
+</tr>
+<tr>
+<td>a <strong>site admin</strong></td>
+<td>the admin console: all surveys, teams, schools, impersonation, certification</td>
+<td>the psrsearch <code>admin</code> role, or HubZero <code>core.admin</code>/<code>core.manage</code></td>
+</tr>
+</tbody>
+</table>
+<p>A <strong>survey owner</strong> outranks its managers — a manager cannot demote or remove the owner.</p>
+<h2 id="the-chapters">The chapters</h2>
+<ul>
+<li><strong><a href="01-console/index.html">The admin console</a></strong> — where the site-admin tools live, and what each panel
+(members, teams, schools, requests, certifications) does.</li>
+<li><strong><a href="02-teams-and-schools/index.html">Teams &amp; schools</a></strong> — creating and managing teams and their parent
+schools; team roles.</li>
+<li><strong><a href="03-requests/index.html">Requests &amp; approvals</a></strong> — the pending-request queue: join requests and role
+grants, and how to accept, reject, or cancel them.</li>
+<li><strong><a href="04-queues-and-cron/index.html">Queues &amp; cron</a></strong> — how the work queue is staged, the nightly cron
+jobs, and the manual &quot;reload&quot; re-stage.</li>
+<li><strong><a href="05-certification/index.html">Certification</a></strong> — certification definitions and sets, and the
+<code>cert_required</code> gate on surveys.</li>
+<li><strong><a href="06-operations/index.html">Operations &amp; troubleshooting</a></strong> — the two databases, common symptoms
+(everyone asked to register, zeroed dashboards, uploads failing) and what they mean, and safe
+data-fix practices.</li>
+</ul>
+<h2 id="a-note-on-authority-checks">A note on authority checks</h2>
+<p>Every management action re-checks authority server-side — being on the page is not enough. State
+changes (deleting a team, approving a request, impersonating, re-staging a queue) are
+<strong>POST + CSRF-token</strong> protected, and any action that names a member/survey/team id is
+authorized against your relationship to it. This is why, for example, the &quot;reload queue&quot; control
+is a button (a form POST) rather than a link, and why you can only view a member you're entitled
+to. See the <a href="../developer/04-authorization/index.html">developer guide</a> for the enforcement details.</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../index.html">psrsearch</a> is <a href="../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

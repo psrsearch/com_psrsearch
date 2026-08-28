@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Operations &amp; troubleshooting | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Operations &amp; troubleshooting</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Administration</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-console/index.html">The admin console</a></li>
+<li><a class="chapter-nav__link" href="../02-teams-and-schools/index.html">Teams &amp; schools</a></li>
+<li><a class="chapter-nav__link" href="../03-requests/index.html">Requests &amp; approvals</a></li>
+<li><a class="chapter-nav__link" href="../04-queues-and-cron/index.html">Queues &amp; cron</a></li>
+<li><a class="chapter-nav__link" href="../05-certification/index.html">Certification</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">Operations &amp; troubleshooting</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#the-two-databases">The two databases</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#symptom-cause">Symptom → cause</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#safe-data-practices">Safe data practices</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#where-to-look">Where to look</a></li>
+</ul></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Operations &amp; troubleshooting</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">Operations &amp; troubleshooting</p>
+        </header>
+        <div class="prose">
+<p>This chapter is the operator's field guide: the moving parts that can break, the symptoms they
+produce, and safe practices for touching data.</p>
+<h2 id="the-two-databases">The two databases</h2>
+<p>The component runs against <strong>two</strong> databases (see <a href="../../design/01-architecture/index.html#two-databases">Design → Architecture</a>):</p>
+<ul>
+<li>the <strong>HubZero CMS</strong> database (<code>jos_*</code>) — accounts, ORCID auth links, sessions;</li>
+<li>the dedicated <strong><code>psrsearch</code></strong> database (<code>psrsearch_*</code>) — all grading data.</li>
+</ul>
+<p>The component reaches the second through its own connection, configured by the
+<code>psrsearch_dbhost</code> / <code>psrsearch_db</code> / <code>psrsearch_dbuser</code> / <code>psrsearch_dbpassword</code> keys in the
+site configuration. <strong>These must live in the main site config, not in a stray per-file config</strong>
+— HubZero merges every file in the app's <code>config/</code> directory into the live application config,
+so a misplaced config file (for instance, test credentials) can silently override the real
+database connection for every request. This exact mistake is the cause of one of the symptoms
+below.</p>
+<h2 id="symptom-cause">Symptom → cause</h2>
+<p><strong>Everyone is suddenly asked to register / the app bounces every user to the registration
+page.</strong>
+The component is talking to the wrong <code>psrsearch</code> database (or the connection is failing and
+falling back). Member lookups return nothing, so every logged-in user looks unregistered.
+<em>Check:</em> which database the app is actually connected to — confirm the live <code>psrsearch_db</code>
+config value, and that no stray file in the app <code>config/</code> dir is overriding it. This is almost
+always a configuration/connection problem, not lost data — the members are fine, they're just
+unreachable through the wrong connection.</p>
+<p><strong>A user says &quot;it works for me but not for them.&quot;</strong>
+A per-member issue: their <code>usermap</code> link, their roles, or their survey/team standing. <em>Check:</em>
+<a href="../01-console/index.html#members-panel">impersonate</a> the member to see exactly what they see, and inspect
+their <code>members_roles</code> and <code>surveys_members</code>/<code>teams_members</code> rows.</p>
+<p><strong>Dashboard / leaderboard numbers look wrong.</strong>
+A rollup cache has drifted. <em>Fix:</em> let (or trigger) the <code>psrsearchRollups</code> cron, which
+recomputes the totals from ground truth. Don't hand-edit rollup rows — they'll be overwritten.
+See <a href="../04-queues-and-cron/index.html">queues &amp; cron</a>.</p>
+<p><strong>A survey's grading queue is empty though it has ungraded plots.</strong>
+The work queue wasn't staged. <em>Fix:</em> trigger a Reload on the survey (or wait for
+<code>psrsearchStageUnfinishedPlots</code>). If still empty, confirm the survey has <code>data_type=1</code>
+(ungraded) plots left.</p>
+<p><strong>Uploads (e.g. a screenshot on a report) fail with an &quot;anti-virus scan failed&quot; message.</strong>
+This is a HubZero-level issue, not a psrsearch one: the upload virus scanner (ClamAV) isn't
+answering — usually the <code>clamd</code> daemon isn't running or its signature database is stale, so the
+scan errors and the upload is (correctly) rejected fail-closed. <em>Fix:</em> an operations task on the
+host — ensure the <code>clamd</code> service is up and <code>freshclam</code> has refreshed the database.</p>
+<h2 id="safe-data-practices">Safe data practices</h2>
+<p>The grading data is valuable and partly irreplaceable. Rules of thumb:</p>
+<ul>
+<li><strong>Never hand-edit <code>viewed_plots</code> or <code>finished_plots</code> to fix a number.</strong> Those are the ground
+truth; the caches derive from them. Fix the cache by recomputing it, not the truth by guessing.</li>
+<li><strong>Caches are disposable.</strong> <code>unfinished_plots</code>, the <code>*_rollup</code> tables, <code>plots_tranche</code>, and
+<code>search_cache</code> can all be rebuilt by the cron/autoselector. If one looks corrupt, prefer
+clearing and letting it rebuild over surgical edits.</li>
+<li><strong>Back up before any manual change</strong>, and prefer a reversible, single-purpose SQL statement
+you can show and undo over a broad <code>UPDATE</code>. Keep a note of what you changed and why.</li>
+<li><strong>Two ids, never conflated.</strong> When reconciling by hand, remember a person is a HubZero
+<code>user_id</code> <strong>and</strong> a psrsearch <code>member_id</code> joined only by <code>usermap</code>. Most &quot;wrong member&quot; bugs
+come from mixing the two.</li>
+</ul>
+<h2 id="where-to-look">Where to look</h2>
+<ul>
+<li><strong>Cron activity</strong> — the HubZero cron log (look for <code>psrsearchStageUnfinishedPlots</code> /
+<code>psrsearchRollups</code>).</li>
+<li><strong>PHP errors</strong> — the site's PHP error log; a fatal in a controller shows here.</li>
+<li><strong>Auth/session</strong> — the HubZero auth log and <code>jos_session</code>; ORCID login issues surface there.</li>
+<li><strong>Grading ground truth</strong> — <code>viewed_plots</code> (votes) and <code>finished_plots</code> (verdicts) in the
+<code>psrsearch</code> DB are the authoritative record of what was decided.</li>
+</ul>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

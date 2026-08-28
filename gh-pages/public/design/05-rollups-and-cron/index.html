@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rollups &amp; cron | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Rollups &amp; cron</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Design</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-architecture/index.html">Architecture</a></li>
+<li><a class="chapter-nav__link" href="../02-identity-and-auth/index.html">Identity &amp; authorization</a></li>
+<li><a class="chapter-nav__link" href="../03-domain-model/index.html">The domain model</a></li>
+<li><a class="chapter-nav__link" href="../04-grading-pipeline/index.html">The grading pipeline</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">Rollups &amp; cron</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#the-rollup-tables">The rollup tables</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#two-ways-they-stay-current">Two ways they stay current</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-cron-jobs">The cron jobs</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#manual-re-staging">Manual re-staging</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../06-api-and-integrations/index.html">API &amp; integrations</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Rollups &amp; cron</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">Rollups &amp; cron</p>
+        </header>
+        <div class="prose">
+<p>Dashboards need aggregate numbers — how many plots a survey has, how many are finished, how many
+new pulsars a team has found this week — over tables far too large to <code>COUNT()</code> on every page
+load. The system keeps those aggregates in <strong>rollup caches</strong>, maintained two ways: bumped
+incrementally as grades happen, and fully re-derived from ground truth by a nightly <strong>cron</strong>.</p>
+<h2 id="the-rollup-tables">The rollup tables</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Grain</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>psrsearch_surveys_total_rollup</code></td>
+<td>per survey</td>
+<td><code>plot_count</code>, <code>finished_count</code>, <code>view_count</code>, and per-verdict counts (<code>new_count</code>, <code>known_count</code>, <code>maybe_count</code>, <code>rfi_count</code>, <code>noise_count</code>)</td>
+</tr>
+<tr>
+<td><code>psrsearch_teams_total_rollup</code></td>
+<td>per team</td>
+<td>lifetime per-team tallies</td>
+</tr>
+<tr>
+<td><code>psrsearch_teams_yearly_rollup</code></td>
+<td>per team, per year</td>
+<td>annual tallies</td>
+</tr>
+<tr>
+<td><code>psrsearch_teams_monthly_rollup</code></td>
+<td>per team, per month</td>
+<td>monthly tallies</td>
+</tr>
+<tr>
+<td><code>psrsearch_teams_weekly_rollup</code></td>
+<td>per team, per week</td>
+<td>weekly tallies (the &quot;this week&quot; leaderboards)</td>
+</tr>
+</tbody>
+</table>
+<p>These are pure caches: every number in them is derivable from <code>viewed_plots</code> + <code>finished_plots</code>.
+They exist only so the dashboards and leaderboards are fast.</p>
+<h2 id="two-ways-they-stay-current">Two ways they stay current</h2>
+<p><strong>Incrementally, on each grade.</strong> When a member records or retracts a grade, the relevant
+counters are bumped (<code>REPLACE INTO … rollup</code>, <code>view_count += 1</code>, verdict counters adjusted as
+a plot's consensus changes). This keeps the dashboards live between cron runs.</p>
+<p><strong>By full recompute, on a schedule.</strong> The incremental writers can slip — a race between two
+graders, a half-applied change, a bug — and a cache that drifts silently is worse than a slow
+one. So the model is explicit: <em>keep it correct as we go, but a periodic job re-derives the
+truth.</em> <code>ViewedPlots::rollupSurveyTotals()</code> (and the team equivalents) recompute each rollup
+row from a fresh aggregation over the ground-truth tables and <code>REPLACE</code> the cached row — so any
+accumulated drift is erased on the next run.</p>
+<p>This is a deliberate design stance, not an accident: the incremental path is an optimization,
+and the recompute is the source of truth. It means a correctness bug in the incremental path
+is a <em>transient</em> wrong number on a dashboard, not permanent data loss.</p>
+<h2 id="the-cron-jobs">The cron jobs</h2>
+<p>The scheduled work lives in a cron plugin (<code>plugins/cron/psrsearch</code>), which HubZero's scheduler
+runs on an interval. Its two main tasks:</p>
+<ul>
+<li><strong><code>psrsearchRollups</code></strong> — recompute the survey and team rollups from ground truth
+(the reconciliation described above).</li>
+<li><strong><code>psrsearchStageUnfinishedPlots</code></strong> — for every survey, call
+<code>Plots::stage_unfinished_plots($survey_id, 20000)</code> to top up and re-proportion the
+<code>unfinished_plots</code> work queue (see <a href="../04-grading-pipeline/index.html#2-the-work-queue-the-autoselector--unfinished_plots">the grading pipeline</a>).</li>
+</ul>
+<p>Because staging is insert-only and rollups are recomputed wholesale, the cron is safe to run
+repeatedly and is the system's self-healing mechanism: queues refill, proportions rebalance, and
+cached totals reconcile, every run.</p>
+<h2 id="manual-re-staging">Manual re-staging</h2>
+<p>A survey manager can force a re-stage of a survey's queue from the survey page (the &quot;reload&quot;
+action) rather than waiting for cron. Because that action runs the same expensive 20k-row
+staging job, it is a token-protected POST restricted to managers/owners — not a bare GET link
+that any page (or crawler) could trigger repeatedly as a denial-of-service. See the
+<a href="../../admin/04-queues-and-cron/index.html">administration guide</a>.</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The admin console | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">The admin console</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Administration</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link is-active" href="index.html">The admin console</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#the-panels">The panels</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#members-panel">Members panel</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#teams-panel">Teams panel</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#schools-panel">Schools panel</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#what-belongs-to-survey-team-managers-instead">What belongs to survey/team managers instead</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../02-teams-and-schools/index.html">Teams &amp; schools</a></li>
+<li><a class="chapter-nav__link" href="../03-requests/index.html">Requests &amp; approvals</a></li>
+<li><a class="chapter-nav__link" href="../04-queues-and-cron/index.html">Queues &amp; cron</a></li>
+<li><a class="chapter-nav__link" href="../05-certification/index.html">Certification</a></li>
+<li><a class="chapter-nav__link" href="../06-operations/index.html">Operations &amp; troubleshooting</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>The admin console</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">The admin console</p>
+        </header>
+        <div class="prose">
+<p>The admin console is the site-admin surface, under <code>/psrsearch/admin</code>. It is available to
+members with the psrsearch <strong><code>admin</code></strong> role (or a HubZero <code>core.admin</code>/<code>core.manage</code> grant on
+the component — the two are checked independently, and most psrsearch admins are <em>not</em> HubZero
+super-users).</p>
+<h2 id="the-panels">The panels</h2>
+<table>
+<thead>
+<tr>
+<th>Panel</th>
+<th>Path</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Dashboard</strong></td>
+<td><code>/psrsearch/admin</code></td>
+<td>overview and entry point</td>
+</tr>
+<tr>
+<td><strong>Members</strong></td>
+<td><code>/psrsearch/admin/members</code></td>
+<td>the full member directory (name, email, roles), with impersonation and per-member drill-down</td>
+</tr>
+<tr>
+<td><strong>Teams</strong></td>
+<td><code>/psrsearch/admin/teams</code></td>
+<td>all teams, with weekly/monthly activity and member counts; delete empty teams</td>
+</tr>
+<tr>
+<td><strong>Schools</strong></td>
+<td><code>/psrsearch/admin/schools</code></td>
+<td>all schools; delete unused ones</td>
+</tr>
+<tr>
+<td><strong>Requests</strong></td>
+<td><code>/psrsearch/admin/requests</code></td>
+<td>the pending join/role request queue (see <a href="../03-requests/index.html">requests</a>)</td>
+</tr>
+<tr>
+<td><strong>Certifications</strong></td>
+<td>the certification panels</td>
+<td>certification definitions and sets (see <a href="../05-certification/index.html">certification</a>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="members-panel">Members panel</h2>
+<p>The members table is a server-side DataTables grid over the whole member directory — searchable
+and paginated — showing each member's name, email, and roles. From here an admin can:</p>
+<ul>
+<li><strong>drill into a member</strong> — view their profile and per-survey/among-teams standing;</li>
+<li><strong>impersonate</strong> — act as that member for the rest of the session, to reproduce what they see.
+Impersonation is a token-protected action with an explicit <strong>Stop Impersonating</strong> control on
+this page; use it to diagnose &quot;it doesn't work for this student&quot; reports, then stop.</li>
+</ul>
+<p>Because this list exposes member emails (and many members are minors), the endpoint behind it is
+restricted to admins.</p>
+<h2 id="teams-panel">Teams panel</h2>
+<p>Lists every team with its school, its member count, and its recent grading activity (this week
+/ this month). The main management action here is <strong>deleting a team</strong> — allowed only when the
+team is effectively empty (no graded activity and at most a token membership), to avoid orphaning
+work. Deletion is a token-protected POST.</p>
+<h2 id="schools-panel">Schools panel</h2>
+<p>Lists schools and lets an admin <strong>delete</strong> an unused one (token-protected). Schools are the
+parent org of teams; deleting a school is only appropriate when no teams depend on it.</p>
+<h2 id="what-belongs-to-survey-team-managers-instead">What belongs to survey/team managers instead</h2>
+<p>The console is site-admin scope. Day-to-day management of a <em>particular</em> survey or team —
+approving its join requests, promoting its members, re-staging its queue — is done by that
+survey's manager/owner or the team's leader from the <strong>survey</strong> and <strong>team</strong> pages, not the
+admin console. Those flows are covered in <a href="../02-teams-and-schools/index.html">teams &amp; schools</a> and
+<a href="../03-requests/index.html">requests</a>.</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

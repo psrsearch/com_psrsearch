@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design | psrsearch</title>
+  <meta name="description" content="How the component is put together: the two-database model, identity and ORCID login, the survey/team/member domain, the autoselector work queue, weighted-consensus grading, the rollup + cron machinery, and the public API and JupyterHub bridge.">
+  <link rel="stylesheet" href="../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../index.html">
+        <img class="brand__icon" src="../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Design</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home is-active" href="index.html">Design</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="01-architecture/index.html">Architecture</a></li>
+<li><a class="chapter-nav__link" href="02-identity-and-auth/index.html">Identity &amp; authorization</a></li>
+<li><a class="chapter-nav__link" href="03-domain-model/index.html">The domain model</a></li>
+<li><a class="chapter-nav__link" href="04-grading-pipeline/index.html">The grading pipeline</a></li>
+<li><a class="chapter-nav__link" href="05-rollups-and-cron/index.html">Rollups &amp; cron</a></li>
+<li><a class="chapter-nav__link" href="06-api-and-integrations/index.html">API &amp; integrations</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Design</h1>
+          <p class="docs-article__summary">How the component is put together: the two-database model, identity and ORCID login, the survey/team/member domain, the autoselector work queue, weighted-consensus grading, the rollup + cron machinery, and the public API and JupyterHub bridge.</p>
+          <p class="docs-article__source">Design</p>
+        </header>
+        <div class="prose">
+<p><code>com_psrsearch</code> is a HubZero CMS component that runs a <strong>distributed pulsar-candidate grading</strong>
+workflow. Pulsar-search pipelines produce millions of candidate diagnostic plots; the component
+puts those candidates in front of many human graders — students, educators, researchers,
+organized into teams — and combines their independent judgments into a per-candidate
+<strong>consensus verdict</strong>: a new pulsar, a known source, radio-frequency interference (RFI), or noise.</p>
+<p>This manual is the architecture — the ideas and the pieces, and how a request flows through
+them. For the tables themselves see the <a href="../schema/index.html">database schema</a>; for the code
+layout see the <a href="../developer/index.html">developer guide</a>.</p>
+<h2 id="the-shape-of-the-system">The shape of the system</h2>
+<pre><code>  pulsar-search pipelines
+          │  load candidate diagnostic plots
+          ▼
+  ┌───────────────────┐     the autoselector      ┌────────────────────┐
+  │  psrsearch_plots   │ ───── stages a queue ────▶ │ unfinished_plots   │  per-member work queue
+  │  (11.6M candidates)│                           │ (proportioned)     │
+  └───────────────────┘                            └─────────┬──────────┘
+                                                              │  a member grades the next plot
+                                                              ▼
+                                                    ┌────────────────────┐
+                                                    │   viewed_plots     │  one weighted vote per
+                                                    │  (5M votes)        │  (plot, member)
+                                                    └─────────┬──────────┘
+                                        weighted votes ≥ threshold │
+                                                              ▼
+                                                    ┌────────────────────┐
+                                                    │  finished_plots    │  consensus verdict
+                                                    │  + survey/team     │  + rollup caches for
+                                                    │    rollups         │  dashboards
+                                                    └────────────────────┘
+</code></pre>
+<h2 id="the-core-concepts">The core concepts</h2>
+<ul>
+<li><strong>Member</strong> — a person who grades, identified by an internal <code>member_id</code>. A member is
+<em>bridged</em> to a HubZero user account (their ORCID login) through the <code>usermap</code> table; the two
+id spaces are deliberately separate. A member has one or more <strong>roles</strong> (<code>member</code>, <code>admin</code>,
+<code>psc-certified</code>, …).</li>
+<li><strong>Team</strong> — a group of members (a classroom, a club, a research group), belonging to a
+<strong>school</strong> (its parent organization). Team membership carries per-member flags: plain
+<code>member</code>, <code>mentor</code>, or <code>leader</code>.</li>
+<li><strong>Survey</strong> — a named corpus of candidate plots to be graded (e.g. <code>AO327</code>, <code>gbt350</code>). Teams
+join surveys; a member's ability to <em>read</em>, <em>grade</em>, or <em>manage</em> a survey is an ACL derived
+from their survey and team roles (<code>owner</code>, <code>manager</code>, <code>member</code>, <code>team_member</code>).</li>
+<li><strong>Plot</strong> — one candidate: a diagnostic image plus its measured parameters (period, DM, S/N,
+sky position, …) and a <code>plot_type</code> (prepfold folded-profile candidate, or single-pulse).</li>
+<li><strong>Grade / vote</strong> — a member's judgment of a plot, recorded in <code>viewed_plots</code> with a
+<strong>weight</strong> (higher for more experienced graders). One row per <code>(plot, member)</code>.</li>
+<li><strong>Consensus</strong> — once a plot's summed vote weight crosses the survey's <code>grade_nmembers</code>
+threshold it is <em>finished</em>: a row in <code>finished_plots</code> holds the agreed verdict and the vote
+tallies, and the plot leaves the work queue.</li>
+</ul>
+<h2 id="the-chapters">The chapters</h2>
+<ul>
+<li><strong><a href="01-architecture/index.html">Architecture</a></strong> — the HubZero component, the two databases and why
+they're separate, and the per-request lifecycle (<code>base.php</code>: who you are, what you may do).</li>
+<li><strong><a href="02-identity-and-auth/index.html">Identity &amp; authorization</a></strong> — ORCID as the authoritative login,
+the <code>usermap</code> bridge, the roles table, and how the survey/team ACL is resolved on every
+request. Impersonation.</li>
+<li><strong><a href="03-domain-model/index.html">The domain model</a></strong> — surveys, teams, schools, members, and the
+request/approval flow that ties them together (joining, promotions, role grants).</li>
+<li><strong><a href="04-grading-pipeline/index.html">The grading pipeline</a></strong> — the life of a candidate: loading, the
+autoselector work queue and its plot-type proportioning, weighted voting, and the
+consensus finalization.</li>
+<li><strong><a href="05-rollups-and-cron/index.html">Rollups &amp; cron</a></strong> — the denormalized total/rollup caches that
+power dashboards, why they can drift, and the nightly cron that re-stages queues and
+reconciles totals from ground truth.</li>
+<li><strong><a href="06-api-and-integrations/index.html">API &amp; integrations</a></strong> — the DataTables-backed JSON API, the
+intentionally-public plot endpoints for notebooks, the JupyterHub session bridge, and
+certification.</li>
+</ul>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../index.html">psrsearch</a> is <a href="../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

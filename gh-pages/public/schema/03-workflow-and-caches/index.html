@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workflow &amp; caches | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Workflow &amp; caches</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Database schema</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-identity-and-membership/index.html">Identity &amp; membership</a></li>
+<li><a class="chapter-nav__link" href="../02-plots-and-grading/index.html">Plots &amp; grading</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">Workflow &amp; caches</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#requests">`requests`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#event-log">`event_log`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-rollup-caches">The rollup caches</a></li>
+<li><a class="section-nav__link section-nav__link--l3" href="#surveys-total-rollup-per-survey">`surveys_total_rollup` (per survey)</a></li>
+<li><a class="section-nav__link section-nav__link--l3" href="#teams-total-rollup-teams-yearly-rollup-teams-monthly-rollup-teams-weekly-rollup">`teams_total_rollup`, `teams_yearly_rollup`, `teams_monthly_rollup`, `teams_weekly_rollup`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#certification">Certification</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#search-cache">`search_cache`</a></li>
+</ul></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Workflow &amp; caches</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">Workflow &amp; caches</p>
+        </header>
+        <div class="prose">
+<p>The remaining tables: the request/approval workflow, the event log, the denormalized rollup
+caches that power dashboards, the certification subsystem, and the search cache.</p>
+<h2 id="requests"><code>requests</code></h2>
+<p>A small generic approval workflow used for joining teams/surveys and for role grants (see
+<a href="../../design/03-domain-model/index.html#requests-joining-and-role-changes">Design → The domain model</a>).</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>int, <strong>PK</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>category</code></td>
+<td>varchar(255)</td>
+<td><code>role</code> · <code>survey</code> · <code>team</code></td>
+</tr>
+<tr>
+<td><code>type</code></td>
+<td>varchar(255)</td>
+<td>e.g. <code>member</code>, <code>team_member</code></td>
+</tr>
+<tr>
+<td><code>target_id</code></td>
+<td>int</td>
+<td>the survey or team the request concerns</td>
+</tr>
+<tr>
+<td><code>member_id</code></td>
+<td>int</td>
+<td>the requester → <code>members.member_id</code></td>
+</tr>
+<tr>
+<td><code>comment</code></td>
+<td>text</td>
+<td>optional message</td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>int</td>
+<td><strong><code>1</code> = pending · <code>0</code> = resolved</strong></td>
+</tr>
+<tr>
+<td><code>action</code></td>
+<td>varchar(255)</td>
+<td>resolution: <code>accepted</code> · <code>rejected</code> · <code>cancelled</code></td>
+</tr>
+<tr>
+<td><code>created</code> / <code>created_by</code> / <code>modified</code> / <code>modified_by</code></td>
+<td></td>
+<td>audit</td>
+</tr>
+</tbody>
+</table>
+<p>Read via the typed helpers <code>Requests::team_requests()</code>, <code>survey_requests()</code>, <code>role_requests()</code>,
+each filtering by category and (optionally) state.</p>
+<h2 id="event-log"><code>event_log</code></h2>
+<p>A lightweight session/activity log, used for the &quot;last activity&quot; figures and per-member
+activity history.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>event_id</code></td>
+<td>int, <strong>PK</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>member_id</code></td>
+<td>int</td>
+<td>→ <code>members.member_id</code></td>
+</tr>
+<tr>
+<td><code>event</code></td>
+<td>int</td>
+<td>event code</td>
+</tr>
+<tr>
+<td><code>loggedtime</code></td>
+<td>int</td>
+<td>epoch seconds</td>
+</tr>
+<tr>
+<td><code>login</code></td>
+<td>datetime</td>
+<td>session start</td>
+</tr>
+<tr>
+<td><code>logout</code></td>
+<td>datetime</td>
+<td>last-seen time (updated on each page load; <strong>not</strong> a true logout)</td>
+</tr>
+</tbody>
+</table>
+<p><code>login</code> is opened on the first psrsearch page load of a session; <code>logout</code> is bumped to &quot;now&quot; on
+each subsequent load, so <code>TIMEDIFF(logout, login)</code> approximates session duration on the activity
+pages.</p>
+<h2 id="the-rollup-caches">The rollup caches</h2>
+<p>Denormalized aggregate counts for dashboards and leaderboards — all derivable from
+<code>viewed_plots</code> + <code>finished_plots</code>, kept current incrementally and re-derived by
+<a href="../../design/05-rollups-and-cron/index.html">cron</a>.</p>
+<h3 id="surveys-total-rollup-per-survey"><code>surveys_total_rollup</code> (per survey)</h3>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>survey_id</code></td>
+<td>int, <strong>PK</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>plot_count</code></td>
+<td>int</td>
+<td>candidates in the survey</td>
+</tr>
+<tr>
+<td><code>finished_count</code></td>
+<td>int</td>
+<td>candidates reached consensus</td>
+</tr>
+<tr>
+<td><code>view_count</code></td>
+<td>int</td>
+<td>total votes cast</td>
+</tr>
+<tr>
+<td><code>new_count</code>, <code>known_count</code>, <code>maybe_count</code>, <code>rfi_count</code>, <code>noise_count</code></td>
+<td>int</td>
+<td>per-verdict tallies</td>
+</tr>
+<tr>
+<td><code>created</code> / <code>created_by</code> / <code>modified</code> / <code>modified_by</code></td>
+<td></td>
+<td>audit</td>
+</tr>
+</tbody>
+</table>
+<h3 id="teams-total-rollup-teams-yearly-rollup-teams-monthly-rollup-teams-weekly-rollup"><code>teams_total_rollup</code>, <code>teams_yearly_rollup</code>, <code>teams_monthly_rollup</code>, <code>teams_weekly_rollup</code></h3>
+<p>Per-team tallies at four grains — lifetime, per year, per month, per week. The weekly rollup
+backs the &quot;this week&quot; team leaderboards; the others back the longer-horizon dashboards. Each is
+a <code>REPLACE</code>-managed cache keyed on the team (and the period, for the time-bucketed ones).</p>
+<h2 id="certification">Certification</h2>
+<p>The tables behind the <a href="../../design/06-api-and-integrations/index.html#certification">certification</a>
+subsystem that gates <code>cert_required</code> surveys.</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Key</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>certifications</code></td>
+<td><code>id</code></td>
+<td>certification definitions: <code>cert_type</code>, <code>cert_name</code>, <code>cert_title</code>, <code>cert_description</code></td>
+</tr>
+<tr>
+<td><code>certification_sets</code></td>
+<td><code>(cert_id, cert_plot_id)</code></td>
+<td>the plots that make up a certification test</td>
+</tr>
+<tr>
+<td><code>current_certification_set</code></td>
+<td></td>
+<td>the active set per certification/member context</td>
+</tr>
+<tr>
+<td><code>certification_plot</code></td>
+<td></td>
+<td>plots in a set with their known answers</td>
+</tr>
+<tr>
+<td><code>completed_certifications</code></td>
+<td></td>
+<td>who has completed which certification</td>
+</tr>
+</tbody>
+</table>
+<p>Passing a certification adds the <code>psc-certified</code> role (reconciled in the base controller),
+opening cert-required surveys.</p>
+<h2 id="search-cache"><code>search_cache</code></h2>
+<p>A cache for the candidate-search feature (the diagnostic-parameter filter over <code>plots</code>).
+Normally empty between searches; it memoizes expensive result sets keyed by the search
+parameters. Safe to truncate.</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

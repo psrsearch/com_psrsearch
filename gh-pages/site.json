@@ -1,0 +1,70 @@
+{
+  "site_name": "psrsearch",
+  "site_tagline": "The Pulsar Search Database & candidate viewer.",
+  "site_description": "com_psrsearch is a HubZero CMS component for distributed pulsar-candidate grading: pulsar-search pipelines load candidate plots, members organized into teams and surveys grade them through a plot viewer, and a weighted-consensus scheme finalizes each candidate as a new pulsar, a known source, RFI, or noise. It runs against a dedicated psrsearch MariaDB alongside the HubZero database, with ORCID login, a DataTables-backed API, and a JupyterHub bridge.",
+  "github_href": "https://github.com/psrsearch/com_psrsearch",
+  "copyright": "The Pulsar Science Collaboratory",
+  "status": "internal",
+  "attribution": [
+    "Documentation for com_psrsearch, the Pulsar Science Collaboratory's pulsar-candidate grading component.",
+    "Written from the live schema and source of the deployed system."
+  ],
+  "docs": [
+    {
+      "slug": "design",
+      "title": "Design",
+      "source": "docs/design/README.md",
+      "chapters": "docs/design",
+      "summary": "How the component is put together: the two-database model, identity and ORCID login, the survey/team/member domain, the autoselector work queue, weighted-consensus grading, the rollup + cron machinery, and the public API and JupyterHub bridge.",
+      "featured": true
+    },
+    {
+      "slug": "schema",
+      "title": "Database schema",
+      "source": "docs/schema/README.md",
+      "chapters": "docs/schema",
+      "summary": "A table-by-table reference to the psrsearch MariaDB: identity and membership (members, teams, surveys, usermap), the candidate plots, the grading tables (viewed_plots, finished_plots, unfinished_plots), requests, certifications, event log, and the rollup caches — with columns, keys, and how they relate.",
+      "featured": true
+    },
+    {
+      "slug": "user",
+      "title": "User guide",
+      "source": "docs/user/README.md",
+      "chapters": "docs/user",
+      "summary": "For members: signing in with ORCID, joining a team and a survey, what the plot viewer shows and how to grade a candidate (prepfold and single-pulse), keyboard grading, certification, and following your activity.",
+      "featured": true
+    },
+    {
+      "slug": "admin",
+      "title": "Administration",
+      "source": "docs/admin/README.md",
+      "chapters": "docs/admin",
+      "summary": "For survey owners, team leaders and site admins: managing surveys, teams and schools, approving join and role requests, roles and the ACL, certification sets, staging and reloading work queues, and the cron jobs that keep the data consistent.",
+      "featured": true
+    },
+    {
+      "slug": "developer",
+      "title": "Developer guide",
+      "source": "docs/developer/README.md",
+      "chapters": "docs/developer",
+      "summary": "For contributors: the component layout, the models/controllers/API structure, the separate database connection, the DataTables server-side protocol, the authorization primitives, the PHPUnit test framework and its isolated test DB, and how the app overlay and deploy work.",
+      "featured": true
+    },
+    {
+      "slug": "docs",
+      "title": "Documentation",
+      "source": "docs/README.md",
+      "summary": "Index of the com_psrsearch documentation.",
+      "template": "page",
+      "featured": false
+    },
+    {
+      "slug": "license",
+      "title": "License",
+      "source": "docs/LICENSE.md",
+      "summary": "The documentation is released under the MIT License.",
+      "template": "page",
+      "featured": false
+    }
+  ]
+}

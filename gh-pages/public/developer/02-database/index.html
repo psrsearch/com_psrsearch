@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The database connection | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">The database connection</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Developer guide</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-models-and-flow/index.html">Models &amp; the request flow</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">The database connection</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#models-database-getpsrsearchdbo">`Models\Database::getPsrsearchDBO()`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#query-bind-conventions">Query + bind conventions</a></li>
+<li><a class="section-nav__link section-nav__link--l3" href="#pitfalls-that-have-bitten-this-codebase">Pitfalls that have bitten this codebase</a></li>
+<li><a class="section-nav__link section-nav__link--l3" href="#sql-injection-safety-load-bearing">SQL-injection safety (load-bearing)</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#migrations">Migrations</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../03-datatables-api/index.html">The DataTables API</a></li>
+<li><a class="chapter-nav__link" href="../04-authorization/index.html">Authorization &amp; hardening</a></li>
+<li><a class="chapter-nav__link" href="../05-testing/index.html">Testing</a></li>
+<li><a class="chapter-nav__link" href="../06-overlay-and-deploy/index.html">The app overlay &amp; deploy</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>The database connection</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">The database connection</p>
+        </header>
+        <div class="prose">
+<h2 id="models-database-getpsrsearchdbo"><code>Models\Database::getPsrsearchDBO()</code></h2>
+<p>All psrsearch SQL goes through one connection, returned by <code>Models\Database::getPsrsearchDBO()</code>.
+It builds a <code>Hubzero\Database\Driver</code> from the site config keys <code>psrsearch_dbtype</code> /
+<code>psrsearch_dbhost</code> / <code>psrsearch_dbport</code> / <code>psrsearch_dbuser</code> / <code>psrsearch_dbpassword</code> /
+<code>psrsearch_db</code> / <code>psrsearch_dbprefix</code>, caches the instance, and returns it. This is <strong>separate</strong>
+from the CMS's <code>App::get('db')</code> — see <a href="../../design/01-architecture/index.html#two-databases">Design → Architecture</a>
+for why.</p>
+<pre><code class="language-php">$db = Models\Database::getPsrsearchDBO();
+$db-&gt;setQuery(&quot;SELECT ... WHERE x = ?&quot;);   // or -&gt;prepare($sql)-&gt;bind([...])
+$rows = $db-&gt;loadAssocList();
+</code></pre>
+<p>The class also supports a <strong>test override</strong> (<code>setTestOverride()</code> / <code>reset()</code>), used by the
+PHPUnit bootstrap to point the same code at an isolated test database (chapter 5). Production
+never sets an override.</p>
+<h2 id="query-bind-conventions">Query + bind conventions</h2>
+<p>The models use two idioms; know both:</p>
+<pre><code class="language-php">// prepared + bound (preferred for anything with parameters)
+$db-&gt;prepare(&quot;SELECT member_id FROM psrsearch_usermap WHERE user_id=? LIMIT 1&quot;)
+   -&gt;bind(array($user_id));
+$id = $db-&gt;loadResult();
+
+// setQuery + fetch
+$db-&gt;setQuery(&quot;SELECT ... FROM ... WHERE state=1 GROUP BY category&quot;);
+$rows = $db-&gt;loadAssocList();
+</code></pre>
+<p>Fetch helpers: <code>loadResult()</code> (one scalar), <code>loadColumn($i)</code> (one column as an array),
+<code>loadAssocList()</code> (rows as assoc arrays), <code>loadObjectList()</code>, <code>execute()</code> (writes). <code>bind()</code>
+takes an <strong>array</strong>.</p>
+<h3 id="pitfalls-that-have-bitten-this-codebase">Pitfalls that have bitten this codebase</h3>
+<p>These are real bugs that were fixed; don't reintroduce them.</p>
+<ul>
+<li><strong>Bind takes an array.</strong> <code>-&gt;bind($scalar)</code> is wrong; use <code>-&gt;bind(array($scalar))</code>.</li>
+<li><strong><code>loadColumn()</code> returns an array</strong>, not a scalar. <code>$n = $db-&gt;loadColumn()</code> then
+<code>if ($n &gt;= 5)</code> compares an array to an int — in PHP that's always true. Use <code>loadResult()</code>
+for a single value.</li>
+<li><strong><code>loadColumns()</code> does not exist.</strong> The driver has <code>loadColumn()</code> (singular). A call to
+<code>loadColumns()</code> is swallowed by <code>__call</code> and returns null — silently. (This once made an
+authorization helper always return false.)</li>
+<li><strong><code>setQuery()</code> is required before a fetch.</strong> Building a <code>$sql</code> string and calling
+<code>loadAssocList()</code> <em>without</em> <code>setQuery($sql)</code> runs the driver's <em>previous</em> query (or errors).</li>
+<li><strong>Bind arity must match placeholders.</strong> N <code>?</code> placeholders need N bound values, or the driver
+throws. Build the SQL and the <code>$binds</code> array together.</li>
+<li><strong><code>WHERE</code> after <code>GROUP BY</code> is invalid.</strong> When appending an optional filter, add it to the base
+<code>WHERE</code> (before <code>GROUP BY</code>), not after — and mind the leading space when concatenating SQL
+fragments.</li>
+</ul>
+<h3 id="sql-injection-safety-load-bearing">SQL-injection safety (load-bearing)</h3>
+<ul>
+<li><strong>Never interpolate client input into SQL.</strong> Bind it.</li>
+<li><strong><code>ORDER BY</code> is whitelisted.</strong> DataTables lets the client name a sort column and direction;
+map the column to a known-safe identifier and normalize the direction to <code>ASC</code>/<code>DESC</code> via the
+<code>DataTable</code> helpers — never interpolate the client's column/direction text.</li>
+<li><strong>Escape LIKE wildcards.</strong> A bound <code>LIKE ?</code> still treats <code>%</code>/<code>_</code> in the value as wildcards;
+escape them (<code>addcslashes($term, '\\%_')</code>) so a search term is literal.</li>
+</ul>
+<h2 id="migrations">Migrations</h2>
+<p>Schema changes go in <code>migrations/</code> as HubZero migrations, applied through the CMS's migration
+runner. The live schema is documented in the <a href="../../schema/index.html">schema manual</a>; keep it in
+sync when you add or alter a table.</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

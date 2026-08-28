@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Testing | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Testing</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Developer guide</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-models-and-flow/index.html">Models &amp; the request flow</a></li>
+<li><a class="chapter-nav__link" href="../02-database/index.html">The database connection</a></li>
+<li><a class="chapter-nav__link" href="../03-datatables-api/index.html">The DataTables API</a></li>
+<li><a class="chapter-nav__link" href="../04-authorization/index.html">Authorization &amp; hardening</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">Testing</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#what-s-used">What&#x27;s used</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#layout">Layout</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-test-database-override">The test database override</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#databasetestcase">`DatabaseTestCase`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-tdd-workflow-for-a-fix">The TDD workflow for a fix</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#things-that-don-t-fit-phpunit">Things that don&#x27;t fit PHPUnit</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../06-overlay-and-deploy/index.html">The app overlay &amp; deploy</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Testing</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">Testing</p>
+        </header>
+        <div class="prose">
+<p>The component has a PHPUnit suite (113 tests at time of writing) that runs against an <strong>isolated
+test database</strong>, never production. This chapter is how it's wired and how to add to it.</p>
+<h2 id="what-s-used">What's used</h2>
+<ul>
+<li><strong>PHPUnit 10.5</strong> — the copy that already ships with HubZero at <code>core/vendor/bin/phpunit</code>; no
+extra dependency to install.</li>
+<li><strong>A dedicated <code>psrsearch_test</code> database</strong> — same schema as production, its own MariaDB user
+with <strong>no</strong> grants on the production <code>psrsearch</code> DB.</li>
+</ul>
+<p>Run the suite from the component root:</p>
+<pre><code class="language-sh">../../../core/vendor/bin/phpunit --bootstrap tests/bootstrap.php tests/
+</code></pre>
+<h2 id="layout">Layout</h2>
+<pre><code>tests/
+├── phpunit.xml              config: bootstrap, Unit/Integration suites, coverage source
+├── bootstrap.php            composer autoload + psrsearch autoloader + test-DB override
+├── DatabaseTestCase.php     base class for DB tests
+├── psrsearch_test.php.dist  sample credentials (copy + edit)
+├── psrsearch_test.php       real credentials (gitignored) — lives HERE, next to bootstrap
+├── Unit/                    pure-PHP tests (no DB)
+└── Integration/             DB-touching tests
+</code></pre>
+<h2 id="the-test-database-override">The test database override</h2>
+<p><code>bootstrap.php</code> reads the test credentials and hands them to
+<code>Models\Database::setTestOverride(...)</code>, so the <em>same</em> production code
+(<code>getPsrsearchDBO()</code>) transparently connects to <code>psrsearch_test</code> for the duration of the run.
+Two safety nets stop a test ever hitting production:</p>
+<ol>
+<li><strong>DB-level isolation</strong> — the <code>psrsearch_test</code> MariaDB user has no grants on production. This
+is the real guarantee.</li>
+<li><strong>A name guard</strong> — the bootstrap refuses to run if the configured DB name doesn't contain
+<code>test</code>.</li>
+</ol>
+<blockquote>
+<p><strong>Where the credentials file lives — important.</strong> <code>tests/psrsearch_test.php</code> lives <strong>next to
+the bootstrap</strong>, and is gitignored. It must <strong>not</strong> be placed in the app's <code>config/</code>
+directory: HubZero auto-loads and merges every file under <code>config/</code> into the <em>live</em>
+application config, so a <code>psrsearch_test.php</code> there would override the production database
+connection for real requests — which once took the whole component down. (The <code>tests/README.md</code>
+still describes the old <code>app/config/</code> location; the bootstrap now reads <code>tests/psrsearch_test.php</code>.
+Follow this manual.)</p>
+</blockquote>
+<h2 id="databasetestcase"><code>DatabaseTestCase</code></h2>
+<p>Integration tests extend <code>DatabaseTestCase</code>, which:</p>
+<ul>
+<li><strong>truncates every <code>psrsearch_*</code> table before each test</strong> (<code>truncateAll()</code>), so tests are
+independent and order-free. (Truncation, not a transaction rollback, because the code under
+test opens its own connection — uncommitted rows would be invisible to it.)</li>
+<li>exposes a PDO handle and small helpers — <code>insertRow($shortName, $cols)</code>, <code>row($sql, $params)</code>,
+<code>scalar($sql, $params)</code>, <code>countRows($shortName, $where, $params)</code> — for seeding fixtures and
+asserting.</li>
+<li>re-asserts the DB override in <code>tearDown()</code> so a later pure-<code>TestCase</code> can't fall through to
+the production config path.</li>
+</ul>
+<p>Pure logic (no DB) extends PHPUnit's <code>TestCase</code> directly and lives in <code>Unit/</code>.</p>
+<h2 id="the-tdd-workflow-for-a-fix">The TDD workflow for a fix</h2>
+<p>The suite grew mostly from bug fixes, and the workflow is worth following:</p>
+<ol>
+<li><strong>Write a characterization test first</strong> that reproduces the bug — seed the minimal rows, call
+the model method, assert the <em>correct</em> behavior. Run it; it should <strong>fail</strong> (red) against the
+current code, confirming the test actually catches the bug.</li>
+<li><strong>Apply the fix.</strong></li>
+<li><strong>Run the test; it passes</strong> (green). Run the whole suite to confirm nothing regressed.</li>
+</ol>
+<p>Examples in the suite: <code>UnfinishedPlotsSyncTest</code> (queue threshold), <code>DataTableOrderTest</code>
+(ORDER BY whitelist), <code>DatatablePlotsAuthTest</code> / <code>ApiMemberListingAuthTest</code> (the authorization
+primitives), <code>MembersAllSearchTest</code> (LIKE-wildcard escaping), <code>SurveysOwnerTest</code> (owner
+hierarchy). Each pins one behavior so a future change can't silently undo it.</p>
+<h2 id="things-that-don-t-fit-phpunit">Things that don't fit PHPUnit</h2>
+<ul>
+<li><strong>Front-end JS</strong> (the plot viewer, the DataTables glue) has no PHP test path. Verify it by
+driving the live grade page with a headless browser (Playwright/Chromium) using a saved
+authenticated session, and by <code>node --check</code> on the changed files.</li>
+<li><strong>The full login/registration flow</strong> (ORCID) is exercised the same way — a headless browser
+against the live site — because it spans the CMS auth plugins, not just this component.</li>
+</ul>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

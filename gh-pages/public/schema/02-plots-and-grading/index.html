@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Plots &amp; grading | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Plots &amp; grading</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Database schema</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-identity-and-membership/index.html">Identity &amp; membership</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">Plots &amp; grading</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#plots">`plots`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#viewed-plots">`viewed_plots`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#finished-plots">`finished_plots`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#unfinished-plots">`unfinished_plots`</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#plots-tranche">`plots_tranche`</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../03-workflow-and-caches/index.html">Workflow &amp; caches</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Plots &amp; grading</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">Plots &amp; grading</p>
+        </header>
+        <div class="prose">
+<p>The candidate plots and the three tables that carry them through grading. This is the largest
+data by far — ~11.6M <code>plots</code>, ~5M <code>viewed_plots</code>, ~1.4M <code>finished_plots</code>. For the narrative of
+how these move, see <a href="../../design/04-grading-pipeline/index.html">Design → The grading pipeline</a>.</p>
+<h2 id="plots"><code>plots</code></h2>
+<p>One row per candidate: a diagnostic plot and its measured parameters.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>plot_id</code></td>
+<td>int, <strong>PK</strong></td>
+<td>candidate id</td>
+</tr>
+<tr>
+<td><code>survey_id</code></td>
+<td>tinyint</td>
+<td>→ <code>surveys.survey_id</code></td>
+</tr>
+<tr>
+<td><code>filename</code>, <code>directory</code></td>
+<td>varchar(100)</td>
+<td>the diagnostic image on disk</td>
+</tr>
+<tr>
+<td><code>plot_type</code></td>
+<td>tinyint</td>
+<td><strong><code>1</code> prepfold</strong> (folded-profile candidate) · <strong><code>2</code> single-pulse</strong></td>
+</tr>
+<tr>
+<td><code>data_type</code></td>
+<td>int</td>
+<td>lifecycle/handling state; ungraded candidates are <code>data_type=1</code> (the autoselector draws these)</td>
+</tr>
+<tr>
+<td><code>period</code>, <code>pdot</code></td>
+<td>double/float</td>
+<td>spin period and its derivative</td>
+</tr>
+<tr>
+<td><code>DM</code>, <code>lowdm</code>, <code>highdm</code></td>
+<td>float</td>
+<td>dispersion measure and search range</td>
+</tr>
+<tr>
+<td><code>chi2</code></td>
+<td>float</td>
+<td>reduced χ² of the fold</td>
+</tr>
+<tr>
+<td><code>mjd</code></td>
+<td>float</td>
+<td>epoch</td>
+</tr>
+<tr>
+<td><code>RA_hr</code>, <code>RA_min</code>, <code>RA_sec</code>, <code>Dec_deg</code>, <code>Dec_min</code>, <code>Dec_sec</code></td>
+<td></td>
+<td>sky position (sexagesimal)</td>
+</tr>
+<tr>
+<td><code>ra</code>, <code>dec</code>, <code>l</code>, <code>b</code></td>
+<td>float</td>
+<td>sky position (decimal degrees; equatorial and galactic)</td>
+</tr>
+<tr>
+<td><code>freq_channels</code>, <code>lowfreq</code>, <code>highfreq</code></td>
+<td></td>
+<td>observing band</td>
+</tr>
+<tr>
+<td><code>intervals</code>, <code>profile_bins</code>, <code>ndms</code>, <code>observation_length</code>, <code>tsample</code></td>
+<td></td>
+<td>fold/search dimensions</td>
+</tr>
+<tr>
+<td><code>dm0_chisqr_comparison</code>, <code>known_rfi_freq_diff</code>, <code>phase_wiggle_time</code>, <code>phase_wiggle_freq</code></td>
+<td>float</td>
+<td>diagnostic metrics used by search filters</td>
+</tr>
+<tr>
+<td><code>ubc_ai</code>, <code>ubc_ai_v2</code>, <code>peace_score</code></td>
+<td>float</td>
+<td>machine-classifier scores</td>
+</tr>
+<tr>
+<td><code>telescope</code></td>
+<td>varchar(100)</td>
+<td></td>
+</tr>
+<tr>
+<td><code>candidate</code></td>
+<td>varchar(100)</td>
+<td>pipeline candidate label</td>
+</tr>
+<tr>
+<td><code>processed</code></td>
+<td>datetime</td>
+<td>when loaded/processed</td>
+</tr>
+<tr>
+<td><code>post</code></td>
+<td>int</td>
+<td>id of the forum thread discussing this plot, if any (see <code>plots.php::postTask</code>)</td>
+</tr>
+</tbody>
+</table>
+<p>The many diagnostic columns (<code>dm0_chisqr_comparison</code>, <code>phase_wiggle_*</code>, the AI scores) are the
+filter axes of the <a href="../../developer/index.html">search</a> feature — a way to slice the candidate pool
+by pipeline metrics.</p>
+<h2 id="viewed-plots"><code>viewed_plots</code></h2>
+<p>One <strong>vote</strong> per <code>(plot, member)</code> — the record of a member's judgment.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>viewed_plot_id</code></td>
+<td>int, <strong>PK</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>plot_id</code></td>
+<td>int</td>
+<td>→ <code>plots.plot_id</code></td>
+</tr>
+<tr>
+<td><code>survey_id</code></td>
+<td>int</td>
+<td>→ <code>surveys.survey_id</code></td>
+</tr>
+<tr>
+<td><code>member_id</code></td>
+<td>int</td>
+<td>→ <code>members.member_id</code> (the grader)</td>
+</tr>
+<tr>
+<td><code>team_id</code></td>
+<td>int</td>
+<td>the team the member graded under</td>
+</tr>
+<tr>
+<td><code>profile</code>, <code>subints</code>, <code>subbands</code>, <code>DM</code></td>
+<td>int</td>
+<td>the four prepfold sub-ratings</td>
+</tr>
+<tr>
+<td><code>noise</code>, <code>rfi</code>, <code>maybe</code>, <code>new_pulsar</code></td>
+<td>tinyint(1)</td>
+<td>overall classification flags</td>
+</tr>
+<tr>
+<td><code>known</code></td>
+<td>varchar(45)</td>
+<td>known-source name, if graded &quot;known&quot;</td>
+</tr>
+<tr>
+<td><code>comment</code></td>
+<td>varchar(200)</td>
+<td>free-text note</td>
+</tr>
+<tr>
+<td><code>weight</code></td>
+<td>float</td>
+<td><strong>the vote's weight</strong> (experience-scaled; consensus sums weights, not votes)</td>
+</tr>
+<tr>
+<td><code>created</code>, <code>modified</code></td>
+<td>datetime</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>The write is idempotent per <code>(plot_id, member_id)</code> — regrading updates the existing row rather
+than adding a second vote (<code>INSERT … ON DUPLICATE KEY UPDATE</code>).</p>
+<h2 id="finished-plots"><code>finished_plots</code></h2>
+<p>One row per candidate that has reached consensus — the durable per-candidate outcome.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>plot_id</code></td>
+<td>int, <strong>PK</strong></td>
+<td>→ <code>plots.plot_id</code></td>
+</tr>
+<tr>
+<td><code>survey_id</code></td>
+<td>int</td>
+<td>→ <code>surveys.survey_id</code></td>
+</tr>
+<tr>
+<td><code>profile</code>, <code>subints</code>, <code>subbands</code>, <code>dmcurve</code></td>
+<td>float</td>
+<td>aggregate sub-scores</td>
+</tr>
+<tr>
+<td><code>score</code></td>
+<td>float, indexed</td>
+<td>overall consensus score</td>
+</tr>
+<tr>
+<td><code>noise</code>, <code>rfi</code>, <code>maybe</code>, <code>known</code>, <code>new_pulsar</code></td>
+<td>tinyint(1)</td>
+<td><strong>the consensus verdict</strong></td>
+</tr>
+<tr>
+<td><code>count</code></td>
+<td>int</td>
+<td>number of votes</td>
+</tr>
+<tr>
+<td><code>wcount</code></td>
+<td>int</td>
+<td>summed vote weight (what crossed <code>grade_nmembers</code>)</td>
+</tr>
+<tr>
+<td><code>sub_date</code></td>
+<td>datetime</td>
+<td>when finalized</td>
+</tr>
+</tbody>
+</table>
+<p>A plot appears here once its summed weight in <code>viewed_plots</code> reaches the survey's
+<code>grade_nmembers</code>; a subsequent ungrade can remove it. The <code>new_pulsar</code> rows are the scientific
+product — candidates the collaboration judged likely-real.</p>
+<h2 id="unfinished-plots"><code>unfinished_plots</code></h2>
+<p>The <strong>work queue</strong>: which candidates still need votes, staged per survey by the autoselector.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>bigint, <strong>PK</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>plot_id</code></td>
+<td>int</td>
+<td>→ <code>plots.plot_id</code></td>
+</tr>
+<tr>
+<td><code>survey_id</code></td>
+<td>int</td>
+<td>→ <code>surveys.survey_id</code></td>
+</tr>
+<tr>
+<td><code>member_id</code></td>
+<td>int</td>
+<td>the member the row is queued for (<code>0</code> for the shared pool)</td>
+</tr>
+<tr>
+<td><code>team_id</code></td>
+<td>int</td>
+<td></td>
+</tr>
+<tr>
+<td><code>state</code></td>
+<td>int</td>
+<td><strong><code>3</code> = to be graded · <code>2</code> = skipped</strong></td>
+</tr>
+<tr>
+<td><code>weight</code></td>
+<td>float</td>
+<td>accumulated weight so far</td>
+</tr>
+<tr>
+<td><code>created</code>, <code>modified</code></td>
+<td>datetime</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Populated by <code>Plots::stage_unfinished_plots()</code> (insert-only, proportioned across <code>plot_type</code>),
+drained as plots finish, and re-staged by <a href="../../design/05-rollups-and-cron/index.html">cron</a>. A plot is
+removed here once it finishes.</p>
+<h2 id="plots-tranche"><code>plots_tranche</code></h2>
+<p>A per-member serialized slice of the queue — the ordered batch of <code>plot_id</code>s a member is
+currently working through, so the viewer's next/previous navigation is stable across requests.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Type</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tranche_id</code></td>
+<td>int, <strong>PK</strong></td>
+<td></td>
+</tr>
+<tr>
+<td><code>member_id</code></td>
+<td>int</td>
+<td>→ <code>members.member_id</code></td>
+</tr>
+<tr>
+<td><code>survey_id</code></td>
+<td>int</td>
+<td></td>
+</tr>
+<tr>
+<td><code>tranche</code></td>
+<td>text</td>
+<td>JSON-serialized ordered list of <code>plot_id</code>s</td>
+</tr>
+<tr>
+<td><code>created</code>, <code>modified</code></td>
+<td>datetime</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

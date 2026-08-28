@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Queues &amp; cron | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Queues &amp; cron</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Administration</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-console/index.html">The admin console</a></li>
+<li><a class="chapter-nav__link" href="../02-teams-and-schools/index.html">Teams &amp; schools</a></li>
+<li><a class="chapter-nav__link" href="../03-requests/index.html">Requests &amp; approvals</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">Queues &amp; cron</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#the-work-queue">The work queue</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-cron-jobs">The cron jobs</a></li>
+<li><a class="section-nav__link section-nav__link--l3" href="#checking-cron">Checking cron</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-manual-reload">The manual &quot;reload&quot;</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#when-to-intervene-by-hand">When to intervene by hand</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../05-certification/index.html">Certification</a></li>
+<li><a class="chapter-nav__link" href="../06-operations/index.html">Operations &amp; troubleshooting</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Queues &amp; cron</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">Queues &amp; cron</p>
+        </header>
+        <div class="prose">
+<p>The work members grade from is a <strong>staged queue</strong>, kept full and balanced by scheduled jobs.
+This chapter explains that machinery from an operator's point of view; the design rationale is
+in <a href="../../design/05-rollups-and-cron/index.html">Design → Rollups &amp; cron</a>.</p>
+<h2 id="the-work-queue">The work queue</h2>
+<p>Members don't hunt for plots — they grade from <code>psrsearch_unfinished_plots</code>, a per-survey queue
+of candidates that still need votes. The <strong>autoselector</strong> (<code>Plots::stage_unfinished_plots</code>)
+fills it, proportioned across plot types (prepfold vs. single-pulse) so graders see a
+representative mix. As candidates reach consensus they leave the queue; the queue is topped up
+again on a schedule.</p>
+<p>The queue is a <strong>cache of work to do</strong>, not source data. It's safe to let it drain and refill;
+nothing is lost if it's wrong for a while, because the next staging run rebuilds it and no grade
+lives there (grades are in <code>viewed_plots</code>).</p>
+<h2 id="the-cron-jobs">The cron jobs</h2>
+<p>Scheduled work runs from the cron plugin (<code>plugins/cron/psrsearch</code>), invoked by HubZero's
+scheduler. The two tasks that matter operationally:</p>
+<ul>
+<li><strong><code>psrsearchStageUnfinishedPlots</code></strong> — for every survey, re-stage and re-proportion the work
+queue (up to ~20,000 rows per survey). This is what keeps graders supplied.</li>
+<li><strong><code>psrsearchRollups</code></strong> — recompute the survey and team rollup caches from ground truth, so the
+dashboard/leaderboard numbers are correct even if an incremental update slipped.</li>
+</ul>
+<p>Both are safe to run repeatedly — staging is insert-only and rollups are recomputed wholesale,
+so the cron is the system's <strong>self-healing</strong> mechanism. If dashboards look off or queues look
+thin, the first question is &quot;is cron running?&quot;</p>
+<h3 id="checking-cron">Checking cron</h3>
+<p>The cron plugin logs its runs (start/end of each task) to the HubZero cron log. A healthy system
+shows <code>psrsearchStageUnfinishedPlots</code> and <code>psrsearchRollups</code> executing on their interval. A long
+gap in those log lines means the scheduler isn't firing the plugin — that's an operations
+problem (the scheduler), not a data problem.</p>
+<h2 id="the-manual-reload">The manual &quot;reload&quot;</h2>
+<p>A survey manager can force a re-stage of their survey's queue without waiting for cron — the
+<strong>Reload</strong> control on the survey page. It runs the same ~20k-row staging job for that one survey.</p>
+<p>Because it's expensive, Reload is a <strong>manager/owner-only, token-protected POST</strong> — deliberately
+a button, not a link. (An earlier version was a plain GET link, which meant any page or crawler
+that hit the URL could trigger the heavy staging job repeatedly — a denial-of-service foot-gun.
+It is now POST-gated and authorized.) Use it when you've just loaded new candidates into a
+survey and want graders to see them immediately.</p>
+<h2 id="when-to-intervene-by-hand">When to intervene by hand</h2>
+<p>Almost never — prefer letting cron reconcile. But if you must:</p>
+<ul>
+<li><strong>A survey's dashboard counts look wrong.</strong> Wait for (or trigger) <code>psrsearchRollups</code>; it
+re-derives the totals from <code>viewed_plots</code>/<code>finished_plots</code>. Don't hand-edit rollup rows —
+they'll be overwritten.</li>
+<li><strong>A survey's queue is empty but has ungraded plots.</strong> Trigger a Reload (or wait for
+<code>psrsearchStageUnfinishedPlots</code>). If it stays empty, check that the survey actually has
+<code>data_type=1</code> (ungraded) plots remaining.</li>
+<li><strong>Never</strong> hand-edit <code>viewed_plots</code> or <code>finished_plots</code> to &quot;fix&quot; a count — those are the
+ground truth the caches are derived <em>from</em>. See <a href="../06-operations/index.html">operations</a> for safe
+data practices.</li>
+</ul>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

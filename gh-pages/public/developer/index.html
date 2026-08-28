@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Developer guide | psrsearch</title>
+  <meta name="description" content="For contributors: the component layout, the models/controllers/API structure, the separate database connection, the DataTables server-side protocol, the authorization primitives, the PHPUnit test framework and its isolated test DB, and how the app overlay and deploy work.">
+  <link rel="stylesheet" href="../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../index.html">
+        <img class="brand__icon" src="../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Developer guide</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home is-active" href="index.html">Developer guide</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="01-models-and-flow/index.html">Models &amp; the request flow</a></li>
+<li><a class="chapter-nav__link" href="02-database/index.html">The database connection</a></li>
+<li><a class="chapter-nav__link" href="03-datatables-api/index.html">The DataTables API</a></li>
+<li><a class="chapter-nav__link" href="04-authorization/index.html">Authorization &amp; hardening</a></li>
+<li><a class="chapter-nav__link" href="05-testing/index.html">Testing</a></li>
+<li><a class="chapter-nav__link" href="06-overlay-and-deploy/index.html">The app overlay &amp; deploy</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Developer guide</h1>
+          <p class="docs-article__summary">For contributors: the component layout, the models/controllers/API structure, the separate database connection, the DataTables server-side protocol, the authorization primitives, the PHPUnit test framework and its isolated test DB, and how the app overlay and deploy work.</p>
+          <p class="docs-article__source">Developer guide</p>
+        </header>
+        <div class="prose">
+<p>This guide is for <strong>contributors</strong> to <code>com_psrsearch</code> — the code layout, the conventions, the
+gotchas, and how to test and ship a change. It assumes the architecture from the
+<a href="../design/index.html">design</a> manual and the tables from the <a href="../schema/index.html">schema</a>.</p>
+<h2 id="component-layout">Component layout</h2>
+<pre><code>com_psrsearch/
+├── models/            domain logic + all SQL (Surveys, Teams, Members, Plots, ViewedPlots, …)
+├── site/
+│   ├── controllers/   server-rendered site tasks (base, dashboard, plots, surveys, teams, admin, …)
+│   ├── views/         view templates (the plot viewer, dashboards, admin console)
+│   ├── assets/js/     front-end JS (psrplots.js, plots_view.js, the *_view.js DataTables glue)
+│   └── router.php     site URL routing
+├── api/
+│   ├── controllers/   JSON API tasks (datatablev1_0, membersv1_0, plotsv1_0, viewedplotsv1_0, …)
+│   └── router.php     API URL routing
+├── helpers/           Html/Mail/session helpers, PsrsearchLog
+├── migrations/        schema migrations
+├── config/            component config
+├── tests/             PHPUnit suite (see chapter 5)
+└── docs/, gh-pages/   this documentation and its site generator
+</code></pre>
+<p>The component is deployed as <strong>site code in the HubZero app overlay</strong>: the CMS core is a
+separate, tracked upstream tree, and <code>com_psrsearch</code> is its own git repository layered in under
+the site's <code>app/components/</code>. Your changes live in this repo; the CMS core is updated
+separately. See <a href="06-overlay-and-deploy/index.html">chapter 6</a>.</p>
+<h2 id="the-chapters">The chapters</h2>
+<ul>
+<li><strong><a href="01-models-and-flow/index.html">Models &amp; the request flow</a></strong> — how a request moves through router →
+controller → model, the <code>base.php</code> controllers that set up identity, and where the SQL lives.</li>
+<li><strong><a href="02-database/index.html">The database connection</a></strong> — <code>Models\Database::getPsrsearchDBO()</code>, the
+separate connection, and the query/bind conventions (and their pitfalls).</li>
+<li><strong><a href="03-datatables-api/index.html">The DataTables API</a></strong> — the server-side DataTables protocol the API
+speaks, and how to add or change a grid endpoint safely.</li>
+<li><strong><a href="04-authorization/index.html">Authorization &amp; hardening</a></strong> — the ACL primitives, the CSRF and IDOR
+rules every state-changing or cross-member endpoint must follow, and the public-by-design
+exceptions.</li>
+<li><strong><a href="05-testing/index.html">Testing</a></strong> — the PHPUnit framework, the isolated test database, the
+<code>DatabaseTestCase</code> base, and the TDD workflow used for fixes.</li>
+<li><strong><a href="06-overlay-and-deploy/index.html">The app overlay &amp; deploy</a></strong> — the two-repo structure, the
+remotes, and how a change reaches the live site.</li>
+</ul>
+<h2 id="conventions-in-one-screen">Conventions in one screen</h2>
+<ul>
+<li><strong>All SQL lives in <code>models/</code>.</strong> Controllers orchestrate; models query. A controller should
+not contain raw SQL.</li>
+<li><strong>Bind, don't interpolate.</strong> User input goes through <code>-&gt;bind(array(...))</code>, never string
+concatenation. <code>ORDER BY</code> columns/directions are whitelisted, LIKE wildcards escaped. (This
+is load-bearing — it's where the SQLi fixes went.)</li>
+<li><strong>Two id spaces.</strong> HubZero <code>user_id</code> vs. psrsearch <code>member_id</code>, bridged only by <code>Usermap</code>.
+Never conflate them.</li>
+<li><strong>Authorize by relationship.</strong> Anything that takes a <code>survey_id</code>/<code>team_id</code>/<code>member_id</code> from
+the client must be gated by <code>Surveys::isAllowed</code> / <code>canViewMember</code> / team membership — not
+just &quot;is logged in.&quot;</li>
+<li><strong>State changes are POST + CSRF token.</strong> Never a GET side-effect.</li>
+<li><strong>Caches are derivable.</strong> <code>unfinished_plots</code>, the rollups, <code>finished_plots</code>, <code>plots_tranche</code>,
+<code>search_cache</code> are all rebuildable from ground truth by the cron/autoselector.</li>
+<li><strong>Test what you change.</strong> New or changed model logic gets a characterization test against the
+isolated test DB (chapter 5).</li>
+</ul>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../index.html">psrsearch</a> is <a href="../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

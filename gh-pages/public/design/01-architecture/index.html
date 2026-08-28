@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Architecture | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Architecture</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Design</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link is-active" href="index.html">Architecture</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#a-hubzero-component">A HubZero component</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#two-databases">Two databases</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-request-lifecycle">The request lifecycle</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#front-end-and-api-surfaces">Front-end and API surfaces</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../02-identity-and-auth/index.html">Identity &amp; authorization</a></li>
+<li><a class="chapter-nav__link" href="../03-domain-model/index.html">The domain model</a></li>
+<li><a class="chapter-nav__link" href="../04-grading-pipeline/index.html">The grading pipeline</a></li>
+<li><a class="chapter-nav__link" href="../05-rollups-and-cron/index.html">Rollups &amp; cron</a></li>
+<li><a class="chapter-nav__link" href="../06-api-and-integrations/index.html">API &amp; integrations</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Architecture</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">Architecture</p>
+        </header>
+        <div class="prose">
+<h2 id="a-hubzero-component">A HubZero component</h2>
+<p><code>com_psrsearch</code> is a component of a <a href="https://hubzero.org/">HubZero</a> CMS site
+(<code>pulsars.nanograv.org</code>). It follows the standard HubZero/Joomla-derived MVC layout — models,
+site controllers, API controllers, and view templates — dispatched through the CMS's front
+controller. What makes it unusual is that almost none of its data lives in the CMS's own
+database: the science data (members, teams, surveys, plots, grades) lives in a <strong>separate
+MariaDB schema</strong> named <code>psrsearch</code>.</p>
+<p>The component is deployed as <em>site code</em> in the HubZero app overlay: the CMS core is an
+upstream, tracked tree, and <code>com_psrsearch</code> lives under the site's <code>app/components/</code> directory
+as its own git repository layered on top. See the <a href="../../developer/index.html">developer guide</a>
+for the overlay and deploy details.</p>
+<h2 id="two-databases">Two databases</h2>
+<p>There are two logical databases, connected independently:</p>
+<table>
+<thead>
+<tr>
+<th>Database</th>
+<th>Prefix</th>
+<th>Holds</th>
+<th>Accessed via</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HubZero CMS</td>
+<td><code>jos_</code></td>
+<td>user accounts, ORCID auth links, sessions, forum, profiles</td>
+<td>the CMS's default connection (<code>App::get('db')</code>)</td>
+</tr>
+<tr>
+<td>psrsearch</td>
+<td><code>psrsearch_</code></td>
+<td>members, teams, surveys, plots, grades, rollups</td>
+<td>a dedicated connection from <code>Models\Database::getPsrsearchDBO()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Keeping the science data in its own schema is deliberate:</p>
+<ul>
+<li><strong>Scale.</strong> <code>psrsearch_plots</code> is ~11.6M rows and <code>psrsearch_viewed_plots</code> ~5M; these are far
+larger and have very different access patterns than the CMS tables, and are managed
+(loaded, indexed, backed up) on their own schedule.</li>
+<li><strong>Portability.</strong> The grading data predates and outlives any particular CMS install; the
+separation keeps it loosely coupled to HubZero.</li>
+<li><strong>Isolation.</strong> A dedicated connection with its own credentials means the two concerns don't
+share a connection pool or a permission surface.</li>
+</ul>
+<p><code>Models\Database::getPsrsearchDBO()</code> reads its connection parameters from the CMS config keys
+<code>psrsearch_dbhost</code> / <code>psrsearch_db</code> / <code>psrsearch_dbuser</code> / <code>psrsearch_dbpassword</code> / …, builds a
+<code>Hubzero\Database\Driver</code>, and caches it. The two id spaces never mix directly: a HubZero
+<code>user_id</code> is translated to a psrsearch <code>member_id</code> through the <a href="../../schema/01-identity-and-membership/index.html#usermap"><code>usermap</code></a>
+table (see <a href="../02-identity-and-auth/index.html">identity &amp; authorization</a>).</p>
+<blockquote>
+<p><strong>Configuration note.</strong> Because HubZero auto-loads and merges every file in the app's
+<code>config/</code> directory, connection settings for this second database must live in the main site
+configuration — <strong>not</strong> in a stray per-file config that would be merged into the live app.
+The test suite's credentials in particular are kept out of the auto-loaded config path for
+exactly this reason (see the <a href="../../developer/05-testing/index.html">developer guide</a>).</p>
+</blockquote>
+<h2 id="the-request-lifecycle">The request lifecycle</h2>
+<p>Every site request into the component runs through a common base controller, <code>site/controllers/base.php</code>,
+before the specific task executes. Its <code>execute()</code> establishes the caller's identity and
+authority once, so individual tasks can trust <code>$this-&gt;member_id</code>, <code>$this-&gt;team_id</code>,
+<code>$this-&gt;roles</code>, and <code>$this-&gt;admin</code>:</p>
+<ol>
+<li><strong>Who are you?</strong> Take the logged-in HubZero <code>user_id</code>. Map it to a <code>member_id</code> via
+<code>Usermap::member_id()</code>. If there is no mapping, the caller is a logged-in HubZero user who
+is not yet a psrsearch member — they are routed to registration (see the
+<a href="../03-domain-model/index.html#registration-and-linking">domain model</a>).</li>
+<li><strong>What are you?</strong> Load the member record, their <code>roles</code> (from <code>members_roles</code>), their
+<code>team_id</code>, and their per-survey and per-team ACLs (<code>Surveys::surveys_acl()</code>,
+<code>Teams::teams_acl()</code>). Certification status is reconciled here (a member whose status
+warrants it is added to the <code>psc-certified</code> role).</li>
+<li><strong>Are you an admin?</strong> <code>$this-&gt;admin</code> is set if the member holds the psrsearch <code>admin</code> role
+<strong>or</strong> the HubZero <code>core.admin</code>/<code>core.manage</code> grant on the component. (Most psrsearch admins
+are <em>not</em> HubZero super-users, so both checks matter — the API base honors the same rule.)</li>
+<li><strong>Session bookkeeping.</strong> On the first psrsearch page load of a session, an event-log row is
+opened (<code>EventLog::log</code>) and its id stashed in the session; subsequent loads update the
+&quot;last seen&quot; time.</li>
+</ol>
+<p>From there the specific controller task runs, re-checking authority for anything sensitive
+(<code>Surveys::isAllowed($member_id, $survey_id, 'read'|'grade'|'manage')</code>, or an explicit
+<code>canViewMember</code> relationship for cross-member reads). The <a href="../02-identity-and-auth/index.html">identity &amp; authorization</a>
+chapter covers those checks; the CSRF and IDOR hardening that guards state-changing and
+cross-member endpoints is described in the <a href="../../developer/04-authorization/index.html">developer guide</a>.</p>
+<h2 id="front-end-and-api-surfaces">Front-end and API surfaces</h2>
+<p>The component presents two surfaces:</p>
+<ul>
+<li><strong>The site UI</strong> — server-rendered pages (the dashboard, the plot viewer, survey/team pages,
+the admin console) under <code>site/</code>. The plot viewer is the heart of it; it renders a candidate
+and its diagnostic charts and posts grades back as a form.</li>
+<li><strong>The API</strong> — JSON endpoints under <code>api/</code>, most of them backing DataTables grids in the UI
+(paginated, server-side sorted/filtered member and plot lists). A subset — the plot-by-id
+and plot-data endpoints — is intentionally public so that Jupyter notebooks running on other
+hosts can fetch candidate data. See <a href="../06-api-and-integrations/index.html">API &amp; integrations</a>.</li>
+</ul>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

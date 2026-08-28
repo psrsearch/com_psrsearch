@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" role="img" aria-label="psrsearch">
+  <!-- a pulsar: a small star with radiating beams over a faint pulse-profile trace -->
+  <circle cx="24" cy="20" r="6" fill="#2f4d86"/>
+  <circle cx="24" cy="20" r="6" fill="none" stroke="#c0862b" stroke-width="1.2" opacity="0.9"/>
+  <!-- two lighthouse beams -->
+  <path d="M24 20 L9 8 L15 20 Z" fill="#2f4d86" opacity="0.35"/>
+  <path d="M24 20 L39 8 L33 20 Z" fill="#2f4d86" opacity="0.35"/>
+  <!-- pulse-profile trace beneath -->
+  <path d="M4 40 H16 l2 -3 l2 8 l2 -13 l2 13 l2 -8 l2 3 H44"
+        fill="none" stroke="#2f4d86" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

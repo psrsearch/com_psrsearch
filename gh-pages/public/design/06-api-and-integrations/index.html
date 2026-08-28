@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API &amp; integrations | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">API &amp; integrations</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Design</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-architecture/index.html">Architecture</a></li>
+<li><a class="chapter-nav__link" href="../02-identity-and-auth/index.html">Identity &amp; authorization</a></li>
+<li><a class="chapter-nav__link" href="../03-domain-model/index.html">The domain model</a></li>
+<li><a class="chapter-nav__link" href="../04-grading-pipeline/index.html">The grading pipeline</a></li>
+<li><a class="chapter-nav__link" href="../05-rollups-and-cron/index.html">Rollups &amp; cron</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">API &amp; integrations</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#the-datatables-backed-api">The DataTables-backed API</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#intentionally-public-plot-endpoints">Intentionally public plot endpoints</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-jupyterhub-bridge">The JupyterHub bridge</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#certification">Certification</a></li>
+</ul></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>API &amp; integrations</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">API &amp; integrations</p>
+        </header>
+        <div class="prose">
+<p>Beyond the server-rendered site, the component exposes a JSON <strong>API</strong> and bridges to two
+external systems — public notebook access and JupyterHub. Certification is the fourth piece
+that ties grading privilege to a demonstrated skill check.</p>
+<h2 id="the-datatables-backed-api">The DataTables-backed API</h2>
+<p>Most API endpoints exist to feed <a href="https://datatables.net/">DataTables</a> grids in the UI — the
+member lists, the survey/team plot lists, the activity views. They speak the DataTables
+<strong>server-side</strong> protocol: the client sends <code>draw</code>, <code>start</code>, <code>length</code>, <code>columns[]</code>, <code>order[]</code>,
+and <code>search[value]</code>, and the endpoint returns that page of rows plus the total counts, doing
+the sorting, filtering, and pagination in SQL.</p>
+<p>Two rules make this safe (they were hardened deliberately; see the
+<a href="../../developer/04-authorization/index.html">developer guide</a>):</p>
+<ul>
+<li><strong>The <code>ORDER BY</code> is whitelisted.</strong> The client names a column and direction to sort by; the
+server maps those to a known-safe column and normalizes the direction to <code>ASC</code>/<code>DESC</code> rather
+than interpolating client text into SQL. The <code>search</code> term is bound and its LIKE wildcards
+escaped.</li>
+<li><strong>Filters are authorized.</strong> <code>datatable/plots</code> accepts <code>survey_id</code>, <code>team_id</code>, and <code>member_id</code>
+filters — each is gated by the same relational rule the site uses (survey read permission,
+team membership, or a <code>canViewMember</code> relationship), so the API cannot be used to enumerate
+another survey/team/member's data.</li>
+</ul>
+<h2 id="intentionally-public-plot-endpoints">Intentionally public plot endpoints</h2>
+<p>A deliberate exception to &quot;everything is authorized&quot;: the plot-by-id and plot-data endpoints
+(<code>api/plots</code>) are <strong>public by design</strong>. They return a plot's ids and diagnostic data without a
+login, because a Jupyter notebook app running on a <em>different</em> host needs to fetch candidate
+plot data by id to render and analyze it. This is not an oversight — it is a documented
+integration point, and the endpoints expose only candidate data (not member PII). Contributors
+should not &quot;fix&quot; this by re-adding an auth check.</p>
+<h2 id="the-jupyterhub-bridge">The JupyterHub bridge</h2>
+<p>The site issues signed cookies so that a member logged into the HubZero site is recognized by
+the collaboration's JupyterHub (<code>hub.pulsars.nanograv.org</code>) and a companion certification app
+without a second login. On login (in the PSC user plugin, <code>plugins/user/psc</code>), the component
+mints two HMAC-signed, base64url-encoded session cookies — one for the certification service and
+one for JupyterLab — scoped to the <code>.pulsars.nanograv.org</code> domain, and clears them on logout.
+The plot viewer's &quot;open in notebook&quot; links carry the plot id into an nbtemplate URL on that hub,
+so a grader can jump from a candidate straight into a notebook that loads it (via the public
+plot API above).</p>
+<h2 id="certification">Certification</h2>
+<p>Grading some surveys requires the grader to be <strong>certified</strong> — to have demonstrated they can
+tell a plausible candidate from RFI and noise. Certification is its own small subsystem:</p>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>psrsearch_certifications</code></td>
+<td>the certification definitions (type, name, title, description)</td>
+</tr>
+<tr>
+<td><code>psrsearch_certification_sets</code> / <code>_current_certification_set</code></td>
+<td>the set of plots that make up a certification test</td>
+</tr>
+<tr>
+<td><code>psrsearch_certification_plot</code></td>
+<td>the plots in a set, with their known answers</td>
+</tr>
+<tr>
+<td><code>psrsearch_completed_certifications</code></td>
+<td>who has completed which certification</td>
+</tr>
+</tbody>
+</table>
+<p>A survey with <code>cert_required = 1</code> is closed to graders who do not hold the <code>psc-certified</code>
+role; passing certification adds that role (reconciled in the <a href="../01-architecture/index.html#the-request-lifecycle">base controller</a>),
+opening the cert-required surveys. The certification test itself is administered through the
+companion app reached via the JupyterHub bridge above; <code>com_psrsearch</code> holds the definitions and
+the completion records and enforces the <code>cert_required</code> gate.</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

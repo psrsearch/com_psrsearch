@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Documentation | psrsearch</title>
+  <meta name="description" content="Index of the com_psrsearch documentation.">
+  <link rel="stylesheet" href="../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../index.html">
+        <img class="brand__icon" src="../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Documentation</span>
+    </nav>
+
+    <!-- Simple full-width page (no left rail, no section viewer) -- used for the docs index. -->
+    <main id="main-content" class="page-main" tabindex="-1">
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Documentation</h1>
+          <p class="docs-article__summary">Index of the com_psrsearch documentation.</p>
+        </header>
+        <div class="prose">
+<p><code>com_psrsearch</code> is a HubZero CMS component that runs the Pulsar Science Collaboratory's
+<strong>pulsar-candidate grading</strong> workflow: pulsar-search pipelines load millions of candidate
+plots, members organized into teams grade them through a plot viewer, and a weighted-consensus
+scheme decides whether each candidate is a new pulsar, a known source, RFI, or noise.</p>
+<p>These five manuals cover the system from different angles:</p>
+<ul>
+<li><strong><a href="../design/index.html">Design</a></strong> — the architecture. The two-database model, ORCID identity,
+the survey/team/member domain and its ACL, the autoselector work queue, weighted-consensus
+grading, the rollup and cron machinery, and the public API and JupyterHub bridge. Start here
+for the mental model.</li>
+<li><strong><a href="../schema/index.html">Database schema</a></strong> — a table-by-table reference to the <code>psrsearch</code>
+MariaDB: identity and membership, candidate plots, the three grading tables, requests,
+certifications, the event log, and the rollup caches — columns, keys, and relationships.</li>
+<li><strong><a href="../user/index.html">User guide</a></strong> — for members: ORCID sign-in, joining a team and a survey,
+reading and grading a candidate (prepfold and single-pulse), keyboard grading, certification,
+and following your own activity.</li>
+<li><strong><a href="../admin/index.html">Administration</a></strong> — for survey owners, team leaders and site admins:
+managing surveys, teams and schools; approving join and role requests; roles and the ACL;
+certification sets; staging and reloading work queues; and the cron jobs.</li>
+<li><strong><a href="../developer/index.html">Developer guide</a></strong> — for contributors: the component layout, the
+models/controllers/API structure, the separate DB connection, the DataTables server-side
+protocol, the authorization primitives, the PHPUnit test framework, and the app-overlay
+deploy model.</li>
+</ul>
+<h2 id="the-authoritative-sources">The authoritative sources</h2>
+<p>The system these docs describe is a live deployment. Where a doc states a column name, a role
+flag, or a threshold, it was taken from:</p>
+<ul>
+<li>the <code>psrsearch</code> MariaDB schema (the tables under the <code>psrsearch_</code> prefix), and</li>
+<li>the component source under <code>models/</code>, <code>site/controllers/</code>, and <code>api/controllers/</code>.</li>
+</ul>
+<p>Runnable material — the SQL schema, the models, the tests — lives in the repository outside
+<code>docs/</code>; these manuals are the narrative over it.</p>
+<p>These docs are also published as a site via GitHub Pages. The build machinery lives in
+<code>gh-pages/</code> — a small <code>markdown-it-py</code> static-site generator (<code>gh-pages/build_site.py</code>) driven
+by <code>gh-pages/site.json</code>; the built site is committed at <code>gh-pages/public/</code> and re-deployed by
+the <code>pages.yml</code> workflow.</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../index.html">psrsearch</a> is <a href="../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+</body>
+</html>

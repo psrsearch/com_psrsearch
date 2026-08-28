@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Models &amp; the request flow | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">Models &amp; the request flow</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Developer guide</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link is-active" href="index.html">Models &amp; the request flow</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#router-controller-model">Router → controller → model</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-base-controllers">The base controllers</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-models">The models</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#where-to-put-a-change">Where to put a change</a></li>
+</ul></li>
+<li><a class="chapter-nav__link" href="../02-database/index.html">The database connection</a></li>
+<li><a class="chapter-nav__link" href="../03-datatables-api/index.html">The DataTables API</a></li>
+<li><a class="chapter-nav__link" href="../04-authorization/index.html">Authorization &amp; hardening</a></li>
+<li><a class="chapter-nav__link" href="../05-testing/index.html">Testing</a></li>
+<li><a class="chapter-nav__link" href="../06-overlay-and-deploy/index.html">The app overlay &amp; deploy</a></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>Models &amp; the request flow</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">Models &amp; the request flow</p>
+        </header>
+        <div class="prose">
+<h2 id="router-controller-model">Router → controller → model</h2>
+<p>A request flows through three layers:</p>
+<ol>
+<li><strong>Router</strong> (<code>site/router.php</code> or <code>api/router.php</code>) — parses the pretty URL into a
+<code>controller</code> + <code>task</code> (+ ids). E.g. <code>/psrsearch/surveys/AO327/manage</code> → controller <code>surveys</code>,
+task <code>manage</code>, <code>survey=AO327</code>; <code>/api/psrsearch/datatable/plots</code> → controller <code>datatable</code>,
+task <code>plots</code>.</li>
+<li><strong>Controller</strong> (<code>site/controllers/*.php</code>, <code>api/controllers/*.php</code>) — orchestrates: checks
+authority, reads request params, calls models, renders a view (site) or sends JSON (API).</li>
+<li><strong>Model</strong> (<code>models/*.php</code>) — the domain logic and <strong>all</strong> the SQL. Controllers never contain
+raw SQL.</li>
+</ol>
+<h2 id="the-base-controllers">The base controllers</h2>
+<p>Both surfaces have a <code>base.php</code> that every controller extends, and whose <code>execute()</code> (site) or
+constructor (API) runs first to establish identity and authority. After it runs, a task can
+trust:</p>
+<table>
+<thead>
+<tr>
+<th>Property</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$this-&gt;user_id</code></td>
+<td>HubZero user id</td>
+</tr>
+<tr>
+<td><code>$this-&gt;member_id</code></td>
+<td>psrsearch member id (via <code>Usermap</code>; <code>0</code> if unmapped)</td>
+</tr>
+<tr>
+<td><code>$this-&gt;team_id</code></td>
+<td>the member's team</td>
+</tr>
+<tr>
+<td><code>$this-&gt;roles</code></td>
+<td>their roles (from <code>members_roles</code>)</td>
+</tr>
+<tr>
+<td><code>$this-&gt;admin</code></td>
+<td>psrsearch <code>admin</code> role <strong>or</strong> HubZero <code>core.admin</code>/<code>core.manage</code></td>
+</tr>
+<tr>
+<td><code>$this-&gt;member</code></td>
+<td>the loaded member record</td>
+</tr>
+</tbody>
+</table>
+<p>On the <strong>site</strong>, <code>base.php</code> also routes an unmapped user to registration, reconciles the
+<code>psc-certified</code> role from member status, and opens/updates the session's event-log row. On the
+<strong>API</strong>, <code>base.php</code> does the same identity/admin resolution (including honoring the psrsearch
+<code>admin</code> role, not just the HubZero grant) but throws <code>401</code>/<code>403</code>/<code>405</code> instead of redirecting.</p>
+<p>Because identity is resolved centrally, a task's job is just to re-check the <em>specific</em> authority
+it needs and do the work.</p>
+<h2 id="the-models">The models</h2>
+<p>One model per domain concept; the important ones:</p>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Responsibility</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Database</code></td>
+<td>the psrsearch DB connection (chapter 2)</td>
+</tr>
+<tr>
+<td><code>Usermap</code></td>
+<td>HubZero user ↔ psrsearch member bridge</td>
+</tr>
+<tr>
+<td><code>Members</code>, <code>Roles</code>, <code>Schools</code>, <code>Teams</code>, <code>Surveys</code></td>
+<td>the identity/membership domain + the ACL (<code>Surveys::isAllowed</code>, <code>canViewMember</code>, <code>Teams::teams_acl</code>)</td>
+</tr>
+<tr>
+<td><code>Plots</code></td>
+<td>candidate plots; the autoselector (<code>stage_unfinished_plots</code>)</td>
+</tr>
+<tr>
+<td><code>ViewedPlots</code></td>
+<td>votes; the incremental rollup writers + <code>rollupSurveyTotals</code> recompute</td>
+</tr>
+<tr>
+<td><code>FinishedPlots</code></td>
+<td>consensus finalization</td>
+</tr>
+<tr>
+<td><code>UnfinishedPlots</code></td>
+<td>the work queue</td>
+</tr>
+<tr>
+<td><code>PlotsTranche</code></td>
+<td>the per-member serialized queue slice (implements <code>ArrayAccess</code>/<code>Countable</code>)</td>
+</tr>
+<tr>
+<td><code>Search</code></td>
+<td>the diagnostic-parameter candidate search (<code>Search::search()</code>)</td>
+</tr>
+<tr>
+<td><code>Requests</code></td>
+<td>the join/role approval workflow</td>
+</tr>
+<tr>
+<td><code>EventLog</code></td>
+<td>session/activity logging</td>
+</tr>
+<tr>
+<td><code>DataTable</code></td>
+<td>shared DataTables server-side query helpers (ordering whitelist, etc.)</td>
+</tr>
+</tbody>
+</table>
+<p>Models are largely <strong>static-method</strong> classes over the shared DB connection — e.g.
+<code>Surveys::isAllowed($member_id, $survey_id, $action)</code>, <code>Plots::stage_unfinished_plots($survey_id, $total)</code>.
+They return plain arrays/objects, not ORM entities.</p>
+<h2 id="where-to-put-a-change">Where to put a change</h2>
+<ul>
+<li><strong>New query or domain rule</strong> → the relevant model. If it's a new concept, a new model.</li>
+<li><strong>New page or task</strong> → a controller task + a view; add its route to <code>router.php</code>.</li>
+<li><strong>New API grid</strong> → an API controller task using the <code>DataTable</code>/model helpers (chapter 3);
+add its route to <code>api/router.php</code>.</li>
+<li><strong>Front-end behavior</strong> → <code>site/assets/js/</code>. The plot viewer is <code>psrplots.js</code> +
+<code>plots_view.js</code>; the DataTables grids are wired in the <code>*_view.js</code> files.</li>
+</ul>
+<p>Match the surrounding code's style — these models predate modern PHP conventions in places; keep
+diffs minimal and idiomatic to the file you're editing.</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

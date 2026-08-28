@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The app overlay &amp; deploy | psrsearch</title>
+  <meta name="description" content="">
+  <link rel="stylesheet" href="../../assets/site.css?v=799f447c">
+</head>
+<body class="site-doc">
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <div class="page-shell">
+    <header class="site-header site-header--compact">
+      <a class="brand" href="../../index.html">
+        <img class="brand__icon" src="../../assets/logo-psrsearch.svg" alt="" aria-hidden="true">
+        <span class="brand__name">psrsearch</span><span class="brand__badge">internal</span>
+      </a>
+      <nav class="top-nav" aria-label="Primary">
+        <a href="../../docs/index.html">Docs</a>
+        <a href="https://github.com/psrsearch/com_psrsearch">GitHub</a>
+      </nav>
+    </header>
+
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="../../index.html">Home</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <a href="../../docs/index.html">Docs</a>
+      <span class="breadcrumbs__sep" aria-hidden="true">›</span>
+      <span aria-current="page">The app overlay &amp; deploy</span>
+    </nav>
+
+    <main id="main-content" class="docs-layout" tabindex="-1">
+      <aside class="docs-sidebar">
+        <p class="docs-sidebar__eyebrow"><a class="chapter-nav__home" href="../index.html">Developer guide</a></p>
+        <nav class="section-nav" aria-label="Manual contents">
+<ul class="chapter-nav">
+<li><a class="chapter-nav__link" href="../01-models-and-flow/index.html">Models &amp; the request flow</a></li>
+<li><a class="chapter-nav__link" href="../02-database/index.html">The database connection</a></li>
+<li><a class="chapter-nav__link" href="../03-datatables-api/index.html">The DataTables API</a></li>
+<li><a class="chapter-nav__link" href="../04-authorization/index.html">Authorization &amp; hardening</a></li>
+<li><a class="chapter-nav__link" href="../05-testing/index.html">Testing</a></li>
+<li><a class="chapter-nav__link is-active" href="index.html">The app overlay &amp; deploy</a><ul class="section-nav__list">
+<li><a class="section-nav__link section-nav__link--l2" href="#two-trees-layered">Two trees, layered</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#remotes">Remotes</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#how-a-change-reaches-the-live-site">How a change reaches the live site</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#gotchas-specific-to-this-overlay">Gotchas specific to this overlay</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#this-documentation">This documentation</a></li>
+</ul></li>
+</ul>
+        </nav>
+      </aside>
+
+      <article class="docs-article">
+        <header class="docs-article__header">
+          <p class="eyebrow">Documentation</p>
+          <h1>The app overlay &amp; deploy</h1>
+          <p class="docs-article__summary"></p>
+          <p class="docs-article__source">The app overlay &amp; deploy</p>
+        </header>
+        <div class="prose">
+<h2 id="two-trees-layered">Two trees, layered</h2>
+<p>The live site is a HubZero CMS install with a <strong>site overlay</strong>:</p>
+<ul>
+<li><strong>The CMS core</strong> — upstream <code>hubzero-cms</code>, a large tracked tree, updated from upstream. This
+is where the ORCID auth plugin, the members component, the framework (<code>Hubzero\Database\Driver</code>,
+the router, sessions) live.</li>
+<li><strong>The app overlay</strong> — the site's own code under <code>app/</code>, layered on top of core. It is
+git-ignored by the core repo, and its subtrees are their own repositories. <code>com_psrsearch</code>
+lives at <code>app/components/com_psrsearch/</code> as one such repo.</li>
+</ul>
+<p>So a change to the grading component is a commit in the <strong>com_psrsearch</strong> repo; a change to, say,
+the ORCID login flow is a commit in the <strong>core</strong> repo. They ship independently.</p>
+<h2 id="remotes">Remotes</h2>
+<p><code>com_psrsearch</code> has two remotes and is pushed to both:</p>
+<ul>
+<li><code>github</code> — <code>git@github.com:psrsearch/com_psrsearch.git</code></li>
+<li><code>origin</code> — the GitLab mirror (<code>git@gitlab.hubzero.org:psc/com_psrsearch.git</code>)</li>
+</ul>
+<p>The working branch is <code>master</code>. Push a merged change to <strong>both</strong> remotes.</p>
+<p>The CMS core is the <code>hubzero-cms</code> repository on its own remote/branch (the site tracks a
+<code>2.x-main</code> line); core changes are pushed there.</p>
+<h2 id="how-a-change-reaches-the-live-site">How a change reaches the live site</h2>
+<ol>
+<li>Make the change in the component repo on a branch off <code>master</code>.</li>
+<li>Add/adjust its <strong>test</strong> (chapter 5); run the suite green.</li>
+<li>For anything user-facing that PHPUnit can't cover (the plot viewer, an auth/CSRF flow),
+verify against the live site with the headless-browser harness.</li>
+<li>Commit (small, focused, with a message that states the behavior and why), merge to <code>master</code>,
+and push to both remotes.</li>
+<li>The site's deploy brings the new component code into <code>app/components/com_psrsearch/</code>.</li>
+</ol>
+<h2 id="gotchas-specific-to-this-overlay">Gotchas specific to this overlay</h2>
+<ul>
+<li><strong>Config lives in the site config, not stray files.</strong> HubZero merges every file in the app's
+<code>config/</code> directory into the live application config. Never put per-purpose config (test DB
+creds especially) in <code>app/config/</code> — it will override the real settings for every request.
+(See <a href="../05-testing/index.html">testing</a> and <a href="../../design/01-architecture/index.html">Design → Architecture</a>.)</li>
+<li><strong>The second database is not in the CMS.</strong> Don't reach for <code>App::get('db')</code> for grading data;
+use <code>Models\Database::getPsrsearchDBO()</code> (chapter 2).</li>
+<li><strong>Match the file you're editing.</strong> Parts of this component predate current PHP conventions;
+keep diffs minimal and idiomatic to the surrounding code rather than reformatting.</li>
+<li><strong>Two id spaces.</strong> HubZero <code>user_id</code> vs. psrsearch <code>member_id</code>, bridged only by <code>Usermap</code>.</li>
+</ul>
+<h2 id="this-documentation">This documentation</h2>
+<p>The docs you're reading live in the component repo under <code>docs/</code> (Markdown) and are published as
+a static site via GitHub Pages from <code>gh-pages/</code>:</p>
+<ul>
+<li><code>gh-pages/build_site.py</code> — a small <code>markdown-it-py</code> static-site generator;</li>
+<li><code>gh-pages/site.json</code> — the site config (which docs, in what order);</li>
+<li><code>gh-pages/templates/</code>, <code>gh-pages/assets/</code> — the HTML templates and CSS;</li>
+<li><code>gh-pages/public/</code> — the built site, committed and re-deployed by
+<code>.github/workflows/pages.yml</code> on push.</li>
+</ul>
+<p>To build locally: <code>pip install markdown-it-py &amp;&amp; python3 gh-pages/build_site.py</code>, then open
+<code>gh-pages/public/index.html</code>. A <code>.githooks/pre-commit</code> (enable with
+<code>git config core.hooksPath .githooks</code>) rebuilds and re-stages <code>gh-pages/public/</code> whenever you
+change a doc or the site machinery, so the committed site never drifts from its source.</p>
+
+        </div>
+      </article>
+    </main>
+
+    <footer class="site-footer">
+      <p>© 2026 The Pulsar Science Collaboratory · <a href="../../index.html">psrsearch</a> is <a href="../../license/index.html">MIT-licensed</a>.</p>
+      <p class="site-footer__attr">Documentation for com_psrsearch, the Pulsar Science Collaboratory&#x27;s pulsar-candidate grading component.<br>Written from the live schema and source of the deployed system.</p>
+    </footer>
+  </div>
+
+</body>
+</html>
