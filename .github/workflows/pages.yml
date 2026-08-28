@@ -2,8 +2,9 @@ name: Build and deploy docs to GitHub Pages
 
 # Builds the static docs site (docs/*.md + gh-pages/) and publishes it via GitHub Pages.
 # One-time setup: Settings -> Pages -> Source = "GitHub Actions". The built site is also
-# committed at gh-pages/public/ (kept in sync by the .githooks pre-commit hook); this
-# workflow rebuilds and deploys rather than serving the committed copy.
+# committed at gh-pages/public/ (kept in sync by the .githooks pre-commit hook and verified
+# by the docs-fresh check in docs.yml); this workflow rebuilds and deploys rather than
+# serving the committed copy.
 
 on:
   push:
@@ -32,7 +33,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install docs deps
-        run: pip install markdown-it-py
+        run: pip install "markdown-it-py==4.2.0"
       - name: Build site
         run: python3 gh-pages/build_site.py
       - name: Upload Pages artifact

@@ -1,0 +1,50 @@
+name: Docs
+
+# Maintains the documentation site's in-repo built copy. The built site lives at
+# gh-pages/public/ (committed) and is kept in sync with its Markdown/template sources by the
+# .githooks/pre-commit hook locally. This workflow is the CI backstop: on every push and PR
+# that touches a docs input, it rebuilds the site and fails if the committed gh-pages/public/
+# does not match the freshly built output -- i.e. someone edited a doc but did not rebuild
+# (a commit made without the hook enabled). Deployment to GitHub Pages is handled separately
+# by pages.yml.
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - 'docs/**'
+      - 'gh-pages/**'
+      - '.github/workflows/docs.yml'
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'gh-pages/**'
+      - '.github/workflows/docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  docs-fresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install docs deps
+        run: pip install "markdown-it-py==4.2.0"
+      - name: Rebuild the site
+        run: python3 gh-pages/build_site.py
+      - name: Verify the committed site is up to date
+        run: |
+          if ! git diff --quiet -- gh-pages/public; then
+            echo "::error::gh-pages/public is stale. Rebuild it locally:"
+            echo '::error::  pip install "markdown-it-py==4.2.0" && python3 gh-pages/build_site.py'
+            echo "::error::then commit gh-pages/public, or enable the hook:"
+            echo "::error::  git config core.hooksPath .githooks"
+            git diff --stat -- gh-pages/public
+            exit 1
+          fi
+          echo "gh-pages/public is up to date with its sources."
