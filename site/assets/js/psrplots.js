@@ -1391,6 +1391,15 @@ function psr_dmcurve_plot(element, lowdm, highdm, rawdata)
 
 function skip_plot(plotid) {
 
+  // Disable the Skip button while the request is in flight so a double-tap
+  // can't record a second skip (a rapid re-click could skip the next plot the
+  // grader never saw). Re-enabled once the response returns.
+  var skipBtn = document.getElementById('skip');
+  if (skipBtn) {
+    if (skipBtn.disabled) { return; }   // already in flight — ignore re-click
+    skipBtn.disabled = true;
+  }
+
   var url = "/api/psrsearch/plots/" + plotid + "/skip";
   var xhr = new XMLHttpRequest();
 
@@ -1400,6 +1409,7 @@ function skip_plot(plotid) {
 
   xhr.onreadystatechange = function () {
     if (xhr.readyState === 4) {
+      if (skipBtn) { skipBtn.disabled = false; }
       fetch_nextplot();
     }
   }
