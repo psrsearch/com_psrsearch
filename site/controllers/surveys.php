@@ -376,10 +376,21 @@ class Surveys extends Base
 				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
 
+			// The survey owner outranks managers: a manager must not be able to
+			// demote or remove the owner. Only the owner acting on themselves,
+			// or an admin, may target the owner.
+			$owner_id = Models\Surveys::owner($survey['survey_id']);
+
 			$demote = Request::getCmd('demote', null);
 
 			if ($demote)
 			{
+				if ($demote == $owner_id && $this->member_id != $owner_id && !$this->admin)
+				{
+					Notify::error('You do not have permission to demote the survey owner.');
+					App::redirect(Request::getString("REQUEST_URI", "", "server"));
+				}
+
 				Models\Surveys::revoke_manager_access($survey['survey_id'], $demote);
 
 				if ($demote == $this->member_id)
@@ -394,6 +405,12 @@ class Surveys extends Base
 
 			if ($remove)
 			{
+				if ($remove == $owner_id && $this->member_id != $owner_id && !$this->admin)
+				{
+					Notify::error('You do not have permission to remove the survey owner.');
+					App::redirect(Request::getString("REQUEST_URI", "", "server"));
+				}
+
 				Models\Surveys::revoke_member_access($survey['survey_id'], $remove);
 				App::redirect(Request::getString("REQUEST_URI", "", "server"));
 			}
