@@ -1129,6 +1129,17 @@ class Surveys extends Base
 
 		$member_id = Request::getCmd('member_id', $this->member_id);
 
+		// F26: only view another member's data if you're an admin, a team
+		// mentor/leader of them, or a survey manager/owner of them (same rule
+		// as com_psrsearch activity). Otherwise a survey member could read any
+		// other member's history by changing member_id in the URL.
+		if ($member_id != $this->member_id && !$this->admin
+			&& !Models\Teams::canViewMember($this->member_id, $member_id)
+			&& !Models\Surveys::canViewMember($this->member_id, $member_id))
+		{
+			App::abort(403, 'You do not have permission to view another member\'s plots in this survey.');
+		}
+
 		$member = Models\Members::member($member_id);
 
 		/*
@@ -1266,6 +1277,17 @@ class Surveys extends Base
 		if (!$member_id)
 		{
 			App::abort(404, 'Not Found');
+		}
+
+		// F26: only view another member's grade history if you're an admin, a
+		// team mentor/leader of them, or a survey manager/owner of them (same
+		// rule as com_psrsearch activity). Otherwise a survey member could read
+		// any other member's plots/discoveries by changing member_id in the URL.
+		if ($member_id != $this->member_id && !$this->admin
+			&& !Models\Teams::canViewMember($this->member_id, $member_id)
+			&& !Models\Surveys::canViewMember($this->member_id, $member_id))
+		{
+			App::abort(403, 'You do not have permission to view another member\'s plots in this survey.');
 		}
 
 		$member = Models\Members::member($member_id);
