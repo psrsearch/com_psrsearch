@@ -49,14 +49,14 @@ $base = $this->base;
 					<p>Your next level: <strong><?= htmlspecialchars($this->next['cert_title']) ?></strong>.</p>
 					<div class="flex">
 						<form action="<?= $base ?>/start" method="post" style="display:inline">
-							<?php echo Helpers\Html::input('token'); ?>
+							<?php echo Html::input('token'); ?>
 							<button type="submit" class="button">Get started</button>
 						</form>
 
 						<?php if ($this->level > 0): ?>
 							<form action="<?= $base ?>/reset" method="post" style="display:inline; margin-left:1rem"
 								onsubmit="return confirm('This clears your certification progress and starts over. Continue?');">
-								<?php echo Helpers\Html::input('token'); ?>
+								<?php echo Html::input('token'); ?>
 								<button type="submit" class="button secondary">Start over</button>
 							</form>
 						<?php endif ?>

@@ -23,7 +23,7 @@
 				<?php endif ?>
 
 				<form action="<?= $base ?>/grade" method="post">
-					<?php echo Helpers\Html::input('token'); ?>
+					<?php echo Html::input('token'); ?>
 
 					<div class="cert-grid">
 						<div>

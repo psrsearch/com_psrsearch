@@ -12,7 +12,7 @@
 					src="/static/<?= htmlspecialchars($this->plot['plot_path']) ?>/<?= htmlspecialchars($this->plot['plot_filename']) ?>">
 
 				<form action="<?= $base ?>/grade" method="post" class="cert-controls">
-					<?php echo Helpers\Html::input('token'); ?>
+					<?php echo Html::input('token'); ?>
 					<button type="submit" class="button" name="type" value="pulsar">This is a pulsar</button>
 					<button type="submit" class="button secondary" name="type" value="noise">This is not a pulsar</button>
 				</form>

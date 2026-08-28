@@ -12,7 +12,7 @@
 					src="/static/<?= htmlspecialchars($this->plot['plot_path']) ?>/<?= htmlspecialchars($this->plot['plot_filename']) ?>">
 
 				<form action="<?= $base ?>/grade" method="post" class="cert-controls">
-					<?php echo Helpers\Html::input('token'); ?>
+					<?php echo Html::input('token'); ?>
 					<label for="jname">Pulsar name (JNAME):</label>
 					<input type="text" id="jname" name="jname" placeholder="e.g. J0006+1834">
 					<button type="submit" class="button">Submit</button>
