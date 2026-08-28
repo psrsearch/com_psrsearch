@@ -98,4 +98,299 @@ class Certifications
 
 		return $result == 2;
 	}
+
+	/* ===================================================================
+	 * Certification module: the attempt flow.
+	 *
+	 * Ported from the Flask certification app (psc/views.py). A member works
+	 * through certification "levels" (cert_type 1..5: pulsar, knownpulsar,
+	 * rfi, full, singlepulse). Each attempt draws up to 10 plots from the
+	 * level's certification_sets into current_certification_set; the member
+	 * grades each; finishing records a completed_certifications row with the
+	 * score (correct/completed*100) and clears the set. Pass = score >= 80.
+	 *
+	 * All SQL lives here; the controller orchestrates. evaluate_answer() is
+	 * pure (no DB) so the per-level scoring is unit-testable in isolation.
+	 * =================================================================== */
+
+	/**
+	 * The certification row for a given cert_type (the level ladder). Used to
+	 * resolve "the next level to attempt" = cert_type (level + 1).
+	 *
+	 * @return  array|null  {id, cert_type, cert_name, cert_title, cert_description}
+	 */
+	static function certification_by_type($cert_type)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT id, cert_type, cert_name, cert_title, cert_description " .
+			"FROM psrsearch_certifications WHERE cert_type=? LIMIT 1";
+		$db->prepare($sql)->bind(array($cert_type));
+
+		$row = $db->loadAssoc();
+
+		return $row ?: null;
+	}
+
+	/**
+	 * Seed a fresh attempt: up to 10 random plots from the certification's set
+	 * into current_certification_set (completed/is_correct left NULL).
+	 *
+	 * Idempotent: if the member already has any current-set rows, do nothing —
+	 * this mirrors the Flask `if not current_set` guard so a page reload does
+	 * not redraw the plots mid-attempt.
+	 *
+	 * @return  int  number of plots seeded (0 if a set already existed)
+	 */
+	static function start_set($member_id, $cert_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("SELECT COUNT(*) FROM psrsearch_current_certification_set WHERE member_id=?")
+			->bind(array($member_id));
+		if ((int) $db->loadResult() > 0)
+		{
+			return 0;
+		}
+
+		$db->prepare("SELECT cert_plot_id FROM psrsearch_certification_sets WHERE cert_id=? ORDER BY RAND() LIMIT 10")
+			->bind(array($cert_id));
+		$plot_ids = $db->loadColumn();
+
+		foreach ($plot_ids as $plot_id)
+		{
+			$db->prepare("INSERT INTO psrsearch_current_certification_set (member_id, cert_plot_id, completed, is_correct) VALUES (?, ?, NULL, NULL)")
+				->bind(array($member_id, $plot_id));
+			$db->execute();
+		}
+
+		return count($plot_ids);
+	}
+
+	/**
+	 * The member's current (first outstanding) plot, joined to its answer key.
+	 *
+	 * @return  array|null  the certification_plot columns plus `set_id`
+	 *                      (current_certification_set.id) and `cert_plot_id`,
+	 *                      or null when nothing is outstanding.
+	 */
+	static function current_plot($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT ccs.id AS set_id, ccs.cert_plot_id AS cert_plot_id, cp.* " .
+			"FROM psrsearch_current_certification_set ccs " .
+			"JOIN psrsearch_certification_plot cp ON cp.id = ccs.cert_plot_id " .
+			"WHERE ccs.member_id = ? AND ccs.completed IS NULL " .
+			"ORDER BY ccs.id ASC LIMIT 1";
+		$db->prepare($sql)->bind(array($member_id));
+
+		$row = $db->loadAssoc();
+
+		return $row ?: null;
+	}
+
+	/**
+	 * Progress over the member's current set.
+	 *
+	 * @return  array  [correct, completed]
+	 */
+	static function progress($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("SELECT COUNT(*) FROM psrsearch_current_certification_set WHERE member_id=? AND completed=1")
+			->bind(array($member_id));
+		$completed = (int) $db->loadResult();
+
+		$db->prepare("SELECT COUNT(*) FROM psrsearch_current_certification_set WHERE member_id=? AND completed=1 AND is_correct=1")
+			->bind(array($member_id));
+		$correct = (int) $db->loadResult();
+
+		return array($correct, $completed);
+	}
+
+	/**
+	 * Grade the member's current plot: evaluate the answer, then mark the
+	 * current-set row completed with is_correct set. No-op (returns null) if
+	 * nothing is outstanding.
+	 *
+	 * @return  array|null  evaluate_answer() result {correct, category, feedback}
+	 */
+	static function grade_plot($member_id, $cert_name, array $answer)
+	{
+		$current = self::current_plot($member_id);
+		if (!$current)
+		{
+			return null;
+		}
+
+		$result = self::evaluate_answer($cert_name, $current, $answer);
+
+		$db = Models\Database::getPsrsearchDBO();
+		$db->prepare("UPDATE psrsearch_current_certification_set SET completed=1, is_correct=? WHERE id=?")
+			->bind(array($result['correct'] ? 1 : 0, $current['set_id']));
+		$db->execute();
+
+		return $result;
+	}
+
+	/**
+	 * Finish an attempt: record a completed_certifications row with the score
+	 * (an integer percentage, correct/completed*100) and clear the current set.
+	 * A failing attempt is recorded too (matches the Flask app).
+	 *
+	 * @return  array  {score:int, passed:bool}
+	 */
+	static function finish($member_id, $cert_id)
+	{
+		list($correct, $completed) = self::progress($member_id);
+		$score = $completed > 0 ? (int) ($correct / $completed * 100) : 0;
+
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("INSERT INTO psrsearch_completed_certifications (cert_id, member_id, score, `date`) VALUES (?, ?, ?, NOW())")
+			->bind(array($cert_id, $member_id, $score));
+		$db->execute();
+
+		$db->prepare("DELETE FROM psrsearch_current_certification_set WHERE member_id=?")
+			->bind(array($member_id));
+		$db->execute();
+
+		return array('score' => $score, 'passed' => $score >= 80);
+	}
+
+	/**
+	 * Clear a member's in-progress set and their completion history — the
+	 * Flask `/certification/reset` behaviour (start certification over).
+	 */
+	static function reset($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("DELETE FROM psrsearch_current_certification_set WHERE member_id=?")
+			->bind(array($member_id));
+		$db->execute();
+
+		$db->prepare("DELETE FROM psrsearch_completed_certifications WHERE member_id=?")
+			->bind(array($member_id));
+		$db->execute();
+	}
+
+	/**
+	 * Score a single answer for a level. Pure: no DB, no side effects — the
+	 * per-level scoring rules ported verbatim from the Flask app (views.py).
+	 *
+	 * @param   string  $cert_name  pulsar | knownpulsar | rfi | full | singlepulse
+	 * @param   array   $plot       the certification_plot answer key
+	 *                              (pulsar, rfi, noise, jname, hint_text, plot_type)
+	 * @param   array   $answer     the submission (type, jname, sub-scores)
+	 * @return  array   {correct:bool, category:'success'|'warning', feedback:string}
+	 */
+	static function evaluate_answer($cert_name, array $plot, array $answer)
+	{
+		$pulsar = (int) ($plot['pulsar'] ?? 0);
+		$rfi    = (int) ($plot['rfi'] ?? 0);
+		$noise  = (int) ($plot['noise'] ?? 0);
+		$jname  = (string) ($plot['jname'] ?? '');
+		$hint   = (string) ($plot['hint_text'] ?? '');
+		$ptype  = (string) ($plot['plot_type'] ?? '');
+		$type   = $answer['type'] ?? null;
+
+		switch ($cert_name)
+		{
+			case 'pulsar':
+				if (($type === 'pulsar' && $pulsar) || ($type === 'noise' && $noise))
+				{
+					return self::_ok($pulsar
+						? "Nice work! You've correctly identified this plot as a pulsar"
+						: "Nice work! You've correctly identified this plot as not a pulsar");
+				}
+				return self::_no($pulsar ? ("This plot is a pulsar " . $hint) : $hint);
+
+			case 'rfi':
+				if (($type === 'RFI' && $rfi) || ($type === 'noise' && $noise))
+				{
+					return self::_ok("Nice work! You've correctly identified this plot as {$type}.");
+				}
+				return self::_no($hint);
+
+			case 'knownpulsar':
+				$name = ltrim((string) ($answer['jname'] ?? ''));
+				if ($jname === $name)
+				{
+					return self::_ok("Nice work! You've correctly identified pulsar {$jname}");
+				}
+				return self::_no("This plot is pulsar {$jname}, but you've identified it as {$name}. It was detected " . $hint);
+
+			case 'full':
+				$avg = ((float) ($answer['bestprofile'] ?? 0) + (float) ($answer['dm'] ?? 0)
+					+ (float) ($answer['phasetime'] ?? 0) + (float) ($answer['phasefreq'] ?? 0)) / 4.0;
+				return self::_evaluate_graded($cert_name, $type, $answer, $avg, $pulsar, $rfi, $noise, $jname, $hint, $ptype);
+
+			case 'singlepulse':
+				$avg = ((float) ($answer['npdm'] ?? 0) + (float) ($answer['dm'] ?? 0)
+					+ (float) ($answer['sndm'] ?? 0)) / 3.0;
+				return self::_evaluate_graded($cert_name, $type, $answer, $avg, $pulsar, $rfi, $noise, $jname, $hint, $ptype);
+		}
+
+		return self::_no('Unknown certification.');
+	}
+
+	/**
+	 * Shared scoring for the "full" and "singlepulse" levels: the answer must
+	 * match the plot's class AND the averaged sub-plot score must agree
+	 * (>= 2.0 for a pulsar, <= 2.0 for RFI/noise). Ported from views.py.
+	 */
+	private static function _evaluate_graded($cert_name, $type, array $answer, $avg, $pulsar, $rfi, $noise, $jname, $hint, $ptype)
+	{
+		if (($type === 'RFI' && $rfi) || ($type === 'noise' && $noise))
+		{
+			if ($avg > 2.0)
+			{
+				return self::_no("Although you've correctly identified this plot as {$type}, the average score you've given the sub-plots is too high.  Make sure that you carefully grade each sub-plot.");
+			}
+			return self::_ok("Nice work! You've correctly identified this plot as {$type}");
+		}
+
+		if ($type === 'pulsar')
+		{
+			$name = ltrim((string) ($answer['jname'] ?? ''));
+			if ($jname === $name)
+			{
+				if ($avg < 2.0)
+				{
+					return self::_no("You've correctly identified PSR {$jname}. However, the average score you've given the sub-plots is too low. Make sure that you carefully grade each sub-plot");
+				}
+				return self::_ok("Nice work! You've correctly identified PSR {$jname}.");
+			}
+
+			if ($cert_name === 'full')
+			{
+				return self::_no("You incorrectly identified this plot as {$name}. " . $hint);
+			}
+			return self::_no("This is PSR {$jname}, but you've identified it as {$name}. " . $hint);
+		}
+
+		// A definite call that doesn't match the plot's actual class.
+		if ($pulsar == 1)
+		{
+			return self::_no("This plot is pulsar {$jname}. " . $hint);
+		}
+		if ($cert_name === 'full')
+		{
+			return self::_no("This plot is {$ptype}, but you identified it as {$type}. " . $hint);
+		}
+		return self::_no("You incorrectly identified this plot as {$type}. " . $hint);
+	}
+
+	private static function _ok($feedback)
+	{
+		return array('correct' => true, 'category' => 'success', 'feedback' => $feedback);
+	}
+
+	private static function _no($feedback)
+	{
+		return array('correct' => false, 'category' => 'warning', 'feedback' => $feedback);
+	}
 }
