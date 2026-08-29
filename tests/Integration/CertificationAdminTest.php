@@ -73,6 +73,31 @@ class CertificationAdminTest extends DatabaseTestCase
 		$this->assertNotContains('JC', $names);
 	}
 
+	public function testPlotsForCertificationPaginatesAndCounts(): void
+	{
+		$this->seedCert(1, 1, 'pulsar');
+		$ids = [];
+		for ($i = 0; $i < 5; $i++) {
+			$pid = $this->seedPlot(['jname' => "J$i"]);
+			$this->insertRow('certification_sets', ['cert_id' => 1, 'cert_plot_id' => $pid]);
+			$ids[] = $pid;
+		}
+
+		$this->assertSame(5, Certifications::count_plots_for_certification(1));
+
+		$page1 = Certifications::plots_for_certification(1, 2, 0);
+		$page2 = Certifications::plots_for_certification(1, 2, 2);
+		$page3 = Certifications::plots_for_certification(1, 2, 4);
+
+		$this->assertCount(2, $page1);
+		$this->assertCount(2, $page2);
+		$this->assertCount(1, $page3, 'last page has the remainder');
+		// ordered by id, non-overlapping
+		$this->assertSame([$ids[0], $ids[1]], array_map(fn($p) => (int) $p['id'], $page1));
+		$this->assertSame([$ids[2], $ids[3]], array_map(fn($p) => (int) $p['id'], $page2));
+		$this->assertSame([$ids[4]], array_map(fn($p) => (int) $p['id'], $page3));
+	}
+
 	// ---- create / update -------------------------------------------------
 
 	public function testSavePlotInserts(): void

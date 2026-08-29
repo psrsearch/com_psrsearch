@@ -3,6 +3,7 @@
 use \Components\Psrsearch\Helpers;
 
 $this->css()->css('admin-modern.css');
+$this->js('cert-admin.js');
 
 $plot     = $this->plot;                 // null when creating
 $editing  = (bool) $plot;
@@ -13,7 +14,9 @@ $val = function ($key, $default = '') use ($plot) {
 	return htmlspecialchars((string) ($plot[$key] ?? $default));
 };
 $flag = function ($key) use ($plot) { return ($plot && (int) ($plot[$key] ?? 0)) ? ' checked' : ''; };
-$img  = ($plot && $plot['plot_filename']) ? '/static/' . $plot['plot_path'] . '/' . $plot['plot_filename'] : '';
+$has_img = $plot && $plot['plot_filename'];
+$thumb   = $has_img ? '/psrsearch/certthumb/' . (int) $plot['id'] : '';
+$full    = $has_img ? '/static/' . $plot['plot_path'] . '/' . $plot['plot_filename'] : '';
 ?>
 
 <?php Helpers\Html::psrsearch_navbar('admin'); ?>
@@ -48,8 +51,10 @@ $img  = ($plot && $plot['plot_filename']) ? '/static/' . $plot['plot_path'] . '/
 					<div class="cadmin-field full">
 						<label>Plot image preview</label>
 						<div class="cadmin-preview">
-							<?php if ($img): ?>
-								<img src="<?= htmlspecialchars($img) ?>" alt="plot preview">
+							<?php if ($has_img): ?>
+								<img src="<?= htmlspecialchars($thumb) ?>" alt="plot preview"
+									data-full="<?= htmlspecialchars($full) ?>"
+									data-caption="Plot #<?= (int) $plot['id'] ?>" style="max-width:320px">
 							<?php else: ?>
 								<div class="missing">No image — set the path and filename below. (Image upload is a later step.)</div>
 							<?php endif ?>

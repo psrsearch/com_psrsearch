@@ -468,17 +468,39 @@ class Certifications
 		$db->execute();
 	}
 
-	/** The plots (questions) belonging to a certification, with their answer keys. */
-	static function plots_for_certification($cert_id)
+	/**
+	 * The plots (questions) belonging to a certification, with their answer
+	 * keys. Pass $limit to page the result ($offset from the start); omit it
+	 * for the whole set. LIMIT/OFFSET are cast to int and inlined (PDO will not
+	 * bind them as integers), never taken from user input directly.
+	 */
+	static function plots_for_certification($cert_id, $limit = null, $offset = 0)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
 		$sql = "SELECT cp.* FROM psrsearch_certification_plot cp " .
 			"JOIN psrsearch_certification_sets cs ON cs.cert_plot_id = cp.id " .
 			"WHERE cs.cert_id = ? ORDER BY cp.id";
+
+		if ($limit !== null)
+		{
+			$sql .= " LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
+		}
+
 		$db->prepare($sql)->bind(array($cert_id));
 
 		return $db->loadAssocList();
+	}
+
+	/** How many plots belong to a certification (for pagination). */
+	static function count_plots_for_certification($cert_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("SELECT COUNT(*) FROM psrsearch_certification_sets WHERE cert_id=?")
+			->bind(array($cert_id));
+
+		return (int) $db->loadResult();
 	}
 
 	/** One certification_plot (question + answer key) by id. */

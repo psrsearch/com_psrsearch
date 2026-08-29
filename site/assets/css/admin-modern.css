@@ -84,11 +84,37 @@
 
 /* ---- table ---- */
 .cadmin-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--c-radius); overflow: hidden; box-shadow: var(--c-shadow); }
-.cadmin-table th, .cadmin-table td { padding: .6rem .8rem; text-align: left; border-bottom: 1px solid var(--c-border); vertical-align: middle; }
-.cadmin-table thead th { background: #eef1f8; font-size: .8rem; letter-spacing: .03em; text-transform: uppercase; color: var(--c-ink-soft); }
+.cadmin-table th, .cadmin-table td { padding: .45rem .55rem; text-align: left; border-bottom: 1px solid var(--c-border); vertical-align: middle; }
+.cadmin-table thead th { background: #eef1f8; font-size: .78rem; letter-spacing: .03em; text-transform: uppercase; color: var(--c-ink-soft); }
 .cadmin-table tbody tr:last-child td { border-bottom: none; }
 .cadmin-table tbody tr:hover { background: #f7f9fd; }
-.cadmin-thumb { width: 84px; height: 56px; object-fit: cover; border-radius: 6px; border: 1px solid var(--c-border); background: #eef1f8; }
+/* tight utility columns; the Hint column (no width) absorbs the rest */
+.cadmin-table .col-id     { width: 1%; white-space: nowrap; color: var(--c-ink-soft); font-variant-numeric: tabular-nums; }
+.cadmin-table .col-thumb  { width: 96px; }
+.cadmin-table .col-answer { width: 1%; white-space: nowrap; }
+.cadmin-table .col-jname  { width: 1%; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cadmin-table .col-actions{ width: 1%; white-space: nowrap; }
+.cadmin-thumb { display: block; width: 88px; height: 58px; object-fit: cover; border-radius: 6px; border: 1px solid var(--c-border); background: #eef1f8; }
+
+/* row action buttons — a flex row so an <a> and a <button> line up at one height */
+.cadmin-rowactions { display: flex; gap: .4rem; align-items: center; }
+.cadmin-rowactions form { margin: 0; display: inline-flex; }
+
+/* ---- pager ---- */
+.cadmin-pager { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; justify-content: flex-end; color: var(--c-ink-soft); font-size: .9rem; }
+.cadmin-pager a, .cadmin-pager span.page { padding: .35rem .6rem; border: 1px solid var(--c-border); border-radius: 8px; text-decoration: none; color: var(--c-accent); background: var(--c-surface); }
+.cadmin-pager a:hover { background: #eef1f8; }
+.cadmin-pager .is-disabled { color: #b7bfd0; border-color: var(--c-border); pointer-events: none; }
+.cadmin-pager .count { margin-right: auto; }
+
+/* ---- lightbox ---- */
+.cadmin-lightbox { position: fixed; inset: 0; background: rgba(10, 16, 36, .82); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 2rem; }
+.cadmin-lightbox.is-open { display: flex; }
+.cadmin-lightbox__fig { margin: 0; max-width: 92vw; max-height: 92vh; display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+.cadmin-lightbox__img { max-width: 92vw; max-height: 86vh; object-fit: contain; border-radius: 8px; background: #fff; box-shadow: 0 12px 48px rgba(0,0,0,.5); }
+.cadmin-lightbox__cap { color: #dfe4f2; font-size: .9rem; font-variant-numeric: tabular-nums; }
+.cadmin-lightbox__close { position: absolute; top: 1rem; right: 1.25rem; width: 2.4rem; height: 2.4rem; border: none; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 1.6rem; line-height: 1; cursor: pointer; }
+.cadmin-lightbox__close:hover { background: rgba(255,255,255,.28); }
 
 /* ---- answer badges ---- */
 .cadmin-badge { display: inline-block; padding: .12rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
@@ -97,7 +123,7 @@
 .cadmin-badge.noise  { background: #eef1f8; color: var(--c-ink-soft); }
 
 /* ---- buttons ---- */
-.cadmin-btn { display: inline-block; padding: .5rem .9rem; border-radius: 8px; border: 1px solid var(--c-accent); background: var(--c-accent); color: #fff; font-weight: 600; text-decoration: none; cursor: pointer; font-size: .92rem; }
+.cadmin-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; line-height: 1.2; padding: .5rem .9rem; border-radius: 8px; border: 1px solid var(--c-accent); background: var(--c-accent); color: #fff; font-weight: 600; text-decoration: none; cursor: pointer; font-size: .92rem; font-family: inherit; }
 .cadmin-btn:hover { background: var(--c-accent-strong); border-color: var(--c-accent-strong); }
 .cadmin-btn.ghost { background: transparent; color: var(--c-accent); }
 .cadmin-btn.ghost:hover { background: #eef1f8; }

@@ -140,6 +140,20 @@ class Router extends Base
 
 		$nsegments = count($segments);
 
+		// /psrsearch/certthumb/<plot_id> — on-demand cached thumbnail for a
+		// certification plot image (public, like the /static originals).
+		if (isset($segments[0]) && $segments[0] == 'certthumb')
+		{
+			$vars['controller'] = 'thumb';
+			$vars['task'] = 'display';
+			if (isset($segments[1]))
+			{
+				$vars['plot_id'] = $segments[1];
+			}
+
+			return $vars;
+		}
+
 		// /psrsearch/training[/<module>[/<name-or-action>]]
 		// The certification (and future training) module, ported from the
 		// standalone Flask app. Placed first so its routing is unambiguous.

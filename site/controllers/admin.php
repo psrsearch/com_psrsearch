@@ -169,11 +169,21 @@ class Admin extends Base
 			App::abort(404, 'Certification not found');
 		}
 
-		$plots = Models\Certifications::plots_for_certification($cert_id);
+		$per_page = 24;
+		$total    = Models\Certifications::count_plots_for_certification($cert_id);
+		$pages    = max(1, (int) ceil($total / $per_page));
+		$page     = min(max(1, Request::getInt('page', 1)), $pages);
+		$offset   = ($page - 1) * $per_page;
+
+		$plots = Models\Certifications::plots_for_certification($cert_id, $per_page, $offset);
 
 		$this->view
 			->set('cert', $cert)
 			->set('plots', $plots)
+			->set('page', $page)
+			->set('pages', $pages)
+			->set('total', $total)
+			->set('per_page', $per_page)
 			->setLayout('cert_level')
 			->display();
 	}

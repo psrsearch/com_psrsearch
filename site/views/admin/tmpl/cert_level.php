@@ -3,6 +3,7 @@
 use \Components\Psrsearch\Helpers;
 
 $this->css()->css('admin-modern.css');
+$this->js('cert-admin.js');
 
 $cert = $this->cert;
 $cid  = (int) $cert['id'];
@@ -49,44 +50,65 @@ $badges = function ($p) {
 				<table class="cadmin-table">
 					<thead>
 						<tr>
-							<th>Plot</th>
-							<th>ID</th>
-							<th>Answer</th>
-							<th>JNAME</th>
+							<th class="col-id">ID</th>
+							<th class="col-thumb">Plot</th>
+							<th class="col-answer">Answer</th>
+							<th class="col-jname">JNAME</th>
 							<th>Hint</th>
-							<th>Actions</th>
+							<th class="col-actions">Actions</th>
 						</tr>
 					</thead>
 					<tbody>
-						<?php foreach ($this->plots as $p): ?>
+						<?php foreach ($this->plots as $p): $pid = (int) $p['id']; ?>
 							<tr>
-								<td>
+								<td class="col-id"><?= $pid ?></td>
+								<td class="col-thumb">
 									<?php if ($p['plot_filename']): ?>
-										<img class="cadmin-thumb" loading="lazy" alt="plot <?= (int) $p['id'] ?>"
-											src="/static/<?= htmlspecialchars($p['plot_path']) ?>/<?= htmlspecialchars($p['plot_filename']) ?>">
+										<img class="cadmin-thumb" loading="lazy" alt="plot <?= $pid ?>"
+											src="/psrsearch/certthumb/<?= $pid ?>"
+											data-full="/static/<?= htmlspecialchars($p['plot_path']) ?>/<?= htmlspecialchars($p['plot_filename']) ?>"
+											data-caption="Plot #<?= $pid ?><?= $p['jname'] ? ' · ' . htmlspecialchars($p['jname']) : '' ?>">
 									<?php else: ?>
 										<span class="cadmin-badge noise">no image</span>
 									<?php endif ?>
 								</td>
-								<td><?= (int) $p['id'] ?></td>
-								<td><?= $badges($p) ?></td>
-								<td><?= htmlspecialchars((string) $p['jname']) ?></td>
-								<td><?= htmlspecialchars(mb_strimwidth((string) $p['hint_text'], 0, 60, '…')) ?></td>
-								<td>
-									<a class="cadmin-btn ghost small" href="/psrsearch/admin/certifications/plot/<?= (int) $p['id'] ?>?cert_id=<?= $cid ?>">Edit</a>
-									<form method="post" action="/psrsearch/admin/certifications/assign" style="display:inline">
-										<?php echo Html::input('token'); ?>
-										<input type="hidden" name="cert_id" value="<?= $cid ?>">
-										<input type="hidden" name="plot_id" value="<?= (int) $p['id'] ?>">
-										<input type="hidden" name="op" value="unassign">
-										<button class="cadmin-btn ghost small" type="submit"
-											onclick="return confirm('Remove plot #<?= (int) $p['id'] ?> from this level? (the plot itself is kept)');">Remove</button>
-									</form>
+								<td class="col-answer"><?= $badges($p) ?></td>
+								<td class="col-jname"><?= htmlspecialchars((string) $p['jname']) ?></td>
+								<td><?= htmlspecialchars((string) $p['hint_text']) ?></td>
+								<td class="col-actions">
+									<div class="cadmin-rowactions">
+										<a class="cadmin-btn ghost small" href="/psrsearch/admin/certifications/plot/<?= $pid ?>?cert_id=<?= $cid ?>">Edit</a>
+										<form method="post" action="/psrsearch/admin/certifications/assign">
+											<?php echo Html::input('token'); ?>
+											<input type="hidden" name="cert_id" value="<?= $cid ?>">
+											<input type="hidden" name="plot_id" value="<?= $pid ?>">
+											<input type="hidden" name="op" value="unassign">
+											<button class="cadmin-btn ghost small danger" type="submit"
+												onclick="return confirm('Remove plot #<?= $pid ?> from this level? (the plot itself is kept)');">Remove</button>
+										</form>
+									</div>
 								</td>
 							</tr>
 						<?php endforeach ?>
 					</tbody>
 				</table>
+
+				<?php if ($this->pages > 1): $base = "/psrsearch/admin/certifications/level/$cid"; ?>
+					<nav class="cadmin-pager" aria-label="Plot pages">
+						<span class="count"><?= (int) $this->total ?> plots</span>
+						<?php if ($this->page > 1): ?>
+							<a href="<?= $base ?>?page=<?= $this->page - 1 ?>">‹ Prev</a>
+						<?php else: ?>
+							<span class="page is-disabled">‹ Prev</span>
+						<?php endif ?>
+						<span class="page">Page <?= (int) $this->page ?> of <?= (int) $this->pages ?></span>
+						<?php if ($this->page < $this->pages): ?>
+							<a href="<?= $base ?>?page=<?= $this->page + 1 ?>">Next ›</a>
+						<?php else: ?>
+							<span class="page is-disabled">Next ›</span>
+						<?php endif ?>
+					</nav>
+				<?php endif ?>
 			<?php endif ?>
 
 		</section>
