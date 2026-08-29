@@ -58,6 +58,28 @@
 .cert-intro .cert-videos h4, .ck-content.ck-editor__editable .cert-videos h4 { margin-top: 0; }
 .cert-intro .cert-videos figure.media, .ck-content.ck-editor__editable .cert-videos figure.media { margin: .4em 0 0; }
 
+/* two-column intro: an image/figure beside the body text */
+.cert-intro .cert-cols, .ck-content.ck-editor__editable .cert-cols {
+	display: grid;
+	grid-template-columns: minmax(180px, 260px) 1fr;
+	gap: 1.75rem;
+	align-items: start;
+	margin: 0 0 1em;
+}
+.cert-intro .cert-hero, .ck-content.ck-editor__editable .cert-hero { margin: 0; }
+.cert-intro .cert-hero img, .ck-content.ck-editor__editable .cert-hero img {
+	width: 100%; border-radius: 10px; display: block;
+}
+.cert-intro .cert-hero figcaption, .ck-content.ck-editor__editable .cert-hero figcaption {
+	text-align: center; color: #555c6b; font-size: .82rem; margin-top: .4rem;
+}
+.cert-intro .cert-body > :first-child, .ck-content.ck-editor__editable .cert-body > :first-child { margin-top: 0; }
+
+@media (max-width: 640px) {
+	.cert-intro .cert-cols, .ck-content.ck-editor__editable .cert-cols { grid-template-columns: 1fr; }
+	.cert-intro .cert-hero, .ck-content.ck-editor__editable .cert-hero { max-width: 260px; }
+}
+
 /* ===================== member page chrome ===================== */
 .cert-page { background: #f4f6fa; }
 .cert-container {
