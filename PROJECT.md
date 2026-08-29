@@ -20,19 +20,19 @@ flow. Concretely:
   is **certification grades** (`completed_certifications`) plus transient
   in-progress sets (`current_certification_set`). So the migrated content
   snapshot stays valid; only grades accumulate.
-- **Recommended go-live approach — share the grade ledger (no sync ever):** point
-  the certification training's completion storage at the legacy
-  `completed_certifications` table (and `current_certification_set` for
-  attempts), instead of `training_completion`/`_attempt`. Because content is
-  frozen and shared, sharing grades too makes Flask and the framework fully
-  consistent at all times — they can run in parallel, and go-live becomes a pure
-  code/Apache flip with **zero data step**. The generic `training_*` completion/
-  attempt tables then serve only future (non-certification) trainings.
-  Alternative: keep `training_completion` and re-sync grades once at cutover
-  (re-run just the grades copy from `sql/2026-08-29-P2-*.sql`) — uniform schema,
-  but not parallel-safe without dual-write.
-- **Either way**, re-apply the reverted controller wiring (P4/P5 commits) and the
-  Apache redirect (P6) to go live.
+- **Grade ledger is shared (implemented).** `models/Training.php` reads and
+  writes certification grades in the legacy `psrsearch_completed_certifications`
+  table (keyed by cert_id = the level id, scoped to a training via the
+  training_level join), NOT in `training_completion`. So Flask and the framework
+  share one grade ledger — always consistent, parallel-safe, and go-live needs
+  **no grade sync**. Validated live: the model's rung matches legacy for all
+  3,241 members. `psrsearch_training_completion` is therefore currently unused
+  (holds the P2 snapshot); a future non-certification training would use it,
+  with a planned one-time grade migration at that point (writing foreign
+  cert_ids into the legacy ledger would confuse live Flask). In-progress
+  attempts still use `training_attempt` (transient; grades are the ledger).
+- **To go live**, re-apply the reverted controller wiring (P4/P5 commits) and the
+  Apache redirect (P6). No data step required.
 
 ## Goal
 

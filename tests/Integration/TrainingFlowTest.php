@@ -53,12 +53,17 @@ class TrainingFlowTest extends DatabaseTestCase
 		$this->insertRow('training_level_item', ['level_id' => $levelId, 'item_id' => $itemId]);
 	}
 
-	/** Record a completion. */
+	/**
+	 * Record a completion. Grades live in the shared legacy
+	 * completed_certifications ledger (cert_id = the level id); $trainingId is
+	 * accepted for readability but not stored there (it is derived via the
+	 * level join).
+	 */
 	private function completed(int $trainingId, int $levelId, int $score, int $member = self::MEMBER): void
 	{
-		$this->insertRow('training_completion', [
-			'member_id' => $member, 'training_id' => $trainingId,
-			'level_id' => $levelId, 'score' => $score, 'date' => '2026-01-01 00:00:00',
+		$this->insertRow('completed_certifications', [
+			'cert_id' => $levelId, 'member_id' => $member,
+			'score' => $score, 'date' => '2026-01-01 00:00:00',
 		]);
 	}
 
@@ -218,7 +223,7 @@ class TrainingFlowTest extends DatabaseTestCase
 		$fin = Training::finish(self::MEMBER, $t, $level);
 		$this->assertSame(100, $fin['score']);
 		$this->assertTrue($fin['passed']);
-		$this->assertSame(1, $this->countRows('training_completion', 'member_id = ?', [self::MEMBER]));
+		$this->assertSame(1, $this->countRows('completed_certifications', 'member_id = ?', [self::MEMBER]));
 		$this->assertSame(0, $this->countRows('training_attempt', 'member_id = ?', [self::MEMBER]));
 	}
 
@@ -245,7 +250,7 @@ class TrainingFlowTest extends DatabaseTestCase
 		$this->completed($t, $l, 100);
 		Training::reset(self::MEMBER, $t);
 		$this->assertSame(0, $this->countRows('training_attempt', 'member_id = ?', [self::MEMBER]));
-		$this->assertSame(0, $this->countRows('training_completion', 'member_id = ?', [self::MEMBER]));
+		$this->assertSame(0, $this->countRows('completed_certifications', 'member_id = ?', [self::MEMBER]));
 	}
 
 	// ---- pages + credential ---------------------------------------------

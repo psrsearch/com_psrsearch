@@ -26,8 +26,16 @@ include_once __DIR__ . DS . 'Certifications.php';
  *   psrsearch_training_item       the questions (answer_key = JSON)
  *   psrsearch_training_level_item level <-> item membership
  *   psrsearch_training_attempt    a member's in-progress set (scoped by training)
- *   psrsearch_training_completion  passes/fails
  *   psrsearch_training_page       editable page content per training
+ *
+ * Grades (passes/fails) are NOT stored in psrsearch_training_completion. Because
+ * the Flask certification app is still live and only writes grades (its content
+ * has been static for years), the certification training shares Flask's legacy
+ * `psrsearch_completed_certifications` ledger — keyed by cert_id = the level id,
+ * scoped to a training via the training_level join — so the two apps stay
+ * consistent with no sync (see PROJECT.md). When a second (non-certification)
+ * training is added, its grades move to psrsearch_training_completion (a planned
+ * one-time migration), since writing foreign cert_ids would confuse live Flask.
  *
  * The per-level scoring rules are pure and shared with the legacy model
  * (Certifications::evaluate_answer, keyed by the level's `handler`).
@@ -93,23 +101,23 @@ class Training
 	static function member_summaries($training_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
-		$sql = "SELECT c.member_id, m.firstname, m.lastname, " .
+		$sql = "SELECT cc.member_id, m.firstname, m.lastname, " .
 			"MAX(l.level) AS max_cert_id, " .
-			"MAX(CASE WHEN l.level=1 THEN c.score ELSE 0 END) AS cert1_score, " .
-			"MAX(CASE WHEN l.level=2 THEN c.score ELSE 0 END) AS cert2_score, " .
-			"MAX(CASE WHEN l.level=3 THEN c.score ELSE 0 END) AS cert3_score, " .
-			"MAX(CASE WHEN l.level=4 THEN c.score ELSE 0 END) AS cert4_score, " .
-			"MAX(CASE WHEN l.level=5 THEN c.score ELSE 0 END) AS cert5_score, " .
+			"MAX(CASE WHEN l.level=1 THEN cc.score ELSE 0 END) AS cert1_score, " .
+			"MAX(CASE WHEN l.level=2 THEN cc.score ELSE 0 END) AS cert2_score, " .
+			"MAX(CASE WHEN l.level=3 THEN cc.score ELSE 0 END) AS cert3_score, " .
+			"MAX(CASE WHEN l.level=4 THEN cc.score ELSE 0 END) AS cert4_score, " .
+			"MAX(CASE WHEN l.level=5 THEN cc.score ELSE 0 END) AS cert5_score, " .
 			"SUM(CASE WHEN l.level=1 THEN 1 ELSE 0 END) AS cert1_count, " .
 			"SUM(CASE WHEN l.level=2 THEN 1 ELSE 0 END) AS cert2_count, " .
 			"SUM(CASE WHEN l.level=3 THEN 1 ELSE 0 END) AS cert3_count, " .
 			"SUM(CASE WHEN l.level=4 THEN 1 ELSE 0 END) AS cert4_count, " .
 			"SUM(CASE WHEN l.level=5 THEN 1 ELSE 0 END) AS cert5_count " .
-			"FROM psrsearch_training_completion c " .
-			"JOIN psrsearch_training_level l ON l.id = c.level_id " .
-			"JOIN psrsearch_members m ON m.member_id = c.member_id " .
-			"WHERE c.training_id = ? " .
-			"GROUP BY c.member_id, m.firstname, m.lastname";
+			"FROM psrsearch_completed_certifications cc " .
+			"JOIN psrsearch_training_level l ON l.id = cc.cert_id " .
+			"JOIN psrsearch_members m ON m.member_id = cc.member_id " .
+			"WHERE l.training_id = ? " .
+			"GROUP BY cc.member_id, m.firstname, m.lastname";
 		$db->prepare($sql)->bind(array((int) $training_id));
 		return $db->loadAssocList();
 	}
@@ -152,9 +160,9 @@ class Training
 		$threshold = self::pass_threshold($training_id);
 		$db = Models\Database::getPsrsearchDBO();
 		$sql = "SELECT MAX(" . self::LEVEL_RANK . ") " .
-			"FROM psrsearch_training_completion c " .
-			"JOIN psrsearch_training_level l ON l.id = c.level_id " .
-			"WHERE c.member_id = ? AND c.training_id = ? AND c.score >= ?";
+			"FROM psrsearch_completed_certifications cc " .
+			"JOIN psrsearch_training_level l ON l.id = cc.cert_id " .
+			"WHERE cc.member_id = ? AND l.training_id = ? AND cc.score >= ?";
 		$db->prepare($sql)->bind(array((int) $member_id, (int) $training_id, (int) $threshold));
 		return (int) $db->loadResult();
 	}
@@ -363,8 +371,9 @@ class Training
 
 		$db = Models\Database::getPsrsearchDBO();
 
-		$db->prepare("INSERT INTO psrsearch_training_completion (member_id, training_id, level_id, score, `date`) VALUES (?, ?, ?, ?, NOW())")
-			->bind(array((int) $member_id, (int) $training_id, (int) $level_id, $score));
+		// Record the grade in the shared legacy ledger (cert_id = the level id).
+		$db->prepare("INSERT INTO psrsearch_completed_certifications (cert_id, member_id, score, `date`) VALUES (?, ?, ?, NOW())")
+			->bind(array((int) $level_id, (int) $member_id, $score));
 		$db->execute();
 
 		$db->prepare("DELETE FROM psrsearch_training_attempt WHERE member_id = ? AND training_id = ?")
@@ -385,7 +394,11 @@ class Training
 			->bind(array((int) $member_id, (int) $training_id));
 		$db->execute();
 
-		$db->prepare("DELETE FROM psrsearch_training_completion WHERE member_id = ? AND training_id = ?")
+		// Clear this training's grades from the shared legacy ledger, scoped via
+		// the level join so only this training's completions are removed.
+		$db->prepare("DELETE cc FROM psrsearch_completed_certifications cc " .
+			"JOIN psrsearch_training_level l ON l.id = cc.cert_id " .
+			"WHERE cc.member_id = ? AND l.training_id = ?")
 			->bind(array((int) $member_id, (int) $training_id));
 		$db->execute();
 	}
