@@ -33,9 +33,6 @@ include_once 'base.php';
  */
 class Training extends Base
 {
-	/** Cert levels, keyed by cert_type — used only for the "already certified" ceiling. */
-	const TOP_LEVEL = 5;
-
 	/**
 	 * Guard: this controller is members-only (the whole point is to get
 	 * certified), and today serves only the certification module. Returns the
@@ -58,19 +55,21 @@ class Training extends Base
 		return $module;
 	}
 
-	/** The member's highest passed level (0 if none). */
+	/** The member's highest attained ladder rung (0 if none). */
 	private function level()
 	{
-		return (int) Models\Certifications::neoteric_certification_level($this->member_id);
+		return (int) Models\Certifications::member_rung($this->member_id);
 	}
 
 	/**
-	 * If the member has passed every level, finalize certification and bounce
-	 * to the dashboard. Returns true when it redirected (caller should stop).
+	 * If the member has passed every required level, finalize certification and
+	 * bounce to the dashboard. Returns true when it redirected (caller should
+	 * stop). The ceiling is dynamic (the ladder's required levels), not a
+	 * hard-coded count — see Certifications::is_fully_certified().
 	 */
-	private function completeIfFullyCertified($level)
+	private function completeIfFullyCertified()
 	{
-		if ($level >= self::TOP_LEVEL)
+		if (Models\Certifications::is_fully_certified($this->member_id))
 		{
 			Models\Certifications::mark_certified($this->member_id);
 			App::redirect('/psrsearch');
@@ -98,14 +97,14 @@ class Training extends Base
 			App::abort(405, 'Method Not Allowed');
 		}
 
-		$level = $this->level();
-
-		if ($this->completeIfFullyCertified($level))
+		if ($this->completeIfFullyCertified())
 		{
 			return;
 		}
 
-		$next = Models\Certifications::certification_by_type($level + 1);
+		$level = $this->level();
+		$next  = Models\Certifications::next_certification($this->member_id);
+		$total = count(Models\Certifications::certifications_with_counts());
 
 		Pathway::append('Certification', $this->base($module));
 
@@ -114,6 +113,7 @@ class Training extends Base
 			->set('module', $module)
 			->set('base', $this->base($module))
 			->set('level', $level)
+			->set('total', $total)
 			->set('next', $next)
 			->set('member', $this->member)
 			->set('page_content', Models\Certifications::page_content('overview'))
@@ -135,14 +135,12 @@ class Training extends Base
 		}
 		Request::checkToken();
 
-		$level = $this->level();
-
-		if ($this->completeIfFullyCertified($level))
+		if ($this->completeIfFullyCertified())
 		{
 			return;
 		}
 
-		$next = Models\Certifications::certification_by_type($level + 1);
+		$next = Models\Certifications::next_certification($this->member_id);
 
 		if (!$next)
 		{
@@ -170,14 +168,13 @@ class Training extends Base
 			App::abort(405, 'Method Not Allowed');
 		}
 
-		$level = $this->level();
-
-		if ($this->completeIfFullyCertified($level))
+		if ($this->completeIfFullyCertified())
 		{
 			return;
 		}
 
-		$cert = Models\Certifications::certification_by_type($level + 1);
+		$level = $this->level();
+		$cert  = Models\Certifications::next_certification($this->member_id);
 
 		if (!$cert)
 		{
@@ -222,14 +219,13 @@ class Training extends Base
 			App::abort(405, 'Method Not Allowed');
 		}
 
-		$level = $this->level();
-
-		if ($this->completeIfFullyCertified($level))
+		if ($this->completeIfFullyCertified())
 		{
 			return;
 		}
 
-		$cert = Models\Certifications::certification_by_type($level + 1);
+		$level = $this->level();
+		$cert  = Models\Certifications::next_certification($this->member_id);
 
 		if (!$cert)
 		{
@@ -314,14 +310,13 @@ class Training extends Base
 		}
 		Request::checkToken();
 
-		$level = $this->level();
-
-		if ($this->completeIfFullyCertified($level))
+		if ($this->completeIfFullyCertified())
 		{
 			return;
 		}
 
-		$cert = Models\Certifications::certification_by_type($level + 1);
+		$level = $this->level();
+		$cert  = Models\Certifications::next_certification($this->member_id);
 
 		if (!$cert)
 		{

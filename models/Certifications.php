@@ -429,17 +429,25 @@ class Certifications
 		'hint_image_name', 'hint_image_path', 'plot_type', 'plot_path', 'plot_filename',
 	);
 
+	/**
+	 * The ladder rung of a certification, as a SQL expression. `sort_order`
+	 * drives the sequence; it falls back to cert_type then id so legacy or
+	 * not-yet-migrated rows (sort_order IS NULL) still order sanely. Alias `c`
+	 * must be the psrsearch_certifications table in the surrounding query.
+	 */
+	const LADDER_RANK = "COALESCE(c.sort_order, c.cert_type, c.id)";
+
 	/** All certifications (the level ladder) with how many plots each holds. */
 	static function certifications_with_counts()
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "SELECT c.id, c.cert_type, c.cert_name, c.cert_title, c.cert_description, " .
+		$sql = "SELECT c.id, c.cert_type, c.sort_order, c.required, c.cert_name, c.cert_title, c.cert_description, " .
 			"COUNT(cs.cert_plot_id) AS plot_count " .
 			"FROM psrsearch_certifications c " .
 			"LEFT JOIN psrsearch_certification_sets cs ON cs.cert_id = c.id " .
-			"GROUP BY c.id, c.cert_type, c.cert_name, c.cert_title, c.cert_description " .
-			"ORDER BY c.cert_type";
+			"GROUP BY c.id, c.cert_type, c.sort_order, c.required, c.cert_name, c.cert_title, c.cert_description " .
+			"ORDER BY " . self::LADDER_RANK . ", c.id";
 		$db->setQuery($sql);
 
 		return $db->loadAssocList();
@@ -450,7 +458,7 @@ class Certifications
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
-		$db->prepare("SELECT id, cert_type, cert_name, cert_title, cert_description FROM psrsearch_certifications WHERE id=?")
+		$db->prepare("SELECT id, cert_type, sort_order, required, cert_name, cert_title, cert_description FROM psrsearch_certifications WHERE id=?")
 			->bind(array($cert_id));
 
 		$row = $db->loadAssoc();
@@ -466,6 +474,179 @@ class Certifications
 		$db->prepare("UPDATE psrsearch_certifications SET cert_title=?, cert_description=? WHERE id=?")
 			->bind(array((string) $title, (string) $description, $cert_id));
 		$db->execute();
+	}
+
+	/* ===================================================================
+	 * Certification ladder (decoupled from row id / cert_type).
+	 *
+	 * Historically id == cert_type == position (1..5), and the Flask app still
+	 * hard-wires that assumption (it orders by cert_id). To let the granted
+	 * level (cert_type) and the ladder sequence (sort_order) vary independently
+	 * — while staying byte-for-byte compatible with today's data, where
+	 * sort_order == cert_type == id — the PHP training flow sequences members
+	 * through these helpers instead of doing arithmetic on cert_type/id.
+	 *
+	 * Grandfather rule for `required`: a member is fully certified once no
+	 * *required* certification ranks above their highest attained rung. Optional
+	 * levels never block; a new required level only affects members below it, so
+	 * to force existing members to take one it must rank above the current max.
+	 * =================================================================== */
+
+	/**
+	 * The member's highest attained rung: the ladder value of their highest
+	 * passing (score >= 80) certification, or 0 if they have passed none.
+	 * Decoupled successor to "max passed cert_id".
+	 */
+	static function member_rung($member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT MAX(" . self::LADDER_RANK . ") " .
+			"FROM psrsearch_completed_certifications cc " .
+			"JOIN psrsearch_certifications c ON c.id = cc.cert_id " .
+			"WHERE cc.member_id = ? AND cc.score >= 80";
+		$db->prepare($sql)->bind(array($member_id));
+
+		return (int) $db->loadResult();
+	}
+
+	/**
+	 * The next certification the member should attempt: the lowest-ranked level
+	 * whose ladder value exceeds their highest attained rung. Null when the
+	 * ladder is cleared. Decoupled successor to certification_by_type(level+1).
+	 *
+	 * @return  array|null  {id, cert_type, sort_order, required, cert_name, cert_title, cert_description}
+	 */
+	static function next_certification($member_id)
+	{
+		$rung = self::member_rung($member_id);
+
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT c.id, c.cert_type, c.sort_order, c.required, c.cert_name, c.cert_title, c.cert_description " .
+			"FROM psrsearch_certifications c " .
+			"WHERE " . self::LADDER_RANK . " > ? " .
+			"ORDER BY " . self::LADDER_RANK . ", c.id LIMIT 1";
+		$db->prepare($sql)->bind(array($rung));
+
+		$row = $db->loadAssoc();
+
+		return $row ?: null;
+	}
+
+	/**
+	 * True when no *required* certification ranks above the member's highest
+	 * attained rung — i.e. they have passed every required level. Decoupled,
+	 * grandfathered successor to the hard-coded "level >= 5" ceiling.
+	 */
+	static function is_fully_certified($member_id)
+	{
+		$rung = self::member_rung($member_id);
+
+		// No attempts yet cannot be "fully certified" (unless the ladder is
+		// empty, which is not a real configuration).
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "SELECT COUNT(*) FROM psrsearch_certifications c " .
+			"WHERE c.required = 1 AND " . self::LADDER_RANK . " > ?";
+		$db->prepare($sql)->bind(array($rung));
+
+		$remaining = (int) $db->loadResult();
+
+		// Guard against the "no rung yet" case: rung 0 with required levels
+		// present means there is still something above them.
+		return $remaining === 0 && $rung > 0;
+	}
+
+	/**
+	 * Create a new certification. Appends to the end of the ladder by default
+	 * (sort_order and cert_type = current max + 1), which keeps it compatible
+	 * with the legacy Flask app (contiguous ids/cert_types). Returns the new id.
+	 */
+	static function create_certification(array $data)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->setQuery("SELECT COALESCE(MAX(cert_type), 0) + 1 FROM psrsearch_certifications");
+		$next_type = (int) $db->loadResult();
+
+		$db->setQuery("SELECT COALESCE(MAX(sort_order), 0) + 1 FROM psrsearch_certifications");
+		$next_sort = (int) $db->loadResult();
+
+		$cert_type  = isset($data['cert_type']) && (int) $data['cert_type'] > 0 ? (int) $data['cert_type'] : $next_type;
+		$sort_order = isset($data['sort_order']) && (int) $data['sort_order'] > 0 ? (int) $data['sort_order'] : $next_sort;
+		$required   = isset($data['required']) ? (int) (bool) $data['required'] : 1;
+
+		$db->prepare("INSERT INTO psrsearch_certifications (cert_type, sort_order, required, cert_name, cert_title, cert_description) VALUES (?, ?, ?, ?, ?, ?)")
+			->bind(array(
+				$cert_type, $sort_order, $required,
+				(string) ($data['cert_name'] ?? ''),
+				(string) ($data['cert_title'] ?? ''),
+				(string) ($data['cert_description'] ?? ''),
+			));
+		$db->execute();
+
+		return (int) $db->insertid();
+	}
+
+	/**
+	 * Edit a certification's metadata: granted level (cert_type), required flag,
+	 * name, title and description. sort_order is managed separately via
+	 * reorder_certifications(). Only the passed keys are written.
+	 */
+	static function save_certification($cert_id, array $data)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sets = array();
+		$vals = array();
+		$map  = array(
+			'cert_type'        => 'int',
+			'required'         => 'bool',
+			'cert_name'        => 'string',
+			'cert_title'       => 'string',
+			'cert_description' => 'string',
+		);
+		foreach ($map as $col => $type)
+		{
+			if (!array_key_exists($col, $data))
+			{
+				continue;
+			}
+			$sets[] = "`$col` = ?";
+			$vals[] = $type === 'int' ? (int) $data[$col]
+				: ($type === 'bool' ? (int) (bool) $data[$col] : (string) $data[$col]);
+		}
+
+		if (!$sets)
+		{
+			return;
+		}
+
+		$vals[] = (int) $cert_id;
+		$db->prepare("UPDATE psrsearch_certifications SET " . implode(', ', $sets) . " WHERE id=?")
+			->bind($vals);
+		$db->execute();
+	}
+
+	/**
+	 * Persist a new ladder order. $ordered_ids is the certification ids in the
+	 * desired sequence; each row's sort_order is rewritten to its 1-based
+	 * position. (Infrastructure for admin drag-reorder — see the admin
+	 * controller for why it is gated while the Flask app is live.)
+	 */
+	static function reorder_certifications(array $ordered_ids)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$pos = 0;
+		foreach ($ordered_ids as $id)
+		{
+			$pos++;
+			$db->prepare("UPDATE psrsearch_certifications SET sort_order=? WHERE id=?")
+				->bind(array($pos, (int) $id));
+			$db->execute();
+		}
 	}
 
 	/**

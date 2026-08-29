@@ -6,7 +6,8 @@ $this->css()->css('certification.css');
 
 $base  = $this->base;
 $level = (int) $this->level;
-$pct   = max(0, min(100, (int) round($level / 5 * 100)));
+$total = max(1, (int) $this->total);
+$pct   = max(0, min(100, (int) round($level / $total * 100)));
 ?>
 
 <?php Helpers\Html::psrsearch_navbar(''); ?>
@@ -17,12 +18,12 @@ $pct   = max(0, min(100, (int) round($level / 5 * 100)));
 
 			<div class="cert-eyebrow">
 				<span>Certification</span>
-				<span class="cert-badge"><?= $level ?> / 5 levels</span>
+				<span class="cert-badge"><?= $level ?> / <?= $total ?> levels</span>
 			</div>
 
 			<div class="cert-progress">
 				<div class="bar"><span style="width:<?= $pct ?>%"></span></div>
-				<div class="label"><?= $level ?> of 5 levels complete</div>
+				<div class="label"><?= $level ?> of <?= $total ?> levels complete</div>
 			</div>
 
 			<?php if ($this->getError()): ?>

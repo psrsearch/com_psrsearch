@@ -75,9 +75,17 @@ CREATE TABLE `psrsearch_certification_sets` (
 DROP TABLE IF EXISTS `psrsearch_certifications`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
+-- `cert_type`  is the granted certification level (an editable field, NOT the
+--              row's position). `sort_order` drives the ladder sequence in the
+--              PHP training flow; it is seeded equal to cert_type. `required`
+--              (grandfathered) governs whether a level blocks full certification.
+--              The legacy Flask app maps its explicit ORM columns only, so it
+--              ignores sort_order/required — keep them additive with defaults.
 CREATE TABLE `psrsearch_certifications` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `cert_type` int(11) DEFAULT NULL,
+  `sort_order` int(11) DEFAULT NULL,
+  `required` tinyint(1) NOT NULL DEFAULT 1,
   `cert_name` varchar(100) DEFAULT NULL,
   `cert_title` varchar(100) DEFAULT NULL,
   `cert_description` varchar(500) DEFAULT NULL,
