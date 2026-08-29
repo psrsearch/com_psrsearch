@@ -1,0 +1,8 @@
+.gitignore
+untracked/
+
+# Real test DB credentials (never commit — .dist is the template)
+tests/psrsearch_test.php
+
+# CKEditor build deps (the built bundle in site/assets is committed)
+editor-src/node_modules/
