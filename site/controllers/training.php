@@ -152,7 +152,60 @@ class Training extends Base
 
 		Models\Certifications::start_set($this->member_id, $next['id']);
 
-		App::redirect($this->base($module) . '/' . $next['cert_name']);
+		// Show the level's intro/instructions page before grading begins.
+		App::redirect($this->base($module) . '/' . $next['cert_name'] . '/intro');
+	}
+
+	/**
+	 * The per-level intro/instructions page shown after "Get started", before
+	 * grading. Renders the level's editable page content (slug level-<id>) with
+	 * a "Begin grading" action. Mirrors the Flask certification.html step.
+	 */
+	public function introTask()
+	{
+		$module = $this->module();
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
+		$level = $this->level();
+
+		if ($this->completeIfFullyCertified($level))
+		{
+			return;
+		}
+
+		$cert = Models\Certifications::certification_by_type($level + 1);
+
+		if (!$cert)
+		{
+			App::redirect('/psrsearch');
+			return;
+		}
+
+		// Can't view an intro for a level you're not on.
+		$requested = Request::getCmd('level_name', $cert['cert_name']);
+		if ($requested !== $cert['cert_name'])
+		{
+			App::redirect($this->base($module) . '/' . $cert['cert_name'] . '/intro');
+			return;
+		}
+
+		Pathway::append('Certification', $this->base($module));
+		Pathway::append($cert['cert_title'], $this->base($module) . '/' . $cert['cert_name'] . '/intro');
+
+		$this->view
+			->setLayout('intro')
+			->set('module', $module)
+			->set('base', $this->base($module))
+			->set('cert', $cert)
+			->set('level', $level)
+			->set('member', $this->member)
+			->set('page_content', Models\Certifications::page_content('level-' . (int) $cert['id']))
+			->setError($this->getError())
+			->display();
 	}
 
 	/**

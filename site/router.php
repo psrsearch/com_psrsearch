@@ -186,8 +186,17 @@ class Router extends Base
 			}
 			else
 			{
-				$vars['task']       = 'level';
 				$vars['level_name'] = $segments[2];
+
+				// /training/<module>/<cert_name>/intro -> the per-level intro page
+				if (isset($segments[3]) && $segments[3] == 'intro')
+				{
+					$vars['task'] = 'intro';
+				}
+				else
+				{
+					$vars['task'] = 'level';
+				}
 			}
 
 			return $vars;
