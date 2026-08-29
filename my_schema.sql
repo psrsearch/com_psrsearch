@@ -643,3 +643,15 @@ CREATE TABLE `psrsearch_viewed_plots` (
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2024-03-19  2:57:26
+
+--
+-- Editable certification pages (overview + per-level rich content, authored in
+-- the admin with CKEditor, rendered via the HubZero content pipeline).
+--
+CREATE TABLE IF NOT EXISTS `psrsearch_certification_pages` (
+  `slug` varchar(50) NOT NULL,
+  `content` mediumtext,
+  `modified` datetime DEFAULT NULL,
+  `modified_by` int(11) DEFAULT NULL,
+  PRIMARY KEY (`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

@@ -173,6 +173,30 @@ class CertificationAdminTest extends DatabaseTestCase
 
 	// ---- assignment to levels -------------------------------------------
 
+	// ---- editable pages --------------------------------------------------
+
+	public function testSavePageContentInsertsAndReads(): void
+	{
+		$this->assertSame('', Certifications::page_content('overview'), 'missing page reads as empty string');
+
+		Certifications::save_page_content('overview', '<p>Welcome to certification.</p>', 7);
+
+		$this->assertSame('<p>Welcome to certification.</p>', Certifications::page_content('overview'));
+		$this->assertSame(1, $this->countRows('certification_pages', "slug = 'overview'"));
+	}
+
+	public function testSavePageContentUpdatesInPlace(): void
+	{
+		Certifications::save_page_content('level-1', '<p>First.</p>', 7);
+		Certifications::save_page_content('level-1', '<p>Second.</p>', 8);
+
+		$this->assertSame('<p>Second.</p>', Certifications::page_content('level-1'));
+		$this->assertSame(1, $this->countRows('certification_pages', "slug = 'level-1'"),
+			'a second save updates rather than inserts');
+		$this->assertSame('8', (string) $this->scalar(
+			"SELECT modified_by FROM psrsearch_certification_pages WHERE slug = 'level-1'"));
+	}
+
 	public function testAssignAndUnassignPlot(): void
 	{
 		$this->seedCert(1, 1, 'pulsar');

@@ -599,4 +599,38 @@ class Certifications
 
 		return $db->loadColumn();
 	}
+
+	/* ===================================================================
+	 * Editable certification pages (rich HTML content).
+	 *
+	 * The overview and each level have an editable page authored in the admin
+	 * with CKEditor and rendered member-side through the HubZero content
+	 * pipeline (Html::content('prepare', ...)), which expands macros such as
+	 * [[Video(...)]]. Keyed by slug: 'overview' or 'level-<cert_id>'.
+	 * =================================================================== */
+
+	/** The stored HTML for a certification page ('' when none set yet). */
+	static function page_content($slug)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("SELECT content FROM psrsearch_certification_pages WHERE slug=?")
+			->bind(array((string) $slug));
+
+		$content = $db->loadResult();
+
+		return $content === null ? '' : (string) $content;
+	}
+
+	/** Insert or update a certification page's HTML content. */
+	static function save_page_content($slug, $html, $member_id = 0)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sql = "INSERT INTO psrsearch_certification_pages (slug, content, modified, modified_by) " .
+			"VALUES (?, ?, NOW(), ?) " .
+			"ON DUPLICATE KEY UPDATE content=VALUES(content), modified=NOW(), modified_by=VALUES(modified_by)";
+		$db->prepare($sql)->bind(array((string) $slug, (string) $html, (int) $member_id));
+		$db->execute();
+	}
 }
