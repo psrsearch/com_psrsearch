@@ -38,8 +38,9 @@
 /* responsive 16:9 video embeds (authored figures + CKEditor media) */
 .cert-intro figure.media, .cert-intro .cert-video,
 .ck-content.ck-editor__editable figure.media { margin: 1.6em 0; }
-.cert-intro figure.media iframe, .cert-intro .cert-video iframe,
-.ck-content.ck-editor__editable figure.media iframe {
+/* any embedded iframe in the cert content is a responsive 16:9 video (CKEditor
+   may store it bare, without the figure.media wrapper) */
+.cert-intro iframe, .ck-content.ck-editor__editable iframe {
 	width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 10px; display: block; background: #000;
 }
 /* a labelled video */
