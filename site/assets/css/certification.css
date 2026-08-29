@@ -47,10 +47,21 @@
 	color: #555c6b; font-size: .9rem; text-align: center; margin-top: .5rem;
 }
 
+/* two (or more) videos side by side */
+.cert-intro .cert-videos, .ck-content.ck-editor__editable .cert-videos {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+	gap: 1.5rem;
+	margin: 1.6em 0;
+}
+.cert-intro .cert-videos .cert-video, .ck-content.ck-editor__editable .cert-videos .cert-video { margin: 0; }
+.cert-intro .cert-videos h4, .ck-content.ck-editor__editable .cert-videos h4 { margin-top: 0; }
+.cert-intro .cert-videos figure.media, .ck-content.ck-editor__editable .cert-videos figure.media { margin: .4em 0 0; }
+
 /* ===================== member page chrome ===================== */
 .cert-page { background: #f4f6fa; }
 .cert-container {
-	max-width: 880px;
+	max-width: 1140px;
 	margin: 1.5rem auto;
 	background: #fff;
 	border: 1px solid #dbe1ec;
