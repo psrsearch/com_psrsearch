@@ -1,0 +1,13 @@
+{
+  "name": "psrsearch-editor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Component-local CKEditor 5 build for the psrsearch certification page editor",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "ckeditor5": "^48.4.0",
+    "esbuild": "^0.28.2"
+  }
+}
