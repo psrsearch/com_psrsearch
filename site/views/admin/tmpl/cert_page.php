@@ -2,8 +2,7 @@
 
 use \Components\Psrsearch\Helpers;
 
-$this->css()->css('admin-modern.css')->css('psrsearch-editor.css');
-$this->js('psrsearch-editor.js');
+$this->css()->css('admin-modern.css');
 
 $slug    = $this->slug;
 $cert    = $this->cert;
@@ -42,30 +41,17 @@ $title   = $isLevel
 				<?php echo Html::input('token'); ?>
 				<input type="hidden" name="slug" value="<?= htmlspecialchars($slug) ?>">
 
-				<textarea name="content" id="cert-editor" style="width:100%;min-height:400px"><?php echo htmlspecialchars($this->content); ?></textarea>
-				<script>
-				(function () {
-					function init() {
-						var el = document.getElementById('cert-editor');
-						if (!el || !window.PsrsearchEditor) { return; }
-						window.PsrsearchEditor.create(el, {
-							imageUploadUrl: '/psrsearch/admin/certifications/upload-image',
-							tokenField: '<?php echo Session::getFormToken(); ?>'
-						}).then(function (editor) {
-							var form = el.closest('form');
-							if (form) {
-								// sync editor HTML back to the textarea before submit
-								form.addEventListener('submit', function () { el.value = editor.getData(); });
-							}
-						}).catch(function (e) { console.error(e); });
-					}
-					if (document.readyState === 'loading') {
-						document.addEventListener('DOMContentLoaded', init);
-					} else {
-						init();
-					}
-				})();
-				</script>
+				<?php
+				// The updated core ckeditor5 plugin: pass our upload endpoint and
+				// the CSRF token so the editor's image-upload button posts here.
+				echo \Hubzero\Html\Editor::getInstance('ckeditor5')->display(
+					'content', $this->content, '100%', '480', '60', '20', true, 'cert-editor', null, null,
+					array(
+						'uploadUrl' => '/psrsearch/admin/certifications/upload-image',
+						'token'     => Session::getFormToken()
+					)
+				);
+				?>
 
 				<div class="actions">
 					<button type="submit" class="cadmin-btn">Save page</button>
