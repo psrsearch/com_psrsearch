@@ -19,8 +19,9 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('admin.j
         <div class="contentpaneopen">
 
 		<section class="flex light column last">
+			<?php Helpers\Html::cert_admin_navbar('progress') ?>
 			<div class="row space-between">
-				<h3>Certifications</h3>
+				<h3>Member progress</h3>
 			</div>
 
 			<div class="divider"></div>

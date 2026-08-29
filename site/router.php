@@ -934,6 +934,55 @@ class Router extends Base
 		{
 			$vars['controller'] = 'admin';
 
+			// Certification content editor sub-routes:
+			//   admin/certifications                 content overview (levels)
+			//   admin/certifications/progress        member pass/score report
+			//   admin/certifications/level/:cert_id  the plots in a level
+			//   admin/certifications/plot[/:plot_id] create / edit a plot
+			//   admin/certifications/save            (POST) save a plot
+			//   admin/certifications/delete          (POST) delete a plot
+			//   admin/certifications/assign          (POST) assign/unassign a plot to a level
+			if (isset($segments[1]) && $segments[1] == 'certifications' && isset($segments[2]))
+			{
+				$action = $segments[2];
+
+				if ($action == 'progress')
+				{
+					$vars['task'] = 'certifications_progress';
+				}
+				else if ($action == 'level')
+				{
+					$vars['task'] = 'cert_level';
+					$vars['cert_id'] = isset($segments[3]) ? $segments[3] : 0;
+				}
+				else if ($action == 'plot')
+				{
+					$vars['task'] = 'cert_plot';
+					if (isset($segments[3]))
+					{
+						$vars['plot_id'] = $segments[3];
+					}
+				}
+				else if ($action == 'save')
+				{
+					$vars['task'] = 'cert_plot_save';
+				}
+				else if ($action == 'delete')
+				{
+					$vars['task'] = 'cert_plot_delete';
+				}
+				else if ($action == 'assign')
+				{
+					$vars['task'] = 'cert_assign';
+				}
+				else
+				{
+					App::abort(404, 'Not Found');
+				}
+
+				return $vars;
+			}
+
 			if ($nsegments == 1)
 			{
 				$vars['task'] = 'dashboard';

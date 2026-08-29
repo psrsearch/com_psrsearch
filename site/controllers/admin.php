@@ -102,6 +102,11 @@ class Admin extends Base
 			->display();
 	}
 
+	/**
+	 * Certification content editor — overview of the levels (the new default
+	 * for the Certifications admin tab). The member pass/score report now lives
+	 * under certifications_progressTask().
+	 */
 	public function certificationsTask()
 	{
 		if (!$this->admin)
@@ -111,7 +116,28 @@ class Admin extends Base
 
 		if (Request::getMethod() != 'GET')
 		{
-			App::abort(404, 'Not Found');
+			App::abort(405, 'Method Not Allowed');
+		}
+
+		$certifications = Models\Certifications::certifications_with_counts();
+
+		$this->view
+			->set('certifications', $certifications)
+			->setLayout('cert_overview')
+			->display();
+	}
+
+	/** The member pass/score report (formerly the Certifications tab itself). */
+	public function certifications_progressTask()
+	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'You do not have permission to the psrsearch certification administration dashboard.');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(405, 'Method Not Allowed');
 		}
 
 		$summaries = Models\Certifications::member_summaries();
@@ -120,6 +146,181 @@ class Admin extends Base
 			->set('summaries', $summaries)
 			->setLayout('certifications')
 			->display();
+	}
+
+	/** The plots (questions) belonging to one certification level. */
+	public function cert_levelTask()
+	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'You do not have permission to edit certification content.');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
+		$cert_id = Request::getInt('cert_id', 0);
+		$cert = Models\Certifications::certification($cert_id);
+
+		if (!$cert)
+		{
+			App::abort(404, 'Certification not found');
+		}
+
+		$plots = Models\Certifications::plots_for_certification($cert_id);
+
+		$this->view
+			->set('cert', $cert)
+			->set('plots', $plots)
+			->setLayout('cert_level')
+			->display();
+	}
+
+	/** Create (no plot_id) or edit (plot_id) a certification_plot. */
+	public function cert_plotTask()
+	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'You do not have permission to edit certification content.');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
+		$plot_id = Request::getInt('plot_id', 0);
+		$cert_id = Request::getInt('cert_id', 0); // optional: which level we came from
+
+		$plot = $plot_id ? Models\Certifications::plot($plot_id) : null;
+
+		if ($plot_id && !$plot)
+		{
+			App::abort(404, 'Plot not found');
+		}
+
+		$certifications = Models\Certifications::certifications_with_counts();
+		$assigned = $plot_id ? array_map('intval', Models\Certifications::plot_certifications($plot_id)) : ($cert_id ? array($cert_id) : array());
+
+		$this->view
+			->set('plot', $plot)
+			->set('cert_id', $cert_id)
+			->set('certifications', $certifications)
+			->set('assigned', $assigned)
+			->setLayout('cert_plot')
+			->display();
+	}
+
+	/** Save a certification_plot (create or update) and its level assignments. */
+	public function cert_plot_saveTask()
+	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'You do not have permission to edit certification content.');
+		}
+
+		if (Request::getMethod() != 'POST')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
+		Request::checkToken();
+
+		$data = array(
+			'id'            => Request::getInt('id', 0),
+			'pulsar'        => Request::getInt('pulsar', 0),
+			'rfi'           => Request::getInt('rfi', 0),
+			'noise'         => Request::getInt('noise', 0),
+			'new'           => Request::getInt('new', 0),
+			'jname'         => Request::getString('jname', ''),
+			'hint_text'     => Request::getString('hint_text', ''),
+			'plot_type'     => Request::getString('plot_type', ''),
+			'plot_path'     => Request::getString('plot_path', ''),
+			'plot_filename' => Request::getString('plot_filename', ''),
+		);
+
+		$plot_id = Models\Certifications::save_plot($data);
+
+		// Reconcile level assignments to the checked set.
+		$want = array_map('intval', (array) Request::getVar('levels', array(), 'post'));
+		$have = array_map('intval', Models\Certifications::plot_certifications($plot_id));
+
+		foreach (array_diff($want, $have) as $cid)
+		{
+			Models\Certifications::assign_plot($cid, $plot_id);
+		}
+		foreach (array_diff($have, $want) as $cid)
+		{
+			Models\Certifications::unassign_plot($cid, $plot_id);
+		}
+
+		Notify::success('Certification plot #' . $plot_id . ' saved.');
+
+		$return = Request::getInt('cert_id', 0);
+		App::redirect($return ? "/psrsearch/admin/certifications/level/$return" : "/psrsearch/admin/certifications/plot/$plot_id");
+	}
+
+	/** Delete a certification_plot entirely (and its level memberships). */
+	public function cert_plot_deleteTask()
+	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'You do not have permission to edit certification content.');
+		}
+
+		if (Request::getMethod() != 'POST')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
+		Request::checkToken();
+
+		$plot_id = Request::getInt('plot_id', 0);
+		$cert_id = Request::getInt('cert_id', 0);
+
+		if ($plot_id)
+		{
+			Models\Certifications::delete_plot($plot_id);
+			Notify::success('Certification plot #' . $plot_id . ' deleted.');
+		}
+
+		App::redirect($cert_id ? "/psrsearch/admin/certifications/level/$cert_id" : '/psrsearch/admin/certifications');
+	}
+
+	/** Assign or unassign a plot to a level from the level view. */
+	public function cert_assignTask()
+	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'You do not have permission to edit certification content.');
+		}
+
+		if (Request::getMethod() != 'POST')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
+		Request::checkToken();
+
+		$cert_id = Request::getInt('cert_id', 0);
+		$plot_id = Request::getInt('plot_id', 0);
+		$op      = Request::getCmd('op', 'unassign');
+
+		if ($cert_id && $plot_id)
+		{
+			if ($op == 'assign')
+			{
+				Models\Certifications::assign_plot($cert_id, $plot_id);
+			}
+			else
+			{
+				Models\Certifications::unassign_plot($cert_id, $plot_id);
+			}
+		}
+
+		App::redirect("/psrsearch/admin/certifications/level/$cert_id");
 	}
 
     public function impersonateTask()

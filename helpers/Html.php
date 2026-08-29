@@ -190,6 +190,17 @@ class Html
 		</nav>";
 	}
 
+	static function cert_admin_navbar($active)
+	{
+		$content  = ($active == 'content')  ? " class='is-active'" : '';
+		$progress = ($active == 'progress') ? " class='is-active'" : '';
+
+		echo "		<nav class='cadmin-subnav'>
+			<a$content href='/psrsearch/admin/certifications'>Content</a>
+			<a$progress href='/psrsearch/admin/certifications/progress'>Member progress</a>
+		</nav>";
+	}
+
 	static function requests_navbar($active)
 	{
 		$all = ($active == 'all') ? " id='nav-active'" : '';
