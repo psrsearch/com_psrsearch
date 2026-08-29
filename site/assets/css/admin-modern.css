@@ -111,6 +111,45 @@
 .cadmin-card .count { font-weight: 700; font-size: 1.4rem; }
 .cadmin-card .count span { font-weight: 400; font-size: .9rem; color: var(--c-ink-soft); }
 
+/* ---- editable / reorderable level cards ---- */
+/* The card is now a container (drag handle + link + settings form), so the
+   whole-card hover-lift would fight with using the form; lift the body link. */
+.cadmin-card.cert-card { display: flex; flex-direction: column; padding: .9rem 1rem 1rem; }
+.cadmin-card.cert-card:hover { transform: none; border-color: var(--c-border); box-shadow: var(--c-shadow); }
+.cert-card-top { display: flex; align-items: center; gap: .5rem; margin-bottom: .1rem; }
+.cert-card-top .lvl { margin: 0; }
+.cadmin-grip { cursor: grab; color: var(--c-ink-soft); font-size: 1.05rem; line-height: 1; user-select: none; }
+.cert-card.locked .cadmin-grip { cursor: not-allowed; opacity: .35; }
+.cert-opt { margin-left: auto; font-size: .68rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; color: var(--c-warn); background: var(--c-warn-bg); padding: .1rem .4rem; border-radius: 999px; }
+.cert-card-body { display: block; text-decoration: none; color: inherit; margin-top: .2rem; }
+.cert-card-body:hover h4 { text-decoration: underline; }
+.cert-card-body h4 { margin: .15rem 0 .45rem; font-size: 1.1rem; color: var(--c-accent-strong); }
+
+.cert-meta { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; margin-top: .85rem; padding-top: .75rem; border-top: 1px solid var(--c-border); font-size: .85rem; color: var(--c-ink-soft); }
+.cert-meta label { display: inline-flex; align-items: center; gap: .35rem; }
+.cert-meta input[type=number] { width: 3.4rem; padding: .25rem .35rem; border: 1px solid var(--c-border); border-radius: 6px; font: inherit; }
+.cert-meta .cert-req { gap: .3rem; }
+.cadmin-btn.sm { padding: .3rem .6rem; font-size: .82rem; margin-left: auto; }
+
+/* ---- add-certification card ---- */
+.cadmin-card.cert-add { display: flex; align-items: stretch; justify-content: center; border-style: dashed; background: transparent; box-shadow: none; }
+.cadmin-card.cert-add:hover { transform: none; }
+.cert-add-toggle { width: 100%; border: 0; background: transparent; color: var(--c-accent); font-weight: 700; font-size: 1rem; cursor: pointer; font-family: inherit; padding: 1.2rem; border-radius: var(--c-radius); }
+.cert-add-toggle:hover { background: #eef1f8; }
+.cert-add-toggle .plus { font-size: 1.3rem; vertical-align: -1px; margin-right: .2rem; }
+.cert-add-form { display: none; flex-direction: column; gap: .6rem; width: 100%; }
+.cert-add-form.open { display: flex; }
+.cert-add-form label { display: flex; flex-direction: column; gap: .25rem; font-size: .82rem; font-weight: 600; color: var(--c-ink-soft); }
+.cert-add-form label small { font-weight: 400; }
+.cert-add-form input[type=text], .cert-add-form input[type=number] { padding: .4rem .5rem; border: 1px solid var(--c-border); border-radius: 6px; font: inherit; }
+.cert-add-form .cert-req { flex-direction: row; align-items: center; gap: .4rem; }
+
+/* ---- reorder status note ---- */
+.cadmin-reorder-note { font-size: .86rem; margin: 0 0 1rem; padding: .55rem .75rem; border-radius: 8px; }
+.cadmin-reorder-note.locked { background: var(--c-warn-bg); color: var(--c-warn); }
+.cadmin-reorder-note.ok { background: var(--c-good-bg); color: var(--c-good); }
+.cadmin-reorder-note .lock { margin-right: .25rem; }
+
 /* ---- table ---- */
 .cadmin-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--c-radius); overflow: hidden; box-shadow: var(--c-shadow); }
 .cadmin-table th, .cadmin-table td { padding: .55rem .6rem; text-align: left; border-bottom: 1px solid var(--c-border); vertical-align: top; }

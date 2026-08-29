@@ -123,6 +123,7 @@ class Admin extends Base
 
 		$this->view
 			->set('certifications', $certifications)
+			->set('reorderable', self::REORDER_ENABLED)
 			->setLayout('cert_overview')
 			->display();
 	}
@@ -332,6 +333,124 @@ class Admin extends Base
 		}
 
 		App::redirect("/psrsearch/admin/certifications/level/$cert_id");
+	}
+
+	/**
+	 * Whether admins may drag-reorder the certification ladder.
+	 *
+	 * OFF while the legacy Flask certification app is live: Flask hard-wires the
+	 * ladder to row id / cert_type (it orders by cert_id and has no concept of
+	 * sort_order), so a genuine reorder would make the two apps disagree about
+	 * what a member sees next. The reorder plumbing (SortableJS + the endpoint
+	 * below + Certifications::reorder_certifications) is fully built so this can
+	 * be flipped to true once Flask is retired — appending new levels above the
+	 * current max stays safe either way. See PROJECT.md / the ladder model.
+	 */
+	const REORDER_ENABLED = false;
+
+	/** Create a new certification level (appends to the end of the ladder). */
+	public function cert_createTask()
+	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'You do not have permission to edit certification content.');
+		}
+
+		if (Request::getMethod() != 'POST')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
+		Request::checkToken();
+
+		$name = Request::getCmd('cert_name', '');
+
+		if ($name === '')
+		{
+			Notify::error('A certification needs a short name (used in its URL).');
+			App::redirect('/psrsearch/admin/certifications');
+			return;
+		}
+
+		$id = Models\Certifications::create_certification(array(
+			'cert_name'        => $name,
+			'cert_title'       => Request::getString('cert_title', $name),
+			'cert_description' => Request::getString('cert_description', ''),
+			'cert_type'        => Request::getInt('cert_type', 0),   // 0 => default max+1
+			'required'         => Request::getInt('required', 1),
+		));
+
+		Notify::success('Certification "' . $name . '" created.');
+		App::redirect("/psrsearch/admin/certifications/level/$id");
+	}
+
+	/** Edit a level's metadata: granted level (cert_type), title, required flag. */
+	public function cert_metaTask()
+	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'You do not have permission to edit certification content.');
+		}
+
+		if (Request::getMethod() != 'POST')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
+		Request::checkToken();
+
+		$cert_id = Request::getInt('cert_id', 0);
+		$cert    = Models\Certifications::certification($cert_id);
+
+		if (!$cert)
+		{
+			App::abort(404, 'Certification not found');
+		}
+
+		Models\Certifications::save_certification($cert_id, array(
+			'cert_type'  => Request::getInt('cert_type', (int) $cert['cert_type']),
+			'required'   => Request::getInt('required', 0),   // unchecked checkbox posts nothing
+			'cert_title' => Request::getString('cert_title', $cert['cert_title']),
+		));
+
+		Notify::success('Certification settings saved.');
+		App::redirect('/psrsearch/admin/certifications');
+	}
+
+	/**
+	 * Persist a new ladder order (JSON: {"order":[id,id,...]}). Gated by
+	 * REORDER_ENABLED — see that constant for why. The plumbing is complete so
+	 * enabling it is a one-line change once the legacy app is retired.
+	 */
+	public function cert_reorderTask()
+	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'You do not have permission to edit certification content.');
+		}
+
+		if (Request::getMethod() != 'POST')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
+		Request::checkToken();
+
+		if (!self::REORDER_ENABLED)
+		{
+			return $this->uploadResult(array('error' => array(
+				'message' => 'Reordering is disabled while the legacy certification app is live.',
+			)));
+		}
+
+		$order = array_map('intval', (array) Request::getVar('order', array(), 'post'));
+
+		if ($order)
+		{
+			Models\Certifications::reorder_certifications($order);
+		}
+
+		return $this->uploadResult(array('ok' => true, 'order' => $order));
 	}
 
 	/**

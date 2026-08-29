@@ -979,6 +979,9 @@ class Router extends Base
 			//   admin/certifications/save            (POST) save a plot
 			//   admin/certifications/delete          (POST) delete a plot
 			//   admin/certifications/assign          (POST) assign/unassign a plot to a level
+			//   admin/certifications/create          (POST) create a new level (appends)
+			//   admin/certifications/meta            (POST) edit a level's granted-level/title/required
+			//   admin/certifications/reorder         (POST, JSON) persist ladder order (gated)
 			if (isset($segments[1]) && $segments[1] == 'certifications' && isset($segments[2]))
 			{
 				$action = $segments[2];
@@ -1028,6 +1031,18 @@ class Router extends Base
 				else if ($action == 'upload-video')
 				{
 					$vars['task'] = 'cert_upload_video';
+				}
+				else if ($action == 'create')
+				{
+					$vars['task'] = 'cert_create';
+				}
+				else if ($action == 'meta')
+				{
+					$vars['task'] = 'cert_meta';
+				}
+				else if ($action == 'reorder')
+				{
+					$vars['task'] = 'cert_reorder';
 				}
 				else
 				{
