@@ -22,6 +22,7 @@
 	color: var(--c-ink);
 	font-size: 15px;
 	line-height: 1.5;
+	padding: 0 1.5rem 1.75rem;
 }
 
 /* ---- sub-navigation ---- */
@@ -89,8 +90,8 @@
 .cadmin-table tbody tr:last-child td { border-bottom: none; }
 .cadmin-table tbody tr:hover { background: #f7f9fd; }
 /* fixed layout: explicit widths on utility columns, the Hint column takes the rest */
-.cadmin-table .col-thumb  { width: 108px; }
-.cadmin-table .col-answer { width: 150px; }
+.cadmin-table .col-thumb  { width: 124px; }
+.cadmin-table .col-answer { width: 116px; }
 /* the Hint column takes the remaining width. An explicit rule is required to beat
    the global `table th { width: 1% }` in psrsearch.css, which would otherwise
    collapse this column (it's the only one without a per-column width above). */
@@ -110,11 +111,15 @@
 .cadmin-rowactions form { margin: 0; display: inline-flex; }
 
 /* ---- pager ---- */
-.cadmin-pager { display: flex; align-items: center; gap: .5rem; margin-top: 1rem; justify-content: flex-end; color: var(--c-ink-soft); font-size: .9rem; }
+/* pagination toolbar: a "Showing X–Y of N" count on the left, page controls on
+   the right; rendered above and below the table */
+.cadmin-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: .85rem 0; }
+.cadmin-count { color: var(--c-ink-soft); font-size: .9rem; }
+.cadmin-count strong { color: var(--c-ink); font-variant-numeric: tabular-nums; }
+.cadmin-pager { display: flex; align-items: center; gap: .5rem; color: var(--c-ink-soft); font-size: .9rem; }
 .cadmin-pager a, .cadmin-pager span.page { padding: .35rem .6rem; border: 1px solid var(--c-border); border-radius: 8px; text-decoration: none; color: var(--c-accent); background: var(--c-surface); }
 .cadmin-pager a:hover { background: #eef1f8; }
 .cadmin-pager .is-disabled { color: #b7bfd0; border-color: var(--c-border); pointer-events: none; }
-.cadmin-pager .count { margin-right: auto; }
 
 /* ---- lightbox ---- */
 .cadmin-lightbox { position: fixed; inset: 0; background: rgba(10, 16, 36, .82); display: none; align-items: center; justify-content: center; z-index: 9999; padding: 2rem; }
