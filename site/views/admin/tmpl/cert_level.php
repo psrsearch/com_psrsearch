@@ -59,8 +59,7 @@ $plainDesc = trim($plainDesc);
 				<table class="cadmin-table">
 					<thead>
 						<tr>
-							<th class="col-id">ID</th>
-							<th class="col-thumb">Plot</th>
+														<th class="col-thumb">Plot</th>
 							<th class="col-answer">Answer</th>
 							<th class="col-hint">Hint</th>
 							<th class="col-actions">Actions</th>
@@ -69,22 +68,22 @@ $plainDesc = trim($plainDesc);
 					<tbody>
 						<?php foreach ($this->plots as $p): $pid = (int) $p['id']; ?>
 							<tr>
-								<td class="col-id"><?= $pid ?></td>
-								<td class="col-thumb">
+																<td class="col-thumb">
 									<?php if ($p['plot_filename']): ?>
-										<img class="cadmin-thumb" loading="lazy" alt="plot <?= $pid ?>"
+										<img class="cadmin-thumb" alt="plot <?= $pid ?>"
 											src="/psrsearch/certthumb/<?= $pid ?>"
 											data-full="/static/<?= htmlspecialchars($p['plot_path']) ?>/<?= htmlspecialchars($p['plot_filename']) ?>"
 											data-caption="Plot #<?= $pid ?><?= $p['jname'] ? ' · ' . htmlspecialchars($p['jname']) : '' ?>">
 									<?php else: ?>
 										<span class="cadmin-badge noise">no image</span>
 									<?php endif ?>
+									<div class="cadmin-plotid">#<?= $pid ?></div>
 								</td>
 								<td class="col-answer">
-									<div class="cadmin-answer"><?= $badges($p) ?></div>
 									<?php if ((string) $p['jname'] !== ''): ?>
 										<div class="cadmin-jname"><?= htmlspecialchars($p['jname']) ?></div>
 									<?php endif ?>
+									<div class="cadmin-answer"><?= $badges($p) ?></div>
 								</td>
 								<td class="col-hint">
 									<?php $hint = (string) $p['hint_text']; ?>

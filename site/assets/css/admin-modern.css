@@ -89,7 +89,6 @@
 .cadmin-table tbody tr:last-child td { border-bottom: none; }
 .cadmin-table tbody tr:hover { background: #f7f9fd; }
 /* fixed layout: explicit widths on utility columns, the Hint column takes the rest */
-.cadmin-table .col-id     { width: 52px;  color: var(--c-ink-soft); font-variant-numeric: tabular-nums; }
 .cadmin-table .col-thumb  { width: 108px; }
 .cadmin-table .col-answer { width: 150px; }
 /* the Hint column takes the remaining width. An explicit rule is required to beat
@@ -98,12 +97,13 @@
 .cadmin-table .col-hint   { width: auto; }
 .cadmin-table .col-actions{ width: 150px; }
 .cadmin-thumb { display: block; width: 92px; height: 62px; object-fit: cover; border-radius: 6px; border: 1px solid var(--c-border); background: #e6eaf4 center/1.2rem no-repeat; }
+.cadmin-plotid { width: 92px; margin-top: .25rem; text-align: center; font-size: .74rem; color: var(--c-ink-soft); font-variant-numeric: tabular-nums; }
 
 /* hint text: clamp to a few lines so rows stay uniform; full text on hover (title attr) */
 .cadmin-hint { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; color: var(--c-ink); }
 .cadmin-hint.is-empty { color: var(--c-ink-soft); font-style: italic; }
 .cadmin-answer { display: flex; flex-wrap: wrap; gap: .25rem; }
-.cadmin-jname { margin-top: .3rem; color: var(--c-ink-soft); font-size: .82rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cadmin-jname { margin-bottom: .3rem; color: var(--c-ink); font-size: .85rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 /* row action buttons — a flex row so an <a> and a <button> line up at one height */
 .cadmin-rowactions { display: flex; gap: .4rem; align-items: center; }
