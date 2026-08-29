@@ -663,3 +663,110 @@ CREATE TABLE IF NOT EXISTS `psrsearch_certification_pages` (
   `modified_by` int(11) DEFAULT NULL,
   PRIMARY KEY (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =============================================================
+-- Generic training framework (see PROJECT.md). Certification is
+-- migrated in as training #1; these generalize the psrsearch_
+-- certification* tables so multiple laddered trainings coexist.
+-- =============================================================
+-- Phase 1: the generic psrsearch_training_* framework (see PROJECT.md).
+-- Additive: creates empty tables, no behaviour change. Certification data is
+-- migrated in Phase 2; legacy psrsearch_certification* tables stay authoritative
+-- until the Flask cutover (Phase 6).
+
+-- The registry: one row per training (ladder).
+CREATE TABLE IF NOT EXISTS `psrsearch_training` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) NOT NULL,                 -- slug, used in the URL
+  `title` varchar(150) DEFAULT NULL,
+  `description` varchar(500) DEFAULT NULL,
+  `sort_order` int(11) DEFAULT NULL,            -- order among trainings
+  `credential_role` varchar(100) DEFAULT NULL,  -- psc role granted on completion
+  `set_size` int(11) NOT NULL DEFAULT 10,       -- items drawn per attempt
+  `pass_threshold` int(11) NOT NULL DEFAULT 80, -- score to pass a level
+  `active` tinyint(1) NOT NULL DEFAULT 1,
+  `created` datetime DEFAULT NULL,
+  `modified` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `name` (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- The rungs (generalizes psrsearch_certifications). `level` is the granted
+-- credential number (editable field); `sort_order` drives the ladder sequence;
+-- `handler` selects the per-level scoring rule (was cert_name).
+CREATE TABLE IF NOT EXISTS `psrsearch_training_level` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `training_id` int(11) NOT NULL,
+  `level` int(11) DEFAULT NULL,
+  `sort_order` int(11) DEFAULT NULL,
+  `required` tinyint(1) NOT NULL DEFAULT 1,
+  `name` varchar(100) DEFAULT NULL,             -- slug within the training
+  `title` varchar(150) DEFAULT NULL,
+  `description` varchar(500) DEFAULT NULL,
+  `handler` varchar(50) DEFAULT NULL,           -- scoring rule key (pulsar/rfi/...)
+  PRIMARY KEY (`id`),
+  KEY `training_id` (`training_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- The questions/items (generalizes psrsearch_certification_plot). The
+-- domain-specific answer values live in a flexible JSON `answer_key` so the
+-- framework is not pulsar-specific; the level's `handler` interprets it.
+CREATE TABLE IF NOT EXISTS `psrsearch_training_item` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `media_type` varchar(20) DEFAULT NULL,        -- was plot_type
+  `media_path` varchar(512) DEFAULT NULL,       -- was plot_path
+  `media_filename` varchar(150) DEFAULT NULL,   -- was plot_filename
+  `label` varchar(50) DEFAULT NULL,             -- was jname
+  `hint_text` varchar(500) DEFAULT NULL,
+  `hint_image_name` varchar(150) DEFAULT NULL,
+  `hint_image_path` varchar(150) DEFAULT NULL,
+  `answer_key` longtext DEFAULT NULL CHECK (json_valid(`answer_key`)),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Which items belong to which level (generalizes psrsearch_certification_sets).
+CREATE TABLE IF NOT EXISTS `psrsearch_training_level_item` (
+  `level_id` int(11) NOT NULL,
+  `item_id` int(11) NOT NULL,
+  PRIMARY KEY (`level_id`,`item_id`),
+  KEY `item_id` (`item_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- A member's in-progress attempt (generalizes psrsearch_current_certification_set).
+-- Now scoped by training_id + level_id so a member can hold one attempt per
+-- training (the legacy table was member-only, allowing just one globally).
+CREATE TABLE IF NOT EXISTS `psrsearch_training_attempt` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `member_id` int(11) DEFAULT NULL,
+  `training_id` int(11) DEFAULT NULL,
+  `level_id` int(11) DEFAULT NULL,
+  `item_id` int(11) DEFAULT NULL,
+  `completed` tinyint(4) DEFAULT NULL,
+  `is_correct` tinyint(4) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `member_training` (`member_id`,`training_id`),
+  KEY `item_id` (`item_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Passes/fails (generalizes psrsearch_completed_certifications).
+CREATE TABLE IF NOT EXISTS `psrsearch_training_completion` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `member_id` int(11) DEFAULT NULL,
+  `training_id` int(11) DEFAULT NULL,
+  `level_id` int(11) DEFAULT NULL,
+  `score` int(11) DEFAULT NULL,
+  `date` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `member_training` (`member_id`,`training_id`),
+  KEY `level_id` (`level_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- Editable page content per training (generalizes psrsearch_certification_pages).
+CREATE TABLE IF NOT EXISTS `psrsearch_training_page` (
+  `training_id` int(11) NOT NULL,
+  `slug` varchar(50) NOT NULL,
+  `content` mediumtext DEFAULT NULL,
+  `modified` datetime DEFAULT NULL,
+  `modified_by` int(11) DEFAULT NULL,
+  PRIMARY KEY (`training_id`,`slug`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
