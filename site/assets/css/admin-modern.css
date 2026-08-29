@@ -83,18 +83,27 @@
 .cadmin-card .count span { font-weight: 400; font-size: .9rem; color: var(--c-ink-soft); }
 
 /* ---- table ---- */
-.cadmin-table { width: 100%; border-collapse: separate; border-spacing: 0; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--c-radius); overflow: hidden; box-shadow: var(--c-shadow); }
-.cadmin-table th, .cadmin-table td { padding: .45rem .55rem; text-align: left; border-bottom: 1px solid var(--c-border); vertical-align: middle; }
-.cadmin-table thead th { background: #eef1f8; font-size: .78rem; letter-spacing: .03em; text-transform: uppercase; color: var(--c-ink-soft); }
+.cadmin-table { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--c-radius); overflow: hidden; box-shadow: var(--c-shadow); }
+.cadmin-table th, .cadmin-table td { padding: .55rem .6rem; text-align: left; border-bottom: 1px solid var(--c-border); vertical-align: top; }
+.cadmin-table thead th { background: #eef1f8; font-size: .78rem; letter-spacing: .03em; text-transform: uppercase; color: var(--c-ink-soft); vertical-align: middle; }
 .cadmin-table tbody tr:last-child td { border-bottom: none; }
 .cadmin-table tbody tr:hover { background: #f7f9fd; }
-/* tight utility columns; the Hint column (no width) absorbs the rest */
-.cadmin-table .col-id     { width: 1%; white-space: nowrap; color: var(--c-ink-soft); font-variant-numeric: tabular-nums; }
-.cadmin-table .col-thumb  { width: 96px; }
-.cadmin-table .col-answer { width: 1%; white-space: nowrap; }
-.cadmin-table .col-jname  { width: 1%; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.cadmin-table .col-actions{ width: 1%; white-space: nowrap; }
-.cadmin-thumb { display: block; width: 88px; height: 58px; object-fit: cover; border-radius: 6px; border: 1px solid var(--c-border); background: #eef1f8; }
+/* fixed layout: explicit widths on utility columns, the Hint column takes the rest */
+.cadmin-table .col-id     { width: 52px;  color: var(--c-ink-soft); font-variant-numeric: tabular-nums; }
+.cadmin-table .col-thumb  { width: 108px; }
+.cadmin-table .col-answer { width: 118px; }
+.cadmin-table .col-jname  { width: 118px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* the Hint column takes the remaining width. An explicit rule is required to beat
+   the global `table th { width: 1% }` in psrsearch.css, which would otherwise
+   collapse this column (it's the only one without a per-column width above). */
+.cadmin-table .col-hint   { width: auto; }
+.cadmin-table .col-actions{ width: 150px; }
+.cadmin-thumb { display: block; width: 92px; height: 62px; object-fit: cover; border-radius: 6px; border: 1px solid var(--c-border); background: #e6eaf4 center/1.2rem no-repeat; }
+
+/* hint text: clamp to a few lines so rows stay uniform; full text on hover (title attr) */
+.cadmin-hint { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; color: var(--c-ink); }
+.cadmin-hint.is-empty { color: var(--c-ink-soft); font-style: italic; }
+.cadmin-answer { display: flex; flex-wrap: wrap; gap: .25rem; }
 
 /* row action buttons — a flex row so an <a> and a <button> line up at one height */
 .cadmin-rowactions { display: flex; gap: .4rem; align-items: center; }

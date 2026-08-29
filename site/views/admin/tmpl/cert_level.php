@@ -16,6 +16,13 @@ $badges = function ($p) {
 	if ((int) $p['noise'])  { $out .= '<span class="cadmin-badge noise">noise</span> '; }
 	return $out ?: '<span class="cadmin-badge noise">—</span>';
 };
+
+// The description is authored in markdown (for the grading UI); show a clean
+// plain-text version as the admin subtitle.
+$plainDesc = (string) $cert['cert_description'];
+$plainDesc = preg_replace('/^\s{0,3}#{1,6}\s*/m', '', $plainDesc);  // strip ATX headings
+$plainDesc = preg_replace('/(\*\*|__|\*|_|`)/', '', $plainDesc);     // strip emphasis / code marks
+$plainDesc = trim($plainDesc);
 ?>
 
 <?php Helpers\Html::psrsearch_navbar('admin'); ?>
@@ -39,7 +46,9 @@ $badges = function ($p) {
 			<div class="cadmin-head">
 				<div>
 					<h3><?= htmlspecialchars($cert['cert_title']) ?></h3>
-					<p class="cadmin-sub"><?= htmlspecialchars($cert['cert_description']) ?></p>
+					<?php if ($plainDesc && strcasecmp($plainDesc, $cert['cert_title']) !== 0): ?>
+						<p class="cadmin-sub"><?= htmlspecialchars($plainDesc) ?></p>
+					<?php endif ?>
 				</div>
 				<a class="cadmin-btn" href="/psrsearch/admin/certifications/plot?cert_id=<?= $cid ?>">+ Add plot</a>
 			</div>
@@ -54,7 +63,7 @@ $badges = function ($p) {
 							<th class="col-thumb">Plot</th>
 							<th class="col-answer">Answer</th>
 							<th class="col-jname">JNAME</th>
-							<th>Hint</th>
+							<th class="col-hint">Hint</th>
 							<th class="col-actions">Actions</th>
 						</tr>
 					</thead>
@@ -72,9 +81,12 @@ $badges = function ($p) {
 										<span class="cadmin-badge noise">no image</span>
 									<?php endif ?>
 								</td>
-								<td class="col-answer"><?= $badges($p) ?></td>
-								<td class="col-jname"><?= htmlspecialchars((string) $p['jname']) ?></td>
-								<td><?= htmlspecialchars((string) $p['hint_text']) ?></td>
+								<td class="col-answer"><div class="cadmin-answer"><?= $badges($p) ?></div></td>
+								<td class="col-jname"><?= htmlspecialchars((string) $p['jname']) ?: '<span style="color:#aeb6c8">—</span>' ?></td>
+								<td class="col-hint">
+									<?php $hint = (string) $p['hint_text']; ?>
+									<div class="cadmin-hint<?= $hint === '' ? ' is-empty' : '' ?>" title="<?= htmlspecialchars($hint) ?>"><?= $hint === '' ? 'no hint' : htmlspecialchars($hint) ?></div>
+								</td>
 								<td class="col-actions">
 									<div class="cadmin-rowactions">
 										<a class="cadmin-btn ghost small" href="/psrsearch/admin/certifications/plot/<?= $pid ?>?cert_id=<?= $cid ?>">Edit</a>
