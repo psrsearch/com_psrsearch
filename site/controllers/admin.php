@@ -412,6 +412,101 @@ class Admin extends Base
 		App::redirect('/psrsearch/admin/certifications/page/' . $slug);
 	}
 
+	/** Where admin-uploaded certification media (images / videos) is stored. */
+	const CERT_MEDIA_ROOT = '/var/www/flask/certification/psc/static/certifications/media';
+
+	/** Upload an image from the editor (CKEditor SimpleUploadAdapter). */
+	public function cert_upload_imageTask()
+	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'You do not have permission to upload certification media.');
+		}
+		if (Request::getMethod() != 'POST')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+		Request::checkToken();
+
+		$this->handleCertMediaUpload(array('png', 'jpg', 'jpeg', 'gif', 'webp'), 'image/', 8 * 1024 * 1024, 'img');
+	}
+
+	/** Upload a (self-hosted) video from the editor. */
+	public function cert_upload_videoTask()
+	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'You do not have permission to upload certification media.');
+		}
+		if (Request::getMethod() != 'POST')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+		Request::checkToken();
+
+		$this->handleCertMediaUpload(array('mp4', 'webm', 'ogg', 'ogv', 'mov'), 'video/', 200 * 1024 * 1024, 'vid');
+	}
+
+	/**
+	 * Validate and store an uploaded media file, then return a JSON result in
+	 * the shape CKEditor's SimpleUploadAdapter expects ({url} or {error}).
+	 */
+	private function handleCertMediaUpload(array $exts, $mime_prefix, $max_bytes, $prefix)
+	{
+		$file = isset($_FILES['upload']) ? $_FILES['upload'] : null;
+
+		if (!$file || !isset($file['error']) || $file['error'] !== UPLOAD_ERR_OK)
+		{
+			return $this->uploadResult(array('error' => array('message' => 'No file was received.')));
+		}
+		if ((int) $file['size'] <= 0 || (int) $file['size'] > $max_bytes)
+		{
+			return $this->uploadResult(array('error' => array('message' => 'The file is empty or too large.')));
+		}
+
+		$ext = strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION));
+		if (!in_array($ext, $exts, true))
+		{
+			return $this->uploadResult(array('error' => array('message' => 'Unsupported file type.')));
+		}
+
+		// Sniff the real content type so the extension can't lie.
+		if (function_exists('finfo_open'))
+		{
+			$fi = finfo_open(FILEINFO_MIME_TYPE);
+			$mime = (string) finfo_file($fi, $file['tmp_name']);
+			finfo_close($fi);
+
+			if ($mime !== '' && strpos($mime, $mime_prefix) !== 0)
+			{
+				return $this->uploadResult(array('error' => array('message' => 'File content does not match its type.')));
+			}
+		}
+
+		if (!is_dir(self::CERT_MEDIA_ROOT) && !@mkdir(self::CERT_MEDIA_ROOT, 0755, true))
+		{
+			return $this->uploadResult(array('error' => array('message' => 'The media store is not writable.')));
+		}
+
+		$name = $prefix . '-' . bin2hex(random_bytes(8)) . '.' . $ext;
+		$dest = self::CERT_MEDIA_ROOT . '/' . $name;
+
+		if (!move_uploaded_file($file['tmp_name'], $dest))
+		{
+			return $this->uploadResult(array('error' => array('message' => 'Could not store the file.')));
+		}
+		@chmod($dest, 0644);
+
+		return $this->uploadResult(array('url' => '/psrsearch/certmedia/' . $name));
+	}
+
+	private function uploadResult(array $data)
+	{
+		header('Content-Type: application/json');
+		echo json_encode($data);
+		exit;
+	}
+
     public function impersonateTask()
 	{
 		if (!$this->admin)

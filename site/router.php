@@ -154,6 +154,20 @@ class Router extends Base
 			return $vars;
 		}
 
+		// /psrsearch/certmedia/<name> — serve an uploaded certification media
+		// file (image or video, byte-range) via the content server. Public.
+		if (isset($segments[0]) && $segments[0] == 'certmedia')
+		{
+			$vars['controller'] = 'thumb';
+			$vars['task'] = 'media';
+			if (isset($segments[1]))
+			{
+				$vars['name'] = $segments[1];
+			}
+
+			return $vars;
+		}
+
 		// /psrsearch/training[/<module>[/<name-or-action>]]
 		// The certification (and future training) module, ported from the
 		// standalone Flask app. Placed first so its routing is unambiguous.
@@ -997,6 +1011,14 @@ class Router extends Base
 				else if ($action == 'page-save')
 				{
 					$vars['task'] = 'cert_page_save';
+				}
+				else if ($action == 'upload-image')
+				{
+					$vars['task'] = 'cert_upload_image';
+				}
+				else if ($action == 'upload-video')
+				{
+					$vars['task'] = 'cert_upload_video';
 				}
 				else
 				{

@@ -80,6 +80,38 @@ class Thumb extends SiteController
 		$this->serve($cache, $etag);
 	}
 
+	/** Root for admin-uploaded certification media (images / videos). */
+	const MEDIA_ROOT = self::STATIC_ROOT . '/certifications/media';
+
+	/**
+	 * Serve an uploaded certification media file (image or video) by name,
+	 * streamed via the HubZero content server (inline, byte-range so video
+	 * seeks). Public, like the plot images. Route: /psrsearch/certmedia/<name>.
+	 */
+	public function mediaTask()
+	{
+		$name = (string) Request::getVar('name', '', 'get');
+
+		// Safe basename only — no path traversal.
+		if ($name === '' || !preg_match('/^[A-Za-z0-9._-]+$/', $name))
+		{
+			$this->fail(404);
+		}
+
+		$root = realpath(self::MEDIA_ROOT);
+		$path = $root ? realpath($root . '/' . $name) : false;
+
+		if ($path === false || $root === false || strpos($path, $root . DIRECTORY_SEPARATOR) !== 0 || !is_file($path))
+		{
+			$this->fail(404);
+		}
+
+		$server = new \Hubzero\Content\Server();
+		$server->serve_inline($path); // inline + byte-range
+
+		exit;
+	}
+
 	/** Render a downscaled PNG thumbnail of $src into $dest. */
 	private function generate($src, $ext, $dest)
 	{
