@@ -2,7 +2,7 @@
 
 use \Components\Psrsearch\Helpers;
 
-$this->css()->css('admin-modern.css');
+$this->css()->css('admin-modern.css')->css('certification.css');
 
 $slug    = $this->slug;
 $cert    = $this->cert;

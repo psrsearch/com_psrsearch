@@ -116,6 +116,7 @@ class Training extends Base
 			->set('level', $level)
 			->set('next', $next)
 			->set('member', $this->member)
+			->set('page_content', Models\Certifications::page_content('overview'))
 			->setError($this->getError())
 			->display();
 	}

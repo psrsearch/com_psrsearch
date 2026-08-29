@@ -1,0 +1,93 @@
+/* certification.css — modern styling for the member-facing certification pages,
+   and matching content styles for the CKEditor editing area so authoring looks
+   like the rendered result. WVU palette (blue #002855, gold #eaaa00).
+
+   The editor rules use `.ck-content.ck-editor__editable` (higher specificity)
+   so they win over CKEditor's own injected `.ck-content` content styles. */
+
+/* ================= content typography (member + editor) ================= */
+.cert-intro,
+.ck-content.ck-editor__editable {
+	font-size: 1.05rem;
+	line-height: 1.65;
+	color: #1a1a1a;
+}
+.cert-intro h1, .cert-intro h2, .cert-intro h3, .cert-intro h4,
+.ck-content.ck-editor__editable h1, .ck-content.ck-editor__editable h2,
+.ck-content.ck-editor__editable h3, .ck-content.ck-editor__editable h4 {
+	color: #002855;
+	font-weight: 700;
+	line-height: 1.25;
+	margin: 1.4em 0 .5em;
+}
+.cert-intro h1, .ck-content.ck-editor__editable h1 { font-size: 1.85rem; }
+.cert-intro h2, .ck-content.ck-editor__editable h2 { font-size: 1.5rem; }
+.cert-intro h3, .ck-content.ck-editor__editable h3 { font-size: 1.25rem; }
+.cert-intro > :first-child, .ck-content.ck-editor__editable > :first-child { margin-top: 0; }
+.cert-intro p, .ck-content.ck-editor__editable p { margin: 0 0 1em; }
+.cert-intro a, .ck-content.ck-editor__editable a { color: #1e3a68; }
+.cert-intro ul, .cert-intro ol,
+.ck-content.ck-editor__editable ul, .ck-content.ck-editor__editable ol { margin: 0 0 1em 1.4em; }
+.cert-intro li, .ck-content.ck-editor__editable li { margin: .35em 0; }
+.cert-intro hr, .ck-content.ck-editor__editable hr { border: 0; border-top: 1px solid #dbe1ec; margin: 2em 0; }
+.cert-intro img, .ck-content.ck-editor__editable img { max-width: 100%; height: auto; border-radius: 8px; }
+.cert-intro blockquote, .ck-content.ck-editor__editable blockquote {
+	border-left: 3px solid #eaaa00; margin: 1.2em 0; padding: .2em 0 .2em 1em; color: #555c6b;
+}
+
+/* responsive 16:9 video embeds (authored figures + CKEditor media) */
+.cert-intro figure.media, .cert-intro .cert-video,
+.ck-content.ck-editor__editable figure.media { margin: 1.6em 0; }
+.cert-intro figure.media iframe, .cert-intro .cert-video iframe,
+.ck-content.ck-editor__editable figure.media iframe {
+	width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 10px; display: block; background: #000;
+}
+/* a labelled video */
+.cert-intro .cert-video figcaption, .ck-content.ck-editor__editable figure figcaption {
+	color: #555c6b; font-size: .9rem; text-align: center; margin-top: .5rem;
+}
+
+/* ===================== member page chrome ===================== */
+.cert-page { background: #f4f6fa; }
+.cert-container {
+	max-width: 880px;
+	margin: 1.5rem auto;
+	background: #fff;
+	border: 1px solid #dbe1ec;
+	border-radius: 14px;
+	box-shadow: 0 1px 2px rgba(0, 24, 60, .06), 0 8px 30px rgba(0, 24, 60, .07);
+	padding: 2rem 2.25rem 2.25rem;
+}
+.cert-eyebrow {
+	display: flex; align-items: center; gap: .6rem;
+	color: #002855; font-weight: 800; letter-spacing: .01em; font-size: 1.05rem;
+	margin-bottom: 1.1rem;
+}
+.cert-eyebrow .cert-badge {
+	background: #eaaa00; color: #1a1a1a; font-size: .72rem; font-weight: 700;
+	padding: .15rem .55rem; border-radius: 999px; text-transform: uppercase; letter-spacing: .04em;
+}
+.cert-progress { margin: 0 0 1.6rem; }
+.cert-progress .bar { height: 9px; background: #e6eaf3; border-radius: 999px; overflow: hidden; }
+.cert-progress .bar span { display: block; height: 100%; background: linear-gradient(90deg, #002855, #eaaa00); border-radius: 999px; }
+.cert-progress .label { font-size: .85rem; color: #555c6b; margin-top: .45rem; }
+
+.cert-actions { display: flex; gap: .75rem; flex-wrap: wrap; align-items: center; margin-top: 1.9rem; padding-top: 1.5rem; border-top: 1px solid #dbe1ec; }
+.cert-next { color: #555c6b; margin: 0 auto 0 0; }
+.cert-next strong { color: #002855; }
+.cert-btn {
+	display: inline-flex; align-items: center; padding: .68rem 1.4rem; border-radius: 9px;
+	border: 1px solid #eaaa00; background: #eaaa00; color: #1a1a1a; font-weight: 700; font-size: 1rem;
+	text-decoration: none; cursor: pointer; font-family: inherit;
+}
+.cert-btn:hover { background: #c88f00; border-color: #c88f00; }
+.cert-btn.ghost { background: transparent; color: #002855; border-color: #c4cee0; font-weight: 600; }
+.cert-btn.ghost:hover { background: #eef1f7; }
+.cert-done { color: #1f7a4d; font-weight: 700; }
+.cert-error { background: #fbe9e7; color: #c62828; padding: .8rem 1rem; border-radius: 8px; margin-bottom: 1.25rem; }
+
+@media (max-width: 640px) {
+	.cert-container { margin: .75rem; padding: 1.3rem; border-radius: 10px; }
+	.cert-actions { flex-direction: column; align-items: stretch; }
+	.cert-next { margin: 0 0 .5rem; }
+}
