@@ -989,6 +989,15 @@ class Router extends Base
 				{
 					$vars['task'] = 'cert_assign';
 				}
+				else if ($action == 'page')
+				{
+					$vars['task'] = 'cert_page';
+					$vars['slug'] = isset($segments[3]) ? $segments[3] : 'overview';
+				}
+				else if ($action == 'page-save')
+				{
+					$vars['task'] = 'cert_page_save';
+				}
 				else
 				{
 					App::abort(404, 'Not Found');

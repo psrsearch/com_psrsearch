@@ -28,7 +28,10 @@ $plain = function ($md) {
 					<h3>Certification content</h3>
 					<p class="cadmin-sub">Edit the questions and answer keys for each certification level.</p>
 				</div>
-				<a class="cadmin-btn" href="/psrsearch/admin/certifications/plot">+ New plot</a>
+				<div style="display:flex; gap:.5rem; flex-wrap:wrap">
+					<a class="cadmin-btn ghost" href="/psrsearch/admin/certifications/page/overview">Edit overview page</a>
+					<a class="cadmin-btn" href="/psrsearch/admin/certifications/plot">+ New plot</a>
+				</div>
 			</div>
 
 			<div class="cadmin-cards">

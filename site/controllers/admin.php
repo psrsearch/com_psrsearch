@@ -334,6 +334,84 @@ class Admin extends Base
 		App::redirect("/psrsearch/admin/certifications/level/$cert_id");
 	}
 
+	/**
+	 * Resolve a page slug ('overview' or 'level-<id>') to its certification row
+	 * (null for the overview), or 404 on an unknown slug.
+	 */
+	private function resolveCertPage($slug)
+	{
+		if ($slug === 'overview')
+		{
+			return null;
+		}
+
+		if (preg_match('/^level-(\d+)$/', $slug, $m))
+		{
+			$cert = Models\Certifications::certification((int) $m[1]);
+
+			if (!$cert)
+			{
+				App::abort(404, 'Certification not found');
+			}
+
+			return $cert;
+		}
+
+		App::abort(404, 'Unknown certification page');
+	}
+
+	/** Edit a certification page (overview or a level) with CKEditor. */
+	public function cert_pageTask()
+	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'You do not have permission to edit certification content.');
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
+		$slug = Request::getCmd('slug', 'overview');
+		$cert = $this->resolveCertPage($slug);
+
+		$this->view
+			->set('slug', $slug)
+			->set('cert', $cert)
+			->set('content', Models\Certifications::page_content($slug))
+			->setLayout('cert_page')
+			->display();
+	}
+
+	/** Save a certification page's HTML content (raw, from CKEditor). */
+	public function cert_page_saveTask()
+	{
+		if (!$this->admin)
+		{
+			App::abort(403, 'You do not have permission to edit certification content.');
+		}
+
+		if (Request::getMethod() != 'POST')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
+		Request::checkToken();
+
+		$slug = Request::getCmd('slug', '');
+		$this->resolveCertPage($slug); // validates the slug (404 otherwise)
+
+		// The editor produces HTML; keep it verbatim (admin-authored content).
+		$html = Request::getVar('content', '', 'post', 'string', 2); // 2 = JREQUEST_ALLOWRAW
+
+		Models\Certifications::save_page_content($slug, $html, $this->member_id);
+
+		Notify::success('Certification page saved.');
+
+		App::redirect('/psrsearch/admin/certifications/page/' . $slug);
+	}
+
     public function impersonateTask()
 	{
 		if (!$this->admin)

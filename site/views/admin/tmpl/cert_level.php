@@ -69,7 +69,10 @@ $toolbar = function () use ($base, $page, $pages, $total, $first, $last) {
 						<p class="cadmin-sub"><?= htmlspecialchars($plainDesc) ?></p>
 					<?php endif ?>
 				</div>
-				<a class="cadmin-btn" href="/psrsearch/admin/certifications/plot?cert_id=<?= $cid ?>">+ Add plot</a>
+				<div style="display:flex; gap:.5rem; flex-wrap:wrap">
+					<a class="cadmin-btn ghost" href="/psrsearch/admin/certifications/page/level-<?= $cid ?>">Edit level page</a>
+					<a class="cadmin-btn" href="/psrsearch/admin/certifications/plot?cert_id=<?= $cid ?>">+ Add plot</a>
+				</div>
 			</div>
 
 			<?php if (!$this->plots): ?>
