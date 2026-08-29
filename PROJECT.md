@@ -1,5 +1,39 @@
 # psrsearch training framework — generalizing certification into `psrsearch_training_*`
 
+## CURRENT STATUS (2026-08-29): IN DEVELOPMENT — Flask remains the live certification
+
+The generic framework (schema, migration, `Training` model, admin/member wiring,
+tests) is **built and committed**, but the **live cutover was rolled back**:
+Flask is still the main certification and the framework is not wired to the live
+flow. Concretely:
+
+- **Live now:** Flask serves `/psrsearch/certification` (Apache proxy restored);
+  the PHP member flow (`/psrsearch/training`), the admin cert editor, and
+  `teams.php` all run on the **legacy** `psrsearch_certification*` tables again
+  (reverted the P4/P5 wiring — see commit history). Everything Flask-adjacent is
+  coherent on the legacy tables.
+- **Dev, not live:** the `psrsearch_training_*` tables (holding a one-time
+  migrated snapshot, now going stale as Flask writes legacy), `models/Training.php`,
+  and its tests. Kept as committed work-in-progress.
+- **What actually drifts:** the Flask content (levels, plots, level↔plot sets)
+  has been static for years — Flask only *reads* it. The sole live-changing data
+  is **certification grades** (`completed_certifications`) plus transient
+  in-progress sets (`current_certification_set`). So the migrated content
+  snapshot stays valid; only grades accumulate.
+- **Recommended go-live approach — share the grade ledger (no sync ever):** point
+  the certification training's completion storage at the legacy
+  `completed_certifications` table (and `current_certification_set` for
+  attempts), instead of `training_completion`/`_attempt`. Because content is
+  frozen and shared, sharing grades too makes Flask and the framework fully
+  consistent at all times — they can run in parallel, and go-live becomes a pure
+  code/Apache flip with **zero data step**. The generic `training_*` completion/
+  attempt tables then serve only future (non-certification) trainings.
+  Alternative: keep `training_completion` and re-sync grades once at cutover
+  (re-run just the grades copy from `sql/2026-08-29-P2-*.sql`) — uniform schema,
+  but not parallel-safe without dual-write.
+- **Either way**, re-apply the reverted controller wiring (P4/P5 commits) and the
+  Apache redirect (P6) to go live.
+
 ## Goal
 
 Turn the single hard-wired certification ladder into a general **training**
@@ -138,16 +172,16 @@ The maps are done in SQL with joins on the legacy ids (no app code needed).
 - **P2 — Migration.** ✅ Legacy → new copied; all counts match, 0 progression
   divergences across 3,241 members. Script in `sql/2026-08-29-P2-*.sql`.
 - **P3 — `Training` model + tests.** ✅ `models/Training.php` + 15 flow tests.
-- **P4 — Member flow wired** to the `Training` model behind the `certification`
-  slug; URLs unchanged. ✅ Verified live (overview / start / intro / grading).
-- **P5 — Admin** editor moved onto the new tables (levels, items, pages,
-  create/meta/reorder, progress report). ✅ Verified live + 8 CRUD tests.
-- **P6 — Flask cutover.** ✅ Apache 302-redirects `/psrsearch/certification*` →
-  `/psrsearch/training/certification` (`/etc/httpd/pulsars.conf.d/certification.conf`;
-  original backed up). uwsgi app on :5000 no longer routed.
-- **P7 — Decommission.** ⏳ Deferred. Dump + drop legacy `psrsearch_certification*`
-  tables once P1–P6 have settled in production. The legacy `Certifications`
-  model can then be retired (its pure scorer, still shared, moves to Training).
+- **P4 — Member flow wired** to the `Training` model. Built + verified live,
+  then **ROLLED BACK** — `training.php` restored to the legacy model so the PHP
+  flow stays consistent with Flask. Re-apply from the P4 commit when going live.
+- **P5 — Admin** editor moved onto the new tables (+ 8 CRUD tests, model methods
+  retained). Wiring built + verified live, then **ROLLED BACK** — `admin.php`
+  and `teams.php` restored to the legacy model. Re-apply from the P5 commit.
+- **P6 — Flask cutover.** Done + verified, then **ROLLED BACK**: Apache restored
+  to proxy Flask at `/psrsearch/certification`
+  (`/etc/httpd/pulsars.conf.d/certification.conf`). Flask remains the live path.
+- **P7 — Decommission.** Not started (blocked until the framework goes live).
 
 ## Post-cutover follow-ups
 

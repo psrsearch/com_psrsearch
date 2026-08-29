@@ -11,94 +11,74 @@ use Hubzero\Component\SiteController;
 use \Components\Psrsearch\Models;
 use \Components\Psrsearch\Helpers;
 
-include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Training.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Certifications.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 include_once 'base.php';
 
 /**
- * The training controller (see PROJECT.md). A member works through a laddered
- * "training", identified by its slug in the URL (the `module` segment). Today
- * the registry holds one training — `certification`, migrated from the legacy
- * Flask app into the psrsearch_training_* tables — but the flow is generic:
- * additional trainings appear here automatically once registered.
+ * The training controller. Generic shell (see CERT_MIGRATION_PLAN.md): a
+ * member works through training "modules"; today the only module is
+ * `certification`, ported from the standalone Flask app. Future modules plug
+ * in via the module dispatch below without disturbing this one.
  *
  * URLs (router.php):
- *   GET  /psrsearch/training[/<slug>]                 overview / resume
- *   GET  /psrsearch/training/<slug>/<level>           a level's current item / result
- *   GET  /psrsearch/training/<slug>/<level>/intro     the level's intro page
- *   POST /psrsearch/training/<slug>/start             begin the next level
- *   POST /psrsearch/training/<slug>/grade             grade the current item
- *   POST /psrsearch/training/<slug>/reset             start the training over
+ *   GET  /psrsearch/training[/certification]              overview / resume
+ *   GET  /psrsearch/training/certification/<cert_name>    a level's current plot / result
+ *   POST /psrsearch/training/certification/start          begin the next level
+ *   POST /psrsearch/training/certification/grade          grade the current plot
+ *   POST /psrsearch/training/certification/reset          start certification over
  *
  * All state changes are POST + CSRF token; reads are GET. All SQL is in
- * models/Training.php.
+ * models/Certifications.php.
  */
 class Training extends Base
 {
 	/**
-	 * Guard + resolve: this controller is members-only, and the `module` URL
-	 * segment names a training in the registry. Returns the training row or
-	 * aborts.
+	 * Guard: this controller is members-only (the whole point is to get
+	 * certified), and today serves only the certification module. Returns the
+	 * module name or aborts.
 	 */
-	private function training()
+	private function module()
 	{
 		if (!$this->member_id)
 		{
 			App::abort(403, 'You must be a registered psrsearch member to train.');
 		}
 
-		$slug = Request::getCmd('module', 'certification');
-		$training = Models\Training::training($slug);
+		$module = Request::getCmd('module', 'certification');
 
-		if (!$training)
+		if ($module !== 'certification')
 		{
-			App::abort(404, 'Unknown training.');
+			App::abort(404, 'Unknown training module.');
 		}
 
-		return $training;
+		return $module;
 	}
 
-	/** The member's highest attained ladder rung in a training (0 if none). */
-	private function level($training_id)
+	/** The member's highest attained ladder rung (0 if none). */
+	private function level()
 	{
-		return (int) Models\Training::member_rung($this->member_id, (int) $training_id);
+		return (int) Models\Certifications::member_rung($this->member_id);
 	}
 
 	/**
-	 * If the member has passed every required level of the training, grant its
-	 * credential and bounce to the dashboard. Returns true when it redirected
-	 * (caller should stop).
+	 * If the member has passed every required level, finalize certification and
+	 * bounce to the dashboard. Returns true when it redirected (caller should
+	 * stop). The ceiling is dynamic (the ladder's required levels), not a
+	 * hard-coded count — see Certifications::is_fully_certified().
 	 */
-	private function completeIfDone(array $training)
+	private function completeIfFullyCertified()
 	{
-		if (Models\Training::is_complete($this->member_id, (int) $training['id']))
+		if (Models\Certifications::is_fully_certified($this->member_id))
 		{
-			Models\Training::grant_credential($this->member_id, $training);
+			Models\Certifications::mark_certified($this->member_id);
 			App::redirect('/psrsearch');
 			return true;
 		}
 		return false;
 	}
 
-	/**
-	 * Present a training_level row with the legacy plot/level key names
-	 * (cert_type/cert_name/cert_title/cert_description) the member views expect,
-	 * so the rendering layer is unchanged across the framework migration.
-	 */
-	private function legacyLevel($level)
-	{
-		if (!$level)
-		{
-			return $level;
-		}
-		$level['cert_type']        = $level['level'] ?? null;
-		$level['cert_name']        = $level['name'] ?? '';
-		$level['cert_title']       = $level['title'] ?? '';
-		$level['cert_description'] = $level['description'] ?? '';
-		return $level;
-	}
-
-	/** Base path for this training's links. */
+	/** Base path for this module's links (single source, so a rename is cheap). */
 	private function base($module)
 	{
 		return '/psrsearch/training/' . $module;
@@ -110,25 +90,23 @@ class Training extends Base
 	 */
 	public function overviewTask()
 	{
-		$training = $this->training();
-		$module   = $training['name'];
-		$tid      = (int) $training['id'];
+		$module = $this->module();
 
 		if (Request::getMethod() != 'GET')
 		{
 			App::abort(405, 'Method Not Allowed');
 		}
 
-		if ($this->completeIfDone($training))
+		if ($this->completeIfFullyCertified())
 		{
 			return;
 		}
 
-		$level = $this->level($tid);
-		$next  = $this->legacyLevel(Models\Training::next_level($this->member_id, $tid));
-		$total = Models\Training::level_count($tid);
+		$level = $this->level();
+		$next  = Models\Certifications::next_certification($this->member_id);
+		$total = count(Models\Certifications::certifications_with_counts());
 
-		Pathway::append($training['title'], $this->base($module));
+		Pathway::append('Certification', $this->base($module));
 
 		$this->view
 			->setLayout('overview')
@@ -138,20 +116,18 @@ class Training extends Base
 			->set('total', $total)
 			->set('next', $next)
 			->set('member', $this->member)
-			->set('page_content', Models\Training::page_content($tid, 'overview'))
+			->set('page_content', Models\Certifications::page_content('overview'))
 			->setError($this->getError())
 			->display();
 	}
 
 	/**
-	 * Begin the next level: seed a fresh set (idempotent) and send the member to
-	 * that level's intro page.
+	 * Begin the next level: seed a fresh 10-plot set (idempotent) and send the
+	 * member to that level's page.
 	 */
 	public function startTask()
 	{
-		$training = $this->training();
-		$module   = $training['name'];
-		$tid      = (int) $training['id'];
+		$module = $this->module();
 
 		if (Request::getMethod() != 'POST')
 		{
@@ -159,12 +135,12 @@ class Training extends Base
 		}
 		Request::checkToken();
 
-		if ($this->completeIfDone($training))
+		if ($this->completeIfFullyCertified())
 		{
 			return;
 		}
 
-		$next = Models\Training::next_level($this->member_id, $tid);
+		$next = Models\Certifications::next_certification($this->member_id);
 
 		if (!$next)
 		{
@@ -172,34 +148,33 @@ class Training extends Base
 			return;
 		}
 
-		Models\Training::start_attempt($this->member_id, $tid, (int) $next['id']);
+		Models\Certifications::start_set($this->member_id, $next['id']);
 
 		// Show the level's intro/instructions page before grading begins.
-		App::redirect($this->base($module) . '/' . $next['name'] . '/intro');
+		App::redirect($this->base($module) . '/' . $next['cert_name'] . '/intro');
 	}
 
 	/**
 	 * The per-level intro/instructions page shown after "Get started", before
-	 * grading. Renders the level's editable page content (slug level-<id>).
+	 * grading. Renders the level's editable page content (slug level-<id>) with
+	 * a "Begin grading" action. Mirrors the Flask certification.html step.
 	 */
 	public function introTask()
 	{
-		$training = $this->training();
-		$module   = $training['name'];
-		$tid      = (int) $training['id'];
+		$module = $this->module();
 
 		if (Request::getMethod() != 'GET')
 		{
 			App::abort(405, 'Method Not Allowed');
 		}
 
-		if ($this->completeIfDone($training))
+		if ($this->completeIfFullyCertified())
 		{
 			return;
 		}
 
-		$level = $this->level($tid);
-		$cert  = $this->legacyLevel(Models\Training::next_level($this->member_id, $tid));
+		$level = $this->level();
+		$cert  = Models\Certifications::next_certification($this->member_id);
 
 		if (!$cert)
 		{
@@ -215,7 +190,7 @@ class Training extends Base
 			return;
 		}
 
-		Pathway::append($training['title'], $this->base($module));
+		Pathway::append('Certification', $this->base($module));
 		Pathway::append($cert['cert_title'], $this->base($module) . '/' . $cert['cert_name'] . '/intro');
 
 		$this->view
@@ -225,33 +200,32 @@ class Training extends Base
 			->set('cert', $cert)
 			->set('level', $level)
 			->set('member', $this->member)
-			->set('page_content', Models\Training::page_content($tid, 'level-' . (int) $cert['id']))
+			->set('page_content', Models\Certifications::page_content('level-' . (int) $cert['id']))
 			->setError($this->getError())
 			->display();
 	}
 
 	/**
-	 * Render one level: the current item to grade, or — when the set is
-	 * exhausted (a result was just flashed) — the pass/fail result.
+	 * Render one level: the current plot to grade, or — when the set is
+	 * exhausted (a result was just flashed) — the pass/fail result. Redirects
+	 * to the correct level if the member asks for one they're not on.
 	 */
 	public function levelTask()
 	{
-		$training = $this->training();
-		$module   = $training['name'];
-		$tid      = (int) $training['id'];
+		$module = $this->module();
 
 		if (Request::getMethod() != 'GET')
 		{
 			App::abort(405, 'Method Not Allowed');
 		}
 
-		if ($this->completeIfDone($training))
+		if ($this->completeIfFullyCertified())
 		{
 			return;
 		}
 
-		$level = $this->level($tid);
-		$cert  = $this->legacyLevel(Models\Training::next_level($this->member_id, $tid));
+		$level = $this->level();
+		$cert  = Models\Certifications::next_certification($this->member_id);
 
 		if (!$cert)
 		{
@@ -273,7 +247,7 @@ class Training extends Base
 		Session::set('psc.cert.result', null);
 		Session::set('psc.cert.feedback', null);
 
-		Pathway::append($training['title'], $this->base($module));
+		Pathway::append('Certification', $this->base($module));
 		Pathway::append($cert['cert_title'], $this->base($module) . '/' . $cert['cert_name']);
 
 		if ($result)
@@ -295,16 +269,16 @@ class Training extends Base
 			return;
 		}
 
-		$plot = Models\Training::current_item($this->member_id, $tid);
+		$plot = Models\Certifications::current_plot($this->member_id);
 
-		// No item and no result means no attempt in progress — start one.
+		// No plot and no result means no attempt in progress — start one.
 		if (!$plot)
 		{
 			App::redirect($this->base($module));
 			return;
 		}
 
-		list($correct, $completed) = Models\Training::progress($this->member_id, $tid);
+		list($correct, $completed) = Models\Certifications::progress($this->member_id);
 
 		$this->view
 			->setLayout($cert['cert_name'])
@@ -323,14 +297,12 @@ class Training extends Base
 	}
 
 	/**
-	 * Grade the current item, then advance: back to the same level for the next
-	 * item, or — if that was the last — finish and show the result.
+	 * Grade the current plot, then advance: back to the same level for the
+	 * next plot, or — if that was the last — finish and show the result.
 	 */
 	public function gradeTask()
 	{
-		$training = $this->training();
-		$module   = $training['name'];
-		$tid      = (int) $training['id'];
+		$module = $this->module();
 
 		if (Request::getMethod() != 'POST')
 		{
@@ -338,12 +310,13 @@ class Training extends Base
 		}
 		Request::checkToken();
 
-		if ($this->completeIfDone($training))
+		if ($this->completeIfFullyCertified())
 		{
 			return;
 		}
 
-		$cert = Models\Training::next_level($this->member_id, $tid);
+		$level = $this->level();
+		$cert  = Models\Certifications::next_certification($this->member_id);
 
 		if (!$cert)
 		{
@@ -362,30 +335,29 @@ class Training extends Base
 			'sndm'        => Request::getFloat('sndm', 0),
 		);
 
-		$result = Models\Training::grade($this->member_id, $cert, $answer);
+		$result = Models\Certifications::grade_plot($this->member_id, $cert['cert_name'], $answer);
 
 		if ($result)
 		{
 			Session::set('psc.cert.feedback', $result);
 		}
 
-		// Was that the last item? Finish the attempt and stash the outcome.
-		if (Models\Training::current_item($this->member_id, $tid) === null)
+		// Was that the last plot? Finish the attempt and stash the outcome.
+		if (Models\Certifications::current_plot($this->member_id) === null)
 		{
-			$fin = Models\Training::finish($this->member_id, $tid, (int) $cert['id']);
+			$fin = Models\Certifications::finish($this->member_id, $cert['id']);
 			Session::set('psc.cert.result', $fin);
 		}
 
-		App::redirect($this->base($module) . '/' . $cert['name']);
+		App::redirect($this->base($module) . '/' . $cert['cert_name']);
 	}
 
 	/**
-	 * Start the training over: clear the member's attempt and completion history.
+	 * Start certification over: clear the member's set and completion history.
 	 */
 	public function resetTask()
 	{
-		$training = $this->training();
-		$module   = $training['name'];
+		$module = $this->module();
 
 		if (Request::getMethod() != 'POST')
 		{
@@ -393,7 +365,7 @@ class Training extends Base
 		}
 		Request::checkToken();
 
-		Models\Training::reset($this->member_id, (int) $training['id']);
+		Models\Certifications::reset($this->member_id);
 
 		App::redirect($this->base($module));
 	}
