@@ -91,8 +91,7 @@
 /* fixed layout: explicit widths on utility columns, the Hint column takes the rest */
 .cadmin-table .col-id     { width: 52px;  color: var(--c-ink-soft); font-variant-numeric: tabular-nums; }
 .cadmin-table .col-thumb  { width: 108px; }
-.cadmin-table .col-answer { width: 118px; }
-.cadmin-table .col-jname  { width: 118px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.cadmin-table .col-answer { width: 150px; }
 /* the Hint column takes the remaining width. An explicit rule is required to beat
    the global `table th { width: 1% }` in psrsearch.css, which would otherwise
    collapse this column (it's the only one without a per-column width above). */
@@ -104,6 +103,7 @@
 .cadmin-hint { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.4; color: var(--c-ink); }
 .cadmin-hint.is-empty { color: var(--c-ink-soft); font-style: italic; }
 .cadmin-answer { display: flex; flex-wrap: wrap; gap: .25rem; }
+.cadmin-jname { margin-top: .3rem; color: var(--c-ink-soft); font-size: .82rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 /* row action buttons — a flex row so an <a> and a <button> line up at one height */
 .cadmin-rowactions { display: flex; gap: .4rem; align-items: center; }

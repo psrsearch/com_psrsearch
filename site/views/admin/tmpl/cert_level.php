@@ -62,7 +62,6 @@ $plainDesc = trim($plainDesc);
 							<th class="col-id">ID</th>
 							<th class="col-thumb">Plot</th>
 							<th class="col-answer">Answer</th>
-							<th class="col-jname">JNAME</th>
 							<th class="col-hint">Hint</th>
 							<th class="col-actions">Actions</th>
 						</tr>
@@ -81,8 +80,12 @@ $plainDesc = trim($plainDesc);
 										<span class="cadmin-badge noise">no image</span>
 									<?php endif ?>
 								</td>
-								<td class="col-answer"><div class="cadmin-answer"><?= $badges($p) ?></div></td>
-								<td class="col-jname"><?= htmlspecialchars((string) $p['jname']) ?: '<span style="color:#aeb6c8">—</span>' ?></td>
+								<td class="col-answer">
+									<div class="cadmin-answer"><?= $badges($p) ?></div>
+									<?php if ((string) $p['jname'] !== ''): ?>
+										<div class="cadmin-jname"><?= htmlspecialchars($p['jname']) ?></div>
+									<?php endif ?>
+								</td>
 								<td class="col-hint">
 									<?php $hint = (string) $p['hint_text']; ?>
 									<div class="cadmin-hint<?= $hint === '' ? ' is-empty' : '' ?>" title="<?= htmlspecialchars($hint) ?>"><?= $hint === '' ? 'no hint' : htmlspecialchars($hint) ?></div>
