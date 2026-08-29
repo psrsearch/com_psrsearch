@@ -13,6 +13,7 @@ use \Components\Psrsearch\Helpers;
 
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Teams.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Certifications.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Training.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'ViewedPlots.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Members.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Schools.php';
@@ -660,7 +661,9 @@ class Teams extends Base
 			$last_seen  = null;
 		}	
 
-		$neoteric_level = Models\Certifications::neoteric_certification_level($member_id);
+		// Post-cutover the certification ladder lives in the training framework;
+		// preserve the view's null-means-never-passed semantics (0 -> null).
+		$neoteric_level = Models\Training::rung_for($member_id, 'certification') ?: null;
 		$legacy_level = Models\Certifications::legacy_certification_level($member_id);
 		$certified = Models\Roles::in_role($this->member_id, 'psc-certified');
 

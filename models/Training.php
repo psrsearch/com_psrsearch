@@ -64,6 +64,17 @@ class Training
 		return $row ?: null;
 	}
 
+	/**
+	 * Convenience: a member's highest attained rung in the training named by
+	 * $slug (0 if none, or the training is unknown). Lets callers that only know
+	 * the slug avoid resolving the training id themselves.
+	 */
+	static function rung_for($member_id, $slug)
+	{
+		$t = self::training($slug);
+		return $t ? self::member_rung($member_id, (int) $t['id']) : 0;
+	}
+
 	/** One training by id, or null. */
 	static function training_by_id($training_id)
 	{
@@ -72,6 +83,35 @@ class Training
 			->bind(array((int) $training_id));
 		$row = $db->loadAssoc();
 		return $row ?: null;
+	}
+
+	/**
+	 * Per-member score/attempt summary for a training's admin progress report.
+	 * Pivots on the level number (1..5 for certification), reproducing the
+	 * columns the existing report view expects, from the new tables.
+	 */
+	static function member_summaries($training_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$sql = "SELECT c.member_id, m.firstname, m.lastname, " .
+			"MAX(l.level) AS max_cert_id, " .
+			"MAX(CASE WHEN l.level=1 THEN c.score ELSE 0 END) AS cert1_score, " .
+			"MAX(CASE WHEN l.level=2 THEN c.score ELSE 0 END) AS cert2_score, " .
+			"MAX(CASE WHEN l.level=3 THEN c.score ELSE 0 END) AS cert3_score, " .
+			"MAX(CASE WHEN l.level=4 THEN c.score ELSE 0 END) AS cert4_score, " .
+			"MAX(CASE WHEN l.level=5 THEN c.score ELSE 0 END) AS cert5_score, " .
+			"SUM(CASE WHEN l.level=1 THEN 1 ELSE 0 END) AS cert1_count, " .
+			"SUM(CASE WHEN l.level=2 THEN 1 ELSE 0 END) AS cert2_count, " .
+			"SUM(CASE WHEN l.level=3 THEN 1 ELSE 0 END) AS cert3_count, " .
+			"SUM(CASE WHEN l.level=4 THEN 1 ELSE 0 END) AS cert4_count, " .
+			"SUM(CASE WHEN l.level=5 THEN 1 ELSE 0 END) AS cert5_count " .
+			"FROM psrsearch_training_completion c " .
+			"JOIN psrsearch_training_level l ON l.id = c.level_id " .
+			"JOIN psrsearch_members m ON m.member_id = c.member_id " .
+			"WHERE c.training_id = ? " .
+			"GROUP BY c.member_id, m.firstname, m.lastname";
+		$db->prepare($sql)->bind(array((int) $training_id));
+		return $db->loadAssocList();
 	}
 
 	/* ===================================================================
@@ -397,5 +437,207 @@ class Training
 			"ON DUPLICATE KEY UPDATE content = VALUES(content), modified = NOW(), modified_by = VALUES(modified_by)";
 		$db->prepare($sql)->bind(array((int) $training_id, (string) $slug, (string) $html, (int) $member_id));
 		$db->execute();
+	}
+
+	/* ===================================================================
+	 * Admin editing: levels and items.
+	 *
+	 * Items are stored with a JSON answer_key but presented to the admin views
+	 * in the legacy plot shape (pulsar/rfi/noise/new/jname/plot_*), the same as
+	 * the member flow, so the existing editor templates work unchanged.
+	 * =================================================================== */
+
+	/** The items (questions) in a level, presented in legacy plot shape. Pages when $limit given. */
+	static function items_for_level($level_id, $limit = null, $offset = 0)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$sql = "SELECT ti.* FROM psrsearch_training_item ti " .
+			"JOIN psrsearch_training_level_item li ON li.item_id = ti.id " .
+			"WHERE li.level_id = ? ORDER BY ti.id";
+		if ($limit !== null)
+		{
+			$sql .= " LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
+		}
+		$db->prepare($sql)->bind(array((int) $level_id));
+
+		return array_map(array(self::class, 'present_item'), $db->loadAssocList());
+	}
+
+	/** How many items a level holds. */
+	static function count_items_for_level($level_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->prepare("SELECT COUNT(*) FROM psrsearch_training_level_item WHERE level_id = ?")
+			->bind(array((int) $level_id));
+		return (int) $db->loadResult();
+	}
+
+	/** One item by id, in legacy plot shape, or null. */
+	static function item($item_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->prepare("SELECT * FROM psrsearch_training_item WHERE id = ?")->bind(array((int) $item_id));
+		$row = $db->loadAssoc();
+		return $row ? self::present_item($row) : null;
+	}
+
+	/**
+	 * Insert or update an item. Accepts the legacy plot field names (from the
+	 * existing editor form) and folds the answer flags into the JSON answer_key.
+	 *
+	 * @return  int  the item id
+	 */
+	static function save_item(array $data)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$answer_key = json_encode(array(
+			'pulsar' => (int) (bool) ($data['pulsar'] ?? 0),
+			'rfi'    => (int) (bool) ($data['rfi'] ?? 0),
+			'noise'  => (int) (bool) ($data['noise'] ?? 0),
+			'new'    => (int) (bool) ($data['new'] ?? 0),
+		));
+
+		$cols = array(
+			'media_type'      => (string) ($data['plot_type'] ?? ''),
+			'media_path'      => (string) ($data['plot_path'] ?? ''),
+			'media_filename'  => (string) ($data['plot_filename'] ?? ''),
+			'label'           => (string) ($data['jname'] ?? ''),
+			'hint_text'       => (string) ($data['hint_text'] ?? ''),
+			'hint_image_name' => (string) ($data['hint_image_name'] ?? ''),
+			'hint_image_path' => (string) ($data['hint_image_path'] ?? ''),
+			'answer_key'      => $answer_key,
+		);
+
+		$id = isset($data['id']) ? (int) $data['id'] : 0;
+
+		if ($id > 0)
+		{
+			$set = implode(', ', array_map(function ($c) { return "`$c` = ?"; }, array_keys($cols)));
+			$bind = array_values($cols);
+			$bind[] = $id;
+			$db->prepare("UPDATE psrsearch_training_item SET $set WHERE id = ?")->bind($bind);
+			$db->execute();
+			return $id;
+		}
+
+		$names = '`' . implode('`, `', array_keys($cols)) . '`';
+		$ph    = implode(', ', array_fill(0, count($cols), '?'));
+		$db->prepare("INSERT INTO psrsearch_training_item ($names) VALUES ($ph)")->bind(array_values($cols));
+		$db->execute();
+		return (int) $db->insertid();
+	}
+
+	/** Delete an item and remove it from every level. */
+	static function delete_item($item_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->prepare("DELETE FROM psrsearch_training_level_item WHERE item_id = ?")->bind(array((int) $item_id));
+		$db->execute();
+		$db->prepare("DELETE FROM psrsearch_training_item WHERE id = ?")->bind(array((int) $item_id));
+		$db->execute();
+	}
+
+	/** Add an item to a level (idempotent). */
+	static function assign_item($level_id, $item_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->prepare("INSERT IGNORE INTO psrsearch_training_level_item (level_id, item_id) VALUES (?, ?)")
+			->bind(array((int) $level_id, (int) $item_id));
+		$db->execute();
+	}
+
+	/** Remove an item from a level. */
+	static function unassign_item($level_id, $item_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->prepare("DELETE FROM psrsearch_training_level_item WHERE level_id = ? AND item_id = ?")
+			->bind(array((int) $level_id, (int) $item_id));
+		$db->execute();
+	}
+
+	/** The level ids an item belongs to. */
+	static function item_levels($item_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->prepare("SELECT level_id FROM psrsearch_training_level_item WHERE item_id = ? ORDER BY level_id")
+			->bind(array((int) $item_id));
+		return $db->loadColumn();
+	}
+
+	/**
+	 * Create a new level in a training. Appends to the end of the ladder by
+	 * default (level number and sort_order = current max + 1 within the
+	 * training). Returns the new level id.
+	 */
+	static function create_level($training_id, array $data)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->prepare("SELECT COALESCE(MAX(level), 0) + 1 FROM psrsearch_training_level WHERE training_id = ?")
+			->bind(array((int) $training_id));
+		$next_level = (int) $db->loadResult();
+
+		$db->prepare("SELECT COALESCE(MAX(sort_order), 0) + 1 FROM psrsearch_training_level WHERE training_id = ?")
+			->bind(array((int) $training_id));
+		$next_sort = (int) $db->loadResult();
+
+		$level    = isset($data['level']) && (int) $data['level'] > 0 ? (int) $data['level'] : $next_level;
+		$sort     = isset($data['sort_order']) && (int) $data['sort_order'] > 0 ? (int) $data['sort_order'] : $next_sort;
+		$required = isset($data['required']) ? (int) (bool) $data['required'] : 1;
+		$name     = (string) ($data['name'] ?? '');
+
+		$db->prepare("INSERT INTO psrsearch_training_level (training_id, level, sort_order, required, name, title, description, handler) VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
+			->bind(array(
+				(int) $training_id, $level, $sort, $required,
+				$name,
+				(string) ($data['title'] ?? ''),
+				(string) ($data['description'] ?? ''),
+				(string) ($data['handler'] ?? $name),
+			));
+		$db->execute();
+
+		return (int) $db->insertid();
+	}
+
+	/** Edit a level's metadata (level number, required flag, title). */
+	static function save_level($level_id, array $data)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sets = array();
+		$vals = array();
+		$map  = array('level' => 'int', 'required' => 'bool', 'title' => 'string', 'description' => 'string', 'handler' => 'string');
+		foreach ($map as $col => $type)
+		{
+			if (!array_key_exists($col, $data))
+			{
+				continue;
+			}
+			$sets[] = "`$col` = ?";
+			$vals[] = $type === 'int' ? (int) $data[$col]
+				: ($type === 'bool' ? (int) (bool) $data[$col] : (string) $data[$col]);
+		}
+		if (!$sets)
+		{
+			return;
+		}
+		$vals[] = (int) $level_id;
+		$db->prepare("UPDATE psrsearch_training_level SET " . implode(', ', $sets) . " WHERE id = ?")->bind($vals);
+		$db->execute();
+	}
+
+	/** Persist a new ladder order: rewrite each level's sort_order to its 1-based position. */
+	static function reorder_levels(array $ordered_ids)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$pos = 0;
+		foreach ($ordered_ids as $id)
+		{
+			$pos++;
+			$db->prepare("UPDATE psrsearch_training_level SET sort_order = ? WHERE id = ?")
+				->bind(array($pos, (int) $id));
+			$db->execute();
+		}
 	}
 }

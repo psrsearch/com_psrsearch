@@ -18,6 +18,7 @@ include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Schools.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Surveys.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Roles.php';
 include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Certifications.php';
+include_once dirname(dirname(__DIR__)) . DS . 'models' . DS . 'Training.php';
 include_once dirname(dirname(__DIR__)) . DS . 'helpers' . DS . 'Html.php';
 include_once 'base.php';
 
@@ -107,6 +108,45 @@ class Admin extends Base
 	 * for the Certifications admin tab). The member pass/score report now lives
 	 * under certifications_progressTask().
 	 */
+	/**
+	 * The certification training row — the cert admin editor targets this one
+	 * training (of the generic training framework, see PROJECT.md).
+	 */
+	private function certTraining()
+	{
+		$t = Models\Training::training('certification');
+		if (!$t)
+		{
+			App::abort(500, 'The certification training is not configured.');
+		}
+		return $t;
+	}
+
+	/**
+	 * Present a training_level row with the legacy key names the cert admin
+	 * views expect (cert_type/cert_name/cert_title/cert_description/plot_count),
+	 * so the editor templates are unchanged across the framework migration.
+	 */
+	private function legacyLevel($level)
+	{
+		if (!$level)
+		{
+			return $level;
+		}
+		$level['cert_type']        = $level['level'] ?? null;
+		$level['cert_name']        = $level['name'] ?? '';
+		$level['cert_title']       = $level['title'] ?? '';
+		$level['cert_description'] = $level['description'] ?? '';
+		$level['plot_count']       = $level['item_count'] ?? ($level['plot_count'] ?? 0);
+		return $level;
+	}
+
+	/** legacyLevel() over a list. */
+	private function legacyLevels($levels)
+	{
+		return array_map(array($this, 'legacyLevel'), $levels);
+	}
+
 	public function certificationsTask()
 	{
 		if (!$this->admin)
@@ -119,7 +159,8 @@ class Admin extends Base
 			App::abort(405, 'Method Not Allowed');
 		}
 
-		$certifications = Models\Certifications::certifications_with_counts();
+		$training       = $this->certTraining();
+		$certifications = $this->legacyLevels(Models\Training::levels_with_counts((int) $training['id']));
 
 		$this->view
 			->set('certifications', $certifications)
@@ -141,7 +182,7 @@ class Admin extends Base
 			App::abort(405, 'Method Not Allowed');
 		}
 
-		$summaries = Models\Certifications::member_summaries();
+		$summaries = Models\Training::member_summaries((int) $this->certTraining()['id']);
 
 		$this->view
 			->set('summaries', $summaries)
@@ -162,8 +203,9 @@ class Admin extends Base
 			App::abort(405, 'Method Not Allowed');
 		}
 
-		$cert_id = Request::getInt('cert_id', 0);
-		$cert = Models\Certifications::certification($cert_id);
+		$cert_id  = Request::getInt('cert_id', 0);
+		$training = $this->certTraining();
+		$cert     = $this->legacyLevel(Models\Training::level($cert_id));
 
 		if (!$cert)
 		{
@@ -171,16 +213,16 @@ class Admin extends Base
 		}
 
 		$per_page = 24;
-		$total    = Models\Certifications::count_plots_for_certification($cert_id);
+		$total    = Models\Training::count_items_for_level($cert_id);
 		$pages    = max(1, (int) ceil($total / $per_page));
 		$page     = min(max(1, Request::getInt('page', 1)), $pages);
 		$offset   = ($page - 1) * $per_page;
 
-		$plots = Models\Certifications::plots_for_certification($cert_id, $per_page, $offset);
+		$plots = Models\Training::items_for_level($cert_id, $per_page, $offset);
 
 		$this->view
 			->set('cert', $cert)
-			->set('certifications', Models\Certifications::certifications_with_counts())
+			->set('certifications', $this->legacyLevels(Models\Training::levels_with_counts((int) $training['id'])))
 			->set('plots', $plots)
 			->set('page', $page)
 			->set('pages', $pages)
@@ -203,18 +245,19 @@ class Admin extends Base
 			App::abort(405, 'Method Not Allowed');
 		}
 
-		$plot_id = Request::getInt('plot_id', 0);
-		$cert_id = Request::getInt('cert_id', 0); // optional: which level we came from
+		$plot_id  = Request::getInt('plot_id', 0);
+		$cert_id  = Request::getInt('cert_id', 0); // optional: which level we came from
+		$training = $this->certTraining();
 
-		$plot = $plot_id ? Models\Certifications::plot($plot_id) : null;
+		$plot = $plot_id ? Models\Training::item($plot_id) : null;
 
 		if ($plot_id && !$plot)
 		{
 			App::abort(404, 'Plot not found');
 		}
 
-		$certifications = Models\Certifications::certifications_with_counts();
-		$assigned = $plot_id ? array_map('intval', Models\Certifications::plot_certifications($plot_id)) : ($cert_id ? array($cert_id) : array());
+		$certifications = $this->legacyLevels(Models\Training::levels_with_counts((int) $training['id']));
+		$assigned = $plot_id ? array_map('intval', Models\Training::item_levels($plot_id)) : ($cert_id ? array($cert_id) : array());
 
 		$this->view
 			->set('plot', $plot)
@@ -253,19 +296,19 @@ class Admin extends Base
 			'plot_filename' => Request::getString('plot_filename', ''),
 		);
 
-		$plot_id = Models\Certifications::save_plot($data);
+		$plot_id = Models\Training::save_item($data);
 
 		// Reconcile level assignments to the checked set.
 		$want = array_map('intval', (array) Request::getVar('levels', array(), 'post'));
-		$have = array_map('intval', Models\Certifications::plot_certifications($plot_id));
+		$have = array_map('intval', Models\Training::item_levels($plot_id));
 
 		foreach (array_diff($want, $have) as $cid)
 		{
-			Models\Certifications::assign_plot($cid, $plot_id);
+			Models\Training::assign_item($cid, $plot_id);
 		}
 		foreach (array_diff($have, $want) as $cid)
 		{
-			Models\Certifications::unassign_plot($cid, $plot_id);
+			Models\Training::unassign_item($cid, $plot_id);
 		}
 
 		Notify::success('Certification plot #' . $plot_id . ' saved.');
@@ -294,7 +337,7 @@ class Admin extends Base
 
 		if ($plot_id)
 		{
-			Models\Certifications::delete_plot($plot_id);
+			Models\Training::delete_item($plot_id);
 			Notify::success('Certification plot #' . $plot_id . ' deleted.');
 		}
 
@@ -324,11 +367,11 @@ class Admin extends Base
 		{
 			if ($op == 'assign')
 			{
-				Models\Certifications::assign_plot($cert_id, $plot_id);
+				Models\Training::assign_item($cert_id, $plot_id);
 			}
 			else
 			{
-				Models\Certifications::unassign_plot($cert_id, $plot_id);
+				Models\Training::unassign_item($cert_id, $plot_id);
 			}
 		}
 
@@ -342,7 +385,7 @@ class Admin extends Base
 	 * ladder to row id / cert_type (it orders by cert_id and has no concept of
 	 * sort_order), so a genuine reorder would make the two apps disagree about
 	 * what a member sees next. The reorder plumbing (SortableJS + the endpoint
-	 * below + Certifications::reorder_certifications) is fully built so this can
+	 * below + Training::reorder_levels) is fully built so this can
 	 * be flipped to true once Flask is retired — appending new levels above the
 	 * current max stays safe either way. See PROJECT.md / the ladder model.
 	 */
@@ -372,12 +415,14 @@ class Admin extends Base
 			return;
 		}
 
-		$id = Models\Certifications::create_certification(array(
-			'cert_name'        => $name,
-			'cert_title'       => Request::getString('cert_title', $name),
-			'cert_description' => Request::getString('cert_description', ''),
-			'cert_type'        => Request::getInt('cert_type', 0),   // 0 => default max+1
-			'required'         => Request::getInt('required', 1),
+		$training = $this->certTraining();
+		$id = Models\Training::create_level((int) $training['id'], array(
+			'name'        => $name,
+			'title'       => Request::getString('cert_title', $name),
+			'description' => Request::getString('cert_description', ''),
+			'level'       => Request::getInt('cert_type', 0),   // 0 => default max+1
+			'required'    => Request::getInt('required', 1),
+			'handler'     => $name,
 		));
 
 		Notify::success('Certification "' . $name . '" created.');
@@ -400,17 +445,17 @@ class Admin extends Base
 		Request::checkToken();
 
 		$cert_id = Request::getInt('cert_id', 0);
-		$cert    = Models\Certifications::certification($cert_id);
+		$cert    = Models\Training::level($cert_id);
 
 		if (!$cert)
 		{
 			App::abort(404, 'Certification not found');
 		}
 
-		Models\Certifications::save_certification($cert_id, array(
-			'cert_type'  => Request::getInt('cert_type', (int) $cert['cert_type']),
-			'required'   => Request::getInt('required', 0),   // unchecked checkbox posts nothing
-			'cert_title' => Request::getString('cert_title', $cert['cert_title']),
+		Models\Training::save_level($cert_id, array(
+			'level'    => Request::getInt('cert_type', (int) $cert['level']),
+			'required' => Request::getInt('required', 0),   // unchecked checkbox posts nothing
+			'title'    => Request::getString('cert_title', $cert['title']),
 		));
 
 		Notify::success('Certification settings saved.');
@@ -447,7 +492,7 @@ class Admin extends Base
 
 		if ($order)
 		{
-			Models\Certifications::reorder_certifications($order);
+			Models\Training::reorder_levels($order);
 		}
 
 		return $this->uploadResult(array('ok' => true, 'order' => $order));
@@ -466,7 +511,7 @@ class Admin extends Base
 
 		if (preg_match('/^level-(\d+)$/', $slug, $m))
 		{
-			$cert = Models\Certifications::certification((int) $m[1]);
+			$cert = $this->legacyLevel(Models\Training::level((int) $m[1]));
 
 			if (!$cert)
 			{
@@ -492,13 +537,14 @@ class Admin extends Base
 			App::abort(405, 'Method Not Allowed');
 		}
 
-		$slug = Request::getCmd('slug', 'overview');
-		$cert = $this->resolveCertPage($slug);
+		$slug     = Request::getCmd('slug', 'overview');
+		$cert     = $this->resolveCertPage($slug);
+		$training = $this->certTraining();
 
 		$this->view
 			->set('slug', $slug)
 			->set('cert', $cert)
-			->set('content', Models\Certifications::page_content($slug))
+			->set('content', Models\Training::page_content((int) $training['id'], $slug))
 			->setLayout('cert_page')
 			->display();
 	}
@@ -520,11 +566,12 @@ class Admin extends Base
 
 		$slug = Request::getCmd('slug', '');
 		$this->resolveCertPage($slug); // validates the slug (404 otherwise)
+		$training = $this->certTraining();
 
 		// The editor produces HTML; keep it verbatim (admin-authored content).
 		$html = Request::getVar('content', '', 'post', 'string', 2); // 2 = JREQUEST_ALLOWRAW
 
-		Models\Certifications::save_page_content($slug, $html, $this->member_id);
+		Models\Training::save_page_content((int) $training['id'], $slug, $html, $this->member_id);
 
 		Notify::success('Certification page saved.');
 

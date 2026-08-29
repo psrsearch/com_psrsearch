@@ -134,19 +134,29 @@ The maps are done in SQL with joins on the legacy ids (no app code needed).
 
 ## Phases (each committed, tests green before moving on)
 
-- **P1 — Schema.** Create the 7 tables in prod + `psrsearch_test`; record in
-  `my_schema.sql`. No behavior change yet.
-- **P2 — Migration script.** Copy legacy → new (idempotent, re-runnable);
-  verify row counts and spot-check a member's rung/progress matches legacy.
-- **P3 — `Training` model + tests.** Port + generalize the ladder/attempt/grade
-  logic; prove equivalence to the current certification behavior on the migrated
-  data (the existing 174 tests are the oracle; add training-scoped tests).
-- **P4 — Wire controllers/views** to the `Training` model behind the
-  `certification` slug; keep URLs identical. Verify member flow live.
-- **P5 — Admin** training-aware editor (training picker + per-training levels).
-- **P6 — Flask cutover.** Redirect Flask cert routes to PHP; confirm live.
-- **P7 — Decommission.** Dump + drop legacy `psrsearch_certification*` tables
-  once P1–P6 are verified in production for a settling period.
+- **P1 — Schema.** ✅ 7 tables in prod + `psrsearch_test`, recorded in `my_schema.sql`.
+- **P2 — Migration.** ✅ Legacy → new copied; all counts match, 0 progression
+  divergences across 3,241 members. Script in `sql/2026-08-29-P2-*.sql`.
+- **P3 — `Training` model + tests.** ✅ `models/Training.php` + 15 flow tests.
+- **P4 — Member flow wired** to the `Training` model behind the `certification`
+  slug; URLs unchanged. ✅ Verified live (overview / start / intro / grading).
+- **P5 — Admin** editor moved onto the new tables (levels, items, pages,
+  create/meta/reorder, progress report). ✅ Verified live + 8 CRUD tests.
+- **P6 — Flask cutover.** ✅ Apache 302-redirects `/psrsearch/certification*` →
+  `/psrsearch/training/certification` (`/etc/httpd/pulsars.conf.d/certification.conf`;
+  original backed up). uwsgi app on :5000 no longer routed.
+- **P7 — Decommission.** ⏳ Deferred. Dump + drop legacy `psrsearch_certification*`
+  tables once P1–P6 have settled in production. The legacy `Certifications`
+  model can then be retired (its pure scorer, still shared, moves to Training).
+
+## Post-cutover follow-ups
+
+- ✅ `teams.php` repointed to `Training::rung_for($member_id, 'certification')`
+  so its certification column reflects post-cutover progress.
+- Generalize the admin from the single `certification` slug to a training
+  picker when a second training is added (the model is already per-training).
+- Retire the legacy `Certifications` model at P7 (its pure scorer,
+  `evaluate_answer`, is still shared by `Training::grade` — move it across).
 
 ## Safety
 
