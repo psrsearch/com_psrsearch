@@ -4,26 +4,37 @@
    under .cadmin so it can't affect the existing admin tables/pages. */
 
 .cadmin {
-	--c-bg: #f5f6fb;
+	/* WVU palette: blue #002855, gold #eaaa00, plus black / white / red / green
+	   (shades used for backgrounds, borders and hovers). */
+	--c-bg: #f4f6fa;
 	--c-surface: #ffffff;
-	--c-border: #e2e7f2;
-	--c-ink: #1b2333;
-	--c-ink-soft: #5b6580;
-	--c-accent: #2f4d86;
-	--c-accent-strong: #1e3a68;
-	--c-good: #1f7a4d;
-	--c-good-bg: #e7f5ec;
-	--c-warn: #b0480f;
-	--c-warn-bg: #fdeee2;
-	--c-danger: #c0392b;
+	--c-border: #dbe1ec;          /* blue-grey shade */
+	--c-ink: #1a1a1a;             /* near-black */
+	--c-ink-bright: #000000;
+	--c-ink-soft: #5a6270;
+	--c-accent: #002855;          /* WVU blue */
+	--c-accent-strong: #001a3d;   /* darker blue (hover) */
+	--c-gold: #eaaa00;            /* WVU gold */
+	--c-gold-strong: #c88f00;     /* darker gold (hover) */
+	--c-good: #2e7d32;            /* green */
+	--c-good-bg: #e6f4e7;
+	--c-warn: #8a6d00;            /* gold shade */
+	--c-warn-bg: #fbf1cf;
+	--c-danger: #c62828;          /* red */
+	--c-danger-bg: #fbe9e7;
 	--c-radius: 10px;
-	--c-shadow: 0 1px 2px rgba(20, 28, 50, .06), 0 4px 16px rgba(20, 28, 50, .06);
+	--c-shadow: 0 1px 2px rgba(0, 24, 60, .07), 0 4px 16px rgba(0, 24, 60, .08);
 
 	color: var(--c-ink);
 	font-size: 15px;
 	line-height: 1.5;
 	padding: 0 1.5rem 1.75rem;
 }
+
+/* the site sets `a:link { text-decoration: underline }`; keep our links clean and
+   restore underline only where it reads as an affordance */
+.cadmin a { text-decoration: none; }
+.cadmin-crumbs a:hover, .cadmin-card:hover h4 { text-decoration: underline; }
 
 /* ---- sub-navigation ---- */
 .cadmin-subnav {
@@ -41,6 +52,23 @@
 }
 .cadmin-subnav a:hover { color: var(--c-accent); }
 .cadmin-subnav a.is-active { color: var(--c-accent-strong); border-bottom-color: var(--c-accent); }
+
+/* ---- section bar (focused header for the certifications admin area) ---- */
+.cadmin-sectionbar { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; padding: .5rem 0 .85rem; margin-bottom: 1.1rem; border-bottom: 1px solid var(--c-border); }
+.cadmin-back { color: var(--c-ink-soft); text-decoration: none; font-size: .9rem; font-weight: 600; padding: .35rem .7rem; border: 1px solid var(--c-border); border-radius: 8px; background: var(--c-surface); }
+.cadmin-back:hover { background: #eef1f8; color: var(--c-accent); }
+.cadmin-section-title { font-size: 1.2rem; font-weight: 700; color: var(--c-ink-bright); }
+.cadmin-tabs { display: flex; gap: .25rem; margin-left: auto; }
+.cadmin-tab { padding: .42rem .85rem; color: var(--c-ink-soft); text-decoration: none; border-radius: 8px; font-weight: 600; font-size: .9rem; }
+.cadmin-tab:hover { background: #eef1f8; color: var(--c-accent); }
+.cadmin-tab.is-active { background: var(--c-accent); color: #fff; }
+
+/* ---- level quick-nav pills ---- */
+.cadmin-levels { display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; margin: 0 0 1.1rem; }
+.cadmin-levels__label { color: var(--c-ink-soft); font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; margin-right: .2rem; }
+.cadmin-level { padding: .3rem .7rem; border: 1px solid var(--c-border); border-radius: 999px; color: var(--c-accent); text-decoration: none; font-size: .85rem; background: var(--c-surface); }
+.cadmin-level:hover { background: #eef1f8; }
+.cadmin-level.is-active { background: var(--c-accent); color: #fff; border-color: var(--c-accent); }
 
 /* ---- header row ---- */
 .cadmin-head {
@@ -133,16 +161,19 @@
 /* ---- answer badges ---- */
 .cadmin-badge { display: inline-block; padding: .12rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 700; }
 .cadmin-badge.pulsar { background: var(--c-good-bg); color: var(--c-good); }
-.cadmin-badge.rfi    { background: var(--c-warn-bg); color: var(--c-warn); }
-.cadmin-badge.noise  { background: #eef1f8; color: var(--c-ink-soft); }
+.cadmin-badge.rfi    { background: var(--c-danger-bg); color: var(--c-danger); }
+.cadmin-badge.noise  { background: #eaeef5; color: var(--c-ink-soft); }
 
 /* ---- buttons ---- */
-.cadmin-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; line-height: 1.2; padding: .5rem .9rem; border-radius: 8px; border: 1px solid var(--c-accent); background: var(--c-accent); color: #fff; font-weight: 600; text-decoration: none; cursor: pointer; font-size: .92rem; font-family: inherit; }
-.cadmin-btn:hover { background: var(--c-accent-strong); border-color: var(--c-accent-strong); }
-.cadmin-btn.ghost { background: transparent; color: var(--c-accent); }
-.cadmin-btn.ghost:hover { background: #eef1f8; }
-.cadmin-btn.danger { background: transparent; color: var(--c-danger); border-color: #e4b7b1; }
-.cadmin-btn.danger:hover { background: #fdecea; }
+/* primary call-to-action: WVU gold with dark text */
+.cadmin-btn { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; line-height: 1.2; padding: .5rem .9rem; border-radius: 8px; border: 1px solid var(--c-gold); background: var(--c-gold); color: #1a1a1a; font-weight: 700; text-decoration: none; cursor: pointer; font-size: .92rem; font-family: inherit; }
+.cadmin-btn:hover { background: var(--c-gold-strong); border-color: var(--c-gold-strong); }
+/* secondary: WVU blue outline */
+.cadmin-btn.ghost { background: transparent; color: var(--c-accent); border-color: #c4cee0; font-weight: 600; }
+.cadmin-btn.ghost:hover { background: #eaeef7; border-color: var(--c-accent); }
+/* destructive: red outline */
+.cadmin-btn.danger { background: transparent; color: var(--c-danger); border-color: #e6b8b6; }
+.cadmin-btn.danger:hover { background: var(--c-danger-bg); border-color: var(--c-danger); }
 .cadmin-btn.small { padding: .3rem .6rem; font-size: .85rem; }
 
 /* ---- form ---- */
@@ -155,7 +186,7 @@
 	padding: .55rem .65rem; border: 1px solid #cdd6ea; border-radius: 8px; font: inherit; background: #fcfdff; color: var(--c-ink);
 }
 .cadmin-field input[type=text]:focus, .cadmin-field textarea:focus, .cadmin-field select:focus {
-	outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px rgba(47,77,134,.12);
+	outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px rgba(0, 40, 85, .16);
 }
 .cadmin-field textarea { min-height: 90px; resize: vertical; }
 .cadmin-field .hint { color: var(--c-ink-soft); font-size: .82rem; }

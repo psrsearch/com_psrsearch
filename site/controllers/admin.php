@@ -179,6 +179,7 @@ class Admin extends Base
 
 		$this->view
 			->set('cert', $cert)
+			->set('certifications', Models\Certifications::certifications_with_counts())
 			->set('plots', $plots)
 			->set('page', $page)
 			->set('pages', $pages)

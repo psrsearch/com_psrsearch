@@ -201,6 +201,51 @@ class Html
 		</nav>";
 	}
 
+	/**
+	 * Focused section header for the certification admin area: a back link to
+	 * the main admin, the section title, and the Content / Member-progress tabs.
+	 * Replaces the generic admin navbar within this section (drill-in pattern).
+	 */
+	static function cert_admin_header($active)
+	{
+		$content  = ($active == 'content')  ? ' cadmin-tab is-active' : ' cadmin-tab';
+		$progress = ($active == 'progress') ? ' cadmin-tab is-active' : ' cadmin-tab';
+
+		echo "	<div class='cadmin-sectionbar'>
+		<a class='cadmin-back' href='/psrsearch/admin'>&larr; Admin</a>
+		<span class='cadmin-section-title'>Certifications</span>
+		<nav class='cadmin-tabs'>
+			<a class='$content' href='/psrsearch/admin/certifications'>Content</a>
+			<a class='$progress' href='/psrsearch/admin/certifications/progress'>Member progress</a>
+		</nav>
+	</div>";
+	}
+
+	/**
+	 * Quick-nav pills for the certification levels, used on the content pages so
+	 * an admin can jump between levels without returning to the overview.
+	 *
+	 * @param  array  $certs        rows with id, cert_type, cert_name
+	 * @param  int    $current_id   the level currently being viewed (highlighted)
+	 */
+	static function cert_level_pills($certs, $current_id)
+	{
+		$out = "	<nav class='cadmin-levels' aria-label='Certification levels'>
+		<span class='cadmin-levels__label'>Levels</span>
+		<a class='cadmin-level" . (!$current_id ? " is-active" : "") . "' href='/psrsearch/admin/certifications'>All</a>";
+
+		foreach ($certs as $c)
+		{
+			$active = ((int) $c['id'] === (int) $current_id) ? ' is-active' : '';
+			$out .= "\n\t\t<a class='cadmin-level$active' href='/psrsearch/admin/certifications/level/" . (int) $c['id'] . "'>"
+				. (int) $c['cert_type'] . ' &middot; ' . htmlspecialchars($c['cert_name']) . '</a>';
+		}
+
+		$out .= "\n\t</nav>";
+
+		echo $out;
+	}
+
 	static function requests_navbar($active)
 	{
 		$all = ($active == 'all') ? " id='nav-active'" : '';

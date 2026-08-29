@@ -2,7 +2,7 @@
 
 use \Components\Psrsearch\Helpers;
 
-$this->css()->css('jquery.ui.css','system')->css('dataTables.jqueryui.min.css');
+$this->css()->css('jquery.ui.css','system')->css('dataTables.jqueryui.min.css')->css('admin-modern.css');
 $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('admin.js');
 
 ?>
@@ -10,16 +10,10 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('admin.j
 <?php Helpers\Html::psrsearch_navbar('admin'); ?>
 
 <div class="contentpane">
-        <div class="content-header">
-                <h2>Admin</h2>
-		<?php Helpers\Html::admin_navbar('certifications') ?>
-        </div>
-
-
         <div class="contentpaneopen">
 
-		<section class="flex light column last">
-			<?php Helpers\Html::cert_admin_navbar('progress') ?>
+		<section class="flex light column last cadmin">
+			<?php Helpers\Html::cert_admin_header('progress') ?>
 			<div class="row space-between">
 				<h3>Member progress</h3>
 			</div>

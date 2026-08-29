@@ -55,20 +55,12 @@ $toolbar = function () use ($base, $page, $pages, $total, $first, $last) {
 <?php Helpers\Html::psrsearch_navbar('admin'); ?>
 
 <div class="contentpane">
-	<div class="content-header">
-		<h2>Admin</h2>
-		<?php Helpers\Html::admin_navbar('certifications') ?>
-	</div>
-
 	<div class="contentpaneopen">
 		<section class="flex light column last cadmin">
 
-			<?php Helpers\Html::cert_admin_navbar('content') ?>
+			<?php Helpers\Html::cert_admin_header('content') ?>
 
-			<div class="cadmin-crumbs">
-				<a href="/psrsearch/admin/certifications">Certification content</a> &rsaquo;
-				Level <?= (int) $cert['cert_type'] ?>
-			</div>
+			<?php Helpers\Html::cert_level_pills($this->certifications, $cid) ?>
 
 			<div class="cadmin-head">
 				<div>

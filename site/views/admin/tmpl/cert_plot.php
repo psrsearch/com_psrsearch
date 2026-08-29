@@ -22,15 +22,10 @@ $full    = $has_img ? '/static/' . $plot['plot_path'] . '/' . $plot['plot_filena
 <?php Helpers\Html::psrsearch_navbar('admin'); ?>
 
 <div class="contentpane">
-	<div class="content-header">
-		<h2>Admin</h2>
-		<?php Helpers\Html::admin_navbar('certifications') ?>
-	</div>
-
 	<div class="contentpaneopen">
 		<section class="flex light column last cadmin">
 
-			<?php Helpers\Html::cert_admin_navbar('content') ?>
+			<?php Helpers\Html::cert_admin_header('content') ?>
 
 			<div class="cadmin-crumbs">
 				<a href="/psrsearch/admin/certifications">Certification content</a>
