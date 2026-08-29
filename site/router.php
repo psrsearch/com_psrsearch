@@ -1052,6 +1052,55 @@ class Router extends Base
 				return $vars;
 			}
 
+			// admin/trainings — the generic training admin (see PROJECT.md).
+			//   admin/trainings                     list of trainings
+			//   admin/trainings/create              (POST) create a training
+			//   admin/trainings/:tid                a training's levels overview
+			//   admin/trainings/:tid/<action>[/:id] per-training editor (same
+			//     actions as the certifications editor: level/plot/save/delete/
+			//     assign/page/page-save/create/meta/reorder/progress/upload-*)
+			if (isset($segments[1]) && $segments[1] == 'trainings')
+			{
+				if (!isset($segments[2]))
+				{
+					$vars['task'] = 'trainings';
+					return $vars;
+				}
+				if ($segments[2] == 'create')
+				{
+					$vars['task'] = 'training_create';
+					return $vars;
+				}
+
+				$vars['training'] = $segments[2];
+
+				if (!isset($segments[3]))
+				{
+					$vars['task'] = 'certifications'; // levels overview, training-scoped
+					return $vars;
+				}
+
+				$action = $segments[3];
+				$id     = isset($segments[4]) ? $segments[4] : null;
+
+				if ($action == 'progress')          { $vars['task'] = 'certifications_progress'; }
+				else if ($action == 'level')        { $vars['task'] = 'cert_level'; $vars['cert_id'] = $id ?: 0; }
+				else if ($action == 'plot')         { $vars['task'] = 'cert_plot'; if ($id !== null) { $vars['plot_id'] = $id; } }
+				else if ($action == 'save')         { $vars['task'] = 'cert_plot_save'; }
+				else if ($action == 'delete')       { $vars['task'] = 'cert_plot_delete'; }
+				else if ($action == 'assign')       { $vars['task'] = 'cert_assign'; }
+				else if ($action == 'page')         { $vars['task'] = 'cert_page'; $vars['slug'] = $id ?: 'overview'; }
+				else if ($action == 'page-save')    { $vars['task'] = 'cert_page_save'; }
+				else if ($action == 'upload-image') { $vars['task'] = 'cert_upload_image'; }
+				else if ($action == 'upload-video') { $vars['task'] = 'cert_upload_video'; }
+				else if ($action == 'create')       { $vars['task'] = 'cert_create'; }
+				else if ($action == 'meta')         { $vars['task'] = 'cert_meta'; }
+				else if ($action == 'reorder')      { $vars['task'] = 'cert_reorder'; }
+				else { App::abort(404, 'Not Found'); }
+
+				return $vars;
+			}
+
 			if ($nsegments == 1)
 			{
 				$vars['task'] = 'dashboard';

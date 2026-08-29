@@ -1,5 +1,18 @@
 # psrsearch training framework — generalizing certification into `psrsearch_training_*`
 
+## ADMIN IA (2026-08-29): top menu is now "Trainings"
+
+`Admin → Trainings` lists the registry (`/admin/trainings`); each training opens
+the same framework-backed editor scoped by id (`/admin/trainings/<id>/…`, levels
+→ items → pages, create/meta/reorder), and "Member scores" is the preserved
+certification score report (reads the shared `completed_certifications` ledger —
+the one legacy-compat view). Creating a training is a form on the list page.
+The editor edits the `training_*` tables for every training including
+certification; since Flask serves frozen legacy content, certification content
+edits there are dev-only until go-live (the score report stays live via the
+shared ledger). The old `/admin/certifications/*` routes still resolve
+(defaulting to the certification training) for any stale bookmarks.
+
 ## CURRENT STATUS (2026-08-29): IN DEVELOPMENT — Flask remains the live certification
 
 The generic framework (schema, migration, `Training` model, admin/member wiring,

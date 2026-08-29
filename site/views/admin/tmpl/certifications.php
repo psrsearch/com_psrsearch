@@ -13,7 +13,7 @@ $this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('admin.j
         <div class="contentpaneopen">
 
 		<section class="flex light column last cadmin">
-			<?php Helpers\Html::cert_admin_header('progress') ?>
+			<?php Helpers\Html::cert_admin_header('progress', $this->training, $this->base) ?>
 			<div class="row space-between">
 				<h3>Member progress</h3>
 			</div>

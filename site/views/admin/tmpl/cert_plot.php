@@ -9,6 +9,7 @@ $plot     = $this->plot;                 // null when creating
 $editing  = (bool) $plot;
 $cid      = (int) $this->cert_id;        // level we came from (0 if none)
 $assigned = $this->assigned;             // cert ids this plot belongs to
+$base     = $this->base;
 
 $val = function ($key, $default = '') use ($plot) {
 	return htmlspecialchars((string) ($plot[$key] ?? $default));
@@ -25,11 +26,11 @@ $full    = $has_img ? '/static/' . $plot['plot_path'] . '/' . $plot['plot_filena
 	<div class="contentpaneopen">
 		<section class="flex light column last cadmin">
 
-			<?php Helpers\Html::cert_admin_header('content') ?>
+			<?php Helpers\Html::cert_admin_header('content', $this->training, $this->base) ?>
 
 			<div class="cadmin-crumbs">
-				<a href="/psrsearch/admin/certifications">Certification content</a>
-				<?php if ($cid): ?>&rsaquo; <a href="/psrsearch/admin/certifications/level/<?= $cid ?>">Level</a><?php endif ?>
+				<a href="<?= $base ?>">Certification content</a>
+				<?php if ($cid): ?>&rsaquo; <a href="<?= $base ?>/level/<?= $cid ?>">Level</a><?php endif ?>
 				&rsaquo; <?= $editing ? 'Edit plot #' . (int) $plot['id'] : 'New plot' ?>
 			</div>
 
@@ -37,7 +38,7 @@ $full    = $has_img ? '/static/' . $plot['plot_path'] . '/' . $plot['plot_filena
 				<h3><?= $editing ? 'Edit plot #' . (int) $plot['id'] : 'New plot' ?></h3>
 			</div>
 
-			<form class="cadmin-form" method="post" action="/psrsearch/admin/certifications/save">
+			<form class="cadmin-form" method="post" action="<?= $base ?>/save">
 				<?php echo Html::input('token'); ?>
 				<input type="hidden" name="id" value="<?= $editing ? (int) $plot['id'] : 0 ?>">
 				<input type="hidden" name="cert_id" value="<?= $cid ?>">
@@ -113,7 +114,7 @@ $full    = $has_img ? '/static/' . $plot['plot_path'] . '/' . $plot['plot_filena
 
 				<div class="actions">
 					<button type="submit" class="cadmin-btn">Save plot</button>
-					<a class="cadmin-btn ghost" href="<?= $cid ? "/psrsearch/admin/certifications/level/$cid" : '/psrsearch/admin/certifications' ?>">Cancel</a>
+					<a class="cadmin-btn ghost" href="<?= $cid ? "$base/level/$cid" : $base ?>">Cancel</a>
 
 					<?php if ($editing): ?>
 						<span style="flex:1"></span>
@@ -122,7 +123,7 @@ $full    = $has_img ? '/static/' . $plot['plot_path'] . '/' . $plot['plot_filena
 			</form>
 
 			<?php if ($editing): ?>
-				<form class="cadmin-form" method="post" action="/psrsearch/admin/certifications/delete"
+				<form class="cadmin-form" method="post" action="<?= $base ?>/delete"
 					style="margin-top:1rem; max-width:820px; padding:1rem 1.5rem;"
 					onsubmit="return confirm('Permanently delete plot #<?= (int) $plot['id'] ?> and remove it from every level?');">
 					<?php echo Html::input('token'); ?>

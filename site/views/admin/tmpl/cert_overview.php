@@ -15,6 +15,7 @@ $plain = function ($md) {
 
 $token       = Session::getFormToken();
 $reorderable = (bool) $this->reorderable;
+$base        = $this->base;
 
 ?>
 
@@ -24,7 +25,7 @@ $reorderable = (bool) $this->reorderable;
 	<div class="contentpaneopen">
 		<section class="flex light column last cadmin">
 
-			<?php Helpers\Html::cert_admin_header('content') ?>
+			<?php Helpers\Html::cert_admin_header('content', $this->training, $this->base) ?>
 
 			<div class="cadmin-head">
 				<div>
@@ -32,8 +33,8 @@ $reorderable = (bool) $this->reorderable;
 					<p class="cadmin-sub">Edit the questions and answer keys for each certification level. The <strong>Level</strong> shown on a card is the credential it grants — an editable field, not the card's position.</p>
 				</div>
 				<div style="display:flex; gap:.5rem; flex-wrap:wrap">
-					<a class="cadmin-btn ghost" href="/psrsearch/admin/certifications/page/overview">Edit overview page</a>
-					<a class="cadmin-btn" href="/psrsearch/admin/certifications/plot">+ New plot</a>
+					<a class="cadmin-btn ghost" href="<?= $base ?>/page/overview">Edit overview page</a>
+					<a class="cadmin-btn" href="<?= $base ?>/plot">+ New plot</a>
 				</div>
 			</div>
 
@@ -53,13 +54,13 @@ $reorderable = (bool) $this->reorderable;
 							<span class="lvl">Level <?= (int) $c['cert_type'] ?> &middot; <?= htmlspecialchars($c['cert_name']) ?></span>
 							<?php if (!(int) $c['required']): ?><span class="cert-opt">optional</span><?php endif ?>
 						</div>
-						<a class="cert-card-body" href="/psrsearch/admin/certifications/level/<?= (int) $c['id'] ?>">
+						<a class="cert-card-body" href="<?= $base ?>/level/<?= (int) $c['id'] ?>">
 							<h4><?= htmlspecialchars($c['cert_title']) ?></h4>
 							<p><?= htmlspecialchars(mb_strimwidth($plain($c['cert_description']), 0, 90, '…')) ?></p>
 							<div class="count"><?= (int) $c['plot_count'] ?> <span>plots</span></div>
 						</a>
 
-						<form class="cert-meta" method="post" action="/psrsearch/admin/certifications/meta">
+						<form class="cert-meta" method="post" action="<?= $base ?>/meta">
 							<input type="hidden" name="<?= $token ?>" value="1">
 							<input type="hidden" name="cert_id" value="<?= (int) $c['id'] ?>">
 							<label>Level
@@ -78,7 +79,7 @@ $reorderable = (bool) $this->reorderable;
 					<button type="button" class="cert-add-toggle" onclick="document.getElementById('cert-add-form').classList.toggle('open'); this.style.display='none';">
 						<span class="plus">+</span> Add certification
 					</button>
-					<form id="cert-add-form" class="cert-add-form" method="post" action="/psrsearch/admin/certifications/create">
+					<form id="cert-add-form" class="cert-add-form" method="post" action="<?= $base ?>/create">
 						<input type="hidden" name="<?= $token ?>" value="1">
 						<label>Short name <small>(used in the URL)</small>
 							<input type="text" name="cert_name" placeholder="e.g. singlepulse" required>
@@ -121,7 +122,7 @@ $reorderable = (bool) $this->reorderable;
 			var body = new FormData();
 			body.append('<?= $token ?>', '1');
 			ids.forEach(function (id) { body.append('order[]', id); });
-			fetch('/psrsearch/admin/certifications/reorder', { method: 'POST', body: body, credentials: 'same-origin' })
+			fetch('<?= $base ?>/reorder', { method: 'POST', body: body, credentials: 'same-origin' })
 				.then(function (r) { return r.json(); })
 				.then(function (j) { if (!j || !j.ok) { alert((j && j.error && j.error.message) || 'Reorder failed.'); location.reload(); } })
 				.catch(function () { alert('Reorder failed.'); location.reload(); });

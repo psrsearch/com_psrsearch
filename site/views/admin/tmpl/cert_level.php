@@ -26,7 +26,8 @@ $plainDesc = trim($plainDesc);
 
 // Pagination summary + controls, rendered above and below the table (best
 // practice for a tall paginated table: don't make the user scroll to page).
-$base    = "/psrsearch/admin/certifications/level/$cid";
+$tbase   = $this->base;
+$base    = "$tbase/level/$cid";
 $page    = (int) $this->page;
 $pages   = (int) $this->pages;
 $total   = (int) $this->total;
@@ -58,7 +59,7 @@ $toolbar = function () use ($base, $page, $pages, $total, $first, $last) {
 	<div class="contentpaneopen">
 		<section class="flex light column last cadmin">
 
-			<?php Helpers\Html::cert_admin_header('content') ?>
+			<?php Helpers\Html::cert_admin_header('content', $this->training, $this->base) ?>
 
 			<?php Helpers\Html::cert_level_pills($this->certifications, $cid) ?>
 
@@ -70,8 +71,8 @@ $toolbar = function () use ($base, $page, $pages, $total, $first, $last) {
 					<?php endif ?>
 				</div>
 				<div style="display:flex; gap:.5rem; flex-wrap:wrap">
-					<a class="cadmin-btn ghost" href="/psrsearch/admin/certifications/page/level-<?= $cid ?>">Edit level page</a>
-					<a class="cadmin-btn" href="/psrsearch/admin/certifications/plot?cert_id=<?= $cid ?>">+ Add plot</a>
+					<a class="cadmin-btn ghost" href="<?= $tbase ?>/page/level-<?= $cid ?>">Edit level page</a>
+					<a class="cadmin-btn" href="<?= $tbase ?>/plot?cert_id=<?= $cid ?>">+ Add plot</a>
 				</div>
 			</div>
 
@@ -114,8 +115,8 @@ $toolbar = function () use ($base, $page, $pages, $total, $first, $last) {
 								</td>
 								<td class="col-actions">
 									<div class="cadmin-rowactions">
-										<a class="cadmin-btn ghost small" href="/psrsearch/admin/certifications/plot/<?= $pid ?>?cert_id=<?= $cid ?>">Edit</a>
-										<form method="post" action="/psrsearch/admin/certifications/assign">
+										<a class="cadmin-btn ghost small" href="<?= $tbase ?>/plot/<?= $pid ?>?cert_id=<?= $cid ?>">Edit</a>
+										<form method="post" action="<?= $tbase ?>/assign">
 											<?php echo Html::input('token'); ?>
 											<input type="hidden" name="cert_id" value="<?= $cid ?>">
 											<input type="hidden" name="plot_id" value="<?= $pid ?>">

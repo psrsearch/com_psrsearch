@@ -179,12 +179,14 @@ class Html
 		$teachers = ($active == 'requests') ? " id='nav-active'" : '';
 		$members = ($active == 'members') ? " id='nav-active'" : '';
 		$schools = ($active == 'schools') ? " id='nav-active'" : '';
-		$certifications = ($active == 'certifications') ? " id='nav-active'" : '';
+		// 'certifications' kept as an accepted active key for the training editor,
+		// which still lives under the certifications routes.
+		$trainings = ($active == 'trainings' || $active == 'certifications') ? " id='nav-active'" : '';
 
 		echo "		<nav class='admin'>
 			<div$members><a href='/psrsearch/admin/members'>Members</a></div>
 			<div$teams><a href='/psrsearch/admin/teams'>Teams</a></div>
-			<div$certifications><a href='/psrsearch/admin/certifications'>Certifications</a></div>
+			<div$trainings><a href='/psrsearch/admin/trainings'>Trainings</a></div>
 			<div$teachers><a href='/psrsearch/admin/requests'>Requests</a></div>
 			<div$schools><a href='/psrsearch/admin/schools'>Schools</a></div>
 		</nav>";
@@ -206,17 +208,20 @@ class Html
 	 * the main admin, the section title, and the Content / Member-progress tabs.
 	 * Replaces the generic admin navbar within this section (drill-in pattern).
 	 */
-	static function cert_admin_header($active)
+	static function cert_admin_header($active, $training = null, $base = null)
 	{
 		$content  = ($active == 'content')  ? ' cadmin-tab is-active' : ' cadmin-tab';
 		$progress = ($active == 'progress') ? ' cadmin-tab is-active' : ' cadmin-tab';
 
+		$title = $training ? htmlspecialchars($training['title']) : 'Certifications';
+		$base  = $base ?: '/psrsearch/admin/certifications';
+
 		echo "	<div class='cadmin-sectionbar'>
-		<a class='cadmin-back' href='/psrsearch/admin'>&larr; Admin</a>
-		<span class='cadmin-section-title'>Certifications</span>
+		<a class='cadmin-back' href='/psrsearch/admin/trainings'>&larr; Trainings</a>
+		<span class='cadmin-section-title'>" . $title . "</span>
 		<nav class='cadmin-tabs'>
-			<a class='$content' href='/psrsearch/admin/certifications'>Content</a>
-			<a class='$progress' href='/psrsearch/admin/certifications/progress'>Member progress</a>
+			<a class='$content' href='$base'>Content</a>
+			<a class='$progress' href='$base/progress'>Member progress</a>
 		</nav>
 	</div>";
 	}

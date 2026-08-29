@@ -7,7 +7,8 @@ $this->css()->css('admin-modern.css')->css('certification.css');
 $slug    = $this->slug;
 $cert    = $this->cert;
 $isLevel = (bool) $cert;
-$backUrl = $isLevel ? '/psrsearch/admin/certifications/level/' . (int) $cert['id'] : '/psrsearch/admin/certifications';
+$base    = $this->base;
+$backUrl = $isLevel ? $base . '/level/' . (int) $cert['id'] : $base;
 $title   = $isLevel
 	? 'Level ' . (int) $cert['cert_type'] . ' page — ' . htmlspecialchars($cert['cert_title'])
 	: 'Overview page';
@@ -19,10 +20,10 @@ $title   = $isLevel
 	<div class="contentpaneopen">
 		<section class="flex light column last cadmin">
 
-			<?php Helpers\Html::cert_admin_header('content') ?>
+			<?php Helpers\Html::cert_admin_header('content', $this->training, $this->base) ?>
 
 			<div class="cadmin-crumbs">
-				<a href="/psrsearch/admin/certifications">Certification content</a>
+				<a href="<?= $base ?>">Certification content</a>
 				<?php if ($isLevel): ?>&rsaquo; <a href="<?= $backUrl ?>">Level <?= (int) $cert['cert_type'] ?></a><?php endif ?>
 				&rsaquo; Edit page
 			</div>
@@ -37,7 +38,7 @@ $title   = $isLevel
 				file name — YouTube, Vimeo and self-hosted files are all supported.
 			</p>
 
-			<form class="cadmin-form" method="post" action="/psrsearch/admin/certifications/page-save" style="max-width:none">
+			<form class="cadmin-form" method="post" action="<?= $base ?>/page-save" style="max-width:none">
 				<?php echo Html::input('token'); ?>
 				<input type="hidden" name="slug" value="<?= htmlspecialchars($slug) ?>">
 
@@ -47,7 +48,7 @@ $title   = $isLevel
 				echo \Hubzero\Html\Editor::getInstance('ckeditor5')->display(
 					'content', $this->content, '100%', '480', '60', '20', true, 'cert-editor', null, null,
 					array(
-						'uploadUrl' => '/psrsearch/admin/certifications/upload-image',
+						'uploadUrl' => $base . '/upload-image',
 						'token'     => Session::getFormToken()
 					)
 				);
