@@ -2,67 +2,123 @@
 
 use \Components\Psrsearch\Helpers;
 
-$this->css()->css('jquery.ui.css','system')->css('dataTables.jqueryui.min.css');
-$this->js('jquery.dataTables.js')->js('dataTables.jqueryui.min.js')->js('admin.js');
+$this->css()->css('admin-modern.css');
 
+$token   = Session::getFormToken();
+$base    = '/psrsearch/admin/schools';
+$q       = (string) $this->q;
+$page    = (int) $this->page;
+$pages   = (int) $this->pages;
+$total   = (int) $this->total;
+$perPage = (int) $this->per_page;
+$first   = $total ? (($page - 1) * $perPage + 1) : 0;
+$last    = min($page * $perPage, $total);
+
+$pageUrl = function ($n) use ($base, $q) {
+	return $base . '?page=' . $n . ($q !== '' ? '&q=' . rawurlencode($q) : '');
+};
+
+$toolbar = function () use ($pageUrl, $page, $pages, $total, $first, $last) {
+	?>
+	<div class="cadmin-toolbar">
+		<span class="cadmin-count">Showing <strong><?= $first ?>–<?= $last ?></strong> of <strong><?= $total ?></strong> schools</span>
+		<?php if ($pages > 1): ?>
+			<nav class="cadmin-pager" aria-label="School pages">
+				<?php if ($page > 1): ?><a href="<?= $pageUrl($page - 1) ?>">‹ Prev</a>
+				<?php else: ?><span class="page is-disabled">‹ Prev</span><?php endif ?>
+				<span class="page">Page <?= $page ?> of <?= $pages ?></span>
+				<?php if ($page < $pages): ?><a href="<?= $pageUrl($page + 1) ?>">Next ›</a>
+				<?php else: ?><span class="page is-disabled">Next ›</span><?php endif ?>
+			</nav>
+		<?php endif ?>
+	</div>
+	<?php
+};
 ?>
 
 <?php Helpers\Html::psrsearch_navbar('admin'); ?>
 
 <div class="contentpane">
-	<div class="content-header">
-		  <h2>Admin</h2>
-		<?php Helpers\Html::admin_navbar('schools') ?>
-	</div>
-
-
 	<div class="contentpaneopen">
+		<section class="flex light column last cadmin">
 
-		<section class="flex light column last">
-			<div class="row space-between">
-				    <h3>Schools</h3>
+			<div class="cadmin-sectionbar">
+				<a class="cadmin-back" href="/psrsearch/admin">&larr; Admin</a>
+				<span class="cadmin-section-title">Schools</span>
 			</div>
 
-			<div class="divider"></div>
+			<div class="cadmin-head">
+				<div>
+					<h3>Schools</h3>
+					<p class="cadmin-sub">Manage schools, their members and teams. Type to filter by name or address.</p>
+				</div>
+				<div style="display:flex; gap:.6rem; align-items:center; flex-wrap:wrap">
+					<div class="cadmin-filter">
+						<input type="search" id="school-filter" class="cadmin-search" placeholder="Filter schools…"
+							value="<?= htmlspecialchars($q) ?>" autocomplete="off" spellcheck="false">
+					</div>
+					<button type="button" class="cadmin-btn" onclick="document.getElementById('school-add').classList.toggle('open');">+ Add school</button>
+				</div>
+			</div>
 
-			<table id='school_list' class="admin">
-				<thead>
-					<tr>
-						<th>ID</th>
-						<th class="name">Name</th>
-						<th>Member Count</th>
-						<th>Team Count</th>
-						<th>Team IDs</th>
-						<th>Address</th>
-						<th>Actions</th>
-					</tr>
-				</thead>
-				<tbody>
-					<?php foreach($this->schools as $item): ?>
-					<tr>
-						<td><?= $item['school_id'] ?></td>
-						<td><a href="/psrsearch/schools/<?= $item['school_id']?>"><?= $item['schoolname'] ?></a></td>
-						<td><?= $item['member_count'] ?> </td>
-						<td><?= $item['team_count'] ?> </td>
-						<td><?= $item['team_ids'] ?> </td>
-						<td><?= $item['address'] ?></td>
-						<td>
-							<?php if ($item['team_count'] == 0 && $item['member_count'] == 0) :?>
-								<form method="POST">
-											<button name="action" value="delete">Delete</button>
-											<input type="hidden" name="school_id" value="<?=$item['school_id']?>">
-											<input type="hidden" name="return" value="<?= base64_encode(Request::getString("REQUEST_URI", "", "server")) ?>">
-											<?php echo Html::input('token'); ?>
-									</form>
-							<?php endif; ?>
-						</td>
+			<form id="school-add" class="cadmin-inlineform" method="post" action="<?= $base ?>/create">
+				<input type="hidden" name="<?= $token ?>" value="1">
+				<input type="text" name="schoolname" placeholder="School name" required>
+				<input type="text" name="address" placeholder="Address (optional)">
+				<button type="submit" class="cadmin-btn">Create school</button>
+			</form>
 
-					</tr>
-					<?php endforeach ?>
-				</tbody>
-			</table>
+			<?php $toolbar(); ?>
+
+			<?php if (!$this->schools): ?>
+				<p class="cadmin-sub"><?= $q !== '' ? 'No schools match “' . htmlspecialchars($q) . '”.' : 'No schools yet.' ?></p>
+			<?php else: ?>
+				<div class="cadmin-tablewrap">
+					<table class="cadmin-table cadmin-schools">
+						<thead>
+							<tr>
+								<th class="col-name">School</th>
+								<th>Members</th>
+								<th>Teams</th>
+								<th class="col-addr">Address</th>
+								<th class="col-actions">Actions</th>
+							</tr>
+						</thead>
+						<tbody>
+							<?php foreach ($this->schools as $s): $sid = (int) $s['school_id']; ?>
+								<tr>
+									<td class="col-name"><a href="<?= $base ?>/<?= $sid ?>"><?= htmlspecialchars($s['schoolname']) ?></a></td>
+									<td><?= (int) $s['member_count'] ?></td>
+									<td><?= (int) $s['team_count'] ?></td>
+									<td class="col-addr"><?= htmlspecialchars((string) $s['address']) ?></td>
+									<td class="col-actions"><a class="cadmin-btn ghost small" href="<?= $base ?>/<?= $sid ?>">Manage</a></td>
+								</tr>
+							<?php endforeach ?>
+						</tbody>
+					</table>
+				</div>
+				<?php $toolbar(); ?>
+			<?php endif ?>
+
 		</section>
-
 	</div>
 </div>
 
+<script>
+(function () {
+	var inp = document.getElementById('school-filter');
+	if (!inp) { return; }
+	if (inp.value) { inp.focus(); var v = inp.value; inp.value = ''; inp.value = v; }
+	var timer;
+	inp.addEventListener('input', function () {
+		clearTimeout(timer);
+		timer = setTimeout(function () {
+			var u = new URL(window.location.href);
+			var val = inp.value.trim();
+			if (val) { u.searchParams.set('q', val); } else { u.searchParams.delete('q'); }
+			u.searchParams.delete('page');
+			window.location = u.toString();
+		}, 300);
+	});
+})();
+</script>

@@ -262,3 +262,34 @@
 .cadmin-sort:hover { color: var(--c-accent); }
 .cadmin-sort.is-active { color: var(--c-accent); }
 .cadmin-sortarrow { font-size: .65rem; line-height: 1; }
+
+/* ---- schools admin ---- */
+.cadmin-schools { table-layout: auto; }
+.cadmin-schools .col-name { text-align: left; width: auto; font-weight: 600; }
+.cadmin-schools th, .cadmin-schools td { vertical-align: middle; }
+.cadmin-schools .col-addr { color: var(--c-ink-soft); }
+.cadmin-btn[disabled] { opacity: .5; cursor: not-allowed; }
+
+.cadmin-panel { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--c-radius); box-shadow: var(--c-shadow); padding: 1.1rem 1.25rem 1.25rem; margin: 0 0 1.25rem; }
+.cadmin-panel > h3 { margin: 0 0 .8rem; font-size: 1.1rem; color: var(--c-accent-strong); }
+.cadmin-panel .cadmin-head { margin-bottom: .9rem; }
+.cadmin-panel .cadmin-head h3 { margin: 0; }
+.cadmin-countbadge { font-size: .8rem; font-weight: 700; color: var(--c-ink-soft); background: #eef1f8; border-radius: 999px; padding: .1rem .5rem; margin-left: .35rem; vertical-align: middle; }
+
+/* inline create/edit forms: hidden by default (toggled open); but always shown
+   inside a panel (the edit form). */
+.cadmin-inlineform { display: none; gap: .5rem; flex-wrap: wrap; align-items: center; }
+.cadmin-inlineform.open { display: flex; }
+.cadmin-panel .cadmin-inlineform { display: flex; }
+#school-add { margin: 0 0 1rem; }
+.cadmin-inlineform input[type=text] { padding: .5rem .6rem; border: 1px solid var(--c-border); border-radius: 8px; font: inherit; min-width: 14rem; }
+
+/* live add-member / add-team picker */
+.cadmin-picker { display: none; margin: 0 0 1rem; }
+.cadmin-picker.open { display: block; }
+.cadmin-results { margin-top: .5rem; border: 1px solid var(--c-border); border-radius: 8px; overflow: hidden; max-height: 18rem; overflow-y: auto; }
+.cadmin-results:empty { display: none; }
+.cadmin-result { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .5rem .75rem; border-bottom: 1px solid var(--c-border); }
+.cadmin-result:last-child { border-bottom: 0; }
+.cadmin-result small { color: var(--c-ink-soft); }
+.cadmin-result.empty { color: var(--c-ink-soft); justify-content: center; }

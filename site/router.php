@@ -1101,6 +1101,53 @@ class Router extends Base
 				return $vars;
 			}
 
+			// admin/schools — the schools admin (list + per-school detail).
+			//   admin/schools                       list of schools
+			//   admin/schools/create                (POST) create a school
+			//   admin/schools/:sid                  a school's detail page
+			//   admin/schools/:sid/<action>         edit/delete/add-member/
+			//     remove-member/add-team/remove-team (POST); member-search/
+			//     team-search (GET, JSON)
+			if (isset($segments[1]) && $segments[1] == 'schools')
+			{
+				if (!isset($segments[2]))
+				{
+					$vars['task'] = 'schools';
+					return $vars;
+				}
+				if ($segments[2] == 'create')
+				{
+					$vars['task'] = 'school_create';
+					return $vars;
+				}
+
+				$vars['school_id'] = $segments[2];
+
+				if (!isset($segments[3]))
+				{
+					$vars['task'] = 'school';
+					return $vars;
+				}
+
+				$map = array(
+					'edit'          => 'school_edit',
+					'delete'        => 'school_delete',
+					'add-member'    => 'school_add_member',
+					'remove-member' => 'school_remove_member',
+					'add-team'      => 'school_add_team',
+					'remove-team'   => 'school_remove_team',
+					'member-search' => 'school_member_search',
+					'team-search'   => 'school_team_search',
+				);
+				if (isset($map[$segments[3]]))
+				{
+					$vars['task'] = $map[$segments[3]];
+					return $vars;
+				}
+
+				App::abort(404, 'Not Found');
+			}
+
 			if ($nsegments == 1)
 			{
 				$vars['task'] = 'dashboard';

@@ -1,0 +1,235 @@
+<?php
+
+use \Components\Psrsearch\Helpers;
+
+$this->css()->css('admin-modern.css');
+
+$token   = Session::getFormToken();
+$school  = $this->school;
+$sid     = (int) $school['school_id'];
+$base    = $this->base;                 // /psrsearch/admin/schools/<sid>
+$q       = (string) $this->q;
+$page    = (int) $this->page;
+$pages   = (int) $this->pages;
+$total   = (int) $this->total;
+$perPage = (int) $this->per_page;
+$first   = $total ? (($page - 1) * $perPage + 1) : 0;
+$last    = min($page * $perPage, $total);
+$canDelete = ((int) $school['member_count'] === 0 && (int) $school['team_count'] === 0);
+
+$typeLabel = function ($t) {
+	switch ((int) $t) {
+		case 3: return 'Student';
+		case 4: return 'Teacher';
+		case 5: return 'Mentor';
+		default: return 'Member';
+	}
+};
+
+$pageUrl = function ($n) use ($base, $q) {
+	return $base . '?page=' . $n . ($q !== '' ? '&q=' . rawurlencode($q) : '');
+};
+?>
+
+<?php Helpers\Html::psrsearch_navbar('admin'); ?>
+
+<div class="contentpane">
+	<div class="contentpaneopen">
+		<section class="flex light column last cadmin">
+
+			<div class="cadmin-sectionbar">
+				<a class="cadmin-back" href="/psrsearch/admin/schools">&larr; Schools</a>
+				<span class="cadmin-section-title"><?= htmlspecialchars($school['schoolname']) ?></span>
+			</div>
+
+			<!-- Edit school -->
+			<div class="cadmin-panel">
+				<h3>School details</h3>
+				<form class="cadmin-inlineform" method="post" action="<?= $base ?>/edit">
+					<input type="hidden" name="<?= $token ?>" value="1">
+					<input type="text" name="schoolname" value="<?= htmlspecialchars($school['schoolname']) ?>" required>
+					<input type="text" name="address" value="<?= htmlspecialchars((string) $school['address']) ?>" placeholder="Address (optional)">
+					<button type="submit" class="cadmin-btn">Save</button>
+				</form>
+				<form method="post" action="<?= $base ?>/delete" style="margin-top:.6rem"
+					onsubmit="return confirm('Delete this school? This cannot be undone.');">
+					<input type="hidden" name="<?= $token ?>" value="1">
+					<button type="submit" class="cadmin-btn ghost danger"<?= $canDelete ? '' : ' disabled title="Remove all members and teams first"' ?>>Delete school</button>
+					<?php if (!$canDelete): ?><span class="cadmin-sub" style="margin-left:.5rem">Remove its members and teams before deleting.</span><?php endif ?>
+				</form>
+			</div>
+
+			<!-- Teams -->
+			<div class="cadmin-panel">
+				<div class="cadmin-head">
+					<div><h3>Teams <span class="cadmin-countbadge"><?= (int) $school['team_count'] ?></span></h3></div>
+					<button type="button" class="cadmin-btn" onclick="document.getElementById('team-add').classList.toggle('open'); document.getElementById('team-q').focus();">+ Add team</button>
+				</div>
+
+				<div id="team-add" class="cadmin-picker">
+					<input type="search" id="team-q" class="cadmin-search" placeholder="Search teams to move into this school…" autocomplete="off">
+					<div id="team-results" class="cadmin-results"></div>
+				</div>
+
+				<?php if (!$this->teams): ?>
+					<p class="cadmin-sub">No teams in this school.</p>
+				<?php else: ?>
+					<div class="cadmin-tablewrap">
+						<table class="cadmin-table cadmin-schools">
+							<thead><tr><th class="col-name">Team</th><th>Members</th><th class="col-actions">Actions</th></tr></thead>
+							<tbody>
+								<?php foreach ($this->teams as $t): $tid = (int) $t['team_id']; ?>
+									<tr>
+										<td class="col-name"><a href="/psrsearch/teams/<?= $tid ?>"><?= htmlspecialchars($t['team_name']) ?></a></td>
+										<td><?= (int) $t['member_count'] ?></td>
+										<td class="col-actions">
+											<a class="cadmin-btn ghost small" href="/psrsearch/teams/<?= $tid ?>">View</a>
+											<form method="post" action="<?= $base ?>/remove-team" style="display:inline"
+												onsubmit="return confirm('Delete team “<?= htmlspecialchars($t['team_name']) ?>”? This cannot be undone.');">
+												<input type="hidden" name="<?= $token ?>" value="1">
+												<input type="hidden" name="team_id" value="<?= $tid ?>">
+												<button type="submit" class="cadmin-btn ghost small danger">Delete</button>
+											</form>
+										</td>
+									</tr>
+								<?php endforeach ?>
+							</tbody>
+						</table>
+					</div>
+				<?php endif ?>
+			</div>
+
+			<!-- Members -->
+			<div class="cadmin-panel">
+				<div class="cadmin-head">
+					<div><h3>Members <span class="cadmin-countbadge"><?= (int) $school['member_count'] ?></span></h3></div>
+					<div style="display:flex; gap:.6rem; align-items:center; flex-wrap:wrap">
+						<div class="cadmin-filter">
+							<input type="search" id="member-filter" class="cadmin-search" placeholder="Filter members…"
+								value="<?= htmlspecialchars($q) ?>" autocomplete="off" spellcheck="false">
+						</div>
+						<button type="button" class="cadmin-btn" onclick="document.getElementById('member-add').classList.toggle('open'); document.getElementById('member-q').focus();">+ Add member</button>
+					</div>
+				</div>
+
+				<div id="member-add" class="cadmin-picker">
+					<input type="search" id="member-q" class="cadmin-search" placeholder="Search members by name, username or email…" autocomplete="off">
+					<div id="member-results" class="cadmin-results"></div>
+				</div>
+
+				<div class="cadmin-toolbar">
+					<span class="cadmin-count">Showing <strong><?= $first ?>–<?= $last ?></strong> of <strong><?= $total ?></strong> members</span>
+					<?php if ($pages > 1): ?>
+						<nav class="cadmin-pager" aria-label="Member pages">
+							<?php if ($page > 1): ?><a href="<?= $pageUrl($page - 1) ?>">‹ Prev</a><?php else: ?><span class="page is-disabled">‹ Prev</span><?php endif ?>
+							<span class="page">Page <?= $page ?> of <?= $pages ?></span>
+							<?php if ($page < $pages): ?><a href="<?= $pageUrl($page + 1) ?>">Next ›</a><?php else: ?><span class="page is-disabled">Next ›</span><?php endif ?>
+						</nav>
+					<?php endif ?>
+				</div>
+
+				<?php if (!$this->members): ?>
+					<p class="cadmin-sub"><?= $q !== '' ? 'No members match “' . htmlspecialchars($q) . '”.' : 'No members in this school.' ?></p>
+				<?php else: ?>
+					<div class="cadmin-tablewrap">
+						<table class="cadmin-table cadmin-schools">
+							<thead><tr><th class="col-name">Name</th><th>Type</th><th>Username</th><th class="col-actions">Actions</th></tr></thead>
+							<tbody>
+								<?php foreach ($this->members as $m): $mid = (int) $m['member_id']; ?>
+									<tr>
+										<td class="col-name"><a href="/psrsearch/admin/members/<?= $mid ?>"><?= htmlspecialchars(trim($m['firstname'] . ' ' . $m['lastname'])) ?></a></td>
+										<td><span class="cadmin-badge noise"><?= $typeLabel($m['member_type']) ?></span></td>
+										<td><?= htmlspecialchars((string) $m['user_name']) ?></td>
+										<td class="col-actions">
+											<a class="cadmin-btn ghost small" href="/psrsearch/admin/members/<?= $mid ?>">Edit</a>
+											<form method="post" action="<?= $base ?>/remove-member" style="display:inline"
+												onsubmit="return confirm('Remove this member from the school?');">
+												<input type="hidden" name="<?= $token ?>" value="1">
+												<input type="hidden" name="member_id" value="<?= $mid ?>">
+												<button type="submit" class="cadmin-btn ghost small danger">Remove</button>
+											</form>
+										</td>
+									</tr>
+								<?php endforeach ?>
+							</tbody>
+						</table>
+					</div>
+				<?php endif ?>
+			</div>
+
+		</section>
+	</div>
+</div>
+
+<script>
+(function () {
+	var token = <?= json_encode($token) ?>;
+	var base  = <?= json_encode($base) ?>;
+
+	// Debounced member filter (server-side, paged).
+	var filter = document.getElementById('member-filter');
+	if (filter) {
+		if (filter.value) { var v = filter.value; filter.value = ''; filter.value = v; }
+		var ft;
+		filter.addEventListener('input', function () {
+			clearTimeout(ft);
+			ft = setTimeout(function () {
+				var u = new URL(window.location.href);
+				var val = filter.value.trim();
+				if (val) { u.searchParams.set('q', val); } else { u.searchParams.delete('q'); }
+				u.searchParams.delete('page');
+				window.location = u.toString();
+			}, 300);
+		});
+	}
+
+	// A live "add" picker: type -> fetch candidates -> click Add -> POST -> reload.
+	function wirePicker(inputId, resultsId, searchAction, addAction, idField, render) {
+		var input = document.getElementById(inputId);
+		var box   = document.getElementById(resultsId);
+		if (!input || !box) { return; }
+		var timer;
+		input.addEventListener('input', function () {
+			clearTimeout(timer);
+			var q = input.value.trim();
+			if (q.length < 2) { box.innerHTML = ''; return; }
+			timer = setTimeout(function () {
+				fetch(base + '/' + searchAction + '?q=' + encodeURIComponent(q), { credentials: 'same-origin' })
+					.then(function (r) { return r.json(); })
+					.then(function (j) {
+						var rows = (j && j.results) || [];
+						if (!rows.length) { box.innerHTML = '<div class="cadmin-result empty">No matches</div>'; return; }
+						box.innerHTML = '';
+						rows.forEach(function (row) {
+							var el = document.createElement('div');
+							el.className = 'cadmin-result';
+							el.innerHTML = '<span>' + render(row) + '</span>';
+							var btn = document.createElement('button');
+							btn.type = 'button'; btn.className = 'cadmin-btn ghost small'; btn.textContent = 'Add';
+							btn.addEventListener('click', function () {
+								var body = new FormData();
+								body.append(token, '1');
+								body.append(idField, row[idField]);
+								fetch(base + '/' + addAction, { method: 'POST', body: body, credentials: 'same-origin' })
+									.then(function () { window.location.reload(); });
+							});
+							el.appendChild(btn);
+							box.appendChild(el);
+						});
+					});
+			}, 250);
+		});
+	}
+
+	function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+	wirePicker('member-q', 'member-results', 'member-search', 'add-member', 'member_id', function (r) {
+		var name = esc(((r.firstname || '') + ' ' + (r.lastname || '')).trim() || r.user_name);
+		var meta = [r.user_name, r.email].filter(Boolean).map(esc).join(' · ');
+		return '<strong>' + name + '</strong>' + (meta ? ' <small>' + meta + '</small>' : '');
+	});
+	wirePicker('team-q', 'team-results', 'team-search', 'add-team', 'team_id', function (r) {
+		return '<strong>' + esc(r.team_name) + '</strong>' + (r.alias ? ' <small>' + esc(r.alias) + '</small>' : '');
+	});
+})();
+</script>

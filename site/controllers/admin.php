@@ -1041,44 +1041,229 @@ class Admin extends Base
 			->display();
     }
 
-	public function schoolsTask()
+	/** Guard shared by every school admin task. */
+	private function requireSchoolAdmin()
 	{
 		if (!$this->admin)
 		{
-			App::abort(403, 'You do not have permission to the psrsearch schools administration dashboard.');
+			App::abort(403, 'You do not have permission to the psrsearch schools administration.');
 		}
+	}
 
-		if (Request::getMethod() == 'POST')
+	/** Resolve the school in the route, or 404. */
+	private function requireSchool()
+	{
+		$school = Models\Schools::school(Request::getInt('school_id', 0));
+		if (!$school)
 		{
-			// The admin/schools delete form already renders Html::input('token');
-			// validate it so a cross-site auto-POST can't wipe schools.
-			Request::checkToken();
-
-			$school_id = Request::getInt('school_id');
-
-			$result = Models\Schools::delete($school_id);
-			
-			if ($result)
-			{
-				Notify::success("School [#" . $result['school_id'] . "] <strong>" . $result['school_name'] . "</strong> has been deleted (no teams were orphaned)");
-			}
-			else
-			{
-				Notify::error("Unable to delete school [#" . $school_id . "] for some reason");
-			}
-			
+			App::abort(404, 'School not found.');
 		}
-		else if (Request::getMethod() != 'GET')
+		return $school;
+	}
+
+	/** The schools list — paged + filterable (same paged style as the rest). */
+	public function schoolsTask()
+	{
+		$this->requireSchoolAdmin();
+
+		if (Request::getMethod() != 'GET')
 		{
 			App::abort(405, 'Method Not Allowed');
 		}
 
-
-		$schools = Models\Schools::all();
+		$q        = trim(Request::getString('q', ''));
+		$per_page = 50;
+		$total    = Models\Schools::count_all($q);
+		$pages    = max(1, (int) ceil($total / $per_page));
+		$page     = min(max(1, Request::getInt('page', 1)), $pages);
+		$offset   = ($page - 1) * $per_page;
 
 		$this->view
-			->set('schools', $schools)
+			->set('schools', Models\Schools::all($per_page, $offset, $q))
+			->set('q', $q)
+			->set('page', $page)
+			->set('pages', $pages)
+			->set('total', $total)
+			->set('per_page', $per_page)
 			->setLayout('schools')
 			->display();
+	}
+
+	/** Create a school, then open its detail page. */
+	public function school_createTask()
+	{
+		$this->requireSchoolAdmin();
+		if (Request::getMethod() != 'POST') { App::abort(405, 'Method Not Allowed'); }
+		Request::checkToken();
+
+		$name = trim(Request::getString('schoolname', ''));
+		if ($name === '')
+		{
+			Notify::error('A school needs a name.');
+			App::redirect('/psrsearch/admin/schools');
+			return;
+		}
+
+		$id = Models\Schools::create($name, Request::getString('address', ''));
+		if (!$id)
+		{
+			Notify::error('Could not create the school (the name may already exist).');
+			App::redirect('/psrsearch/admin/schools');
+			return;
+		}
+
+		Notify::success('School "' . $name . '" created.');
+		App::redirect('/psrsearch/admin/schools/' . $id);
+	}
+
+	/** A school's detail page: edit, members (paged/filterable), teams. */
+	public function schoolTask()
+	{
+		$this->requireSchoolAdmin();
+		if (Request::getMethod() != 'GET') { App::abort(405, 'Method Not Allowed'); }
+
+		$school = $this->requireSchool();
+		$sid    = (int) $school['school_id'];
+
+		$q        = trim(Request::getString('q', ''));
+		$per_page = 25;
+		$total    = Models\Schools::count_members($sid, $q);
+		$pages    = max(1, (int) ceil($total / $per_page));
+		$page     = min(max(1, Request::getInt('page', 1)), $pages);
+		$offset   = ($page - 1) * $per_page;
+
+		$this->view
+			->set('school', $school)
+			->set('base', '/psrsearch/admin/schools/' . $sid)
+			->set('members', Models\Schools::members($sid, $per_page, $offset, $q))
+			->set('teams', Models\Schools::teams($sid))
+			->set('q', $q)
+			->set('page', $page)
+			->set('pages', $pages)
+			->set('total', $total)
+			->set('per_page', $per_page)
+			->setLayout('school')
+			->display();
+	}
+
+	/** Edit a school's name + address. */
+	public function school_editTask()
+	{
+		$this->requireSchoolAdmin();
+		if (Request::getMethod() != 'POST') { App::abort(405, 'Method Not Allowed'); }
+		Request::checkToken();
+
+		$school = $this->requireSchool();
+		Models\Schools::update((int) $school['school_id'], Request::getString('schoolname', $school['schoolname']), Request::getString('address', ''));
+		Notify::success('School updated.');
+		App::redirect('/psrsearch/admin/schools/' . (int) $school['school_id']);
+	}
+
+	/** Delete a school (only when it has no members or teams). */
+	public function school_deleteTask()
+	{
+		$this->requireSchoolAdmin();
+		if (Request::getMethod() != 'POST') { App::abort(405, 'Method Not Allowed'); }
+		Request::checkToken();
+
+		$school = $this->requireSchool();
+		$result = Models\Schools::delete((int) $school['school_id']);
+
+		if ($result)
+		{
+			Notify::success('School "' . $result['schoolname'] . '" deleted.');
+			App::redirect('/psrsearch/admin/schools');
+			return;
+		}
+
+		Notify::error('Remove this school\'s members and teams before deleting it.');
+		App::redirect('/psrsearch/admin/schools/' . (int) $school['school_id']);
+	}
+
+	/** Move a member into this school. */
+	public function school_add_memberTask()
+	{
+		$this->requireSchoolAdmin();
+		if (Request::getMethod() != 'POST') { App::abort(405, 'Method Not Allowed'); }
+		Request::checkToken();
+
+		$school = $this->requireSchool();
+		$mid    = Request::getInt('member_id', 0);
+		if ($mid)
+		{
+			Models\Schools::add_member((int) $school['school_id'], $mid);
+			Notify::success('Member added to the school.');
+		}
+		App::redirect('/psrsearch/admin/schools/' . (int) $school['school_id']);
+	}
+
+	/** Remove a member from this school (clears their school_id). */
+	public function school_remove_memberTask()
+	{
+		$this->requireSchoolAdmin();
+		if (Request::getMethod() != 'POST') { App::abort(405, 'Method Not Allowed'); }
+		Request::checkToken();
+
+		$school = $this->requireSchool();
+		$mid    = Request::getInt('member_id', 0);
+		if ($mid)
+		{
+			Models\Schools::remove_member((int) $school['school_id'], $mid);
+			Notify::success('Member removed from the school.');
+		}
+		App::redirect('/psrsearch/admin/schools/' . (int) $school['school_id']);
+	}
+
+	/** Move an existing team into this school. */
+	public function school_add_teamTask()
+	{
+		$this->requireSchoolAdmin();
+		if (Request::getMethod() != 'POST') { App::abort(405, 'Method Not Allowed'); }
+		Request::checkToken();
+
+		$school = $this->requireSchool();
+		$tid    = Request::getInt('team_id', 0);
+		if ($tid)
+		{
+			Models\Schools::add_team((int) $school['school_id'], $tid);
+			Notify::success('Team moved into the school.');
+		}
+		App::redirect('/psrsearch/admin/schools/' . (int) $school['school_id']);
+	}
+
+	/** Delete a team from this school (guarded against orphaning). */
+	public function school_remove_teamTask()
+	{
+		$this->requireSchoolAdmin();
+		if (Request::getMethod() != 'POST') { App::abort(405, 'Method Not Allowed'); }
+		Request::checkToken();
+
+		$school = $this->requireSchool();
+		$tid    = Request::getInt('team_id', 0);
+		if ($tid)
+		{
+			$res = Models\Teams::delete($tid);
+			if ($res) { Notify::success('Team deleted.'); }
+			else { Notify::error('Could not delete that team.'); }
+		}
+		App::redirect('/psrsearch/admin/schools/' . (int) $school['school_id']);
+	}
+
+	/** JSON: members matching a query that can be added to this school. */
+	public function school_member_searchTask()
+	{
+		$this->requireSchoolAdmin();
+		$school = $this->requireSchool();
+		$rows = Models\Schools::search_members_to_add((int) $school['school_id'], Request::getString('q', ''));
+		return $this->uploadResult(array('results' => $rows));
+	}
+
+	/** JSON: teams (in other schools) matching a query that can be moved in. */
+	public function school_team_searchTask()
+	{
+		$this->requireSchoolAdmin();
+		$school = $this->requireSchool();
+		$rows = Models\Schools::teams_not_in((int) $school['school_id'], Request::getString('q', ''));
+		return $this->uploadResult(array('results' => $rows));
 	}
 }
