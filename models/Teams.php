@@ -1037,14 +1037,19 @@ class Teams
 		$order = self::$adminSortColumns[$sort] ?? 't.team_name';
 		$dir   = strtoupper($dir) === 'DESC' ? 'DESC' : 'ASC';
 
+		// member_count comes from a pre-aggregated join (one grouped pass over
+		// psrsearch_teams_members) rather than a per-row correlated subquery, so
+		// the count is not recomputed for every team on the page and sort-by-count
+		// does not re-run a subquery per team.
 		$db = Models\Database::getPsrsearchDBO();
 		$sql = "SELECT t.team_id, t.team_name, t.alias, t.school_id, t.owner, " .
 			"s.schoolname AS school_name, " .
 			"TRIM(CONCAT(COALESCE(o.firstname, ''), ' ', COALESCE(o.lastname, ''))) AS owner_name, o.user_name AS owner_user, " .
-			"(SELECT COUNT(*) FROM psrsearch_teams_members tm WHERE tm.team_id = t.team_id) AS member_count " .
+			"COALESCE(mc.member_count, 0) AS member_count " .
 			"FROM psrsearch_teams t " .
 			"LEFT JOIN psrsearch_schools s ON s.school_id = t.school_id " .
 			"LEFT JOIN psrsearch_members o ON o.member_id = t.owner " .
+			"LEFT JOIN (SELECT team_id, COUNT(*) AS member_count FROM psrsearch_teams_members GROUP BY team_id) mc ON mc.team_id = t.team_id " .
 			"WHERE " . $where . " " .
 			"ORDER BY " . $order . " " . $dir . ", t.team_name ASC, t.team_id ASC";
 		if ($limit !== null)
