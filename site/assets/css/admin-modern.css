@@ -365,3 +365,9 @@ a.cadmin-stat:hover { background: #eef1f8; border-color: #cdd6ea; }
 .cadmin-field-row { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: flex-end; }
 .cadmin-input.short { max-width: 8rem; }
 .cadmin-field.cadmin-check { flex-direction: row; align-items: center; gap: .4rem; }
+
+/* members admin: impersonation + role grid */
+.cadmin-impersonating { margin-left: auto; display: inline-flex; align-items: center; gap: .5rem; font-size: .85rem; color: var(--c-ink-soft); }
+.cadmin-schools tr.is-impersonated { background: var(--c-warn-bg); }
+.cadmin-rolegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .5rem .9rem; }
+.cadmin-role { display: inline-flex; align-items: center; gap: .45rem; }

@@ -290,6 +290,84 @@ class Members
 		return $roles[$role] == 1;
 	}
 
+	/** Sortable columns for the admin members list. */
+	private static $adminSortColumns = array(
+		'name'     => 'm.firstname',
+		'id'       => 'm.member_id',
+		'type'     => 'm.member_type',
+		'email'    => 'm.email',
+		'username' => 'm.user_name',
+	);
+
+	/** A WHERE (+binds) for the admin members list: optional name/username/email filter. */
+	private static function adminWhere($filter)
+	{
+		$filter = trim((string) $filter);
+		if ($filter === '')
+		{
+			return array('1=1', array());
+		}
+		$like = '%' . $filter . '%';
+		$where = "(m.firstname LIKE ? OR m.lastname LIKE ? OR CONCAT(m.firstname,' ',m.lastname) LIKE ? OR m.user_name LIKE ? OR m.email LIKE ?)";
+		return array($where, array($like, $like, $like, $like, $like));
+	}
+
+	/**
+	 * Members for the admin list, with school name and their roles — paged,
+	 * filterable and sortable. Uses a LEFT JOIN so members with no roles still
+	 * appear (unlike all(), which inner-joins the roles table).
+	 */
+	static function admin_list($limit = null, $offset = 0, $filter = '', $sort = 'name', $dir = 'asc')
+	{
+		list($where, $binds) = self::adminWhere($filter);
+		$order = self::$adminSortColumns[$sort] ?? 'm.firstname';
+		$dir   = strtoupper($dir) === 'DESC' ? 'DESC' : 'ASC';
+
+		$db = Models\Database::getPsrsearchDBO();
+		$sql = "SELECT m.member_id, m.firstname, m.lastname, m.user_name, m.email, m.member_type, m.activated, m.school_id, " .
+			"s.schoolname AS school_name, " .
+			"(SELECT GROUP_CONCAT(mr.role) FROM psrsearch_members_roles mr WHERE mr.member_id = m.member_id) AS roles " .
+			"FROM psrsearch_members m " .
+			"LEFT JOIN psrsearch_schools s ON s.school_id = m.school_id " .
+			"WHERE " . $where . " " .
+			"ORDER BY " . $order . " " . $dir . ", m.firstname ASC, m.member_id ASC";
+		if ($limit !== null)
+		{
+			$sql .= " LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
+		}
+		$db->prepare($sql)->bind($binds);
+		return $db->loadAssocList();
+	}
+
+	/** How many members match the (optional) filter. */
+	static function admin_count($filter = '')
+	{
+		list($where, $binds) = self::adminWhere($filter);
+		$db = Models\Database::getPsrsearchDBO();
+		$db->prepare("SELECT COUNT(*) FROM psrsearch_members m WHERE " . $where)->bind($binds);
+		return (int) $db->loadResult();
+	}
+
+	/** Full member row + school name (unlike member(), which omits school_id), or false. */
+	static function admin_member($member_id)
+	{
+		if (!$member_id)
+		{
+			return false;
+		}
+		$db = Models\Database::getPsrsearchDBO();
+		$db->prepare("SELECT m.*, s.schoolname AS school_name FROM psrsearch_members m LEFT JOIN psrsearch_schools s ON s.school_id = m.school_id WHERE m.member_id = ? LIMIT 1")
+			->bind(array((int) $member_id));
+		$row = $db->loadAssoc();
+		if (!$row)
+		{
+			return false;
+		}
+		$row['member_type_id'] = (int) $row['member_type'];
+		$row['member_type']    = self::to_member_type($row['member_type_id']);
+		return $row;
+	}
+
 	static function member($member_id)
 	{
 		if (!$member_id)

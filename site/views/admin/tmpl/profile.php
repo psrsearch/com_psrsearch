@@ -2,175 +2,138 @@
 
 use \Components\Psrsearch\Helpers;
 
-$this->css();
+$this->css()->css('admin-modern.css');
 
+$token  = Session::getFormToken();
+$member = $this->member;
+$mid    = (int) $member['member_id'];
+$sid    = (int) ($member['school_id'] ?? 0);
+$roles  = (array) $this->roles;
+$typeId = (int) ($member['member_type_id'] ?? 0);
+$name   = trim($member['firstname'] . ' ' . $member['lastname']);
+
+$types = array(3 => 'Student', 4 => 'Teacher', 5 => 'Mentor', 2 => 'Astronomer', 1 => 'Admin');
+$roleDefs = array(
+	'admin' => 'Admin', 'psc-certified' => 'PSC Certified', 'team-creator' => 'Team Creator',
+	'survey-creator' => 'Survey Creator', 'member' => 'Member', 'astronomer' => 'Astronomer',
+);
 ?>
 
 <?php Helpers\Html::psrsearch_navbar('admin'); ?>
 
 <div class="contentpane">
-        <div class="content-header">
-                <h2>Admin</h2>
-		<?php Helpers\Html::admin_navbar('members') ?>
-        </div>
+	<div class="contentpaneopen">
+		<section class="flex light column last cadmin">
 
-        <div class="contentpaneopen">
-
-		<section class="flex light column space-between">
-            <div class="row space-between">
-                <h3>Profile</h3>
-            </div>
-
-            <div class="divider"></div>
-
-			<form method="POST" id="profile">
-			<div class="flex column">
-				<table>
-					<tr>
-						<td>Name</td><td><?= $this->member['firstname']?>&nbsp;<?= $this->member['lastname'] ?></td>
-					</tr>
-					<tr>
-						<td>First Name</td><td><?= $this->member['firstname'] ?></td>
-					</tr>
-					<tr>
-						<td>Last Name</td><td><?= $this->member['lastname'] ?></td>
-					</tr>
-					<tr>
-						<td>Email</td><td><?= $this->member['email'] ?></td>
-					</tr>
-					<tr>
-						<td>Member ID</td><td><?= $this->member['member_id'] ?></td>
-					</tr>
-					<tr>
-						<td>User ID</td><td><?= $this->user_id ?></td>
-					</tr>
-				</table>
-
-				<fieldset>
-                        <legend>Roles</legend>
-
-                        <div>
-                            <input type="checkbox" id="admin-role" name="admin-role" <?php if (in_array('admin', $this->roles)): ?>checked<?php endif ?>>
-                            <label for="admin-role">Admin</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="psc-certified-role" name="psc-certified-role" <?php if (in_array('psc-certified', $this->roles)): ?>checked<?php endif ?>>
-                            <label for="psc-certified-role">PSC Certified</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="team-createor-role" name="team-creator-role" <?php if (in_array('team-creator', $this->roles)): ?>checked<?php endif ?>>
-                            <label for="team-creator-role">Team Creator</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="survey-creator-role" name="survey-creator-role" <?php if (in_array('survey-creator', $this->roles)): ?>checked<?php endif ?>>
-                            <label for="survey-creator-role">Survey Creator</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="member-role" name="member-role" <?php if (in_array('member', $this->roles)): ?>checked<?php endif ?>>
-                            <label for="member-role">Member</label>
-                        </div>
-                        <div>
-                            <input type="checkbox" id="astronomer-role" name="astronomer-role" <?php if (in_array('astronomer', $this->roles)): ?>checked<?php endif ?>>
-                            <label for="astronomer-role">Astronomer</label>
-                        </div>
-                </fieldset>
-
-				<button>Submit</button>
+			<div class="cadmin-sectionbar">
+				<a class="cadmin-back" href="/psrsearch/admin/members">&larr; Members</a>
+				<span class="cadmin-section-title"><?= htmlspecialchars($name ?: $member['user_name']) ?></span>
+				<form class="cadmin-impersonating" method="post" action="/psrsearch/admin/members/impersonate/<?= $mid ?>">
+					<input type="hidden" name="<?= $token ?>" value="1">
+					<input type="hidden" name="member_id" value="<?= $mid ?>">
+					<button type="submit" class="cadmin-btn ghost small">Impersonate</button>
+				</form>
 			</div>
-            <?php echo Html::input('token'); ?>
-			<form>
+
+			<!-- Member details -->
+			<div class="cadmin-panel">
+				<div class="cadmin-panel-head">
+					<h3>Member details</h3>
+					<button type="button" class="cadmin-btn ghost small" id="member-edit-toggle"
+						onclick="var e=document.getElementById('member-editview'),s=document.getElementById('member-summary');var on=e.classList.toggle('open');s.classList.toggle('hidden',on);this.textContent=on?'Cancel':'Edit';if(on){document.getElementById('f-firstname').focus();}">Edit</button>
+				</div>
+
+				<div id="member-summary">
+					<div class="cadmin-stats">
+						<div class="cadmin-stat"><span class="n cadmin-mono">#<?= $mid ?></span><span class="l">Member ID</span></div>
+						<div class="cadmin-stat"><span class="n" style="font-size:1.05rem"><?= htmlspecialchars($types[$typeId] ?? 'Guest') ?></span><span class="l">Type</span></div>
+						<div class="cadmin-stat"><span class="n" style="font-size:1.05rem"><?= (int) $member['activated'] ? 'Active' : 'Inactive' ?></span><span class="l">Status</span></div>
+					</div>
+					<div class="cadmin-detail-line"><span class="cadmin-detail-label">Username</span><span class="cadmin-detail-value cadmin-mono"><?= htmlspecialchars((string) $member['user_name']) ?></span></div>
+					<div class="cadmin-detail-line"><span class="cadmin-detail-label">Email</span><span class="cadmin-detail-value"><?= htmlspecialchars((string) $member['email']) ?: '<span class="cadmin-muted">—</span>' ?></span></div>
+					<div class="cadmin-detail-line"><span class="cadmin-detail-label">School</span><?php if ($sid): ?><span class="cadmin-detail-value"><a href="/psrsearch/admin/schools/<?= $sid ?>"><?= htmlspecialchars((string) ($member['school_name'] ?? ('#' . $sid))) ?></a></span><?php else: ?><span class="cadmin-muted">None</span><?php endif ?></div>
+					<div class="cadmin-detail-line"><span class="cadmin-detail-label">Hub user ID</span><span class="cadmin-detail-value cadmin-mono"><?= $this->user_id ? (int) $this->user_id : '<span class="cadmin-muted">unlinked</span>' ?></span></div>
+				</div>
+
+				<form id="member-editview" class="cadmin-editview" method="post" action="/psrsearch/admin/members/<?= $mid ?>">
+					<input type="hidden" name="<?= $token ?>" value="1">
+					<input type="hidden" name="form" value="details">
+					<div class="cadmin-field-row">
+						<label class="cadmin-field"><span class="cadmin-detail-label">First name</span>
+							<input id="f-firstname" class="cadmin-input" type="text" name="firstname" value="<?= htmlspecialchars((string) $member['firstname']) ?>"></label>
+						<label class="cadmin-field"><span class="cadmin-detail-label">Last name</span>
+							<input class="cadmin-input" type="text" name="lastname" value="<?= htmlspecialchars((string) $member['lastname']) ?>"></label>
+					</div>
+					<div class="cadmin-field-row">
+						<label class="cadmin-field"><span class="cadmin-detail-label">Type</span>
+							<select class="cadmin-input short" name="member_type" style="max-width:11rem">
+								<?php foreach ($types as $tv => $tl): ?><option value="<?= $tv ?>"<?= $typeId === $tv ? ' selected' : '' ?>><?= $tl ?></option><?php endforeach ?>
+							</select></label>
+						<label class="cadmin-field cadmin-check"><input type="checkbox" name="activated" value="1" <?= (int) $member['activated'] ? 'checked' : '' ?>><span>Activated</span></label>
+					</div>
+					<div><button type="submit" class="cadmin-btn">Save details</button></div>
+				</form>
+			</div>
+
+			<!-- Roles -->
+			<div class="cadmin-panel">
+				<h3>Roles</h3>
+				<form method="post" action="/psrsearch/admin/members/<?= $mid ?>">
+					<input type="hidden" name="<?= $token ?>" value="1">
+					<input type="hidden" name="form" value="roles">
+					<div class="cadmin-rolegrid">
+						<?php foreach ($roleDefs as $key => $label): ?>
+							<label class="cadmin-role"><input type="checkbox" name="<?= $key ?>-role" <?= in_array($key, $roles) ? 'checked' : '' ?>><span><?= $label ?></span></label>
+						<?php endforeach ?>
+					</div>
+					<div style="margin-top:.9rem"><button type="submit" class="cadmin-btn">Save roles</button></div>
+				</form>
+			</div>
+
+			<!-- Teams -->
+			<?php if ($this->teams): ?>
+			<div class="cadmin-panel">
+				<h3>Teams <span class="cadmin-countbadge"><?= count($this->teams) ?></span></h3>
+				<div class="cadmin-tablewrap">
+					<table class="cadmin-table cadmin-schools">
+						<thead><tr><th class="col-name">Team</th><th>Role</th><th>Plots</th><th>New</th><th>Known</th><th>Maybe</th><th>RFI</th><th>Noise</th></tr></thead>
+						<tbody>
+							<?php foreach ($this->teams as $team): if (!($team['member'] || $team['mentor'] || $team['leader'])) continue; ?>
+								<tr>
+									<td class="col-name"><a href="/psrsearch/admin/teams/<?= (int) $team['team_id'] ?>"><?= htmlspecialchars($team['team_name']) ?></a></td>
+									<td><?php if ($team['leader']): ?><span class="cadmin-badge pulsar">leader</span><?php elseif ($team['mentor']): ?><span class="cadmin-badge rfi">mentor</span><?php else: ?><span class="cadmin-badge noise">member</span><?php endif ?></td>
+									<td><a href="/psrsearch/teams/<?= (int) $team['team_id'] ?>/<?= $mid ?>/plots/all"><?= (int) $team['num_plots_reviewed'] ?></a></td>
+									<td><?= (int) $team['num_new'] ?></td><td><?= (int) $team['num_known'] ?></td><td><?= (int) $team['num_maybe'] ?></td><td><?= (int) $team['num_rfi'] ?></td><td><?= (int) $team['num_noise'] ?></td>
+								</tr>
+							<?php endforeach ?>
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<?php endif ?>
+
+			<!-- Surveys -->
+			<?php if ($this->surveys): ?>
+			<div class="cadmin-panel">
+				<h3>Surveys <span class="cadmin-countbadge"><?= count($this->surveys) ?></span></h3>
+				<div class="cadmin-tablewrap">
+					<table class="cadmin-table cadmin-schools">
+						<thead><tr><th class="col-name">Survey</th><th>Role</th><th>Plots</th><th>New</th><th>Known</th><th>Maybe</th><th>RFI</th><th>Noise</th></tr></thead>
+						<tbody>
+							<?php foreach ($this->surveys as $survey): if (!($survey['member'] || $survey['manager'] || $survey['owner'])) continue; ?>
+								<tr>
+									<td class="col-name"><a href="/psrsearch/surveys/<?= (int) $survey['survey_id'] ?>"><?= htmlspecialchars($survey['title']) ?></a></td>
+									<td><?php if ($survey['owner']): ?><span class="cadmin-badge pulsar">owner</span><?php elseif ($survey['manager']): ?><span class="cadmin-badge rfi">manager</span><?php else: ?><span class="cadmin-badge noise">member</span><?php endif ?></td>
+									<td><a href="/psrsearch/surveys/<?= (int) $survey['survey_id'] ?>/<?= $mid ?>/plots/all"><?= (int) $survey['num_plots_reviewed'] ?></a></td>
+									<td><?= (int) $survey['num_new'] ?></td><td><?= (int) $survey['num_known'] ?></td><td><?= (int) $survey['num_maybe'] ?></td><td><?= (int) $survey['num_rfi'] ?></td><td><?= (int) $survey['num_noise'] ?></td>
+								</tr>
+							<?php endforeach ?>
+						</tbody>
+					</table>
+				</div>
+			</div>
+			<?php endif ?>
+
 		</section>
-
-		<?php if ($this->surveys): ?>
-        <section class="flex light column">
-                <div class="row space-between">
-                        <h2>Surveys</h2>
-                </div>
-
-                <div class="divider"></div>
-
-               <table>
-                        <tr>
-                                <th scope="col"></th>
-                                <th align="center"scope="col">Profile</th>
-                                <th align="center"scope="col">Role</th>
-                                <th align="center"scope="col">Experience</th>
-                                <th align="center"scope="col">Plots</th>
-                                <th align="center"scope="col">New Pulsars</th>
-                                <th align="center"scope="col">Known Pulsars</th>
-                                <th align="center"scope="col">Maybe</th>
-                                <th align="center"scope="col">RFI</th>
-                                <th align="center"scope="col">Noise</th>
-                        </tr>
-                        <?php foreach($this->surveys as $survey): ?>
-						<?php if ($survey['member'] || $survey['manager'] || $survey['owner']): ?>
-                        <tr>
-                                <td><a href='/psrsearch/surveys/<?=$survey['survey_id']?>'><?=$survey['title']?> (<?=$survey['survey_id']?>)</a></td>
-								<td align="center"><a href='/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>'><?= $this->member['firstname']?>&nbsp;<?= $this->member['lastname'] ?> (<?=$this->member['member_id']?>)</a></td>
-                                <td class="nowrap" align="center">
-                                        <?php if ($survey['member']) { Helpers\Html::role_badge('survey_member'); } ?>
-                                        <?php if ($survey['manager']) { Helpers\Html::role_badge('survey_manager'); } ?>
-                                        <?php if ($survey['owner']) { Helpers\Html::role_badge('survey_owner'); } ?>
-                                </td>
-                                <td align="center"><?php Helpers\Html::survey_experience($survey['experience']); ?></td>
-                                <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/all"><?=$survey['num_plots_reviewed']?></a></td>
-                                <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/newpulsars"><?=$survey['num_new']?></a></td>
-                                <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/knownpulsars"><?=$survey['num_known']?></a></td>
-                                <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/maybe"><?=$survey['num_maybe']?></a></td>
-                                <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/rfi"><?=$survey['num_rfi']?></a></td>
-                                <td align="center"><a href="/psrsearch/surveys/<?=$survey['survey_id']?>/<?=$this->member['member_id']?>/plots/noise"><?=$survey['num_noise']?></a></td>
-                        </tr>
-						<?php endif ?>
-                        <?php endforeach ?>
-                </table>
-
-		</section>
-        <?php endif ?>
-
-		<?php if ($this->teams): ?>
-        <section class="flex light column">
-                <div class="row space-between">
-                        <h2>Teams</h2>
-                </div>
-
-                <div class="divider"></div>
-
-               <table>
-                        <tr>
-                                <th scope="col"></th>
-                                <th align="center"scope="col">Profile</th>
-                                <th align="center"scope="col">Role</th>
-                                <th align="center"scope="col">Plots</th>
-                                <th align="center"scope="col">New Pulsars</th>
-                                <th align="center"scope="col">Known Pulsars</th>
-                                <th align="center"scope="col">Maybe</th>
-                                <th align="center"scope="col">RFI</th>
-                                <th align="center"scope="col">Noise</th>
-                        </tr>
-                        <?php foreach($this->teams as $team): ?>
-						<?php if ($team['member'] || $team['mentor'] || $team['leader']): ?>
-                        <tr>
-                                <td><a href='/psrsearch/teams/<?=$team['team_id']?>'><?=$team['team_name']?> (<?=$team['team_id']?>)</a></td>
-                                <td align="center"><a href='/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>'><?= $this->member['firstname']?>&nbsp;<?= $this->member['lastname'] ?> (<?=$this->member['member_id']?>)</a></td>
-                                <td class="nowrap" align="center">
-                                        <?php if ($team['member']) { Helpers\Html::member_type_badge('student'); } ?>
-                                        <?php if ($team['leader']) { Helpers\Html::member_type_badge('teacher'); } ?>
-                                </td>
-                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/all"><?=$team['num_plots_reviewed']?></a></td>
-                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/newpulsars"><?=$team['num_new']?></a></td>
-                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/knownpulsars"><?=$team['num_known']?></a></td>
-                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/maybe"><?=$team['num_maybe']?></a></td>
-                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/rfi"><?=$team['num_rfi']?></a></td>
-                                <td align="center"><a href="/psrsearch/teams/<?=$team['team_id']?>/<?=$this->member['member_id']?>/plots/noise"><?=$team['num_noise']?></a></td>
-                        </tr>
-						<?php endif ?>
-                        <?php endforeach ?>
-                </table>
-
-		</section>
-        <?php endif ?>
-
-
-    </div>
+	</div>
 </div>
-

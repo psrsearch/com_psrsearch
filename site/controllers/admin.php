@@ -954,14 +954,25 @@ class Admin extends Base
 
 		if (Request::getMethod() != 'GET')
 		{
-			App::abort(404, 'Not Found');
+			App::abort(405, 'Method Not Allowed');
 		}
-		
-		//$members = Models\Members::all(array());
-		$members = array();
+
+		$q    = trim(Request::getString('q', ''));
+		$sort = Request::getWord('sort', 'name');
+		if (!in_array($sort, array('name', 'id', 'type', 'email', 'username'), true)) { $sort = 'name'; }
+		$dir  = strtolower(Request::getString('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+
+		$per_page = 50;
+		$total    = Models\Members::admin_count($q);
+		$pages    = max(1, (int) ceil($total / $per_page));
+		$page     = min(max(1, Request::getInt('page', 1)), $pages);
+		$offset   = ($page - 1) * $per_page;
 
 		$this->view
-			->set('members', $members)
+			->set('members', Models\Members::admin_list($per_page, $offset, $q, $sort, $dir))
+			->set('q', $q)->set('sort', $sort)->set('dir', $dir)
+			->set('page', $page)->set('pages', $pages)->set('total', $total)->set('per_page', $per_page)
+			->set('impersonating', Session::get('impersonate', null))
 			->setLayout('members')
 			->display();
 	}
@@ -975,7 +986,7 @@ class Admin extends Base
 
 		$id = Request::getInt('id', null);
 
-		$member = Models\Members::member($id);
+		$member = Models\Members::admin_member($id);
 		$roles = Models\Roles::roles($id);
 
 		if ($member == false)
@@ -985,6 +996,22 @@ class Admin extends Base
 
 		$member_type = $member['member_type'];
 		$isactivated = $member['activated'];
+
+		// The profile has two POST forms: 'details' (name/type/activation) and
+		// 'roles' (the role checkboxes). Branch so saving one never clobbers the
+		// other (the roles form treats an absent checkbox as "remove").
+		if ( Request::getMethod() == 'POST' && Request::getCmd('form', 'roles') === 'details' )
+		{
+			Request::checkToken();
+
+			Models\Members::change_name($id, Request::getString('firstname', $member['firstname']), Request::getString('lastname', $member['lastname']));
+			Models\Members::set_membertype($id, Request::getInt('member_type', (int) $member['member_type_id']));
+			Models\Members::set_activated($id, Request::getInt('activated', 0));
+
+			Notify::success('Member details saved.');
+			App::redirect('/psrsearch/admin/members/' . (int) $id);
+			return;
+		}
 
 		if ( Request::getMethod() == 'POST' )
 		{
