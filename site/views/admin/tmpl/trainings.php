@@ -6,6 +6,17 @@ $this->css()->css('admin-modern.css');
 
 $token = Session::getFormToken();
 
+$when = function ($dt) {
+	$dt = (string) $dt;
+	if ($dt === '' || strpos($dt, '0000-00-00') === 0) { return ''; }
+	$ts = strtotime($dt);
+	return $ts ? date('M j, Y', $ts) : '';
+};
+$who = function ($name, $user) {
+	$name = trim((string) $name);
+	return $name !== '' ? $name : (string) $user;
+};
+
 ?>
 
 <?php Helpers\Html::psrsearch_navbar('admin'); ?>
@@ -39,6 +50,17 @@ $token = Session::getFormToken();
 							<p><?= htmlspecialchars(mb_strimwidth((string) $t['description'], 0, 90, '…')) ?></p>
 							<div class="count"><?= (int) $t['level_count'] ?> <span>levels</span></div>
 						</a>
+						<?php $cwhen = $when($t['created'] ?? ''); $mwhen = $when($t['modified'] ?? ''); ?>
+						<?php if ($cwhen !== '' || $mwhen !== ''): ?>
+							<div class="cadmin-card-audit">
+								<?php if ($cwhen !== ''): $cby = $who($t['created_by_name'] ?? '', $t['created_by_user'] ?? ''); ?>
+									<div>Created <?= htmlspecialchars($cwhen) ?><?php if ($cby !== ''): ?> · <?= htmlspecialchars($cby) ?><?php endif ?></div>
+								<?php endif ?>
+								<?php if ($mwhen !== ''): $mby = $who($t['modified_by_name'] ?? '', $t['modified_by_user'] ?? ''); ?>
+									<div>Modified <?= htmlspecialchars($mwhen) ?><?php if ($mby !== ''): ?> · <?= htmlspecialchars($mby) ?><?php endif ?></div>
+								<?php endif ?>
+							</div>
+						<?php endif ?>
 						<div class="cert-meta">
 							<a class="cadmin-btn ghost sm" href="<?= $base ?>">Manage</a>
 							<a class="cadmin-btn ghost sm" href="<?= $base ?>/progress">Member scores</a>

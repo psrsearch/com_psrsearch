@@ -213,7 +213,7 @@ class Admin extends Base
 			'credential_role' => Request::getString('credential_role', ''),
 			'set_size'        => Request::getInt('set_size', 10),
 			'pass_threshold'  => Request::getInt('pass_threshold', 80),
-		));
+		), (int) $this->member_id);
 
 		Notify::success('Training "' . $name . '" created. Add its levels below.');
 		App::redirect('/psrsearch/admin/trainings/' . $id);

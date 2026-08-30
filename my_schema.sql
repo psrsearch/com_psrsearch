@@ -690,7 +690,9 @@ CREATE TABLE IF NOT EXISTS `psrsearch_training` (
   `pass_threshold` int(11) NOT NULL DEFAULT 80, -- score to pass a level
   `active` tinyint(1) NOT NULL DEFAULT 1,
   `created` datetime DEFAULT NULL,
+  `created_by` int(11) DEFAULT NULL,
   `modified` datetime DEFAULT NULL,
+  `modified_by` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;

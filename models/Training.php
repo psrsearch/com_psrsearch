@@ -62,22 +62,31 @@ class Training
 		return $db->loadAssocList();
 	}
 
-	/** Every training (active or not), in display order, each with its level count. */
+	/**
+	 * Every training (active or not), in display order, each with its level count
+	 * and audit info (created/modified timestamps + resolved by-names).
+	 */
 	static function trainings_all()
 	{
 		$db = Models\Database::getPsrsearchDBO();
 		$db->setQuery(
-			"SELECT t.*, (SELECT COUNT(*) FROM psrsearch_training_level l WHERE l.training_id = t.id) AS level_count " .
-			"FROM psrsearch_training t ORDER BY COALESCE(t.sort_order, t.id), t.id"
+			"SELECT t.*, " .
+			"(SELECT COUNT(*) FROM psrsearch_training_level l WHERE l.training_id = t.id) AS level_count, " .
+			"TRIM(CONCAT(COALESCE(cb.firstname, ''), ' ', COALESCE(cb.lastname, ''))) AS created_by_name, cb.user_name AS created_by_user, " .
+			"TRIM(CONCAT(COALESCE(mb.firstname, ''), ' ', COALESCE(mb.lastname, ''))) AS modified_by_name, mb.user_name AS modified_by_user " .
+			"FROM psrsearch_training t " .
+			"LEFT JOIN psrsearch_members cb ON cb.member_id = t.created_by " .
+			"LEFT JOIN psrsearch_members mb ON mb.member_id = t.modified_by " .
+			"ORDER BY COALESCE(t.sort_order, t.id), t.id"
 		);
 		return $db->loadAssocList();
 	}
 
 	/**
 	 * Create a training (registry row). Appends to the end of the training list
-	 * by default. Returns the new training id.
+	 * by default, recording who/when created. Returns the new training id.
 	 */
-	static function create_training(array $data)
+	static function create_training(array $data, $member_id = 0)
 	{
 		$db = Models\Database::getPsrsearchDBO();
 
@@ -86,7 +95,7 @@ class Training
 
 		$sort = isset($data['sort_order']) && (int) $data['sort_order'] > 0 ? (int) $data['sort_order'] : $next_sort;
 
-		$db->prepare("INSERT INTO psrsearch_training (name, title, description, sort_order, credential_role, set_size, pass_threshold, active, created, modified) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())")
+		$db->prepare("INSERT INTO psrsearch_training (name, title, description, sort_order, credential_role, set_size, pass_threshold, active, created, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?)")
 			->bind(array(
 				(string) ($data['name'] ?? ''),
 				(string) ($data['title'] ?? ''),
@@ -96,6 +105,7 @@ class Training
 				isset($data['set_size']) && (int) $data['set_size'] > 0 ? (int) $data['set_size'] : 10,
 				isset($data['pass_threshold']) && (int) $data['pass_threshold'] > 0 ? (int) $data['pass_threshold'] : 80,
 				isset($data['active']) ? (int) (bool) $data['active'] : 1,
+				(int) $member_id,
 			));
 		$db->execute();
 
