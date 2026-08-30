@@ -19,10 +19,6 @@ use Components\Psrsearch\Models\Surveys;
  *     not interpolated).
  *   - LIKE wildcards ('%' and '_') supplied by the user are treated as
  *     literal characters, not as SQL wildcards.
- *
- * The same fix pattern applies to Members::membersList, which JOINs
- * Hubzero's jos_users core table and is harder to fixture at this test tier;
- * a code-level cross-check keeps the two in sync.
  */
 class SurveysMembersSearchTest extends DatabaseTestCase
 {

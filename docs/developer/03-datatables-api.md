@@ -24,15 +24,15 @@ The response is JSON: `{ draw, recordsTotal, recordsFiltered, data: [ ...rows ] 
 |----------|-------|-----------|
 | `api/psrsearch/datatable/plots` | survey/team/activity plot grids | `DataTable::plots()` |
 | `api/psrsearch/datatable/search` | the diagnostic-parameter search results | `Search` |
-| `api/psrsearch/members/list` | *(legacy)* the old admin member directory | `Members::membersList()` |
 | `api/psrsearch/surveys/<id>/members` | a survey's member roster | `Surveys::members()` |
 
 > **The admin console lists no longer use DataTables.** The members, teams, and schools admin
 > panels were rebuilt as **server-rendered** paged/filtered/sortable lists (the `.cadmin` pattern
 > — see [Admin → console](../admin/01-console.md#the-cadmin-design-system)); the controller emits
 > the HTML and does the paging/sort/filter in SQL directly, so there is no AJAX grid on those
-> pages. The `members/list` endpoint above still exists in the API, but nothing in the admin UI
-> calls it now. New admin lists should follow the server-rendered pattern, not add a DataTable.
+> pages. The old `api/psrsearch/members/list` endpoint (`Members::membersList()`) that backed the
+> DataTables member directory has been **removed** along with its controller. New admin lists
+> should follow the server-rendered pattern, not add a DataTable.
 
 The `DataTable` model holds the shared server-side helpers — building the `LIMIT`, translating
 `order[]` into a safe `ORDER BY`, applying `search[value]`.

@@ -4,14 +4,12 @@ namespace Components\Psrsearch\Tests\Integration;
 use Components\Psrsearch\Tests\DatabaseTestCase;
 use Components\Psrsearch\Models\Database;
 use Components\Psrsearch\Models\DataTable;
-use Components\Psrsearch\Models\Members;
 use Components\Psrsearch\Models\Surveys;
 
 /**
  * Tests for the DataTable-style ORDER BY builders:
  *
  *   DataTable::order()
- *   Members::order()
  *   Surveys::order()
  *
  * The DataTables client sends the column name via $columns[i][data] and the
@@ -149,29 +147,13 @@ class DataTableOrderTest extends DatabaseTestCase
 			DataTable::order($this->dbo(), $order, $columns));
 	}
 
-	// --- Members::order and Surveys::order behave identically --------------
-
-	public function testMembersOrderMirrorsDataTableOrder(): void
-	{
-		$order   = [['column' => 0, 'dir' => 'DESC']];
-		$columns = [['data' => 'lastname']];
-		$this->assertSqlIs('`lastname` DESC', Members::order($this->dbo(), $order, $columns));
-	}
+	// --- Surveys::order delegates to the shared DataTable helper -----------
 
 	public function testSurveysOrderMirrorsDataTableOrder(): void
 	{
 		$order   = [['column' => 0, 'dir' => 'DESC']];
 		$columns = [['data' => 'lastname']];
 		$this->assertSqlIs('`lastname` DESC', Surveys::order($this->dbo(), $order, $columns));
-	}
-
-	public function testMembersOrder_DirectionInjectionDefeated(): void
-	{
-		$order   = [['column' => 0, 'dir' => 'ASC, (SELECT SLEEP(5))']];
-		$columns = [['data' => 'lastname']];
-		$sql = Members::order($this->dbo(), $order, $columns);
-		$this->assertStringNotContainsString('SLEEP', $sql);
-		$this->assertSqlIs('`lastname` ASC', $sql);
 	}
 
 	public function testSurveysOrder_DirectionInjectionDefeated(): void

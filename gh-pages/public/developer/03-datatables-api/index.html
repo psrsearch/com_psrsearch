@@ -115,11 +115,6 @@ filtering, and pagination in SQL. This chapter is how to add or change one safel
 <td><code>Search</code></td>
 </tr>
 <tr>
-<td><code>api/psrsearch/members/list</code></td>
-<td><em>(legacy)</em> the old admin member directory</td>
-<td><code>Members::membersList()</code></td>
-</tr>
-<tr>
 <td><code>api/psrsearch/surveys/&lt;id&gt;/members</code></td>
 <td>a survey's member roster</td>
 <td><code>Surveys::members()</code></td>
@@ -131,8 +126,9 @@ filtering, and pagination in SQL. This chapter is how to add or change one safel
 panels were rebuilt as <strong>server-rendered</strong> paged/filtered/sortable lists (the <code>.cadmin</code> pattern
 — see <a href="../../admin/01-console/index.html#the-cadmin-design-system">Admin → console</a>); the controller emits
 the HTML and does the paging/sort/filter in SQL directly, so there is no AJAX grid on those
-pages. The <code>members/list</code> endpoint above still exists in the API, but nothing in the admin UI
-calls it now. New admin lists should follow the server-rendered pattern, not add a DataTable.</p>
+pages. The old <code>api/psrsearch/members/list</code> endpoint (<code>Members::membersList()</code>) that backed the
+DataTables member directory has been <strong>removed</strong> along with its controller. New admin lists
+should follow the server-rendered pattern, not add a DataTable.</p>
 </blockquote>
 <p>The <code>DataTable</code> model holds the shared server-side helpers — building the <code>LIMIT</code>, translating
 <code>order[]</code> into a safe <code>ORDER BY</code>, applying <code>search[value]</code>.</p>
