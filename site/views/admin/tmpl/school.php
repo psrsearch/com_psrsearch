@@ -136,10 +136,12 @@ $pageUrl = function ($n) use ($base, $q) {
 				<div class="cadmin-head">
 					<div><h3>Members <span class="cadmin-countbadge"><?= (int) $school['member_count'] ?></span></h3></div>
 					<div style="display:flex; gap:.6rem; align-items:center; flex-wrap:wrap">
-						<div class="cadmin-filter">
-							<input type="search" id="member-filter" class="cadmin-search" placeholder="Filter members…"
-								value="<?= htmlspecialchars($q) ?>" autocomplete="off" spellcheck="false">
-						</div>
+						<?php if ((int) $school['member_count'] > 0 || $q !== ''): ?>
+							<div class="cadmin-filter">
+								<input type="search" id="member-filter" class="cadmin-search" placeholder="Filter members…"
+									value="<?= htmlspecialchars($q) ?>" autocomplete="off" spellcheck="false">
+							</div>
+						<?php endif ?>
 						<button type="button" class="cadmin-btn" onclick="document.getElementById('member-add').classList.toggle('open'); document.getElementById('member-q').focus();">+ Add member</button>
 					</div>
 				</div>
@@ -149,16 +151,18 @@ $pageUrl = function ($n) use ($base, $q) {
 					<div id="member-results" class="cadmin-results"></div>
 				</div>
 
-				<div class="cadmin-toolbar">
-					<span class="cadmin-count">Showing <strong><?= $first ?>–<?= $last ?></strong> of <strong><?= $total ?></strong> members</span>
-					<?php if ($pages > 1): ?>
-						<nav class="cadmin-pager" aria-label="Member pages">
-							<?php if ($page > 1): ?><a href="<?= $pageUrl($page - 1) ?>">‹ Prev</a><?php else: ?><span class="page is-disabled">‹ Prev</span><?php endif ?>
-							<span class="page">Page <?= $page ?> of <?= $pages ?></span>
-							<?php if ($page < $pages): ?><a href="<?= $pageUrl($page + 1) ?>">Next ›</a><?php else: ?><span class="page is-disabled">Next ›</span><?php endif ?>
-						</nav>
-					<?php endif ?>
-				</div>
+				<?php if ($total > 0): ?>
+					<div class="cadmin-toolbar">
+						<span class="cadmin-count">Showing <strong><?= $first ?>–<?= $last ?></strong> of <strong><?= $total ?></strong> members</span>
+						<?php if ($pages > 1): ?>
+							<nav class="cadmin-pager" aria-label="Member pages">
+								<?php if ($page > 1): ?><a href="<?= $pageUrl($page - 1) ?>">‹ Prev</a><?php else: ?><span class="page is-disabled">‹ Prev</span><?php endif ?>
+								<span class="page">Page <?= $page ?> of <?= $pages ?></span>
+								<?php if ($page < $pages): ?><a href="<?= $pageUrl($page + 1) ?>">Next ›</a><?php else: ?><span class="page is-disabled">Next ›</span><?php endif ?>
+							</nav>
+						<?php endif ?>
+					</div>
+				<?php endif ?>
 
 				<?php if (!$this->members): ?>
 					<p class="cadmin-sub"><?= $q !== '' ? 'No members match “' . htmlspecialchars($q) . '”.' : 'No members in this school.' ?></p>
