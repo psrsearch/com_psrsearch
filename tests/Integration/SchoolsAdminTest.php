@@ -101,6 +101,24 @@ class SchoolsAdminTest extends DatabaseTestCase
 		$this->assertSame('New Addr', $row['address']);
 	}
 
+	public function testAuditFieldsRecordedAndResolved(): void
+	{
+		$this->insertRow('members', ['member_id' => 77, 'user_name' => 'admin77', 'member_type' => 5, 'firstname' => 'Ada', 'lastname' => 'Min']);
+
+		$id = Schools::create('Audited', '', 77);
+		$row = Schools::school($id);
+		$this->assertNotEmpty($row['created']);
+		$this->assertSame(77, (int) $row['created_by']);
+		$this->assertSame('Ada Min', $row['created_by_name']);
+		$this->assertNull($row['modified']); // not modified yet
+
+		Schools::update($id, 'Audited', 'addr', 77);
+		$row = Schools::school($id);
+		$this->assertNotEmpty($row['modified']);
+		$this->assertSame(77, (int) $row['modified_by']);
+		$this->assertSame('Ada Min', $row['modified_by_name']);
+	}
+
 	public function testDeleteRefusesWhenNonEmptyAllowsWhenEmpty(): void
 	{
 		$s = $this->school('Doomed');

@@ -29,6 +29,19 @@ $typeLabel = function ($t) {
 $pageUrl = function ($n) use ($base, $q) {
 	return $base . '?page=' . $n . ($q !== '' ? '&q=' . rawurlencode($q) : '');
 };
+
+// Audit helpers: format a timestamp, and resolve a "by" name (empty if unknown).
+$when = function ($dt) {
+	$dt = (string) $dt;
+	if ($dt === '' || strpos($dt, '0000-00-00') === 0) { return ''; }
+	$ts = strtotime($dt);
+	return $ts ? date('M j, Y \a\t g:ia', $ts) : '';
+};
+$who = function ($name, $user) {
+	$name = trim((string) $name);
+	if ($name !== '') { return $name; }
+	return (string) $user;
+};
 ?>
 
 <?php Helpers\Html::psrsearch_navbar('admin'); ?>
@@ -65,6 +78,18 @@ $pageUrl = function ($n) use ($base, $q) {
 							<span class="cadmin-muted">No address on file</span>
 						<?php endif ?>
 					</div>
+					<?php if ($when($school['created'] ?? '') !== ''): $by = $who($school['created_by_name'] ?? '', $school['created_by_user'] ?? ''); ?>
+						<div class="cadmin-detail-line">
+							<span class="cadmin-detail-label">Created</span>
+							<span class="cadmin-detail-value cadmin-audit"><?= htmlspecialchars($when($school['created'])) ?><?php if ($by !== ''): ?> by <?= htmlspecialchars($by) ?><?php endif ?></span>
+						</div>
+					<?php endif ?>
+					<?php if ($when($school['modified'] ?? '') !== ''): $by = $who($school['modified_by_name'] ?? '', $school['modified_by_user'] ?? ''); ?>
+						<div class="cadmin-detail-line">
+							<span class="cadmin-detail-label">Last modified</span>
+							<span class="cadmin-detail-value cadmin-audit"><?= htmlspecialchars($when($school['modified'])) ?><?php if ($by !== ''): ?> by <?= htmlspecialchars($by) ?><?php endif ?></span>
+						</div>
+					<?php endif ?>
 				</div>
 
 				<!-- edit form (revealed by Edit) -->
@@ -140,9 +165,10 @@ $pageUrl = function ($n) use ($base, $q) {
 					<div><h3>Members <span class="cadmin-countbadge"><?= (int) $school['member_count'] ?></span></h3></div>
 					<div style="display:flex; gap:.6rem; align-items:center; flex-wrap:wrap">
 						<?php if ((int) $school['member_count'] > 0 || $q !== ''): ?>
-							<div class="cadmin-filter">
+							<div class="cadmin-filter cadmin-filter-clearable">
 								<input type="search" id="member-filter" class="cadmin-search" placeholder="Filter members…"
 									value="<?= htmlspecialchars($q) ?>" autocomplete="off" spellcheck="false">
+								<?php if ($q !== ''): ?><a class="cadmin-clear" href="<?= $base ?>#members" title="Clear filter" aria-label="Clear filter">&times;</a><?php endif ?>
 							</div>
 						<?php endif ?>
 						<button type="button" id="member-add-btn" class="cadmin-btn" data-picker="member-add" data-input="member-q" data-label="+ Add member">+ Add member</button>

@@ -107,21 +107,29 @@ class Schools
 		return (int) $db->loadResult();
 	}
 
-	/** One school with its member + team counts, or null. */
+	/**
+	 * One school with its member + team counts and audit info (created/modified
+	 * timestamps and the resolved names of who did each), or null.
+	 */
 	static function school($school_id)
 	{
 		$db = Models\Database::getPsrsearchDBO();
-		$sql = "SELECT s.school_id, s.schoolname, s.address, " .
+		$sql = "SELECT s.school_id, s.schoolname, s.address, s.created, s.modified, s.created_by, s.modified_by, " .
+			"TRIM(CONCAT(COALESCE(cb.firstname, ''), ' ', COALESCE(cb.lastname, ''))) AS created_by_name, cb.user_name AS created_by_user, " .
+			"TRIM(CONCAT(COALESCE(mb.firstname, ''), ' ', COALESCE(mb.lastname, ''))) AS modified_by_name, mb.user_name AS modified_by_user, " .
 			"(SELECT COUNT(*) FROM psrsearch_members m WHERE m.school_id = s.school_id) AS member_count, " .
 			"(SELECT COUNT(*) FROM psrsearch_teams t WHERE t.school_id = s.school_id) AS team_count " .
-			"FROM psrsearch_schools s WHERE s.school_id = ?";
+			"FROM psrsearch_schools s " .
+			"LEFT JOIN psrsearch_members cb ON cb.member_id = s.created_by " .
+			"LEFT JOIN psrsearch_members mb ON mb.member_id = s.modified_by " .
+			"WHERE s.school_id = ?";
 		$db->prepare($sql)->bind(array((int) $school_id));
 		$row = $db->loadAssoc();
 		return $row ?: null;
 	}
 
 	/** Create a school (name required, address optional). Returns the new id or false. */
-	static function create($schoolname, $address = '')
+	static function create($schoolname, $address = '', $member_id = 0)
 	{
 		$schoolname = trim((string) $schoolname);
 		if ($schoolname === '')
@@ -130,16 +138,16 @@ class Schools
 		}
 
 		$db = Models\Database::getPsrsearchDBO();
-		$db->prepare("INSERT INTO psrsearch_schools (schoolname, address) VALUES (?, ?)")
-			->bind(array($schoolname, (string) $address));
+		$db->prepare("INSERT INTO psrsearch_schools (schoolname, address, created, created_by) VALUES (?, ?, NOW(), ?)")
+			->bind(array($schoolname, (string) $address, (int) $member_id));
 		$db->execute();
 
 		$id = (int) $db->insertid();
 		return $id > 0 ? $id : false;
 	}
 
-	/** Edit a school's name and address. */
-	static function update($school_id, $schoolname, $address = '')
+	/** Edit a school's name and address, recording who/when. */
+	static function update($school_id, $schoolname, $address = '', $member_id = 0)
 	{
 		$schoolname = trim((string) $schoolname);
 		if ($schoolname === '')
@@ -148,8 +156,8 @@ class Schools
 		}
 
 		$db = Models\Database::getPsrsearchDBO();
-		$db->prepare("UPDATE psrsearch_schools SET schoolname = ?, address = ? WHERE school_id = ?")
-			->bind(array($schoolname, (string) $address, (int) $school_id));
+		$db->prepare("UPDATE psrsearch_schools SET schoolname = ?, address = ?, modified = NOW(), modified_by = ? WHERE school_id = ?")
+			->bind(array($schoolname, (string) $address, (int) $member_id, (int) $school_id));
 		$db->execute();
 		return true;
 	}

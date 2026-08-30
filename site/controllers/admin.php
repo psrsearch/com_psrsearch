@@ -1110,7 +1110,7 @@ class Admin extends Base
 			return;
 		}
 
-		$id = Models\Schools::create($name, Request::getString('address', ''));
+		$id = Models\Schools::create($name, Request::getString('address', ''), (int) $this->member_id);
 		if (!$id)
 		{
 			Notify::error('Could not create the school (the name may already exist).');
@@ -1160,7 +1160,7 @@ class Admin extends Base
 		Request::checkToken();
 
 		$school = $this->requireSchool();
-		Models\Schools::update((int) $school['school_id'], Request::getString('schoolname', $school['schoolname']), Request::getString('address', ''));
+		Models\Schools::update((int) $school['school_id'], Request::getString('schoolname', $school['schoolname']), Request::getString('address', ''), (int) $this->member_id);
 		Notify::success('School updated.');
 		App::redirect('/psrsearch/admin/schools/' . (int) $school['school_id']);
 	}
