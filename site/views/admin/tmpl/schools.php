@@ -85,12 +85,18 @@ $toolbar = function () use ($pageUrl, $page, $pages, $total, $first, $last) {
 						</thead>
 						<tbody>
 							<?php
-							$PREVIEW = 3; // team names to show inline before "+N more"
+							$PREVIEW = 3; // team pills to show inline before "+N more"
 							foreach ($this->schools as $s):
 								$sid  = (int) $s['school_id'];
 								$mc   = (int) $s['member_count'];
 								$tc   = (int) $s['team_count'];
-								$names = array_filter(array_map('trim', explode("\n", (string) $s['team_names'])), 'strlen');
+								// parse "id\tname" lines (most-recent first) into [id, name]
+								$teams = array();
+								foreach (array_filter(explode("\n", (string) $s['team_names']), 'strlen') as $line) {
+									$parts = explode("\t", $line, 2);
+									if (count($parts) === 2) { $teams[] = array((int) $parts[0], $parts[1]); }
+								}
+								$allNames = array_map(function ($t) { return $t[1]; }, $teams);
 							?>
 								<tr>
 									<td class="col-name"><a href="<?= $base ?>/<?= $sid ?>"><?= htmlspecialchars($s['schoolname']) ?></a></td>
@@ -101,12 +107,15 @@ $toolbar = function () use ($pageUrl, $page, $pages, $total, $first, $last) {
 										<?php if (!$tc): ?>
 											<span class="cadmin-muted">0</span>
 										<?php else: ?>
-											<a class="cadmin-teamlink" href="<?= $base ?>/<?= $sid ?>#teams" title="<?= htmlspecialchars(implode(', ', $names)) ?>">
-												<?php foreach (array_slice($names, 0, $PREVIEW) as $tn): ?>
-													<span class="cadmin-pill"><?= htmlspecialchars($tn) ?></span>
-												<?php endforeach ?>
-												<?php if ($tc > $PREVIEW): ?><span class="cadmin-pill more">+<?= $tc - $PREVIEW ?> more</span><?php endif ?>
-											</a>
+											<div class="cadmin-teams-cell">
+												<a class="cadmin-teamcount" href="<?= $base ?>/<?= $sid ?>#teams" title="Manage all <?= $tc ?> team<?= $tc === 1 ? '' : 's' ?>"><?= $tc ?></a>
+												<span class="cadmin-teamlist" title="<?= htmlspecialchars(implode(', ', $allNames)) ?>">
+													<?php foreach (array_slice($teams, 0, $PREVIEW) as $t): ?>
+														<a class="cadmin-pill" href="/psrsearch/teams/<?= (int) $t[0] ?>"><?= htmlspecialchars($t[1]) ?></a>
+													<?php endforeach ?>
+													<?php if ($tc > $PREVIEW): ?><a class="cadmin-pill more" href="<?= $base ?>/<?= $sid ?>#teams">+<?= $tc - $PREVIEW ?> more</a><?php endif ?>
+												</span>
+											</div>
 										<?php endif ?>
 									</td>
 									<td class="col-addr"><?= htmlspecialchars((string) $s['address']) ?></td>

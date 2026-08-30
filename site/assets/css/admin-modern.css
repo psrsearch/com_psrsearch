@@ -298,8 +298,12 @@
 .cadmin-schools .col-num { white-space: nowrap; }
 .cadmin-schools .col-teams { width: 40%; }
 .cadmin-muted { color: var(--c-ink-soft); }
-.cadmin-teamlink { display: inline-flex; flex-wrap: wrap; gap: .3rem; text-decoration: none; }
-.cadmin-pill { display: inline-block; padding: .12rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 600; background: #eef1f8; color: var(--c-accent); white-space: nowrap; }
+/* teams cell: a linked count (to the school's team list) + individual team pills */
+.cadmin-teams-cell { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.cadmin-teamcount { flex: 0 0 auto; min-width: 1.6rem; height: 1.6rem; padding: 0 .4rem; border-radius: 999px; background: var(--c-accent); color: #fff; font-size: .8rem; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.cadmin-teamcount:hover { background: var(--c-accent-strong); }
+.cadmin-teamlist { display: inline-flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.cadmin-pill { display: inline-block; padding: .12rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 600; background: #eef1f8; color: var(--c-accent); white-space: nowrap; text-decoration: none; }
+a.cadmin-pill:hover { background: #e2e8f5; text-decoration: none; }
 .cadmin-pill.more { background: transparent; color: var(--c-ink-soft); font-weight: 700; }
-.cadmin-teamlink:hover .cadmin-pill { background: #e2e8f5; }
-.cadmin-teamlink:hover .cadmin-pill.more { color: var(--c-accent); }
+a.cadmin-pill.more:hover { color: var(--c-accent); background: transparent; }

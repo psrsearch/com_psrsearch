@@ -54,10 +54,11 @@ class Schools
 		$sql = "SELECT s.school_id, s.schoolname, s.address, " .
 			"(SELECT COUNT(*) FROM psrsearch_members m WHERE m.school_id = s.school_id) AS member_count, " .
 			"(SELECT COUNT(*) FROM psrsearch_teams t WHERE t.school_id = s.school_id) AS team_count, " .
-			// team names, most-recent first (higher id), newline-separated, for the
-			// inline preview on the list. The count above is authoritative for
-			// \"+N more\" even if this hits group_concat_max_len.
-			"(SELECT GROUP_CONCAT(t.team_name ORDER BY t.team_id DESC SEPARATOR '\\n') FROM psrsearch_teams t WHERE t.school_id = s.school_id) AS team_names " .
+			// team id+name pairs (\"id\\tname\"), most-recent first (higher id),
+			// newline-separated — for the inline team pills on the list. The count
+			// above stays authoritative for \"+N more\" even if this hits
+			// group_concat_max_len.
+			"(SELECT GROUP_CONCAT(CONCAT(t.team_id, CHAR(9), t.team_name) ORDER BY t.team_id DESC SEPARATOR '\\n') FROM psrsearch_teams t WHERE t.school_id = s.school_id) AS team_names " .
 			"FROM psrsearch_schools s " .
 			"WHERE " . $where . " " .
 			"ORDER BY s.schoolname";
