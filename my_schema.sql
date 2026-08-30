@@ -199,7 +199,8 @@ CREATE TABLE `psrsearch_members` (
   `sub_test2` int(11) DEFAULT NULL,
   `login` tinyint(1) DEFAULT NULL,
   `logout` tinyint(1) DEFAULT NULL,
-  PRIMARY KEY (`member_id`)
+  PRIMARY KEY (`member_id`),
+  KEY `ndx_school_id` (`school_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=10683 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -481,7 +482,8 @@ CREATE TABLE `psrsearch_teams` (
   `modified` datetime DEFAULT NULL,
   `created_by` int(11) DEFAULT NULL,
   `modified_by` int(11) DEFAULT NULL,
-  PRIMARY KEY (`team_id`)
+  PRIMARY KEY (`team_id`),
+  KEY `ndx_school_id` (`school_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=631 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -500,7 +502,8 @@ CREATE TABLE `psrsearch_teams_members` (
   `member` int(11) NOT NULL,
   `mentor` int(11) DEFAULT NULL,
   PRIMARY KEY (`id`),
-  UNIQUE KEY `ndx_member_id_team_id` (`member_id`,`team_id`)
+  UNIQUE KEY `ndx_member_id_team_id` (`member_id`,`team_id`),
+  KEY `ndx_team_id` (`team_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=11549 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
