@@ -40,50 +40,54 @@ $pageUrl = function ($n) use ($base, $q) {
 			<div class="cadmin-sectionbar">
 				<a class="cadmin-back" href="/psrsearch/admin/schools">&larr; Schools</a>
 				<span class="cadmin-section-title"><?= htmlspecialchars($school['schoolname']) ?></span>
-				<span class="cadmin-idtag">#<?= $sid ?></span>
 			</div>
 
 			<!-- School details -->
 			<div class="cadmin-panel">
 				<div class="cadmin-panel-head">
 					<h3>School details</h3>
+					<button type="button" class="cadmin-btn ghost small" id="school-edit-toggle"
+						onclick="var e=document.getElementById('school-editview'),s=document.getElementById('school-summary');var on=e.classList.toggle('open');s.classList.toggle('hidden',on);this.textContent=on?'Cancel':'Edit';if(on){document.getElementById('f-schoolname').focus();}">Edit</button>
 				</div>
 
-				<form id="school-edit" class="cadmin-details" method="post" action="<?= $base ?>/edit">
-					<input type="hidden" name="<?= $token ?>" value="1">
+				<!-- read-only summary -->
+				<div id="school-summary">
+					<div class="cadmin-stats">
+						<a class="cadmin-stat" href="#members"><span class="n"><?= (int) $school['member_count'] ?></span><span class="l">Members</span></a>
+						<a class="cadmin-stat" href="#teams"><span class="n"><?= (int) $school['team_count'] ?></span><span class="l">Teams</span></a>
+						<div class="cadmin-stat"><span class="n cadmin-mono">#<?= $sid ?></span><span class="l">School ID</span></div>
+					</div>
+					<div class="cadmin-detail-line">
+						<span class="cadmin-detail-label">Address</span>
+						<?php if (trim((string) $school['address']) !== ''): ?>
+							<span class="cadmin-detail-value"><?= htmlspecialchars($school['address']) ?></span>
+						<?php else: ?>
+							<span class="cadmin-muted">No address on file</span>
+						<?php endif ?>
+					</div>
+				</div>
 
-					<div class="cadmin-detail-row">
-						<span class="cadmin-detail-label">School ID</span>
-						<span class="cadmin-detail-value cadmin-mono">#<?= $sid ?></span>
-					</div>
-					<div class="cadmin-detail-row">
-						<label class="cadmin-detail-label" for="f-schoolname">Name</label>
+				<!-- edit form (revealed by Edit) -->
+				<form id="school-editview" class="cadmin-editview" method="post" action="<?= $base ?>/edit">
+					<input type="hidden" name="<?= $token ?>" value="1">
+					<label class="cadmin-field">
+						<span class="cadmin-detail-label">Name</span>
 						<input id="f-schoolname" class="cadmin-input" type="text" name="schoolname" value="<?= htmlspecialchars($school['schoolname']) ?>" required>
-					</div>
-					<div class="cadmin-detail-row">
-						<label class="cadmin-detail-label" for="f-address">Address</label>
-						<input id="f-address" class="cadmin-input" type="text" name="address" value="<?= htmlspecialchars((string) $school['address']) ?>" placeholder="Not set">
-					</div>
-					<div class="cadmin-detail-row">
-						<span class="cadmin-detail-label">Members</span>
-						<span class="cadmin-detail-value"><a href="#members"><?= (int) $school['member_count'] ?></a></span>
-					</div>
-					<div class="cadmin-detail-row">
-						<span class="cadmin-detail-label">Teams</span>
-						<span class="cadmin-detail-value"><a href="#teams"><?= (int) $school['team_count'] ?></a></span>
-					</div>
+					</label>
+					<label class="cadmin-field">
+						<span class="cadmin-detail-label">Address</span>
+						<input class="cadmin-input" type="text" name="address" value="<?= htmlspecialchars((string) $school['address']) ?>" placeholder="Optional">
+					</label>
+					<div><button type="submit" class="cadmin-btn">Save changes</button></div>
 				</form>
 
 				<div class="cadmin-panel-foot">
-					<button type="submit" form="school-edit" class="cadmin-btn">Save changes</button>
-					<div class="cadmin-foot-right">
-						<?php if (!$canDelete): ?><span class="cadmin-sub">Remove its members &amp; teams first</span><?php endif ?>
-						<form method="post" action="<?= $base ?>/delete"
-							onsubmit="return confirm('Delete this school? This cannot be undone.');">
-							<input type="hidden" name="<?= $token ?>" value="1">
-							<button type="submit" class="cadmin-btn ghost danger"<?= $canDelete ? '' : ' disabled' ?>>Delete school</button>
-						</form>
-					</div>
+					<?php if (!$canDelete): ?><span class="cadmin-sub">A school can be deleted once it has no members or teams.</span><?php else: ?><span></span><?php endif ?>
+					<form method="post" action="<?= $base ?>/delete"
+						onsubmit="return confirm('Delete this school? This cannot be undone.');">
+						<input type="hidden" name="<?= $token ?>" value="1">
+						<button type="submit" class="cadmin-btn ghost danger"<?= $canDelete ? '' : ' disabled' ?>>Delete school</button>
+					</form>
 				</div>
 			</div>
 
