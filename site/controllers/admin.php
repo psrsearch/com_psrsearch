@@ -256,13 +256,27 @@ class Admin extends Base
 			App::abort(405, 'Method Not Allowed');
 		}
 
-		$training  = $this->resolveTraining();
-		$summaries = Models\Training::member_summaries((int) $training['id']);
+		$training = $this->resolveTraining();
+		$tid      = (int) $training['id'];
+		$q        = trim(Request::getString('q', ''));
+
+		$per_page = 50;
+		$total    = Models\Training::count_member_summaries($tid, $q);
+		$pages    = max(1, (int) ceil($total / $per_page));
+		$page     = min(max(1, Request::getInt('page', 1)), $pages);
+		$offset   = ($page - 1) * $per_page;
+
+		$summaries = Models\Training::member_summaries($tid, $per_page, $offset, $q);
 
 		$this->view
 			->set('training', $training)
 			->set('base', $this->trainingBase($training))
 			->set('summaries', $summaries)
+			->set('q', $q)
+			->set('page', $page)
+			->set('pages', $pages)
+			->set('total', $total)
+			->set('per_page', $per_page)
 			->setLayout('certifications')
 			->display();
 	}

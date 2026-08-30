@@ -272,4 +272,33 @@ class TrainingFlowTest extends DatabaseTestCase
 		Training::grant_credential(self::MEMBER, ['name' => 'certification', 'credential_role' => null]);
 		$this->assertSame(2, (int) $this->scalar('SELECT status FROM psrsearch_members WHERE member_id = ?', [self::MEMBER]));
 	}
+
+	// ---- member score report: paging + name filter ----------------------
+
+	public function testMemberSummariesPagingAndNameFilter(): void
+	{
+		$t  = $this->training('t');
+		$l1 = $this->level($t, 1);
+
+		// three members with a completion each
+		$people = [[201, 'Ann', 'Smith'], [202, 'Bob', 'Jones'], [203, 'Cy', 'Smithson']];
+		foreach ($people as [$mid, $first, $last]) {
+			$this->insertRow('members', ['member_id' => $mid, 'user_name' => "u$mid", 'member_type' => 1, 'firstname' => $first, 'lastname' => $last, 'status' => 0]);
+			$this->completed($t, $l1, 100, $mid);
+		}
+
+		// unfiltered count = 3; paging returns 2 then 1
+		$this->assertSame(3, Training::count_member_summaries($t));
+		$this->assertCount(2, Training::member_summaries($t, 2, 0));
+		$this->assertCount(1, Training::member_summaries($t, 2, 2));
+
+		// name filter matches first, last and "first last" (Smith + Smithson)
+		$this->assertSame(2, Training::count_member_summaries($t, 'smith'));
+		$this->assertSame(1, Training::count_member_summaries($t, 'jones'));
+		$this->assertSame(1, Training::count_member_summaries($t, 'ann smith'));
+		$this->assertSame(0, Training::count_member_summaries($t, 'nobody'));
+
+		$names = array_map(fn($r) => $r['lastname'], Training::member_summaries($t, null, 0, 'smith'));
+		$this->assertEqualsCanonicalizing(['Smith', 'Smithson'], $names);
+	}
 }

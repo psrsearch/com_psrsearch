@@ -62,6 +62,46 @@ class Training
 		return $db->loadAssocList();
 	}
 
+	/** Every training (active or not), in display order, each with its level count. */
+	static function trainings_all()
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->setQuery(
+			"SELECT t.*, (SELECT COUNT(*) FROM psrsearch_training_level l WHERE l.training_id = t.id) AS level_count " .
+			"FROM psrsearch_training t ORDER BY COALESCE(t.sort_order, t.id), t.id"
+		);
+		return $db->loadAssocList();
+	}
+
+	/**
+	 * Create a training (registry row). Appends to the end of the training list
+	 * by default. Returns the new training id.
+	 */
+	static function create_training(array $data)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$db->setQuery("SELECT COALESCE(MAX(sort_order), 0) + 1 FROM psrsearch_training");
+		$next_sort = (int) $db->loadResult();
+
+		$sort = isset($data['sort_order']) && (int) $data['sort_order'] > 0 ? (int) $data['sort_order'] : $next_sort;
+
+		$db->prepare("INSERT INTO psrsearch_training (name, title, description, sort_order, credential_role, set_size, pass_threshold, active, created, modified) VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())")
+			->bind(array(
+				(string) ($data['name'] ?? ''),
+				(string) ($data['title'] ?? ''),
+				(string) ($data['description'] ?? ''),
+				$sort,
+				($data['credential_role'] ?? '') !== '' ? (string) $data['credential_role'] : null,
+				isset($data['set_size']) && (int) $data['set_size'] > 0 ? (int) $data['set_size'] : 10,
+				isset($data['pass_threshold']) && (int) $data['pass_threshold'] > 0 ? (int) $data['pass_threshold'] : 80,
+				isset($data['active']) ? (int) (bool) $data['active'] : 1,
+			));
+		$db->execute();
+
+		return (int) $db->insertid();
+	}
+
 	/** One training by its slug (name), or null. */
 	static function training($slug)
 	{
@@ -94,12 +134,40 @@ class Training
 	}
 
 	/**
+	 * A WHERE fragment (and its binds) for the score report: always scoped to
+	 * the training, optionally filtered by a member name substring (matched
+	 * against first, last, and "first last").
+	 *
+	 * @return array [sql_fragment, binds]
+	 */
+	private static function summariesWhere($training_id, $name)
+	{
+		$where = "l.training_id = ?";
+		$binds = array((int) $training_id);
+
+		$name = trim((string) $name);
+		if ($name !== '')
+		{
+			$like = '%' . $name . '%';
+			$where .= " AND (m.firstname LIKE ? OR m.lastname LIKE ? OR CONCAT(m.firstname, ' ', m.lastname) LIKE ?)";
+			$binds[] = $like;
+			$binds[] = $like;
+			$binds[] = $like;
+		}
+
+		return array($where, $binds);
+	}
+
+	/**
 	 * Per-member score/attempt summary for a training's admin progress report.
 	 * Pivots on the level number (1..5 for certification), reproducing the
-	 * columns the existing report view expects, from the new tables.
+	 * columns the existing report view expects, from the new tables. Optionally
+	 * paged ($limit) and filtered by member name ($name).
 	 */
-	static function member_summaries($training_id)
+	static function member_summaries($training_id, $limit = null, $offset = 0, $name = '')
 	{
+		list($where, $binds) = self::summariesWhere($training_id, $name);
+
 		$db = Models\Database::getPsrsearchDBO();
 		$sql = "SELECT cc.member_id, m.firstname, m.lastname, " .
 			"MAX(l.level) AS max_cert_id, " .
@@ -116,10 +184,34 @@ class Training
 			"FROM psrsearch_completed_certifications cc " .
 			"JOIN psrsearch_training_level l ON l.id = cc.cert_id " .
 			"JOIN psrsearch_members m ON m.member_id = cc.member_id " .
-			"WHERE l.training_id = ? " .
-			"GROUP BY cc.member_id, m.firstname, m.lastname";
-		$db->prepare($sql)->bind(array((int) $training_id));
+			"WHERE " . $where . " " .
+			"GROUP BY cc.member_id, m.firstname, m.lastname " .
+			"ORDER BY m.lastname, m.firstname, cc.member_id";
+
+		// LIMIT/OFFSET are cast to int and inlined (PDO will not bind them as
+		// integers), never taken from user input directly.
+		if ($limit !== null)
+		{
+			$sql .= " LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
+		}
+
+		$db->prepare($sql)->bind($binds);
 		return $db->loadAssocList();
+	}
+
+	/** How many members match the score report (training + optional name filter). */
+	static function count_member_summaries($training_id, $name = '')
+	{
+		list($where, $binds) = self::summariesWhere($training_id, $name);
+
+		$db = Models\Database::getPsrsearchDBO();
+		$sql = "SELECT COUNT(DISTINCT cc.member_id) " .
+			"FROM psrsearch_completed_certifications cc " .
+			"JOIN psrsearch_training_level l ON l.id = cc.cert_id " .
+			"JOIN psrsearch_members m ON m.member_id = cc.member_id " .
+			"WHERE " . $where;
+		$db->prepare($sql)->bind($binds);
+		return (int) $db->loadResult();
 	}
 
 	/* ===================================================================

@@ -239,3 +239,22 @@
 @media (max-width: 700px) {
 	.cadmin-form .grid { grid-template-columns: 1fr; }
 }
+
+/* ---- member score report (paged, filterable) ---- */
+.cadmin-filter { display: flex; align-items: center; }
+.cadmin-search {
+	width: 260px; max-width: 100%; padding: .5rem .75rem; font: inherit;
+	border: 1px solid var(--c-border); border-radius: 8px; background: var(--c-surface); color: var(--c-ink);
+}
+.cadmin-search:focus { outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px rgba(0, 40, 85, .12); }
+.cadmin-tablewrap { overflow-x: auto; }
+/* size columns to content (override the global fixed layout that clips the
+   narrow score columns); the name column takes the slack. */
+.cadmin-scores { table-layout: auto; }
+.cadmin-scores th, .cadmin-scores td { text-align: center; white-space: nowrap; }
+.cadmin-scores .col-name { text-align: left; width: 100%; font-weight: 600; }
+.cadmin-maxlevel { font-weight: 700; color: var(--c-accent); }
+.cadmin-score { display: inline-block; min-width: 2.1rem; padding: .12rem .45rem; border-radius: 999px; font-weight: 700; font-size: .82rem; }
+.cadmin-score.pass { background: var(--c-good-bg); color: var(--c-good); }
+.cadmin-score.fail { background: var(--c-danger-bg); color: var(--c-danger); }
+.cadmin-attempts { color: var(--c-ink-soft); font-size: .75rem; }
