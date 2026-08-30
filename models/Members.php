@@ -339,6 +339,14 @@ class Members
 		return $db->loadAssocList();
 	}
 
+	/** How many members are fully certified (members.status = 2). */
+	static function certified_count()
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->setQuery("SELECT COUNT(*) FROM psrsearch_members WHERE status = 2");
+		return (int) $db->loadResult();
+	}
+
 	/** How many members match the (optional) filter. */
 	static function admin_count($filter = '')
 	{

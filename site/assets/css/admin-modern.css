@@ -380,3 +380,23 @@ a.cadmin-stat:hover { background: #eef1f8; border-color: #cdd6ea; }
 .cadmin-req-actions { display: inline-flex; gap: .4rem; }
 .cadmin-req-comment { color: var(--c-ink-soft); max-width: 24rem; white-space: normal; }
 td.cadmin-audit { color: var(--c-ink-soft); font-size: .85rem; white-space: nowrap; }
+
+/* ---- admin dashboard ---- */
+.cadmin-alert { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding: .9rem 1.15rem; border-radius: var(--c-radius); margin: 0 0 1.25rem; text-decoration: none; border: 1px solid var(--c-border); }
+.cadmin-alert.warn { background: var(--c-warn-bg); border-color: #e7d9a6; color: var(--c-ink); }
+.cadmin-alert.warn:hover { background: #f6ecc4; }
+.cadmin-alert.ok { background: var(--c-good-bg); border-color: #c5e6c8; color: var(--c-good); }
+.cadmin-alert-main { font-size: 1rem; }
+.cadmin-alert-main strong { font-size: 1.15rem; }
+.cadmin-alert-meta { display: inline-flex; gap: .4rem; flex-wrap: wrap; }
+.cadmin-alert-meta span { background: rgba(0,0,0,.06); color: var(--c-ink-soft); border-radius: 999px; padding: .05rem .55rem; font-size: .78rem; font-weight: 600; }
+.cadmin-alert-cta { margin-left: auto; color: var(--c-accent); font-weight: 700; }
+
+.cadmin-dash { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.cadmin-dashcard { display: block; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--c-radius); box-shadow: var(--c-shadow); padding: 1.25rem 1.35rem; text-decoration: none; color: inherit; transition: transform .08s ease, box-shadow .08s ease, border-color .08s ease; }
+.cadmin-dashcard:hover { transform: translateY(-2px); border-color: #cdd6ea; box-shadow: 0 6px 22px rgba(20,28,50,.10); }
+.cadmin-dashcard .n { font-size: 2.1rem; font-weight: 800; color: var(--c-accent-strong); line-height: 1.05; letter-spacing: -.01em; }
+.cadmin-dashcard .l { font-size: .8rem; letter-spacing: .05em; text-transform: uppercase; color: var(--c-ink-soft); font-weight: 700; margin-top: .15rem; }
+.cadmin-dashcard p { margin: .55rem 0 0; color: var(--c-ink-soft); font-size: .9rem; }
+.cadmin-dashcard.is-alert { border-color: #e7d9a6; background: linear-gradient(180deg, var(--c-warn-bg), var(--c-surface) 70%); }
+.cadmin-dashcard.is-alert .n { color: var(--c-warn); }

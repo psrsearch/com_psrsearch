@@ -41,10 +41,20 @@ class Admin extends Base
 
 		if (Request::getMethod() != 'GET')
 		{
-			App::abort(404, 'Not Found');
+			App::abort(405, 'Method Not Allowed');
 		}
 
-		$this->view->setLayout('dashboard')->display();
+		$this->view
+			->set('stats', array(
+				'members'   => Models\Members::admin_count(''),
+				'certified' => Models\Members::certified_count(),
+				'teams'     => Models\Teams::admin_count(''),
+				'schools'   => Models\Schools::count_all(''),
+				'trainings' => count(Models\Training::trainings_all()),
+			))
+			->set('pending', Models\Requests::pending_requests_count())
+			->setLayout('dashboard')
+			->display();
 	}
 
 	/** Resolve the team in the route, or 404. */
