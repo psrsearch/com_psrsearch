@@ -342,3 +342,9 @@ a.cadmin-stat:hover { background: #eef1f8; border-color: #cdd6ea; }
 .cadmin-editview.open { display: flex; }
 #school-summary.hidden { display: none; }
 .cadmin-field { display: flex; flex-direction: column; gap: .3rem; }
+
+/* add-picker: search + cancel (×) bar */
+.cadmin-picker-bar { display: flex; gap: .5rem; align-items: center; }
+.cadmin-picker-bar .cadmin-search { flex: 1 1 auto; }
+.cadmin-picker-x { flex: 0 0 auto; width: 2.2rem; height: 2.2rem; border: 1px solid var(--c-border); background: var(--c-surface); color: var(--c-ink-soft); border-radius: 8px; font-size: 1.25rem; line-height: 1; cursor: pointer; }
+.cadmin-picker-x:hover { background: var(--c-danger-bg); color: var(--c-danger); border-color: #f0c4c0; }

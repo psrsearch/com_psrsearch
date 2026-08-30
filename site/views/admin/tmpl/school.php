@@ -95,11 +95,14 @@ $pageUrl = function ($n) use ($base, $q) {
 			<div class="cadmin-panel" id="teams">
 				<div class="cadmin-head">
 					<div><h3>Teams <span class="cadmin-countbadge"><?= (int) $school['team_count'] ?></span></h3></div>
-					<button type="button" class="cadmin-btn" onclick="document.getElementById('team-add').classList.toggle('open'); document.getElementById('team-q').focus();">+ Add team</button>
+					<button type="button" id="team-add-btn" class="cadmin-btn" data-picker="team-add" data-input="team-q" data-label="+ Add team">+ Add team</button>
 				</div>
 
 				<div id="team-add" class="cadmin-picker">
-					<input type="search" id="team-q" class="cadmin-search" placeholder="Search teams to move into this school…" autocomplete="off">
+					<div class="cadmin-picker-bar">
+						<input type="search" id="team-q" class="cadmin-search" placeholder="Search teams to move into this school…" autocomplete="off">
+						<button type="button" class="cadmin-picker-x" data-close="team-add" aria-label="Cancel">&times;</button>
+					</div>
 					<div id="team-results" class="cadmin-results"></div>
 				</div>
 
@@ -142,12 +145,15 @@ $pageUrl = function ($n) use ($base, $q) {
 									value="<?= htmlspecialchars($q) ?>" autocomplete="off" spellcheck="false">
 							</div>
 						<?php endif ?>
-						<button type="button" class="cadmin-btn" onclick="document.getElementById('member-add').classList.toggle('open'); document.getElementById('member-q').focus();">+ Add member</button>
+						<button type="button" id="member-add-btn" class="cadmin-btn" data-picker="member-add" data-input="member-q" data-label="+ Add member">+ Add member</button>
 					</div>
 				</div>
 
 				<div id="member-add" class="cadmin-picker">
-					<input type="search" id="member-q" class="cadmin-search" placeholder="Search members by name, username or email…" autocomplete="off">
+					<div class="cadmin-picker-bar">
+						<input type="search" id="member-q" class="cadmin-search" placeholder="Search members by name, username or email…" autocomplete="off">
+						<button type="button" class="cadmin-picker-x" data-close="member-add" aria-label="Cancel">&times;</button>
+					</div>
 					<div id="member-results" class="cadmin-results"></div>
 				</div>
 
@@ -258,6 +264,46 @@ $pageUrl = function ($n) use ($base, $q) {
 	}
 
 	function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+
+	// Add-picker open/close: a toggle button opens it (label -> "Cancel"); the ×
+	// button, the Escape key, or clicking away all cancel it (and clear it).
+	var activePicker = null; // { panel, input, btn, label }
+	function closePicker() {
+		if (!activePicker) { return; }
+		var a = activePicker; activePicker = null;
+		a.panel.classList.remove('open');
+		if (a.input) { a.input.value = ''; }
+		var res = a.panel.querySelector('.cadmin-results');
+		if (res) { res.innerHTML = ''; }
+		if (a.btn) { a.btn.textContent = a.label; a.btn.classList.remove('is-open'); }
+	}
+	function openPicker(btn) {
+		closePicker();
+		var panel = document.getElementById(btn.getAttribute('data-picker'));
+		var input = document.getElementById(btn.getAttribute('data-input'));
+		if (!panel) { return; }
+		panel.classList.add('open');
+		activePicker = { panel: panel, input: input, btn: btn, label: btn.getAttribute('data-label') };
+		btn.textContent = 'Cancel';
+		btn.classList.add('is-open');
+		if (input) { input.focus(); }
+	}
+	document.querySelectorAll('[data-picker]').forEach(function (btn) {
+		btn.addEventListener('click', function () {
+			if (activePicker && activePicker.panel.id === btn.getAttribute('data-picker')) { closePicker(); }
+			else { openPicker(btn); }
+		});
+	});
+	document.querySelectorAll('.cadmin-picker-x').forEach(function (x) {
+		x.addEventListener('click', closePicker);
+	});
+	document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closePicker(); } });
+	document.addEventListener('click', function (e) {
+		if (!activePicker) { return; }
+		if (activePicker.panel.contains(e.target)) { return; }        // inside the picker
+		if (activePicker.btn && activePicker.btn.contains(e.target)) { return; } // the toggle handles itself
+		closePicker();                                                // clicked/moved away
+	});
 
 	wirePicker('member-q', 'member-results', 'member-search', 'add-member', 'member_id', function (r) {
 		var name = esc(((r.firstname || '') + ' ' + (r.lastname || '')).trim() || r.user_name);
