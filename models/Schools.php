@@ -98,6 +98,14 @@ class Schools
 		return $db->loadAssocList();
 	}
 
+	/** Lightweight id+name list of all schools, ordered by name (for dropdowns). */
+	static function names()
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->setQuery("SELECT school_id, schoolname FROM psrsearch_schools ORDER BY schoolname");
+		return $db->loadAssocList();
+	}
+
 	/** How many schools match the (optional) filter. */
 	static function count_all($filter = '')
 	{

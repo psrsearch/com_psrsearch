@@ -47,60 +47,160 @@ class Admin extends Base
 		$this->view->setLayout('dashboard')->display();
 	}
 
+	/** Resolve the team in the route, or 404. */
+	private function requireTeam()
+	{
+		$team = Models\Teams::admin_team(Request::getInt('team_id', 0));
+		if (!$team)
+		{
+			App::abort(404, 'Team not found.');
+		}
+		return $team;
+	}
+
+	/** The teams list — paged, filterable, sortable (same style as schools). */
 	public function teamsTask()
 	{
-		if (!$this->admin)
-		{
-			App::abort(403, 'You do not have permission to the psrsearch teams administration dashboard.');
-		}
+		if (!$this->admin) { App::abort(403, 'You do not have permission to the psrsearch teams administration.'); }
+		if (Request::getMethod() != 'GET') { App::abort(405, 'Method Not Allowed'); }
 
-		if (Request::getMethod() == 'POST')
-		{
-			// The admin/teams delete form already renders Html::input('token');
-			// validate it so a cross-site auto-POST can't wipe teams.
-			Request::checkToken();
+		$q    = trim(Request::getString('q', ''));
+		$sort = Request::getWord('sort', 'name');
+		if (!in_array($sort, array('name', 'id', 'members', 'school'), true)) { $sort = 'name'; }
+		$dir  = strtolower(Request::getString('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
 
-			$team_id = Request::getInt('team_id');
-
-			$result = Models\Teams::delete($team_id);
-
-			if ($result)
-			{
-				Notify::success("Team [#" . $result['team_id'] . "] <strong>" . $result['team_name'] . "</strong> has been deleted (no teams were orphaned)");
-			}
-			else
-			{
-				Notify::error("Unable to delete team [#" . $team_id . "] for some reason");
-			}
-			
-		}
-		else if (Request::getMethod() != 'GET')
-		{
-			App::abort(405, 'Method Not Allowed');
-		}
-
-
-		$month_name = date("F");
-		$WeekDayNumber = date('w');
- 		$WeekBegin = date("m/d",time() - ($WeekDayNumber)*60*60*24);
-		$WeekEnd = date("m/d",time() + (6-$WeekDayNumber)*60*60*24);
-
-		$week_name  = "$WeekBegin - $WeekEnd";
-                
-		/* @TODO: There is an edgecase for the first and last weeks of the year 
-			where the year changes midweek
-		*/
-
-		$teamdata = Models\ViewedPlots::team_summaries(date("o"), date("n"), date("W"));
-		$membercounts = Models\Teams::team_member_counts();
+		$per_page = 50;
+		$total    = Models\Teams::admin_count($q);
+		$pages    = max(1, (int) ceil($total / $per_page));
+		$page     = min(max(1, Request::getInt('page', 1)), $pages);
+		$offset   = ($page - 1) * $per_page;
 
 		$this->view
-			->set('week_name', $week_name)
-			->set('month_name', $month_name)
-			->set('teamdata', $teamdata)
-			->set('teammembercounts', $membercounts)
+			->set('teams', Models\Teams::admin_list($per_page, $offset, $q, $sort, $dir))
+			->set('q', $q)->set('sort', $sort)->set('dir', $dir)
+			->set('page', $page)->set('pages', $pages)->set('total', $total)->set('per_page', $per_page)
 			->setLayout('teams')
 			->display();
+	}
+
+	/** A team's detail page: edit, members (paged/filterable), school + owner. */
+	public function teamTask()
+	{
+		if (!$this->admin) { App::abort(403, 'You do not have permission to the psrsearch teams administration.'); }
+		if (Request::getMethod() != 'GET') { App::abort(405, 'Method Not Allowed'); }
+
+		$team = $this->requireTeam();
+		$tid  = (int) $team['team_id'];
+
+		$q        = trim(Request::getString('q', ''));
+		$per_page = 25;
+		$total    = Models\Teams::admin_count_members($tid, $q);
+		$pages    = max(1, (int) ceil($total / $per_page));
+		$page     = min(max(1, Request::getInt('page', 1)), $pages);
+		$offset   = ($page - 1) * $per_page;
+
+		$this->view
+			->set('team', $team)
+			->set('base', '/psrsearch/admin/teams/' . $tid)
+			->set('members', Models\Teams::admin_members($tid, $per_page, $offset, $q))
+			->set('schools', Models\Schools::names())
+			->set('q', $q)->set('page', $page)->set('pages', $pages)->set('total', $total)->set('per_page', $per_page)
+			->setLayout('team')
+			->display();
+	}
+
+	/** Edit a team's name, alias, description and school. */
+	public function team_editTask()
+	{
+		if (!$this->admin) { App::abort(403, 'You do not have permission to edit teams.'); }
+		if (Request::getMethod() != 'POST') { App::abort(405, 'Method Not Allowed'); }
+		Request::checkToken();
+
+		$team = $this->requireTeam();
+		$data = array(
+			'team_id'         => (int) $team['team_id'],
+			'team_name'       => Request::getString('team_name', $team['team_name']),
+			'alias'           => Request::getString('alias', $team['alias']),
+			'description'     => Request::getString('description', (string) $team['description']),
+			'school_id'       => Request::getInt('school_id', (int) $team['school_id']),
+			'owner'           => (int) $team['owner'],
+			'join_policy'     => (int) $team['join_policy'],
+			'discoverability' => (int) $team['discoverability'],
+		);
+
+		if (Models\Teams::update($data, (int) $this->member_id))
+		{
+			Notify::success('Team updated.');
+		}
+		else
+		{
+			Notify::error('Could not update the team (the alias may already be in use).');
+		}
+		App::redirect('/psrsearch/admin/teams/' . (int) $team['team_id']);
+	}
+
+	/** Delete a team (guarded: no members, no plot activity). */
+	public function team_deleteTask()
+	{
+		if (!$this->admin) { App::abort(403, 'You do not have permission to delete teams.'); }
+		if (Request::getMethod() != 'POST') { App::abort(405, 'Method Not Allowed'); }
+		Request::checkToken();
+
+		$team   = $this->requireTeam();
+		$result = Models\Teams::delete((int) $team['team_id']);
+
+		if ($result)
+		{
+			Notify::success('Team "' . $team['team_name'] . '" deleted.');
+			App::redirect('/psrsearch/admin/teams');
+			return;
+		}
+
+		Notify::error('This team can only be deleted once it has no members and no plot activity.');
+		App::redirect('/psrsearch/admin/teams/' . (int) $team['team_id']);
+	}
+
+	/** Add a member to a team. */
+	public function team_add_memberTask()
+	{
+		if (!$this->admin) { App::abort(403, 'You do not have permission to edit teams.'); }
+		if (Request::getMethod() != 'POST') { App::abort(405, 'Method Not Allowed'); }
+		Request::checkToken();
+
+		$team = $this->requireTeam();
+		$mid  = Request::getInt('member_id', 0);
+		if ($mid)
+		{
+			Models\Teams::admin_add_member((int) $team['team_id'], $mid);
+			Notify::success('Member added to the team.');
+		}
+		App::redirect('/psrsearch/admin/teams/' . (int) $team['team_id']);
+	}
+
+	/** Remove a member from a team. */
+	public function team_remove_memberTask()
+	{
+		if (!$this->admin) { App::abort(403, 'You do not have permission to edit teams.'); }
+		if (Request::getMethod() != 'POST') { App::abort(405, 'Method Not Allowed'); }
+		Request::checkToken();
+
+		$team = $this->requireTeam();
+		$mid  = Request::getInt('member_id', 0);
+		if ($mid)
+		{
+			Models\Teams::admin_remove_member((int) $team['team_id'], $mid);
+			Notify::success('Member removed from the team.');
+		}
+		App::redirect('/psrsearch/admin/teams/' . (int) $team['team_id']);
+	}
+
+	/** JSON: members matching a query that can be added to this team. */
+	public function team_member_searchTask()
+	{
+		if (!$this->admin) { App::abort(403, 'You do not have permission.'); }
+		$team = $this->requireTeam();
+		$rows = Models\Teams::admin_search_members_to_add((int) $team['team_id'], Request::getString('q', ''));
+		return $this->uploadResult(array('results' => $rows));
 	}
 
 	/**

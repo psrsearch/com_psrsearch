@@ -1149,6 +1149,43 @@ class Router extends Base
 				App::abort(404, 'Not Found');
 			}
 
+			// admin/teams — the teams admin (list + per-team detail).
+			//   admin/teams                list of teams
+			//   admin/teams/:tid           a team's detail page
+			//   admin/teams/:tid/<action>  edit/delete/add-member/remove-member
+			//     (POST); member-search (GET, JSON)
+			if (isset($segments[1]) && $segments[1] == 'teams')
+			{
+				if (!isset($segments[2]))
+				{
+					$vars['task'] = 'teams';
+					return $vars;
+				}
+
+				$vars['team_id'] = $segments[2];
+
+				if (!isset($segments[3]))
+				{
+					$vars['task'] = 'team';
+					return $vars;
+				}
+
+				$tmap = array(
+					'edit'          => 'team_edit',
+					'delete'        => 'team_delete',
+					'add-member'    => 'team_add_member',
+					'remove-member' => 'team_remove_member',
+					'member-search' => 'team_member_search',
+				);
+				if (isset($tmap[$segments[3]]))
+				{
+					$vars['task'] = $tmap[$segments[3]];
+					return $vars;
+				}
+
+				App::abort(404, 'Not Found');
+			}
+
 			if ($nsegments == 1)
 			{
 				$vars['task'] = 'dashboard';

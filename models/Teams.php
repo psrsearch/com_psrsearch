@@ -67,9 +67,9 @@ class Teams
 
 		$db = Models\Database::getPsrsearchDBO();
 
-		$sql = "INSERT INTO psrsearch_teams (team_id, school_id, owner, alias, team_name, description, join_policy, discoverability) VALUE (?,?,?,?,?,?,?,?)";
-        
-		$db->prepare($sql)->bind( array(null,$team['school_id'], $team['owner'], $team['alias'], $team['team_name'], $team['description'], $team['join_policy'], $team['discoverability']) );
+		$sql = "INSERT INTO psrsearch_teams (team_id, school_id, owner, alias, team_name, description, join_policy, discoverability, created, created_by) VALUE (?,?,?,?,?,?,?,?,NOW(),?)";
+
+		$db->prepare($sql)->bind( array(null,$team['school_id'], $team['owner'], $team['alias'], $team['team_name'], $team['description'], $team['join_policy'], $team['discoverability'], (int) $team['owner']) );
 
 		$db->execute();
 
@@ -78,7 +78,7 @@ class Teams
 		return $id;
 	}
 
-	static function update($team)
+	static function update($team, $member_id = 0)
 	{
 		if ( !isset($team['team_name']) || !isset($team['alias']) || !isset($team['team_id']))
 		{
@@ -140,9 +140,9 @@ class Teams
 			return false;
 		}
 
-		$sql = "UPDATE psrsearch_teams SET school_id=?, owner=?, alias=?, team_name=?, description=?, join_policy=?, discoverability=? WHERE team_id=?";
-        
-		$db->prepare($sql)->bind( array($team['school_id'], $team['owner'], $team['alias'], $team['team_name'], $team['description'], $team['join_policy'], $team['discoverability'], $team['team_id']) );
+		$sql = "UPDATE psrsearch_teams SET school_id=?, owner=?, alias=?, team_name=?, description=?, join_policy=?, discoverability=?, modified=NOW(), modified_by=? WHERE team_id=?";
+
+		$db->prepare($sql)->bind( array($team['school_id'], $team['owner'], $team['alias'], $team['team_name'], $team['description'], $team['join_policy'], $team['discoverability'], (int) $member_id, $team['team_id']) );
 
 		$db->execute();
 
@@ -904,9 +904,9 @@ class Teams
 
 		$sql = "SELECT t.*, COUNT(member_id) AS member_count FROM psrsearch_teams AS t LEFT JOIN psrsearch_teams_members AS tm ON t.team_id=tm.team_id WHERE t.team_id=? GROUP BY t.team_id";
 		$db->prepare($sql)->bind(array($team_id));
-		$data = $db->loadAssocList();
+		$data = $db->loadAssoc();
 
-		if ($data === false || $data['member_count'] > 0)
+		if (!$data || (int) $data['member_count'] > 0)
 		{
 			return false;
 		}
@@ -1002,5 +1002,163 @@ class Teams
 		}
 
 		return false;
+	}
+
+	/* ===================================================================
+	 * Admin teams area (mirrors the schools admin). Teams belong to a school
+	 * (teams.school_id) and have members via psrsearch_teams_members. All SQL
+	 * for the admin list/detail lives here.
+	 * =================================================================== */
+
+	/** Sortable columns for the admin teams list. */
+	private static $adminSortColumns = array(
+		'name'    => 't.team_name',
+		'id'      => 't.team_id',
+		'members' => 'member_count',
+		'school'  => 'school_name',
+	);
+
+	/** A WHERE (+binds) for the admin list: optional name/alias filter. */
+	private static function adminListWhere($filter)
+	{
+		$filter = trim((string) $filter);
+		if ($filter === '')
+		{
+			return array('1=1', array());
+		}
+		$like = '%' . $filter . '%';
+		return array('(t.team_name LIKE ? OR t.alias LIKE ?)', array($like, $like));
+	}
+
+	/** Teams with member count, school name and owner name — paged/filtered/sorted. */
+	static function admin_list($limit = null, $offset = 0, $filter = '', $sort = 'name', $dir = 'asc')
+	{
+		list($where, $binds) = self::adminListWhere($filter);
+		$order = self::$adminSortColumns[$sort] ?? 't.team_name';
+		$dir   = strtoupper($dir) === 'DESC' ? 'DESC' : 'ASC';
+
+		$db = Models\Database::getPsrsearchDBO();
+		$sql = "SELECT t.team_id, t.team_name, t.alias, t.school_id, t.owner, " .
+			"s.schoolname AS school_name, " .
+			"TRIM(CONCAT(COALESCE(o.firstname, ''), ' ', COALESCE(o.lastname, ''))) AS owner_name, o.user_name AS owner_user, " .
+			"(SELECT COUNT(*) FROM psrsearch_teams_members tm WHERE tm.team_id = t.team_id) AS member_count " .
+			"FROM psrsearch_teams t " .
+			"LEFT JOIN psrsearch_schools s ON s.school_id = t.school_id " .
+			"LEFT JOIN psrsearch_members o ON o.member_id = t.owner " .
+			"WHERE " . $where . " " .
+			"ORDER BY " . $order . " " . $dir . ", t.team_name ASC, t.team_id ASC";
+		if ($limit !== null)
+		{
+			$sql .= " LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
+		}
+		$db->prepare($sql)->bind($binds);
+		return $db->loadAssocList();
+	}
+
+	/** How many teams match the (optional) filter. */
+	static function admin_count($filter = '')
+	{
+		list($where, $binds) = self::adminListWhere($filter);
+		$db = Models\Database::getPsrsearchDBO();
+		$db->prepare("SELECT COUNT(*) FROM psrsearch_teams t WHERE " . $where)->bind($binds);
+		return (int) $db->loadResult();
+	}
+
+	/** One team with school, owner, member count and audit by-names, or null. */
+	static function admin_team($team_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$sql = "SELECT t.*, s.schoolname AS school_name, " .
+			"TRIM(CONCAT(COALESCE(o.firstname, ''), ' ', COALESCE(o.lastname, ''))) AS owner_name, o.user_name AS owner_user, " .
+			"TRIM(CONCAT(COALESCE(cb.firstname, ''), ' ', COALESCE(cb.lastname, ''))) AS created_by_name, cb.user_name AS created_by_user, " .
+			"TRIM(CONCAT(COALESCE(mb.firstname, ''), ' ', COALESCE(mb.lastname, ''))) AS modified_by_name, mb.user_name AS modified_by_user, " .
+			"(SELECT COUNT(*) FROM psrsearch_teams_members tm WHERE tm.team_id = t.team_id) AS member_count " .
+			"FROM psrsearch_teams t " .
+			"LEFT JOIN psrsearch_schools s ON s.school_id = t.school_id " .
+			"LEFT JOIN psrsearch_members o ON o.member_id = t.owner " .
+			"LEFT JOIN psrsearch_members cb ON cb.member_id = t.created_by " .
+			"LEFT JOIN psrsearch_members mb ON mb.member_id = t.modified_by " .
+			"WHERE t.team_id = ?";
+		$db->prepare($sql)->bind(array((int) $team_id));
+		$row = $db->loadAssoc();
+		return $row ?: null;
+	}
+
+	/** A WHERE (+binds) for a team's members, with an optional name/email filter. */
+	private static function adminMembersWhere($team_id, $filter)
+	{
+		$where = "tm.team_id = ?";
+		$binds = array((int) $team_id);
+		$filter = trim((string) $filter);
+		if ($filter !== '')
+		{
+			$like = '%' . $filter . '%';
+			$where .= " AND (m.firstname LIKE ? OR m.lastname LIKE ? OR CONCAT(m.firstname,' ',m.lastname) LIKE ? OR m.user_name LIKE ? OR m.email LIKE ?)";
+			array_push($binds, $like, $like, $like, $like, $like);
+		}
+		return array($where, $binds);
+	}
+
+	/** A team's members (paged, filterable), ordered by name, with their role flags. */
+	static function admin_members($team_id, $limit = null, $offset = 0, $filter = '')
+	{
+		list($where, $binds) = self::adminMembersWhere($team_id, $filter);
+		$db = Models\Database::getPsrsearchDBO();
+		$sql = "SELECT m.member_id, m.firstname, m.lastname, m.user_name, m.email, m.member_type, tm.leader " .
+			"FROM psrsearch_teams_members tm JOIN psrsearch_members m ON m.member_id = tm.member_id " .
+			"WHERE " . $where . " ORDER BY m.firstname, m.lastname, m.member_id";
+		if ($limit !== null)
+		{
+			$sql .= " LIMIT " . (int) $limit . " OFFSET " . (int) $offset;
+		}
+		$db->prepare($sql)->bind($binds);
+		return $db->loadAssocList();
+	}
+
+	/** How many members are on a team (optional filter). */
+	static function admin_count_members($team_id, $filter = '')
+	{
+		list($where, $binds) = self::adminMembersWhere($team_id, $filter);
+		$db = Models\Database::getPsrsearchDBO();
+		$sql = "SELECT COUNT(*) FROM psrsearch_teams_members tm JOIN psrsearch_members m ON m.member_id = tm.member_id WHERE " . $where;
+		$db->prepare($sql)->bind($binds);
+		return (int) $db->loadResult();
+	}
+
+	/** Add a member to a team (idempotent via the unique member/team key). */
+	static function admin_add_member($team_id, $member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->prepare("INSERT IGNORE INTO psrsearch_teams_members (member_id, team_id, leader, member, mentor) VALUES (?, ?, 0, 1, 0)")
+			->bind(array((int) $member_id, (int) $team_id));
+		$db->execute();
+	}
+
+	/** Remove a member from a team. */
+	static function admin_remove_member($team_id, $member_id)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->prepare("DELETE FROM psrsearch_teams_members WHERE team_id = ? AND member_id = ?")
+			->bind(array((int) $team_id, (int) $member_id));
+		$db->execute();
+	}
+
+	/** Members matching a query that are not already on this team (add-member search). */
+	static function admin_search_members_to_add($team_id, $query, $limit = 20)
+	{
+		$query = trim((string) $query);
+		if ($query === '')
+		{
+			return array();
+		}
+		$like = '%' . $query . '%';
+		$db = Models\Database::getPsrsearchDBO();
+		$sql = "SELECT m.member_id, m.firstname, m.lastname, m.user_name, m.email, m.member_type " .
+			"FROM psrsearch_members m " .
+			"WHERE m.member_id NOT IN (SELECT tm.member_id FROM psrsearch_teams_members tm WHERE tm.team_id = ?) " .
+			"AND (m.firstname LIKE ? OR m.lastname LIKE ? OR CONCAT(m.firstname,' ',m.lastname) LIKE ? OR m.user_name LIKE ? OR m.email LIKE ?) " .
+			"ORDER BY m.firstname, m.lastname LIMIT " . (int) $limit;
+		$db->prepare($sql)->bind(array((int) $team_id, $like, $like, $like, $like, $like));
+		return $db->loadAssocList();
 	}
 }
