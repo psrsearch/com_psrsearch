@@ -116,7 +116,7 @@ filtering, and pagination in SQL. This chapter is how to add or change one safel
 </tr>
 <tr>
 <td><code>api/psrsearch/members/list</code></td>
-<td>the admin member directory</td>
+<td><em>(legacy)</em> the old admin member directory</td>
 <td><code>Members::membersList()</code></td>
 </tr>
 <tr>
@@ -126,6 +126,14 @@ filtering, and pagination in SQL. This chapter is how to add or change one safel
 </tr>
 </tbody>
 </table>
+<blockquote>
+<p><strong>The admin console lists no longer use DataTables.</strong> The members, teams, and schools admin
+panels were rebuilt as <strong>server-rendered</strong> paged/filtered/sortable lists (the <code>.cadmin</code> pattern
+— see <a href="../../admin/01-console/index.html#the-cadmin-design-system">Admin → console</a>); the controller emits
+the HTML and does the paging/sort/filter in SQL directly, so there is no AJAX grid on those
+pages. The <code>members/list</code> endpoint above still exists in the API, but nothing in the admin UI
+calls it now. New admin lists should follow the server-rendered pattern, not add a DataTable.</p>
+</blockquote>
 <p>The <code>DataTable</code> model holds the shared server-side helpers — building the <code>LIMIT</code>, translating
 <code>order[]</code> into a safe <code>ORDER BY</code>, applying <code>search[value]</code>.</p>
 <h2 id="adding-or-changing-a-grid-the-checklist">Adding or changing a grid — the checklist</h2>

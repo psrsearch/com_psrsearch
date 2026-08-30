@@ -66,8 +66,20 @@ These are real bugs that were fixed; don't reintroduce them.
 - **Escape LIKE wildcards.** A bound `LIKE ?` still treats `%`/`_` in the value as wildcards;
   escape them (`addcslashes($term, '\\%_')`) so a search term is literal.
 
-## Migrations
+## Schema changes
 
-Schema changes go in `migrations/` as HubZero migrations, applied through the CMS's migration
-runner. The live schema is documented in the [schema manual](../schema/README.md); keep it in
-sync when you add or alter a table.
+The canonical schema lives in **`my_schema.sql`** at the component root — a `CREATE TABLE` dump
+of the `psrsearch_` tables (including their indexes). When you add or alter a table, a column, or
+an **index**, update `my_schema.sql` to match, and apply the same change to the live DB. The
+recent audit columns (`created`/`modified`/`created_by`/`modified_by` on `schools`, `teams`,
+`training`) and the admin-list performance indexes were made this way — see
+[Operations → performance](../admin/06-operations.md#admin-list-performance) for the indexes and
+why they matter.
+
+Larger one-time data migrations are kept as dated, reviewable scripts under **`sql/`** (e.g. the
+certification → training migration). A HubZero migration also exists under `migrations/` for the
+original component install and can be used for changes that must run through the CMS's migration
+runner, but day-to-day schema work is tracked in `my_schema.sql`.
+
+The live schema is documented table-by-table in the [schema manual](../schema/README.md); keep it
+in sync too.

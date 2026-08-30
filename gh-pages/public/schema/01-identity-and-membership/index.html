@@ -136,6 +136,9 @@ the link to the HubZero account is via <a href="#usermap"><code>usermap</code></
 </tr>
 </tbody>
 </table>
+<p>Indexed on <code>school_id</code> (<code>ndx_school_id</code>) so the admin schools list can count a
+school's members without a full scan of the 8k-row table — see
+<a href="../../admin/06-operations/index.html#admin-list-performance">Operations → performance</a>.</p>
 <h2 id="members-roles"><code>members_roles</code></h2>
 <p>A member's coarse roles — one row per role held. Composite primary key <code>(member_id, role)</code>.</p>
 <table>
@@ -213,6 +216,16 @@ registration. This indirection is deliberate — see
 <td>varchar(45)</td>
 <td></td>
 </tr>
+<tr>
+<td><code>created</code> / <code>modified</code></td>
+<td>datetime</td>
+<td>audit — when the school was created / last edited</td>
+</tr>
+<tr>
+<td><code>created_by</code> / <code>modified_by</code></td>
+<td>int</td>
+<td>member id who created / last edited it (shown, resolved to a name, in the admin school page)</td>
+</tr>
 </tbody>
 </table>
 <h2 id="teams"><code>teams</code></h2>
@@ -271,8 +284,21 @@ registration. This indirection is deliberate — see
 <td>int</td>
 <td>cached graded-plot counter</td>
 </tr>
+<tr>
+<td><code>created</code> / <code>modified</code></td>
+<td>datetime</td>
+<td>audit — when the team was created / last edited</td>
+</tr>
+<tr>
+<td><code>created_by</code> / <code>modified_by</code></td>
+<td>int</td>
+<td>member id who created / last edited it (shown, resolved to a name, in the admin team page)</td>
+</tr>
 </tbody>
 </table>
+<p>Indexed on <code>school_id</code> (<code>ndx_school_id</code>) so the admin schools list can count and
+list a school's teams without a full scan — see
+<a href="../../admin/06-operations/index.html#admin-list-performance">Operations → performance</a>.</p>
 <h2 id="teams-members"><code>teams_members</code></h2>
 <p>Team membership, one row per <code>(team, member)</code>, with the role flags.</p>
 <table>
@@ -318,6 +344,10 @@ registration. This indirection is deliberate — see
 </table>
 <p><code>Teams::canViewMember($viewer, $target)</code> returns true when <code>$viewer</code> is a <code>leader</code>/<code>mentor</code> of a
 team <code>$target</code> belongs to — the relationship that authorizes viewing another member's data.</p>
+<p>Besides the <code>(member_id, team_id)</code> unique key, this table is indexed on <code>team_id</code>
+alone (<code>ndx_team_id</code>) so counting/listing a team's members is a lookup, not a
+scan — the composite key can't serve a <code>team_id</code>-only lookup (<code>team_id</code> is its
+second column). See <a href="../../admin/06-operations/index.html#admin-list-performance">Operations → performance</a>.</p>
 <h2 id="surveys"><code>surveys</code></h2>
 <p>A named corpus of candidate plots plus its grading policy.</p>
 <table>

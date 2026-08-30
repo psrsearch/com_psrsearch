@@ -239,6 +239,11 @@ by pipeline metrics.</p>
 </table>
 <p>The write is idempotent per <code>(plot_id, member_id)</code> — regrading updates the existing row rather
 than adding a second vote (<code>INSERT … ON DUPLICATE KEY UPDATE</code>).</p>
+<p>Indexed on <code>created</code> (<code>ndx_created</code>) as well as <code>plot_id</code>/<code>member_id</code>/<code>team_id</code>/<code>survey_id</code>.
+<code>created</code> is indexed because this ~5.6M-row table is the source of the admin dashboard's
+&quot;plots graded in the last 7/30 days&quot; trends; without it those <code>COUNT(*) … WHERE created &gt;= ?</code>
+queries full-scan the table (~1.3s each). See
+<a href="../../admin/06-operations/index.html#admin-list-performance">Operations → performance</a>.</p>
 <h2 id="finished-plots"><code>finished_plots</code></h2>
 <p>One row per candidate that has reached consensus — the durable per-candidate outcome.</p>
 <table>

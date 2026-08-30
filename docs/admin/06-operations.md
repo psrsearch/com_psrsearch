@@ -50,6 +50,30 @@ answering — usually the `clamd` daemon isn't running or its signature database
 scan errors and the upload is (correctly) rejected fail-closed. *Fix:* an operations task on the
 host — ensure the `clamd` service is up and `freshclam` has refreshed the database.
 
+## Admin list performance
+
+The admin lists and dashboard read the largest tables in the database, and a few of their
+queries depend on secondary indexes to stay fast. If an admin page renders slowly (seconds, not
+milliseconds), a missing index is the usual cause. These indexes are recorded in `my_schema.sql`
+and must exist on the live DB:
+
+| index | table | what full-scans without it |
+|-------|-------|----------------------------|
+| `ndx_created` | `viewed_plots` (~5.6M rows) | dashboard "plots graded · 7/30 days" — ~1.3s each → ~2ms |
+| `ndx_school_id` | `members` | schools list's per-school member count, and sort-by-members |
+| `ndx_school_id` | `teams` | schools list's per-school team count and team pills |
+| `ndx_team_id` | `teams_members` | teams list's per-team member count |
+
+To check they're present: `SHOW INDEX FROM psrsearch_viewed_plots;` (and the other three
+tables). If one is missing, re-adding it is a safe, online, reversible operation — for a large
+table use `ALTER TABLE … ADD INDEX … , ALGORITHM=INPLACE, LOCK=NONE;` so it doesn't block
+grading writes while it builds.
+
+The schools and teams lists also compute their counts with **aggregate joins**
+(`LEFT JOIN (SELECT … COUNT(*) … GROUP BY fk)`) rather than a correlated subquery per row, so
+the counting work doesn't grow with the page size and sort-by-count doesn't re-run a subquery
+for every row. If you add a new count column to one of these lists, follow the same shape.
+
 ## Safe data practices
 
 The grading data is valuable and partly irreplaceable. Rules of thumb:

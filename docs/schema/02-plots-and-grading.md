@@ -55,6 +55,12 @@ One **vote** per `(plot, member)` — the record of a member's judgment.
 The write is idempotent per `(plot_id, member_id)` — regrading updates the existing row rather
 than adding a second vote (`INSERT … ON DUPLICATE KEY UPDATE`).
 
+Indexed on `created` (`ndx_created`) as well as `plot_id`/`member_id`/`team_id`/`survey_id`.
+`created` is indexed because this ~5.6M-row table is the source of the admin dashboard's
+"plots graded in the last 7/30 days" trends; without it those `COUNT(*) … WHERE created >= ?`
+queries full-scan the table (~1.3s each). See
+[Operations → performance](../admin/06-operations.md#admin-list-performance).
+
 ## `finished_plots`
 
 One row per candidate that has reached consensus — the durable per-candidate outcome.

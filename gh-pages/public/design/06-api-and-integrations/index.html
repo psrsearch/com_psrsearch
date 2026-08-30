@@ -62,10 +62,12 @@ external systems — public notebook access and JupyterHub. Certification is the
 that ties grading privilege to a demonstrated skill check.</p>
 <h2 id="the-datatables-backed-api">The DataTables-backed API</h2>
 <p>Most API endpoints exist to feed <a href="https://datatables.net/">DataTables</a> grids in the UI — the
-member lists, the survey/team plot lists, the activity views. They speak the DataTables
-<strong>server-side</strong> protocol: the client sends <code>draw</code>, <code>start</code>, <code>length</code>, <code>columns[]</code>, <code>order[]</code>,
-and <code>search[value]</code>, and the endpoint returns that page of rows plus the total counts, doing
-the sorting, filtering, and pagination in SQL.</p>
+survey/team member rosters, the survey/team plot lists, the activity views. They speak the
+DataTables <strong>server-side</strong> protocol: the client sends <code>draw</code>, <code>start</code>, <code>length</code>, <code>columns[]</code>,
+<code>order[]</code>, and <code>search[value]</code>, and the endpoint returns that page of rows plus the total
+counts, doing the sorting, filtering, and pagination in SQL. (The <strong>admin</strong> console's member,
+team, and school lists are the exception — they are server-rendered rather than DataTables
+grids; see <a href="../../admin/01-console/index.html#the-cadmin-design-system">Admin → console</a>.)</p>
 <p>Two rules make this safe (they were hardened deliberately; see the
 <a href="../../developer/04-authorization/index.html">developer guide</a>):</p>
 <ul>

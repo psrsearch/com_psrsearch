@@ -42,6 +42,7 @@
 <li><a class="chapter-nav__link is-active" href="index.html">Operations &amp; troubleshooting</a><ul class="section-nav__list">
 <li><a class="section-nav__link section-nav__link--l2" href="#the-two-databases">The two databases</a></li>
 <li><a class="section-nav__link section-nav__link--l2" href="#symptom-cause">Symptom → cause</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#admin-list-performance">Admin list performance</a></li>
 <li><a class="section-nav__link section-nav__link--l2" href="#safe-data-practices">Safe data practices</a></li>
 <li><a class="section-nav__link section-nav__link--l2" href="#where-to-look">Where to look</a></li>
 </ul></li>
@@ -98,6 +99,50 @@ This is a HubZero-level issue, not a psrsearch one: the upload virus scanner (Cl
 answering — usually the <code>clamd</code> daemon isn't running or its signature database is stale, so the
 scan errors and the upload is (correctly) rejected fail-closed. <em>Fix:</em> an operations task on the
 host — ensure the <code>clamd</code> service is up and <code>freshclam</code> has refreshed the database.</p>
+<h2 id="admin-list-performance">Admin list performance</h2>
+<p>The admin lists and dashboard read the largest tables in the database, and a few of their
+queries depend on secondary indexes to stay fast. If an admin page renders slowly (seconds, not
+milliseconds), a missing index is the usual cause. These indexes are recorded in <code>my_schema.sql</code>
+and must exist on the live DB:</p>
+<table>
+<thead>
+<tr>
+<th>index</th>
+<th>table</th>
+<th>what full-scans without it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ndx_created</code></td>
+<td><code>viewed_plots</code> (~5.6M rows)</td>
+<td>dashboard &quot;plots graded · 7/30 days&quot; — ~1.3s each → ~2ms</td>
+</tr>
+<tr>
+<td><code>ndx_school_id</code></td>
+<td><code>members</code></td>
+<td>schools list's per-school member count, and sort-by-members</td>
+</tr>
+<tr>
+<td><code>ndx_school_id</code></td>
+<td><code>teams</code></td>
+<td>schools list's per-school team count and team pills</td>
+</tr>
+<tr>
+<td><code>ndx_team_id</code></td>
+<td><code>teams_members</code></td>
+<td>teams list's per-team member count</td>
+</tr>
+</tbody>
+</table>
+<p>To check they're present: <code>SHOW INDEX FROM psrsearch_viewed_plots;</code> (and the other three
+tables). If one is missing, re-adding it is a safe, online, reversible operation — for a large
+table use <code>ALTER TABLE … ADD INDEX … , ALGORITHM=INPLACE, LOCK=NONE;</code> so it doesn't block
+grading writes while it builds.</p>
+<p>The schools and teams lists also compute their counts with <strong>aggregate joins</strong>
+(<code>LEFT JOIN (SELECT … COUNT(*) … GROUP BY fk)</code>) rather than a correlated subquery per row, so
+the counting work doesn't grow with the page size and sort-by-count doesn't re-run a subquery
+for every row. If you add a new count column to one of these lists, follow the same shape.</p>
 <h2 id="safe-data-practices">Safe data practices</h2>
 <p>The grading data is valuable and partly irreplaceable. Rules of thumb:</p>
 <ul>

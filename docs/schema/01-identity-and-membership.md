@@ -24,6 +24,10 @@ the link to the HubZero account is via [`usermap`](#usermap).
 | `certified`, `plots` | int | cached convenience counters |
 | `sub_test1`, `sub_test2`, `_team_id`, `dupe`, `mapped` | int | legacy/maintenance columns |
 
+Indexed on `school_id` (`ndx_school_id`) so the admin schools list can count a
+school's members without a full scan of the 8k-row table — see
+[Operations → performance](../admin/06-operations.md#admin-list-performance).
+
 ## `members_roles`
 
 A member's coarse roles — one row per role held. Composite primary key `(member_id, role)`.
@@ -58,6 +62,8 @@ The parent organization of a team.
 | `school_id` | int, **PK** | |
 | `schoolname` | varchar(45), UNIQUE | |
 | `address` | varchar(45) | |
+| `created` / `modified` | datetime | audit — when the school was created / last edited |
+| `created_by` / `modified_by` | int | member id who created / last edited it (shown, resolved to a name, in the admin school page) |
 
 ## `teams`
 
@@ -74,6 +80,12 @@ A working group that grades together, belonging to one school.
 | `join_policy` | int | whether members may self-join |
 | `discoverability` | int | whether the team is listed/browsable |
 | `plots` | int | cached graded-plot counter |
+| `created` / `modified` | datetime | audit — when the team was created / last edited |
+| `created_by` / `modified_by` | int | member id who created / last edited it (shown, resolved to a name, in the admin team page) |
+
+Indexed on `school_id` (`ndx_school_id`) so the admin schools list can count and
+list a school's teams without a full scan — see
+[Operations → performance](../admin/06-operations.md#admin-list-performance).
 
 ## `teams_members`
 
@@ -90,6 +102,11 @@ Team membership, one row per `(team, member)`, with the role flags.
 
 `Teams::canViewMember($viewer, $target)` returns true when `$viewer` is a `leader`/`mentor` of a
 team `$target` belongs to — the relationship that authorizes viewing another member's data.
+
+Besides the `(member_id, team_id)` unique key, this table is indexed on `team_id`
+alone (`ndx_team_id`) so counting/listing a team's members is a lookup, not a
+scan — the composite key can't serve a `team_id`-only lookup (`team_id` is its
+second column). See [Operations → performance](../admin/06-operations.md#admin-list-performance).
 
 ## `surveys`
 

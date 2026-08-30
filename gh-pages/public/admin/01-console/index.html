@@ -36,6 +36,8 @@
 <ul class="chapter-nav">
 <li><a class="chapter-nav__link is-active" href="index.html">The admin console</a><ul class="section-nav__list">
 <li><a class="section-nav__link section-nav__link--l2" href="#the-panels">The panels</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#the-cadmin-design-system">The `.cadmin` design system</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#dashboard">Dashboard</a></li>
 <li><a class="section-nav__link section-nav__link--l2" href="#members-panel">Members panel</a></li>
 <li><a class="section-nav__link section-nav__link--l2" href="#teams-panel">Teams panel</a></li>
 <li><a class="section-nav__link section-nav__link--l2" href="#schools-panel">Schools panel</a></li>
@@ -75,22 +77,22 @@ super-users).</p>
 <tr>
 <td><strong>Dashboard</strong></td>
 <td><code>/psrsearch/admin</code></td>
-<td>overview and entry point</td>
+<td>at-a-glance overview: totals, pending-request callout, activity trends, recent members/changes</td>
 </tr>
 <tr>
 <td><strong>Members</strong></td>
 <td><code>/psrsearch/admin/members</code></td>
-<td>the full member directory (name, email, roles), with impersonation and per-member drill-down</td>
+<td>the full member directory (name, email, type, roles), with impersonation and per-member drill-down/edit</td>
 </tr>
 <tr>
 <td><strong>Teams</strong></td>
 <td><code>/psrsearch/admin/teams</code></td>
-<td>all teams, with weekly/monthly activity and member counts; delete empty teams</td>
+<td>all teams, with school, owner and member counts; per-team page to edit, and add/remove members</td>
 </tr>
 <tr>
 <td><strong>Schools</strong></td>
 <td><code>/psrsearch/admin/schools</code></td>
-<td>all schools; delete unused ones</td>
+<td>all schools, with member and team counts; create, edit, delete, and manage a school's members and teams</td>
 </tr>
 <tr>
 <td><strong>Requests</strong></td>
@@ -98,31 +100,84 @@ super-users).</p>
 <td>the pending join/role request queue (see <a href="../03-requests/index.html">requests</a>)</td>
 </tr>
 <tr>
-<td><strong>Certifications</strong></td>
-<td>the certification panels</td>
-<td>certification definitions and sets (see <a href="../05-certification/index.html">certification</a>)</td>
+<td><strong>Trainings</strong></td>
+<td><code>/psrsearch/admin/trainings</code></td>
+<td>training/certification ladders, content and member scores (see <a href="../05-certification/index.html">certification</a>)</td>
 </tr>
 </tbody>
 </table>
-<h2 id="members-panel">Members panel</h2>
-<p>The members table is a server-side DataTables grid over the whole member directory — searchable
-and paginated — showing each member's name, email, and roles. From here an admin can:</p>
+<h2 id="the-cadmin-design-system">The <code>.cadmin</code> design system</h2>
+<p>The console's panels share one look and one interaction model, defined in
+<code>site/assets/css/admin-modern.css</code> (the <code>.cadmin-*</code> classes). Every list panel — members,
+teams, schools — is built the same way, and it is worth knowing the pattern once:</p>
 <ul>
-<li><strong>drill into a member</strong> — view their profile and per-survey/among-teams standing;</li>
+<li><strong>Server-rendered, paged lists</strong> (50 rows/page). The list is real HTML from the controller,
+not an AJAX grid — this replaced the earlier client-side DataTables directory. Paging is
+<code>?page=</code>.</li>
+<li><strong>Filter as you type.</strong> A single search box reloads the list with <code>?q=</code>, debounced; the
+filtering happens in SQL, so it works across all pages, not just the visible one.</li>
+<li><strong>Sortable columns.</strong> Column headers sort server-side via <code>?sort=&amp;dir=</code> (e.g. schools by
+name, id, member count, or team count).</li>
+<li><strong>A detail page with an overview → Edit toggle.</strong> Clicking an item opens its page, which
+shows a read-only summary and reveals an edit form on demand; &quot;search-to-add&quot; pickers
+(add a member, add a team) cancel on ×, Esc, or click-away.</li>
+<li><strong>Audit fields.</strong> Where a record carries <code>created</code>/<code>modified</code>/<code>created_by</code>/<code>modified_by</code>
+(schools, teams, trainings), the detail page shows them — resolved to member names — but
+only the fields that are set.</li>
+</ul>
+<p>Sorting and filtering are whitelisted and bound server-side (a <code>$sortColumns</code> map to safe
+<code>ORDER BY</code> expressions, bound <code>LIKE</code> for the filter), the same discipline as the
+<a href="../../developer/03-datatables-api/index.html">DataTables endpoints</a>.</p>
+<h2 id="dashboard">Dashboard</h2>
+<p>The landing page at <code>/psrsearch/admin</code> is an at-a-glance overview, not just a menu:</p>
+<ul>
+<li><strong>KPI cards</strong> — total members (and how many are certified), teams, schools, trainings, and
+the count of pending requests — each a link into that panel.</li>
+<li><strong>A pending-requests callout</strong> — a prominent banner when requests are waiting (and a
+&quot;you're all caught up&quot; state when none are), linking straight to the <a href="../03-requests/index.html">requests</a>
+queue.</li>
+<li><strong>Activity trends</strong> — plots graded in the last 7 and 30 days, and new requests in the last 30.
+These read the columns that actually carry live data: <code>viewed_plots.created</code> and
+<code>requests.created</code>. (Certification-completion dates are historically unpopulated and members
+have no signup timestamp, so those can't drive a trend — hence the plots/requests basis.)</li>
+<li><strong>Recent activity feeds</strong> — the newest members, and recently created/edited schools and teams
+(from the audit fields).</li>
+</ul>
+<h2 id="members-panel">Members panel</h2>
+<p>The members list is a server-rendered, paged directory of the whole membership — filter-as-you-type
+and sortable by name, id, type, email, or username — showing each member's name, email, type, and
+roles. (It uses a <code>LEFT JOIN</code> to the roles table so a member with no roles still appears.) From
+here an admin can:</p>
+<ul>
+<li><strong>drill into a member</strong> — open their profile page to view and <strong>edit</strong> their details (name,
+member type, activation) and their roles; the details and roles forms are saved separately so
+editing one never clobbers the other;</li>
 <li><strong>impersonate</strong> — act as that member for the rest of the session, to reproduce what they see.
-Impersonation is a token-protected action with an explicit <strong>Stop Impersonating</strong> control on
-this page; use it to diagnose &quot;it doesn't work for this student&quot; reports, then stop.</li>
+Impersonation is a token-protected action with an explicit <strong>Stop Impersonating</strong> control;
+use it to diagnose &quot;it doesn't work for this student&quot; reports, then stop.</li>
 </ul>
 <p>Because this list exposes member emails (and many members are minors), the endpoint behind it is
 restricted to admins.</p>
 <h2 id="teams-panel">Teams panel</h2>
-<p>Lists every team with its school, its member count, and its recent grading activity (this week
-/ this month). The main management action here is <strong>deleting a team</strong> — allowed only when the
-team is effectively empty (no graded activity and at most a token membership), to avoid orphaning
-work. Deletion is a token-protected POST.</p>
+<p>Lists every team with its school, owner, and member count — filterable and sortable (by name,
+id, member count, or school). Each team opens a <strong>detail page</strong> where an admin can edit the
+team's fields, see its audit trail (who created/last-edited it), and <strong>add or remove members</strong>
+through a search-to-add picker. A team can also be <strong>deleted</strong> — allowed only when it is
+effectively empty (no graded activity and at most a token membership), to avoid orphaning work.
+Every change is a token-protected POST.</p>
 <h2 id="schools-panel">Schools panel</h2>
-<p>Lists schools and lets an admin <strong>delete</strong> an unused one (token-protected). Schools are the
-parent org of teams; deleting a school is only appropriate when no teams depend on it.</p>
+<p>Lists schools with their member and team counts, and inline pills of a school's most recent
+teams — filterable and sortable (by name, id, member count, or team count). The member count
+links to that school's members; the team count and pills link to its teams. An admin can:</p>
+<ul>
+<li><strong>create</strong> a school (name + address);</li>
+<li>open a school's <strong>detail page</strong> to edit it, see its audit trail, and manage its <strong>members</strong>
+and <strong>teams</strong> — add or remove members, and move teams into the school — via search-to-add
+pickers;</li>
+<li><strong>delete</strong> a school — refused while any member or team still depends on it.</li>
+</ul>
+<p>Schools are the parent org of teams, so deleting one is only appropriate when nothing references
+it. All mutations are token-protected POSTs.</p>
 <h2 id="what-belongs-to-survey-team-managers-instead">What belongs to survey/team managers instead</h2>
 <p>The console is site-admin scope. Day-to-day management of a <em>particular</em> survey or team —
 approving its join requests, promoting its members, re-staging its queue — is done by that

@@ -40,6 +40,7 @@
 <li><a class="section-nav__link section-nav__link--l2" href="#team-roles">Team roles</a></li>
 <li><a class="section-nav__link section-nav__link--l2" href="#managing-membership">Managing membership</a></li>
 <li><a class="section-nav__link section-nav__link--l2" href="#schools">Schools</a></li>
+<li><a class="section-nav__link section-nav__link--l3" href="#managing-schools-from-the-console">Managing schools from the console</a></li>
 <li><a class="section-nav__link section-nav__link--l2" href="#deleting-teams">Deleting teams</a></li>
 </ul></li>
 <li><a class="chapter-nav__link" href="../03-requests/index.html">Requests &amp; approvals</a></li>
@@ -92,14 +93,26 @@ survey's owner/manager.</p>
 <h2 id="schools">Schools</h2>
 <p>A <strong>school</strong> is minimal — a name and address — and exists to group teams under their
 institution. Any team must belong to a school; if yours isn't listed when you create a team, you
-add it (name + address). Admins can remove a school from the admin console once no teams depend
-on it.</p>
+add it (name + address).</p>
 <p>Schools also matter for <strong>discoverability</strong>: when a prospective member registers and picks their
 school, they see that school's teams to join. Keep school names clean and unambiguous so members
 find the right team.</p>
+<h3 id="managing-schools-from-the-console">Managing schools from the console</h3>
+<p>An admin manages schools from <code>/psrsearch/admin/schools</code> (see the
+<a href="../01-console/index.html#schools-panel">console</a>). The list shows each school's member and team counts;
+opening a school gives a detail page to:</p>
+<ul>
+<li><strong>edit</strong> its name and address, with an audit trail of who created and last edited it;</li>
+<li><strong>manage its members</strong> — add or remove members through a search-to-add picker;</li>
+<li><strong>manage its teams</strong> — move a team into the school, or remove one;</li>
+<li><strong>delete</strong> the school — refused while any member or team still depends on it, so deleting a
+school never orphans a team.</li>
+</ul>
+<p>Teams are managed the same way from <code>/psrsearch/admin/teams</code>: a filterable, sortable list, and a
+per-team page to edit the team and add/remove its members.</p>
 <h2 id="deleting-teams">Deleting teams</h2>
-<p>A team can be deleted (by an admin, from the <a href="../01-console/index.html">console</a>) only when it is
-effectively empty — no graded activity and no real membership — so that deleting a team never
+<p>A team can be deleted (by an admin, from the <a href="../01-console/index.html#teams-panel">console</a>) only when it
+is effectively empty — no graded activity and no real membership — so that deleting a team never
 orphans grading work. If you're winding down a class, the members' <em>grades</em> persist in the
 science tables regardless of the team's fate; the team record is just the working-group grouping.</p>
 

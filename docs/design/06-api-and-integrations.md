@@ -7,10 +7,12 @@ that ties grading privilege to a demonstrated skill check.
 ## The DataTables-backed API
 
 Most API endpoints exist to feed [DataTables](https://datatables.net/) grids in the UI — the
-member lists, the survey/team plot lists, the activity views. They speak the DataTables
-**server-side** protocol: the client sends `draw`, `start`, `length`, `columns[]`, `order[]`,
-and `search[value]`, and the endpoint returns that page of rows plus the total counts, doing
-the sorting, filtering, and pagination in SQL.
+survey/team member rosters, the survey/team plot lists, the activity views. They speak the
+DataTables **server-side** protocol: the client sends `draw`, `start`, `length`, `columns[]`,
+`order[]`, and `search[value]`, and the endpoint returns that page of rows plus the total
+counts, doing the sorting, filtering, and pagination in SQL. (The **admin** console's member,
+team, and school lists are the exception — they are server-rendered rather than DataTables
+grids; see [Admin → console](../admin/01-console.md#the-cadmin-design-system).)
 
 Two rules make this safe (they were hardened deliberately; see the
 [developer guide](../developer/04-authorization.md)):

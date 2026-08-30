@@ -40,7 +40,7 @@
 <li><a class="section-nav__link section-nav__link--l2" href="#query-bind-conventions">Query + bind conventions</a></li>
 <li><a class="section-nav__link section-nav__link--l3" href="#pitfalls-that-have-bitten-this-codebase">Pitfalls that have bitten this codebase</a></li>
 <li><a class="section-nav__link section-nav__link--l3" href="#sql-injection-safety-load-bearing">SQL-injection safety (load-bearing)</a></li>
-<li><a class="section-nav__link section-nav__link--l2" href="#migrations">Migrations</a></li>
+<li><a class="section-nav__link section-nav__link--l2" href="#schema-changes">Schema changes</a></li>
 </ul></li>
 <li><a class="chapter-nav__link" href="../03-datatables-api/index.html">The DataTables API</a></li>
 <li><a class="chapter-nav__link" href="../04-authorization/index.html">Authorization &amp; hardening</a></li>
@@ -113,10 +113,20 @@ map the column to a known-safe identifier and normalize the direction to <code>A
 <li><strong>Escape LIKE wildcards.</strong> A bound <code>LIKE ?</code> still treats <code>%</code>/<code>_</code> in the value as wildcards;
 escape them (<code>addcslashes($term, '\\%_')</code>) so a search term is literal.</li>
 </ul>
-<h2 id="migrations">Migrations</h2>
-<p>Schema changes go in <code>migrations/</code> as HubZero migrations, applied through the CMS's migration
-runner. The live schema is documented in the <a href="../../schema/index.html">schema manual</a>; keep it in
-sync when you add or alter a table.</p>
+<h2 id="schema-changes">Schema changes</h2>
+<p>The canonical schema lives in <strong><code>my_schema.sql</code></strong> at the component root — a <code>CREATE TABLE</code> dump
+of the <code>psrsearch_</code> tables (including their indexes). When you add or alter a table, a column, or
+an <strong>index</strong>, update <code>my_schema.sql</code> to match, and apply the same change to the live DB. The
+recent audit columns (<code>created</code>/<code>modified</code>/<code>created_by</code>/<code>modified_by</code> on <code>schools</code>, <code>teams</code>,
+<code>training</code>) and the admin-list performance indexes were made this way — see
+<a href="../../admin/06-operations/index.html#admin-list-performance">Operations → performance</a> for the indexes and
+why they matter.</p>
+<p>Larger one-time data migrations are kept as dated, reviewable scripts under <strong><code>sql/</code></strong> (e.g. the
+certification → training migration). A HubZero migration also exists under <code>migrations/</code> for the
+original component install and can be used for changes that must run through the CMS's migration
+runner, but day-to-day schema work is tracked in <code>my_schema.sql</code>.</p>
+<p>The live schema is documented table-by-table in the <a href="../../schema/index.html">schema manual</a>; keep it
+in sync too.</p>
 
         </div>
       </article>
