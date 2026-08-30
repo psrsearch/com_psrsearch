@@ -1156,6 +1156,51 @@ class Admin extends Base
 		App::abort(404, "Not Found");
 	}
 
+	/**
+	 * Apply an admin accept/reject to a pending request. Self-contained (not
+	 * routed through the member-facing requests endpoint): on accept it grants
+	 * the requested access — team member/leader/mentor, survey owner/manager/
+	 * member/team, or a PSC role — then marks the request; on reject it just
+	 * marks it declined.
+	 */
+	private function applyRequestAction(array $req, $action)
+	{
+		$rid    = (int) $req['id'];
+		$cat    = (string) $req['category'];
+		$type   = (string) $req['type'];
+		$target = (int) $req['target_id'];
+		$who    = (int) $req['member_id'];   // for survey team_member this is a team id
+
+		if ($action === 'reject')
+		{
+			Models\Requests::reject_request_id($rid, (int) $this->member_id);
+			Notify::success('Request rejected.');
+			return;
+		}
+
+		// accept: grant the requested access, then mark the request accepted.
+		if ($cat === 'team')
+		{
+			if ($type === 'member') { Models\Teams::grant_member_access($target, $who); }
+			else if ($type === 'leader') { Models\Teams::grant_leader_access($target, $who); }
+			else if ($type === 'mentor') { Models\Teams::grant_mentor_access($target, $who); }
+		}
+		else if ($cat === 'survey')
+		{
+			if ($type === 'owner') { Models\Surveys::grant_owner_access($target, $who); }
+			else if ($type === 'manager') { Models\Surveys::grant_manager_access($target, $who); }
+			else if ($type === 'member') { Models\Surveys::grant_member_access($target, $who); }
+			else if ($type === 'team_member') { Models\Surveys::grant_team_access($target, $who); }
+		}
+		else if ($cat === 'role')
+		{
+			Models\Roles::add_to_role($who, $type);
+		}
+
+		Models\Requests::accept_request_id($rid, (int) $this->member_id);
+		Notify::success('Request accepted.');
+	}
+
 	public function requestsTask()
 	{
 		if (!$this->admin)
@@ -1163,18 +1208,30 @@ class Admin extends Base
 			App::abort(403, 'You do not have permission to the psrsearch requests administration dashboard.');
 		}
 
-		if ( Request::getMethod() != 'GET' )
-		{
-			App::abort(404, 'Not Found');
-		}
-
 		$filter = Request::getCmd('filter', 'all');
-
-		if (!in_array($filter, array('all','roles','teams','surveys')))
+		if (!in_array($filter, array('all', 'roles', 'teams', 'surveys')))
 		{
-			App::abort(404, 'Not Found');
+			$filter = 'all';
 		}
-		
+
+		if (Request::getMethod() == 'POST')
+		{
+			Request::checkToken();
+			$req    = Models\Requests::request(Request::getInt('request_id', 0));
+			$action = Request::getCmd('action', '');
+			if ($req && in_array($action, array('accept', 'reject')))
+			{
+				$this->applyRequestAction($req, $action);
+			}
+			App::redirect('/psrsearch/admin/requests' . ($filter === 'all' ? '' : '/' . $filter));
+			return;
+		}
+
+		if (Request::getMethod() != 'GET')
+		{
+			App::abort(405, 'Method Not Allowed');
+		}
+
 		$team_requests = Models\Requests::team_requests(null, null, null, null, 1);
 		$survey_requests = Models\Requests::survey_requests(null, null, null, null, 1);
 		$survey_team_requests = Models\Requests::survey_requests(null, 'team_member', null, null, 1);
@@ -1185,6 +1242,7 @@ class Admin extends Base
 			->set('survey_requests', $survey_requests)
 			->set('survey_team_requests', $survey_team_requests)
 			->set('role_requests', $role_requests)
+			->set('counts', Models\Requests::pending_requests_count())
 			->set('filter', $filter)
 			->setLayout('requests')
 			->display();

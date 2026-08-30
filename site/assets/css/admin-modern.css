@@ -371,3 +371,12 @@ a.cadmin-stat:hover { background: #eef1f8; border-color: #cdd6ea; }
 .cadmin-schools tr.is-impersonated { background: var(--c-warn-bg); }
 .cadmin-rolegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: .5rem .9rem; }
 .cadmin-role { display: inline-flex; align-items: center; gap: .45rem; }
+
+/* requests admin: tab counts, accept/reject, comment */
+.cadmin-tabcount { display: inline-block; background: var(--c-danger); color: #fff; border-radius: 999px; padding: .02rem .4rem; font-size: .72rem; font-weight: 700; margin-left: .3rem; vertical-align: 1px; }
+.cadmin-tab.is-active .cadmin-tabcount { background: #fff; color: var(--c-accent); }
+.cadmin-btn.good { background: var(--c-good); border-color: var(--c-good); color: #fff; }
+.cadmin-btn.good:hover { background: #256628; border-color: #256628; }
+.cadmin-req-actions { display: inline-flex; gap: .4rem; }
+.cadmin-req-comment { color: var(--c-ink-soft); max-width: 24rem; white-space: normal; }
+td.cadmin-audit { color: var(--c-ink-soft); font-size: .85rem; white-space: nowrap; }

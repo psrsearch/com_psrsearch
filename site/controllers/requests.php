@@ -108,7 +108,7 @@ class Requests extends Base
                                                 $message2 .= "I would like to be a MEMBER of your pulsar search team [" . $team['team_name'] . "].\r\n\r\n";
                                                 $message2 .= "Could you please approve the request at ";
                                                 $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/" . $team['team_id'] . "/manage\r\n";
-                                                $message2 .= "\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
+                                                $message2 .= "\r\nThanks,\r\n{$member['firstname']} {$member['lastname']} ({$member['email']})";
                                                 $subject = "Request to be a MEMBER of PSRsearch team [" .  $team['team_name'] . "]";
                                         }
                                         else if ($type == 'leader')
@@ -117,7 +117,7 @@ class Requests extends Base
                                                 $message2 .= "I would like to be a LEADER of your pulsar search team [" . $team['team_name'] . "].\r\n\r\n";
                                                 $message2 .= "Could you please approve the request at ";
                                                 $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/" . $team['team_id'] . "/manage\r\n";
-                                                $message2 .= "\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
+                                                $message2 .= "\r\nThanks,\r\n{$member['firstname']} {$member['lastname']} ({$member['email']})";
                                                 $subject = "Request to be a LEADER of PSRsearch team [" .  $team['team_name'] . "]";
                                         }
                                         else if ($type == 'mentor')
@@ -126,7 +126,7 @@ class Requests extends Base
                                                 $message2 .= "I would like to be a MENTOR of your pulsar search team [" . $team['team_name'] . "].\r\n\r\n";
                                                 $message2 .= "Could you please approve the request at ";
                                                 $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/" . $team['team_id'] . "/manage\r\n";
-                                                $message2 .= "\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
+                                                $message2 .= "\r\nThanks,\r\n{$member['firstname']} {$member['lastname']} ({$member['email']})";
                                                 $subject = "Request to be a MENTOR of PSRsearch team [" .  $team['team_name'] . "]";
                                         }
 
@@ -198,22 +198,22 @@ class Requests extends Base
 
                                         if ($type == 'member')
                                         {
-                                                $message2 = "I would like to be a MEMBER of your pulsar survey.  Could you please approve the request on the PSRsearch site?\r\n\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
+                                                $message2 = "I would like to be a MEMBER of your pulsar survey.  Could you please approve the request on the PSRsearch site?\r\n\r\nThanks,\r\n{$member['firstname']} {$member['lastname']} ({$member['email']})";
                                                 $subject = "Request to be a MEMBER of survey - PSRsearch";
                                         }
                                         else if ($type == 'manager')
                                         {
-                                                $message2 = "I would like to be a MANAGER of your pulsar survey.  Could you please approve the request on the PSRsearch site?\r\n\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
+                                                $message2 = "I would like to be a MANAGER of your pulsar survey.  Could you please approve the request on the PSRsearch site?\r\n\r\nThanks,\r\n{$member['firstname']} {$member['lastname']} ({$member['email']})";
                                                 $subject = "Request to be a MANAGER of survey - PSRsearch";
                                         }
                                         else if ($type == 'owner')
                                         {
-                                                $message2 = "I would like to be the OWNER of your pulsar survey.  Could you please approve the request on the PSRsearch site?\r\n\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
+                                                $message2 = "I would like to be the OWNER of your pulsar survey.  Could you please approve the request on the PSRsearch site?\r\n\r\nThanks,\r\n{$member['firstname']} {$member['lastname']} ({$member['email']})";
                                                 $subject = "Request to be OWNER of survey - PSRsearch";
                                         }
                                         else if ($type == 'team_member')
                                         {
-                                                $message2 = "I would like team [{$team['team_name']}] to be a MEMBER of your pulsar survey.  Could you please approve the request on the PSRsearch site?\r\n\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
+                                                $message2 = "I would like team [{$team['team_name']}] to be a MEMBER of your pulsar survey.  Could you please approve the request on the PSRsearch site?\r\n\r\nThanks,\r\n{$member['firstname']} {$member['lastname']} ({$member['email']})";
                                                 $subject = "Request to be OWNER of survey - PSRsearch";
                                         }
 
@@ -304,7 +304,7 @@ class Requests extends Base
                                                 $message2 .= "I would like to be able to CREATE TEAMS on the PSRsearch site.\r\n\r\n";
                                                 $message2 .= "Could you please approve this request at ";
                                                 $message2 .= rtrim( Request::base(),'/') . "/psrsearch/admin/requests\r\n";
-                                                $message2 .= "\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
+                                                $message2 .= "\r\nThanks,\r\n{$member['firstname']} {$member['lastname']} ({$member['email']})";
                                                 $subject = "Request to be a site TEAM CREATOR - PSRsearch";
                                         }
                                         else if ($type == 'survey-creator')
@@ -313,7 +313,7 @@ class Requests extends Base
                                                 $message2 .= "I would like to be able to CREATE SURVEYS on the PSRsearch site.\r\n\r\n";
                                                 $message2 .= "Could you please approve this request at ";
                                                 $message2 .= rtrim( Request::base(),'/') . "/psrsearch/admin/requests\r\n";
-                                                $message2 .= "\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
+                                                $message2 .= "\r\nThanks,\r\n{$member['firstname']} {$member['lastname']} ({$member['email']})";
                                                 $subject = "Request to be a site SURVEY CREATOR - PSRsearch";
                                         }
                                         else if ($type == 'admin')
@@ -322,7 +322,7 @@ class Requests extends Base
                                                 $message2 .= "I would like to be an ADMINISTRATOR on the PSRsearch site.\r\n\r\n";
                                                 $message2 .= "Could you please approve this request at ";
                                                 $message2 .= rtrim( Request::base(),'/') . "/psrsearch/admin/requests\r\n";
-                                                $message2 .= "\r\nThanks,\r\n${member['firstname']} ${member['lastname']} (${member['email']})";
+                                                $message2 .= "\r\nThanks,\r\n{$member['firstname']} {$member['lastname']} ({$member['email']})";
                                                 $subject = "Request to be a site ADMINISTRATOR - PSRsearch";
                                         }
 
@@ -473,9 +473,9 @@ class Requests extends Base
                                                 if ($result)
                                                 {
                                                         $message2 = "Dear " . $member['firstname'] . " " . $member['lastname'] . ",\r\n\r\n";
-                                                        $message2 .= "Your request to join pulsar search team [${team['team_name']}] as a MEMBER has been approved.\r\n";
-                                                        $message2 .= "\r\n- ${manager['firstname']} ${manager['lastname']}\r\n";
-                                                        $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/${team['team_id']}\r\n";
+                                                        $message2 .= "Your request to join pulsar search team [{$team['team_name']}] as a MEMBER has been approved.\r\n";
+                                                        $message2 .= "\r\n- {$manager['firstname']} {$manager['lastname']}\r\n";
+                                                        $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/{$team['team_id']}\r\n";
                                                         $subject = "Request to be a MEMBER of PSRsearch team [" .  $team['team_name'] . "]";
                                                         Helpers\Mail::rmail($member['email'], $subject, $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
                                                 }
@@ -487,9 +487,9 @@ class Requests extends Base
                                                 if ($result)
                                                 {
                                                         $message2 = "Dear " . $member['firstname'] . " " . $member['lastname'] . ",\r\n\r\n";
-                                                        $message2 .= "Your request to join pulsar search team [${team['team_name']}] as a LEADER has been approved.\r\n";
-                                                        $message2 .= "\r\n- ${manager['firstname']} ${manager['lastname']}";
-                                                        $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/${team['team_id']}\r\n";
+                                                        $message2 .= "Your request to join pulsar search team [{$team['team_name']}] as a LEADER has been approved.\r\n";
+                                                        $message2 .= "\r\n- {$manager['firstname']} {$manager['lastname']}";
+                                                        $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/{$team['team_id']}\r\n";
                                                         $subject = "Request to be a LEADER of PSRsearch team [" .  $team['team_name'] . "]";
                                                         Helpers\Mail::rmail($member['email'], $subject, $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
                                                 }
@@ -501,9 +501,9 @@ class Requests extends Base
                                                 if ($result)
                                                 {
                                                         $message2 = "Dear " . $member['firstname'] . " " . $member['lastname'] . ",\r\n\r\n";
-                                                        $message2 .= "Your request to join pulsar search team [${team['team_name']}] as a MENTOR has been approved.\r\n";
-                                                        $message2 .= "\r\n- ${manager['firstname']} ${manager['lastname']}";
-                                                        $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/${team['team_id']}\r\n";
+                                                        $message2 .= "Your request to join pulsar search team [{$team['team_name']}] as a MENTOR has been approved.\r\n";
+                                                        $message2 .= "\r\n- {$manager['firstname']} {$manager['lastname']}";
+                                                        $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/{$team['team_id']}\r\n";
                                                         $subject = "Request to be a MENTOR of PSRsearch team [" .  $team['team_name'] . "]";
                                                         Helpers\Mail::rmail($member['email'], $subject, $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
                                                 }
@@ -540,7 +540,7 @@ class Requests extends Base
                                                 {
                                                         $message2 = "Dear " . $member['firstname'] . " " . $member['lastname'] . ",\r\n\r\n";
                                                         $message2 .= "Your request to be able to CREATE TEAMS on the PSRsearch site has been approved.\r\n";
-                                                        $message2 .= "\r\n- ${manager['firstname']} ${manager['lastname']}";
+                                                        $message2 .= "\r\n- {$manager['firstname']} {$manager['lastname']}";
                                                         $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/}\r\n";
                                                         $subject = "Request to be a site TEAM CREATOR - PSRsearch";
                                                         Helpers\Mail::rmail($member['email'], $subject, $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
@@ -549,7 +549,7 @@ class Requests extends Base
                                                 {
                                                         $message2 = "Dear " . $member['firstname'] . " " . $member['lastname'] . ",\r\n\r\n";
                                                         $message2 .= "Your request to be able to CREATE SURVEYS on the PSRsearch site has been approved.\r\n";
-                                                        $message2 .= "\r\n- ${manager['firstname']} ${manager['lastname']}";
+                                                        $message2 .= "\r\n- {$manager['firstname']} {$manager['lastname']}";
                                                         $message2 .= rtrim( Request::base(),'/') . "/psrsearch/surveys/}\r\n";
                                                         $subject = "Request to be a site SURVEY CREATOR - PSRsearch";
                                                         Helpers\Mail::rmail($member['email'], $subject, $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
@@ -598,36 +598,36 @@ class Requests extends Base
                                                 {
                                                         $message2 = "Dear " . $member['firstname'] . " " . $member['lastname'] . ",\r\n\r\n";
                                                         $message2 .= "Your request to join pulsar search team [{$team['team_name']}] as a MEMBER has been declined.\r\n";
-                                                        $message2 .= "\r\n- ${manager['firstname']} ${manager['lastname']}";
-                                                        $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/${team['team_id']}\r\n";
+                                                        $message2 .= "\r\n- {$manager['firstname']} {$manager['lastname']}";
+                                                        $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/{$team['team_id']}\r\n";
                                                         $subject = "Request to be a MEMBER of PSRsearch team [" .  $team['team_name'] . "]";
                                                         Helpers\Mail::rmail($member['email'], $subject, $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
                                                 }
                                         }
-                                        if ($request['type'] == 'leader' && $team && $manager && member)
+                                        if ($request['type'] == 'leader' && $team && $manager && $member)
                                         {
                                                 $result = Models\Teams::revoke_leader_access($request['target_id'], $request['member_id']);
 
                                                 if ($result)
                                                 {
                                                         $message2 = "Dear " . $member['firstname'] . " " . $member['lastname'] . ",\r\n\r\n";
-                                                        $message2 .= "Your request to join pulsar search team [${$team['team_name']}] as a LEADRER has been declined.\r\n";
-                                                        $message2 .= "\r\n- ${manager['firstname']} ${manager['lastname']}";
-                                                        $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/${team['team_id']}\r\n";
+                                                        $message2 .= "Your request to join pulsar search team [{$team['team_name']}] as a LEADRER has been declined.\r\n";
+                                                        $message2 .= "\r\n- {$manager['firstname']} {$manager['lastname']}";
+                                                        $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/{$team['team_id']}\r\n";
                                                         $subject = "Request to be a LEADER of PSRsearch team [" .  $team['team_name'] . "]";
                                                         Helpers\Mail::rmail($member['email'], $subject, $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
                                                 }
                                         }
-                                        if ($request['type'] == 'mentor' && $team && $manager && member)
+                                        if ($request['type'] == 'mentor' && $team && $manager && $member)
                                         {
                                                 $result = Models\Teams::revoke_mentor_access($request['target_id'], $request['member_id']);
 
                                                 if ($result)
                                                 {
                                                         $message2 = "Dear " . $member['firstname'] . " " . $member['lastname'] . ",\r\n\r\n";
-                                                        $message2 .= "Your request to join pulsar search team [${$team['team_name']}] as a MENTOR has been declined.\r\n";
-                                                        $message2 .= "\r\n- ${manager['firstname']} ${manager['lastname']}";
-                                                        $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/${team['team_id']}\r\n";
+                                                        $message2 .= "Your request to join pulsar search team [{$team['team_name']}] as a MENTOR has been declined.\r\n";
+                                                        $message2 .= "\r\n- {$manager['firstname']} {$manager['lastname']}";
+                                                        $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/{$team['team_id']}\r\n";
                                                         $subject = "Request to be a MENTOR of PSRsearch team [" .  $team['team_name'] . "]";
                                                         Helpers\Mail::rmail($member['email'], $subject, $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
                                                 }
@@ -654,6 +654,12 @@ class Requests extends Base
                                 }
                                 else if ($request['category'] == 'role')
                                 {
+                                        // $member/$manager are only set in the team branch above; a role
+                                        // reject needs them for the notification email, so resolve them here
+                                        // (mirrors the accept-role branch).
+                                        $manager = Models\Members::member($this->member_id);
+                                        $member  = Models\Members::member($request['member_id']);
+
                                         $result = Models\Roles::remove_from_role($request['member_id'], $request['type']);
 
                                         if ($result)
@@ -662,7 +668,7 @@ class Requests extends Base
                                                 {
                                                         $message2 = "Dear " . $member['firstname'] . " " . $member['lastname'] . ",\r\n\r\n";
                                                         $message2 .= "Your request to be able to CREATE TEAMS on the PSRsearch site has been declined.\r\n";
-                                                        $message2 .= "\r\n- ${manager['firstname']} ${manager['lastname']}";
+                                                        $message2 .= "\r\n- {$manager['firstname']} {$manager['lastname']}";
                                                         $message2 .= rtrim( Request::base(),'/') . "/psrsearch/teams/}\r\n";
                                                         $subject = "Request to be a site TEAM CREATOR - PSRsearch";
                                                         Helpers\Mail::rmail($member['email'], $subject, $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
@@ -671,7 +677,7 @@ class Requests extends Base
                                                 {
                                                         $message2 = "Dear " . $member['firstname'] . " " . $member['lastname'] . ",\r\n\r\n";
                                                         $message2 .= "Your request to be able to CREATE SURVEYS on the PSRsearch site has been declined.\r\n";
-                                                        $message2 .= "\r\n- ${manager['firstname']} ${manager['lastname']}";
+                                                        $message2 .= "\r\n- {$manager['firstname']} {$manager['lastname']}";
                                                         $message2 .= rtrim( Request::base(),'/') . "/psrsearch/surveys/}\r\n";
                                                         $subject = "Request to be a site SURVEY CREATOR - PSRsearch";
                                                         Helpers\Mail::rmail($member['email'], $subject, $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
@@ -680,7 +686,7 @@ class Requests extends Base
                                                 {
                                                         $message2 = "Dear " . $member['firstname'] . " " . $member['lastname'] . ",\r\n\r\n";
                                                         $message2 .= "Your request to be an ADMINISRATOR on the PSRsearch site has been declined.\r\n";
-                                                        $message2 .= "\r\n- ${manager['firstname']} ${manager['lastname']}";
+                                                        $message2 .= "\r\n- {$manager['firstname']} {$manager['lastname']}";
                                                         $message2 .= rtrim( Request::base(),'/') . "/psrsearch}\r\n";
                                                         $subject = "Request to be a site ADMINISTRATOR - PSRsearch";
                                                         Helpers\Mail::rmail($member['email'], $subject, $message2, "From: ". App::get('config')->get('psrsearch_mailfrom'));
