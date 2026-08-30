@@ -158,6 +158,14 @@ class ViewedPlots
 		$db->transactionCommit();
 	}
 
+	/** How many plots were graded (viewed_plots) since a datetime — dashboard trend. */
+	static function graded_since($since)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->prepare("SELECT COUNT(*) FROM psrsearch_viewed_plots WHERE created >= ?")->bind(array((string) $since));
+		return (int) $db->loadResult();
+	}
+
 	static function team_summaries($year, $month, $week)
 	{
         $db = Models\Database::getPsrsearchDBO();

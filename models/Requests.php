@@ -331,6 +331,14 @@ class Requests
 		return $result;
 	}
 
+	/** How many requests were created since a datetime — dashboard trend. */
+	static function created_since($since)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->prepare("SELECT COUNT(*) FROM psrsearch_requests WHERE created >= ?")->bind(array((string) $since));
+		return (int) $db->loadResult();
+	}
+
 	static function pending_requests_count()
 	{
 		$db = Models\Database::getPsrsearchDBO();

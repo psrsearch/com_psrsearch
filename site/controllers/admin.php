@@ -44,6 +44,16 @@ class Admin extends Base
 			App::abort(405, 'Method Not Allowed');
 		}
 
+		$weekAgo  = date('Y-m-d H:i:s', strtotime('-7 days'));
+		$monthAgo = date('Y-m-d H:i:s', strtotime('-30 days'));
+
+		// Recently created/modified schools + teams, merged and sorted by time.
+		$changes = array();
+		foreach (Models\Schools::recent(6) as $r) { $r['kind'] = 'school'; $changes[] = $r; }
+		foreach (Models\Teams::recent(6) as $r)   { $r['kind'] = 'team';   $changes[] = $r; }
+		usort($changes, function ($a, $b) { return strcmp((string) $b['ts'], (string) $a['ts']); });
+		$changes = array_slice($changes, 0, 6);
+
 		$this->view
 			->set('stats', array(
 				'members'   => Models\Members::admin_count(''),
@@ -53,6 +63,13 @@ class Admin extends Base
 				'trainings' => count(Models\Training::trainings_all()),
 			))
 			->set('pending', Models\Requests::pending_requests_count())
+			->set('trends', array(
+				'graded_week'   => Models\ViewedPlots::graded_since($weekAgo),
+				'graded_month'  => Models\ViewedPlots::graded_since($monthAgo),
+				'requests_month' => Models\Requests::created_since($monthAgo),
+			))
+			->set('recent_members', Models\Members::recent(6))
+			->set('recent_changes', $changes)
 			->setLayout('dashboard')
 			->display();
 	}

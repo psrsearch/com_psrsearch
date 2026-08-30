@@ -98,6 +98,26 @@ class Schools
 		return $db->loadAssocList();
 	}
 
+	/**
+	 * Recently created/modified schools for the dashboard activity feed. Each
+	 * row: id, name, ts (effective timestamp), action (created|updated), by_name.
+	 */
+	static function recent($limit = 6)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->setQuery(
+			"SELECT s.school_id AS id, s.schoolname AS name, " .
+			"COALESCE(s.modified, s.created) AS ts, " .
+			"IF(s.modified IS NOT NULL, 'updated', 'created') AS action, " .
+			"TRIM(CONCAT(COALESCE(b.firstname, ''), ' ', COALESCE(b.lastname, ''))) AS by_name " .
+			"FROM psrsearch_schools s " .
+			"LEFT JOIN psrsearch_members b ON b.member_id = IF(s.modified IS NOT NULL, s.modified_by, s.created_by) " .
+			"WHERE s.created IS NOT NULL OR s.modified IS NOT NULL " .
+			"ORDER BY ts DESC LIMIT " . (int) $limit
+		);
+		return $db->loadAssocList();
+	}
+
 	/** Lightweight id+name list of all schools, ordered by name (for dropdowns). */
 	static function names()
 	{

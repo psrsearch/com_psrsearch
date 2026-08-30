@@ -1143,6 +1143,26 @@ class Teams
 		$db->execute();
 	}
 
+	/**
+	 * Recently created/modified teams for the dashboard activity feed. Each row:
+	 * id, name, ts (effective timestamp), action (created|updated), by_name.
+	 */
+	static function recent($limit = 6)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->setQuery(
+			"SELECT t.team_id AS id, t.team_name AS name, " .
+			"COALESCE(t.modified, t.created) AS ts, " .
+			"IF(t.modified IS NOT NULL, 'updated', 'created') AS action, " .
+			"TRIM(CONCAT(COALESCE(b.firstname, ''), ' ', COALESCE(b.lastname, ''))) AS by_name " .
+			"FROM psrsearch_teams t " .
+			"LEFT JOIN psrsearch_members b ON b.member_id = IF(t.modified IS NOT NULL, t.modified_by, t.created_by) " .
+			"WHERE t.created IS NOT NULL OR t.modified IS NOT NULL " .
+			"ORDER BY ts DESC LIMIT " . (int) $limit
+		);
+		return $db->loadAssocList();
+	}
+
 	/** Members matching a query that are not already on this team (add-member search). */
 	static function admin_search_members_to_add($team_id, $query, $limit = 20)
 	{

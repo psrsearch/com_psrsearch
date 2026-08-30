@@ -645,7 +645,8 @@ CREATE TABLE `psrsearch_viewed_plots` (
   KEY `ndx_member_id` (`member_id`),
   KEY `ndx_plot_id` (`plot_id`),
   KEY `ndx_team_id` (`team_id`),
-  KEY `ndx_survey_id` (`survey_id`)
+  KEY `ndx_survey_id` (`survey_id`),
+  KEY `ndx_created` (`created`)
 ) ENGINE=InnoDB AUTO_INCREMENT=5761833 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

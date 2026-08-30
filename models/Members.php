@@ -339,6 +339,20 @@ class Members
 		return $db->loadAssocList();
 	}
 
+	/**
+	 * The most recent members (by member_id, which is the signup order — the
+	 * members table has no created timestamp). For the dashboard activity feed.
+	 */
+	static function recent($limit = 6)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+		$db->setQuery(
+			"SELECT member_id, firstname, lastname, user_name, member_type " .
+			"FROM psrsearch_members ORDER BY member_id DESC LIMIT " . (int) $limit
+		);
+		return $db->loadAssocList();
+	}
+
 	/** How many members are fully certified (members.status = 2). */
 	static function certified_count()
 	{
