@@ -314,3 +314,18 @@ a.cadmin-pill.more:hover { color: var(--c-accent); background: transparent; }
 .cadmin-meta { display: grid; grid-template-columns: auto 1fr; gap: .2rem 1rem; margin: 0 0 1rem; font-size: .9rem; }
 .cadmin-meta dt { color: var(--c-ink-soft); }
 .cadmin-meta dd { margin: 0; font-weight: 600; }
+
+/* ---- formatted details section (school details panel) ---- */
+.cadmin-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 0 .9rem; }
+.cadmin-panel-head h3 { margin: 0; }
+.cadmin-details { display: flex; flex-direction: column; max-width: 46rem; }
+.cadmin-detail-row { display: grid; grid-template-columns: 9rem 1fr; align-items: center; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--c-border); }
+.cadmin-detail-row:first-child { padding-top: 0; }
+.cadmin-detail-label { color: var(--c-ink-soft); font-size: .85rem; font-weight: 600; }
+.cadmin-detail-value { font-weight: 600; color: var(--c-ink); }
+.cadmin-detail-value a { color: var(--c-accent); }
+.cadmin-mono { font-variant-numeric: tabular-nums; letter-spacing: .01em; }
+.cadmin-input { width: 100%; max-width: 26rem; padding: .5rem .6rem; border: 1px solid var(--c-border); border-radius: 8px; font: inherit; background: var(--c-surface); color: var(--c-ink); }
+.cadmin-input:focus { outline: none; border-color: var(--c-accent); box-shadow: 0 0 0 3px rgba(0, 40, 85, .12); }
+.cadmin-panel-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--c-border); }
+.cadmin-foot-right { display: flex; align-items: center; gap: .75rem; }

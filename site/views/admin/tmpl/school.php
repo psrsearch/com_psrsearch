@@ -43,26 +43,48 @@ $pageUrl = function ($n) use ($base, $q) {
 				<span class="cadmin-idtag">#<?= $sid ?></span>
 			</div>
 
-			<!-- Edit school -->
+			<!-- School details -->
 			<div class="cadmin-panel">
-				<h3>School details</h3>
-				<dl class="cadmin-meta">
-					<dt>School ID</dt><dd>#<?= $sid ?></dd>
-					<dt>Members</dt><dd><a href="#members"><?= (int) $school['member_count'] ?></a></dd>
-					<dt>Teams</dt><dd><a href="#teams"><?= (int) $school['team_count'] ?></a></dd>
-				</dl>
-				<form class="cadmin-inlineform" method="post" action="<?= $base ?>/edit">
+				<div class="cadmin-panel-head">
+					<h3>School details</h3>
+				</div>
+
+				<form id="school-edit" class="cadmin-details" method="post" action="<?= $base ?>/edit">
 					<input type="hidden" name="<?= $token ?>" value="1">
-					<input type="text" name="schoolname" value="<?= htmlspecialchars($school['schoolname']) ?>" required>
-					<input type="text" name="address" value="<?= htmlspecialchars((string) $school['address']) ?>" placeholder="Address (optional)">
-					<button type="submit" class="cadmin-btn">Save</button>
+
+					<div class="cadmin-detail-row">
+						<span class="cadmin-detail-label">School ID</span>
+						<span class="cadmin-detail-value cadmin-mono">#<?= $sid ?></span>
+					</div>
+					<div class="cadmin-detail-row">
+						<label class="cadmin-detail-label" for="f-schoolname">Name</label>
+						<input id="f-schoolname" class="cadmin-input" type="text" name="schoolname" value="<?= htmlspecialchars($school['schoolname']) ?>" required>
+					</div>
+					<div class="cadmin-detail-row">
+						<label class="cadmin-detail-label" for="f-address">Address</label>
+						<input id="f-address" class="cadmin-input" type="text" name="address" value="<?= htmlspecialchars((string) $school['address']) ?>" placeholder="Not set">
+					</div>
+					<div class="cadmin-detail-row">
+						<span class="cadmin-detail-label">Members</span>
+						<span class="cadmin-detail-value"><a href="#members"><?= (int) $school['member_count'] ?></a></span>
+					</div>
+					<div class="cadmin-detail-row">
+						<span class="cadmin-detail-label">Teams</span>
+						<span class="cadmin-detail-value"><a href="#teams"><?= (int) $school['team_count'] ?></a></span>
+					</div>
 				</form>
-				<form method="post" action="<?= $base ?>/delete" style="margin-top:.6rem"
-					onsubmit="return confirm('Delete this school? This cannot be undone.');">
-					<input type="hidden" name="<?= $token ?>" value="1">
-					<button type="submit" class="cadmin-btn ghost danger"<?= $canDelete ? '' : ' disabled title="Remove all members and teams first"' ?>>Delete school</button>
-					<?php if (!$canDelete): ?><span class="cadmin-sub" style="margin-left:.5rem">Remove its members and teams before deleting.</span><?php endif ?>
-				</form>
+
+				<div class="cadmin-panel-foot">
+					<button type="submit" form="school-edit" class="cadmin-btn">Save changes</button>
+					<div class="cadmin-foot-right">
+						<?php if (!$canDelete): ?><span class="cadmin-sub">Remove its members &amp; teams first</span><?php endif ?>
+						<form method="post" action="<?= $base ?>/delete"
+							onsubmit="return confirm('Delete this school? This cannot be undone.');">
+							<input type="hidden" name="<?= $token ?>" value="1">
+							<button type="submit" class="cadmin-btn ghost danger"<?= $canDelete ? '' : ' disabled' ?>>Delete school</button>
+						</form>
+					</div>
+				</div>
 			</div>
 
 			<!-- Teams -->
