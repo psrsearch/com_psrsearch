@@ -77,6 +77,7 @@ $toolbar = function () use ($pageUrl, $page, $pages, $total, $first, $last) {
 					<table class="cadmin-table cadmin-schools">
 						<thead>
 							<tr>
+								<th class="col-id">ID</th>
 								<th class="col-name">School</th>
 								<th class="col-num">Members</th>
 								<th class="col-teams">Teams</th>
@@ -99,6 +100,7 @@ $toolbar = function () use ($pageUrl, $page, $pages, $total, $first, $last) {
 								$allNames = array_map(function ($t) { return $t[1]; }, $teams);
 							?>
 								<tr>
+									<td class="col-id"><?= $sid ?></td>
 									<td class="col-name"><a href="<?= $base ?>/<?= $sid ?>"><?= htmlspecialchars($s['schoolname']) ?></a></td>
 									<td class="col-num">
 										<?php if ($mc): ?><a href="<?= $base ?>/<?= $sid ?>#members"><?= $mc ?></a><?php else: ?><span class="cadmin-muted">0</span><?php endif ?>

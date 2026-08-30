@@ -40,11 +40,17 @@ $pageUrl = function ($n) use ($base, $q) {
 			<div class="cadmin-sectionbar">
 				<a class="cadmin-back" href="/psrsearch/admin/schools">&larr; Schools</a>
 				<span class="cadmin-section-title"><?= htmlspecialchars($school['schoolname']) ?></span>
+				<span class="cadmin-idtag">#<?= $sid ?></span>
 			</div>
 
 			<!-- Edit school -->
 			<div class="cadmin-panel">
 				<h3>School details</h3>
+				<dl class="cadmin-meta">
+					<dt>School ID</dt><dd>#<?= $sid ?></dd>
+					<dt>Members</dt><dd><a href="#members"><?= (int) $school['member_count'] ?></a></dd>
+					<dt>Teams</dt><dd><a href="#teams"><?= (int) $school['team_count'] ?></a></dd>
+				</dl>
 				<form class="cadmin-inlineform" method="post" action="<?= $base ?>/edit">
 					<input type="hidden" name="<?= $token ?>" value="1">
 					<input type="text" name="schoolname" value="<?= htmlspecialchars($school['schoolname']) ?>" required>
