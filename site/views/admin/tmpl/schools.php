@@ -78,20 +78,38 @@ $toolbar = function () use ($pageUrl, $page, $pages, $total, $first, $last) {
 						<thead>
 							<tr>
 								<th class="col-name">School</th>
-								<th>Members</th>
-								<th>Teams</th>
+								<th class="col-num">Members</th>
+								<th class="col-teams">Teams</th>
 								<th class="col-addr">Address</th>
-								<th class="col-actions">Actions</th>
 							</tr>
 						</thead>
 						<tbody>
-							<?php foreach ($this->schools as $s): $sid = (int) $s['school_id']; ?>
+							<?php
+							$PREVIEW = 3; // team names to show inline before "+N more"
+							foreach ($this->schools as $s):
+								$sid  = (int) $s['school_id'];
+								$mc   = (int) $s['member_count'];
+								$tc   = (int) $s['team_count'];
+								$names = array_filter(array_map('trim', explode("\n", (string) $s['team_names'])), 'strlen');
+							?>
 								<tr>
 									<td class="col-name"><a href="<?= $base ?>/<?= $sid ?>"><?= htmlspecialchars($s['schoolname']) ?></a></td>
-									<td><?= (int) $s['member_count'] ?></td>
-									<td><?= (int) $s['team_count'] ?></td>
+									<td class="col-num">
+										<?php if ($mc): ?><a href="<?= $base ?>/<?= $sid ?>#members"><?= $mc ?></a><?php else: ?><span class="cadmin-muted">0</span><?php endif ?>
+									</td>
+									<td class="col-teams">
+										<?php if (!$tc): ?>
+											<span class="cadmin-muted">0</span>
+										<?php else: ?>
+											<a class="cadmin-teamlink" href="<?= $base ?>/<?= $sid ?>#teams" title="<?= htmlspecialchars(implode(', ', $names)) ?>">
+												<?php foreach (array_slice($names, 0, $PREVIEW) as $tn): ?>
+													<span class="cadmin-pill"><?= htmlspecialchars($tn) ?></span>
+												<?php endforeach ?>
+												<?php if ($tc > $PREVIEW): ?><span class="cadmin-pill more">+<?= $tc - $PREVIEW ?> more</span><?php endif ?>
+											</a>
+										<?php endif ?>
+									</td>
 									<td class="col-addr"><?= htmlspecialchars((string) $s['address']) ?></td>
-									<td class="col-actions"><a class="cadmin-btn ghost small" href="<?= $base ?>/<?= $sid ?>">Manage</a></td>
 								</tr>
 							<?php endforeach ?>
 						</tbody>

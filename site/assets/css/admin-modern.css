@@ -293,3 +293,13 @@
 .cadmin-result:last-child { border-bottom: 0; }
 .cadmin-result small { color: var(--c-ink-soft); }
 .cadmin-result.empty { color: var(--c-ink-soft); justify-content: center; }
+
+/* schools list: inline team preview + linked counts */
+.cadmin-schools .col-num { white-space: nowrap; }
+.cadmin-schools .col-teams { width: 40%; }
+.cadmin-muted { color: var(--c-ink-soft); }
+.cadmin-teamlink { display: inline-flex; flex-wrap: wrap; gap: .3rem; text-decoration: none; }
+.cadmin-pill { display: inline-block; padding: .12rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 600; background: #eef1f8; color: var(--c-accent); white-space: nowrap; }
+.cadmin-pill.more { background: transparent; color: var(--c-ink-soft); font-weight: 700; }
+.cadmin-teamlink:hover .cadmin-pill { background: #e2e8f5; }
+.cadmin-teamlink:hover .cadmin-pill.more { color: var(--c-accent); }

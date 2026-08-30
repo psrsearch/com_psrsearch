@@ -60,7 +60,7 @@ $pageUrl = function ($n) use ($base, $q) {
 			</div>
 
 			<!-- Teams -->
-			<div class="cadmin-panel">
+			<div class="cadmin-panel" id="teams">
 				<div class="cadmin-head">
 					<div><h3>Teams <span class="cadmin-countbadge"><?= (int) $school['team_count'] ?></span></h3></div>
 					<button type="button" class="cadmin-btn" onclick="document.getElementById('team-add').classList.toggle('open'); document.getElementById('team-q').focus();">+ Add team</button>
@@ -100,7 +100,7 @@ $pageUrl = function ($n) use ($base, $q) {
 			</div>
 
 			<!-- Members -->
-			<div class="cadmin-panel">
+			<div class="cadmin-panel" id="members">
 				<div class="cadmin-head">
 					<div><h3>Members <span class="cadmin-countbadge"><?= (int) $school['member_count'] ?></span></h3></div>
 					<div style="display:flex; gap:.6rem; align-items:center; flex-wrap:wrap">
