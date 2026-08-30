@@ -61,16 +61,25 @@ class Schools
 		$order = self::$sortColumns[$sort] ?? 's.schoolname';
 		$dir   = strtoupper($dir) === 'DESC' ? 'DESC' : 'ASC';
 
+		// Counts come from pre-aggregated joins (one grouped pass per child
+		// table) rather than per-row correlated subqueries, so the work does not
+		// grow with the number of schools on the page and sort-by-count does not
+		// re-run a subquery for every school. team_count and team_names share a
+		// single psrsearch_teams aggregation.
 		$db = Models\Database::getPsrsearchDBO();
 		$sql = "SELECT s.school_id, s.schoolname, s.address, " .
-			"(SELECT COUNT(*) FROM psrsearch_members m WHERE m.school_id = s.school_id) AS member_count, " .
-			"(SELECT COUNT(*) FROM psrsearch_teams t WHERE t.school_id = s.school_id) AS team_count, " .
+			"COALESCE(mc.member_count, 0) AS member_count, " .
+			"COALESCE(tc.team_count, 0) AS team_count, " .
 			// team id+name pairs (\"id\\tname\"), most-recent first (higher id),
 			// newline-separated — for the inline team pills on the list. The count
 			// above stays authoritative for \"+N more\" even if this hits
 			// group_concat_max_len.
-			"(SELECT GROUP_CONCAT(CONCAT(t.team_id, CHAR(9), t.team_name) ORDER BY t.team_id DESC SEPARATOR '\\n') FROM psrsearch_teams t WHERE t.school_id = s.school_id) AS team_names " .
+			"tc.team_names " .
 			"FROM psrsearch_schools s " .
+			"LEFT JOIN (SELECT school_id, COUNT(*) AS member_count FROM psrsearch_members GROUP BY school_id) mc ON mc.school_id = s.school_id " .
+			"LEFT JOIN (SELECT school_id, COUNT(*) AS team_count, " .
+			"GROUP_CONCAT(CONCAT(team_id, CHAR(9), team_name) ORDER BY team_id DESC SEPARATOR '\\n') AS team_names " .
+			"FROM psrsearch_teams GROUP BY school_id) tc ON tc.school_id = s.school_id " .
 			"WHERE " . $where . " " .
 			"ORDER BY " . $order . " " . $dir . ", s.schoolname ASC, s.school_id ASC";
 
