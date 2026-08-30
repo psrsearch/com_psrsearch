@@ -9,6 +9,7 @@ $this->css()->css('admin-modern.css');
 // current page.
 $base    = $this->base . '/progress';
 $q       = (string) $this->q;
+$dir     = ((string) $this->dir) === 'desc' ? 'desc' : 'asc';
 $page    = (int) $this->page;
 $pages   = (int) $this->pages;
 $total   = (int) $this->total;
@@ -16,11 +17,15 @@ $perPage = (int) $this->per_page;
 $first   = $total ? (($page - 1) * $perPage + 1) : 0;
 $last    = min($page * $perPage, $total);
 
-// Pager link that preserves the active filter.
-$pageUrl = function ($n) use ($base, $q) {
-	$qs = 'page=' . $n . ($q !== '' ? '&q=' . rawurlencode($q) : '');
+// Preserve the active filter + sort direction across pager links.
+$pageUrl = function ($n) use ($base, $q, $dir) {
+	$qs = 'page=' . $n . '&dir=' . $dir . ($q !== '' ? '&q=' . rawurlencode($q) : '');
 	return $base . '?' . $qs;
 };
+
+// The Name header toggles the sort direction (server-side, since paged).
+$sortUrl = $base . '?dir=' . ($dir === 'asc' ? 'desc' : 'asc') . ($q !== '' ? '&q=' . rawurlencode($q) : '');
+$arrow   = $dir === 'asc' ? '▲' : '▼';
 
 $toolbar = function () use ($pageUrl, $page, $pages, $total, $first, $last) {
 	?>
@@ -68,7 +73,7 @@ $toolbar = function () use ($pageUrl, $page, $pages, $total, $first, $last) {
 					<table class="cadmin-table cadmin-scores">
 						<thead>
 							<tr>
-								<th class="col-name">Name</th>
+								<th class="col-name"><a class="cadmin-sort is-active" href="<?= $sortUrl ?>">Name <span class="cadmin-sortarrow"><?= $arrow ?></span></a></th>
 								<th>Level</th>
 								<th>L1</th>
 								<th>L2</th>

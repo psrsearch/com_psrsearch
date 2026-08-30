@@ -259,6 +259,7 @@ class Admin extends Base
 		$training = $this->resolveTraining();
 		$tid      = (int) $training['id'];
 		$q        = trim(Request::getString('q', ''));
+		$dir      = strtolower(Request::getString('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
 
 		$per_page = 50;
 		$total    = Models\Training::count_member_summaries($tid, $q);
@@ -266,13 +267,14 @@ class Admin extends Base
 		$page     = min(max(1, Request::getInt('page', 1)), $pages);
 		$offset   = ($page - 1) * $per_page;
 
-		$summaries = Models\Training::member_summaries($tid, $per_page, $offset, $q);
+		$summaries = Models\Training::member_summaries($tid, $per_page, $offset, $q, $dir);
 
 		$this->view
 			->set('training', $training)
 			->set('base', $this->trainingBase($training))
 			->set('summaries', $summaries)
 			->set('q', $q)
+			->set('dir', $dir)
 			->set('page', $page)
 			->set('pages', $pages)
 			->set('total', $total)

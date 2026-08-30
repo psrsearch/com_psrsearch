@@ -258,3 +258,7 @@
 .cadmin-score.pass { background: var(--c-good-bg); color: var(--c-good); }
 .cadmin-score.fail { background: var(--c-danger-bg); color: var(--c-danger); }
 .cadmin-attempts { color: var(--c-ink-soft); font-size: .75rem; }
+.cadmin-sort { color: var(--c-ink-soft); font-weight: 700; text-transform: uppercase; font-size: .78rem; letter-spacing: .03em; display: inline-flex; align-items: center; gap: .3rem; }
+.cadmin-sort:hover { color: var(--c-accent); }
+.cadmin-sort.is-active { color: var(--c-accent); }
+.cadmin-sortarrow { font-size: .65rem; line-height: 1; }

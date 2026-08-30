@@ -164,9 +164,10 @@ class Training
 	 * columns the existing report view expects, from the new tables. Optionally
 	 * paged ($limit) and filtered by member name ($name).
 	 */
-	static function member_summaries($training_id, $limit = null, $offset = 0, $name = '')
+	static function member_summaries($training_id, $limit = null, $offset = 0, $name = '', $dir = 'asc')
 	{
 		list($where, $binds) = self::summariesWhere($training_id, $name);
+		$dir = strtoupper($dir) === 'DESC' ? 'DESC' : 'ASC';
 
 		$db = Models\Database::getPsrsearchDBO();
 		$sql = "SELECT cc.member_id, m.firstname, m.lastname, " .
@@ -186,7 +187,8 @@ class Training
 			"JOIN psrsearch_members m ON m.member_id = cc.member_id " .
 			"WHERE " . $where . " " .
 			"GROUP BY cc.member_id, m.firstname, m.lastname " .
-			"ORDER BY m.lastname, m.firstname, cc.member_id";
+			// Sort by the displayed order (Firstname Lastname).
+			"ORDER BY m.firstname $dir, m.lastname $dir, cc.member_id";
 
 		// LIMIT/OFFSET are cast to int and inlined (PDO will not bind them as
 		// integers), never taken from user input directly.
