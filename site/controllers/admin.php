@@ -1072,6 +1072,10 @@ class Admin extends Base
 		}
 
 		$q        = trim(Request::getString('q', ''));
+		$sort     = Request::getWord('sort', 'name');
+		if (!in_array($sort, array('name', 'id', 'members', 'teams'), true)) { $sort = 'name'; }
+		$dir      = strtolower(Request::getString('dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+
 		$per_page = 50;
 		$total    = Models\Schools::count_all($q);
 		$pages    = max(1, (int) ceil($total / $per_page));
@@ -1079,8 +1083,10 @@ class Admin extends Base
 		$offset   = ($page - 1) * $per_page;
 
 		$this->view
-			->set('schools', Models\Schools::all($per_page, $offset, $q))
+			->set('schools', Models\Schools::all($per_page, $offset, $q, $sort, $dir))
 			->set('q', $q)
+			->set('sort', $sort)
+			->set('dir', $dir)
 			->set('page', $page)
 			->set('pages', $pages)
 			->set('total', $total)

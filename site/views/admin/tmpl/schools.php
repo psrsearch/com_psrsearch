@@ -7,6 +7,8 @@ $this->css()->css('admin-modern.css');
 $token   = Session::getFormToken();
 $base    = '/psrsearch/admin/schools';
 $q       = (string) $this->q;
+$sort    = (string) $this->sort;
+$dir     = ((string) $this->dir) === 'desc' ? 'desc' : 'asc';
 $page    = (int) $this->page;
 $pages   = (int) $this->pages;
 $total   = (int) $this->total;
@@ -14,8 +16,19 @@ $perPage = (int) $this->per_page;
 $first   = $total ? (($page - 1) * $perPage + 1) : 0;
 $last    = min($page * $perPage, $total);
 
-$pageUrl = function ($n) use ($base, $q) {
-	return $base . '?page=' . $n . ($q !== '' ? '&q=' . rawurlencode($q) : '');
+// Pager links preserve the active sort + filter.
+$pageUrl = function ($n) use ($base, $q, $sort, $dir) {
+	return $base . '?page=' . $n . '&sort=' . $sort . '&dir=' . $dir . ($q !== '' ? '&q=' . rawurlencode($q) : '');
+};
+
+// A sortable column header: toggles direction when it's the active column,
+// otherwise applies the column's natural default direction.
+$sortHeader = function ($col, $label, $defaultDir = 'asc') use ($base, $q, $sort, $dir) {
+	$active  = ($sort === $col);
+	$nextDir = $active ? ($dir === 'asc' ? 'desc' : 'asc') : $defaultDir;
+	$arrow   = $active ? ($dir === 'asc' ? ' <span class="cadmin-sortarrow">▲</span>' : ' <span class="cadmin-sortarrow">▼</span>') : '';
+	$href    = $base . '?sort=' . $col . '&dir=' . $nextDir . ($q !== '' ? '&q=' . rawurlencode($q) : '');
+	return '<a class="cadmin-sort' . ($active ? ' is-active' : '') . '" href="' . $href . '">' . htmlspecialchars($label) . $arrow . '</a>';
 };
 
 $toolbar = function () use ($pageUrl, $page, $pages, $total, $first, $last) {
@@ -77,10 +90,10 @@ $toolbar = function () use ($pageUrl, $page, $pages, $total, $first, $last) {
 					<table class="cadmin-table cadmin-schools">
 						<thead>
 							<tr>
-								<th class="col-id">ID</th>
-								<th class="col-name">School</th>
-								<th class="col-num">Members</th>
-								<th class="col-teams">Teams</th>
+								<th class="col-id"><?= $sortHeader('id', 'ID', 'asc') ?></th>
+								<th class="col-name"><?= $sortHeader('name', 'School', 'asc') ?></th>
+								<th class="col-num"><?= $sortHeader('members', 'Members', 'desc') ?></th>
+								<th class="col-teams"><?= $sortHeader('teams', 'Teams', 'desc') ?></th>
 								<th class="col-addr">Address</th>
 							</tr>
 						</thead>

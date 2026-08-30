@@ -52,6 +52,25 @@ class SchoolsAdminTest extends DatabaseTestCase
 		$this->assertSame(0, (int) $byId[$b]['member_count']);
 	}
 
+	public function testListSorting(): void
+	{
+		$a = $this->school('Alpha');   // 1 member, 0 teams
+		$b = $this->school('Bravo');   // 3 members, 2 teams
+		$c = $this->school('Charlie'); // 0 members, 1 team
+		$this->member(1, 'A', 'A', 3, $a);
+		$this->member(2, 'B', 'B', 3, $b); $this->member(3, 'C', 'C', 3, $b); $this->member(4, 'D', 'D', 3, $b);
+		$this->team(10, $b, 'T1'); $this->team(11, $b, 'T2'); $this->team(12, $c, 'T3');
+
+		$names = fn($sort, $dir) => array_map(fn($r) => $r['schoolname'], Schools::all(null, 0, '', $sort, $dir));
+
+		$this->assertSame(['Alpha', 'Bravo', 'Charlie'], $names('name', 'asc'));
+		$this->assertSame(['Charlie', 'Bravo', 'Alpha'], $names('name', 'desc'));
+		$this->assertSame(['Bravo', 'Alpha', 'Charlie'], $names('members', 'desc'));
+		$this->assertSame(['Bravo', 'Charlie', 'Alpha'], $names('teams', 'desc'));
+		// id asc == creation order
+		$this->assertSame(['Alpha', 'Bravo', 'Charlie'], $names('id', 'asc'));
+	}
+
 	public function testListNameFilter(): void
 	{
 		$this->school('Riverside High');

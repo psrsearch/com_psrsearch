@@ -46,9 +46,20 @@ class Schools
 	 * Schools with member + team counts, ordered by name. Optionally paged
 	 * ($limit) and filtered by name/address ($filter).
 	 */
-	static function all($limit = null, $offset = 0, $filter = '')
+	/** Sortable columns for the list, mapped to their ORDER BY expression. */
+	private static $sortColumns = array(
+		'name'    => 's.schoolname',
+		'id'      => 's.school_id',
+		'members' => 'member_count',
+		'teams'   => 'team_count',
+	);
+
+	static function all($limit = null, $offset = 0, $filter = '', $sort = 'name', $dir = 'asc')
 	{
 		list($where, $binds) = self::listWhere($filter);
+
+		$order = self::$sortColumns[$sort] ?? 's.schoolname';
+		$dir   = strtoupper($dir) === 'DESC' ? 'DESC' : 'ASC';
 
 		$db = Models\Database::getPsrsearchDBO();
 		$sql = "SELECT s.school_id, s.schoolname, s.address, " .
@@ -61,7 +72,7 @@ class Schools
 			"(SELECT GROUP_CONCAT(CONCAT(t.team_id, CHAR(9), t.team_name) ORDER BY t.team_id DESC SEPARATOR '\\n') FROM psrsearch_teams t WHERE t.school_id = s.school_id) AS team_names " .
 			"FROM psrsearch_schools s " .
 			"WHERE " . $where . " " .
-			"ORDER BY s.schoolname";
+			"ORDER BY " . $order . " " . $dir . ", s.schoolname ASC, s.school_id ASC";
 
 		if ($limit !== null)
 		{
