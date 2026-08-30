@@ -112,6 +112,52 @@ class Training
 		return (int) $db->insertid();
 	}
 
+	/**
+	 * Edit a training's metadata (title, description, credential role, set_size,
+	 * pass_threshold, active), recording who/when. Only the passed keys are
+	 * written. The slug (name) is intentionally not editable here — it is the
+	 * training's URL identity.
+	 */
+	static function save_training($training_id, array $data, $member_id = 0)
+	{
+		$db = Models\Database::getPsrsearchDBO();
+
+		$sets = array();
+		$vals = array();
+		$map  = array(
+			'title'           => 'string',
+			'description'     => 'string',
+			'credential_role' => 'nullable',
+			'set_size'        => 'int',
+			'pass_threshold'  => 'int',
+			'active'          => 'bool',
+		);
+		foreach ($map as $col => $type)
+		{
+			if (!array_key_exists($col, $data))
+			{
+				continue;
+			}
+			$sets[] = "`$col` = ?";
+			if ($type === 'int')          { $vals[] = (int) $data[$col]; }
+			elseif ($type === 'bool')     { $vals[] = (int) (bool) $data[$col]; }
+			elseif ($type === 'nullable') { $vals[] = ((string) $data[$col]) !== '' ? (string) $data[$col] : null; }
+			else                          { $vals[] = (string) $data[$col]; }
+		}
+		if (!$sets)
+		{
+			return;
+		}
+
+		$sets[] = "modified = NOW()";
+		$sets[] = "modified_by = ?";
+		$vals[] = (int) $member_id;
+		$vals[] = (int) $training_id;
+
+		$db->prepare("UPDATE psrsearch_training SET " . implode(', ', $sets) . " WHERE id = ?")->bind($vals);
+		$db->execute();
+	}
+
 	/** One training by its slug (name), or null. */
 	static function training($slug)
 	{

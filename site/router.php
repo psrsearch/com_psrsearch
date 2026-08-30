@@ -1084,6 +1084,7 @@ class Router extends Base
 				$id     = isset($segments[4]) ? $segments[4] : null;
 
 				if ($action == 'progress')          { $vars['task'] = 'certifications_progress'; }
+				else if ($action == 'settings')     { $vars['task'] = 'training_edit'; }
 				else if ($action == 'level')        { $vars['task'] = 'cert_level'; $vars['cert_id'] = $id ?: 0; }
 				else if ($action == 'plot')         { $vars['task'] = 'cert_plot'; if ($id !== null) { $vars['plot_id'] = $id; } }
 				else if ($action == 'save')         { $vars['task'] = 'cert_plot_save'; }

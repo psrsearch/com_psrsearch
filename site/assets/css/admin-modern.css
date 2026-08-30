@@ -357,3 +357,11 @@ a.cadmin-stat:hover { background: #eef1f8; border-color: #cdd6ea; }
 .cadmin-clear:hover { background: #eef1f8; color: var(--c-danger); }
 .cadmin-detail-value.cadmin-audit { font-weight: 400; color: var(--c-ink-soft); font-size: .9rem; }
 .cadmin-card-audit { font-size: .74rem; color: var(--c-ink-soft); margin: .2rem 0 .1rem; line-height: 1.4; }
+
+/* collapsible training-settings form */
+.cadmin-collapse { display: none; }
+.cadmin-collapse.open { display: block; }
+.cadmin-settings-form { display: flex; flex-direction: column; gap: .8rem; max-width: 42rem; }
+.cadmin-field-row { display: flex; gap: 1.25rem; flex-wrap: wrap; align-items: flex-end; }
+.cadmin-input.short { max-width: 8rem; }
+.cadmin-field.cadmin-check { flex-direction: row; align-items: center; gap: .4rem; }

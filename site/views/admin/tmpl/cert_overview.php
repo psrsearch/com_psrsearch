@@ -16,6 +16,14 @@ $plain = function ($md) {
 $token       = Session::getFormToken();
 $reorderable = (bool) $this->reorderable;
 $base        = $this->base;
+$training    = $this->training;
+
+$when = function ($dt) {
+	$dt = (string) $dt;
+	if ($dt === '' || strpos($dt, '0000-00-00') === 0) { return ''; }
+	$ts = strtotime($dt);
+	return $ts ? date('M j, Y \a\t g:ia', $ts) : '';
+};
 
 ?>
 
@@ -29,13 +37,59 @@ $base        = $this->base;
 
 			<div class="cadmin-head">
 				<div>
-					<h3>Certification content</h3>
-					<p class="cadmin-sub">Edit the questions and answer keys for each certification level. The <strong>Level</strong> shown on a card is the credential it grants — an editable field, not the card's position.</p>
+					<h3><?= htmlspecialchars($training['title']) ?> — levels</h3>
+					<p class="cadmin-sub">Edit the questions and answer keys for each level. The <strong>Level</strong> shown on a card is the credential it grants — an editable field, not the card's position.</p>
 				</div>
 				<div style="display:flex; gap:.5rem; flex-wrap:wrap">
+					<button type="button" class="cadmin-btn ghost" onclick="var e=document.getElementById('training-settings');var on=e.classList.toggle('open');this.classList.toggle('is-open',on);">Training settings</button>
 					<a class="cadmin-btn ghost" href="<?= $base ?>/page/overview">Edit overview page</a>
 					<a class="cadmin-btn" href="<?= $base ?>/plot">+ New plot</a>
 				</div>
+			</div>
+
+			<div id="training-settings" class="cadmin-panel cadmin-collapse">
+				<div class="cadmin-panel-head"><h3>Training details</h3></div>
+				<form method="post" action="<?= $base ?>/settings" class="cadmin-settings-form">
+					<input type="hidden" name="<?= $token ?>" value="1">
+					<div class="cadmin-field">
+						<span class="cadmin-detail-label">Slug</span>
+						<span class="cadmin-detail-value cadmin-mono"><?= htmlspecialchars($training['name']) ?> <small class="cadmin-muted">(URL identity — not editable)</small></span>
+					</div>
+					<label class="cadmin-field">
+						<span class="cadmin-detail-label">Title</span>
+						<input class="cadmin-input" type="text" name="title" value="<?= htmlspecialchars((string) $training['title']) ?>" required>
+					</label>
+					<label class="cadmin-field">
+						<span class="cadmin-detail-label">Description</span>
+						<input class="cadmin-input" type="text" name="description" value="<?= htmlspecialchars((string) $training['description']) ?>" placeholder="One line shown on the training card">
+					</label>
+					<label class="cadmin-field">
+						<span class="cadmin-detail-label">Credential role</span>
+						<input class="cadmin-input" type="text" name="credential_role" value="<?= htmlspecialchars((string) $training['credential_role']) ?>" placeholder="psc role granted on completion (optional)">
+					</label>
+					<div class="cadmin-field-row">
+						<label class="cadmin-field">
+							<span class="cadmin-detail-label">Plots per attempt</span>
+							<input class="cadmin-input short" type="number" name="set_size" value="<?= (int) $training['set_size'] ?>" min="1" step="1">
+						</label>
+						<label class="cadmin-field">
+							<span class="cadmin-detail-label">Pass threshold (%)</span>
+							<input class="cadmin-input short" type="number" name="pass_threshold" value="<?= (int) $training['pass_threshold'] ?>" min="1" max="100" step="1">
+						</label>
+						<label class="cadmin-field cadmin-check">
+							<input type="checkbox" name="active" value="1" <?= (int) $training['active'] ? 'checked' : '' ?>>
+							<span>Active</span>
+						</label>
+					</div>
+					<div><button type="submit" class="cadmin-btn">Save details</button></div>
+				</form>
+				<?php $cw = $when($training['created'] ?? ''); $mw = $when($training['modified'] ?? ''); ?>
+				<?php if ($cw !== '' || $mw !== ''): ?>
+					<p class="cadmin-card-audit" style="margin-top:.9rem">
+						<?php if ($cw !== ''): ?>Created <?= htmlspecialchars($cw) ?><?php endif ?>
+						<?php if ($mw !== ''): ?><?= $cw !== '' ? ' &nbsp;·&nbsp; ' : '' ?>Last modified <?= htmlspecialchars($mw) ?><?php endif ?>
+					</p>
+				<?php endif ?>
 			</div>
 
 			<?php if ($reorderable): ?>

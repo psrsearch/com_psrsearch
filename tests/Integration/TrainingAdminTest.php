@@ -121,6 +121,27 @@ class TrainingAdminTest extends DatabaseTestCase
 		$this->assertSame('Renamed', $row['title']);
 	}
 
+	public function testSaveTrainingUpdatesDetailsAndAudit(): void
+	{
+		$tid = $this->training('certification');
+		Training::save_training($tid, [
+			'title' => 'New Title', 'description' => 'd', 'credential_role' => 'psc-x',
+			'set_size' => 7, 'pass_threshold' => 70, 'active' => 0,
+		], 42);
+
+		$row = Training::training_by_id($tid);
+		$this->assertSame('New Title', $row['title']);
+		$this->assertSame('psc-x', $row['credential_role']);
+		$this->assertSame(7, (int) $row['set_size']);
+		$this->assertSame(70, (int) $row['pass_threshold']);
+		$this->assertSame(0, (int) $row['active']);
+		$this->assertNotEmpty($row['modified']);
+		$this->assertSame(42, (int) $row['modified_by']);
+		// blank credential clears to NULL
+		Training::save_training($tid, ['credential_role' => ''], 42);
+		$this->assertNull(Training::training_by_id($tid)['credential_role']);
+	}
+
 	public function testReorderLevelsRewritesSortOrder(): void
 	{
 		$tid = $this->training();

@@ -219,6 +219,28 @@ class Admin extends Base
 		App::redirect('/psrsearch/admin/trainings/' . $id);
 	}
 
+	/** Edit a training's own details (title, description, credential, thresholds, active). */
+	public function training_editTask()
+	{
+		if (!$this->admin) { App::abort(403, 'You do not have permission to edit training content.'); }
+		if (Request::getMethod() != 'POST') { App::abort(405, 'Method Not Allowed'); }
+		Request::checkToken();
+
+		$training = $this->resolveTraining();
+
+		Models\Training::save_training((int) $training['id'], array(
+			'title'           => Request::getString('title', $training['title']),
+			'description'     => Request::getString('description', ''),
+			'credential_role' => Request::getString('credential_role', ''),
+			'set_size'        => max(1, Request::getInt('set_size', (int) $training['set_size'])),
+			'pass_threshold'  => min(100, max(1, Request::getInt('pass_threshold', (int) $training['pass_threshold']))),
+			'active'          => Request::getInt('active', 0), // unchecked checkbox posts nothing
+		), (int) $this->member_id);
+
+		Notify::success('Training details saved.');
+		App::redirect($this->trainingBase($training));
+	}
+
 	public function certificationsTask()
 	{
 		if (!$this->admin)
