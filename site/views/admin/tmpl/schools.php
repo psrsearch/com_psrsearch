@@ -66,11 +66,12 @@ $toolbar = function () use ($pageUrl, $page, $pages, $total, $first, $last) {
 					<p class="cadmin-sub">Manage schools, their members and teams. Type to filter by name or address.</p>
 				</div>
 				<div style="display:flex; gap:.6rem; align-items:center; flex-wrap:wrap">
-					<div class="cadmin-filter">
+					<div class="cadmin-filter cadmin-filter-clearable">
 						<input type="search" id="school-filter" class="cadmin-search" placeholder="Filter schools…"
 							value="<?= htmlspecialchars($q) ?>" autocomplete="off" spellcheck="false">
+						<?php if ($q !== ''): ?><a class="cadmin-clear" href="<?= $base ?>?sort=<?= $sort ?>&dir=<?= $dir ?>" title="Clear filter" aria-label="Clear filter">&times;</a><?php endif ?>
 					</div>
-					<button type="button" class="cadmin-btn" onclick="document.getElementById('school-add').classList.toggle('open');">+ Add school</button>
+					<button type="button" id="school-add-btn" class="cadmin-btn">+ Add school</button>
 				</div>
 			</div>
 
@@ -148,19 +149,47 @@ $toolbar = function () use ($pageUrl, $page, $pages, $total, $first, $last) {
 
 <script>
 (function () {
-	var inp = document.getElementById('school-filter');
-	if (!inp) { return; }
-	if (inp.value) { inp.focus(); var v = inp.value; inp.value = ''; inp.value = v; }
-	var timer;
-	inp.addEventListener('input', function () {
-		clearTimeout(timer);
-		timer = setTimeout(function () {
-			var u = new URL(window.location.href);
-			var val = inp.value.trim();
-			if (val) { u.searchParams.set('q', val); } else { u.searchParams.delete('q'); }
-			u.searchParams.delete('page');
-			window.location = u.toString();
-		}, 300);
-	});
+	var inp  = document.getElementById('school-filter');
+	var addForm = document.getElementById('school-add');
+	var addBtn  = document.getElementById('school-add-btn');
+	var base = <?= json_encode($base) ?>;
+
+	if (inp) {
+		if (inp.value) { inp.focus(); var v = inp.value; inp.value = ''; inp.value = v; }
+		var timer;
+		inp.addEventListener('input', function () {
+			clearTimeout(timer);
+			timer = setTimeout(function () {
+				var u = new URL(window.location.href);
+				var val = inp.value.trim();
+				if (val) { u.searchParams.set('q', val); } else { u.searchParams.delete('q'); }
+				u.searchParams.delete('page');
+				window.location = u.toString();
+			}, 300);
+		});
+	}
+
+	function openAddForm() {
+		if (addForm) { addForm.classList.add('open'); var n = addForm.querySelector('input[name=schoolname]'); if (n) { n.focus(); } }
+	}
+
+	// "Add school": clear any active filter first (so the new school lands in the
+	// unfiltered list), reopening the form after the reload; otherwise just toggle.
+	if (addBtn) {
+		addBtn.addEventListener('click', function () {
+			var filtered = new URL(window.location.href).searchParams.get('q') || (inp && inp.value.trim());
+			if (filtered) {
+				var u = new URL(base, window.location.origin);
+				u.searchParams.set('add', '1');
+				window.location = u.toString();
+			} else {
+				addForm.classList.toggle('open');
+				if (addForm.classList.contains('open')) { openAddForm(); }
+			}
+		});
+	}
+
+	// Reopen the add form after an "Add school"-triggered filter clear.
+	if (new URL(window.location.href).searchParams.get('add') === '1') { openAddForm(); }
 })();
 </script>
